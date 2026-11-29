@@ -119,7 +119,7 @@ export function MetaPixelTracker() {
       content_name: content.contentName,
       content_category: "Etkinlik",
       content_type: "product",
-      currency: "TRY",
+      currency: content.currency || "TRY",
       value: content.value,
     });
   }, [hasConsent, location.pathname]);
@@ -137,6 +137,8 @@ export function MetaPixelTracker() {
       if (!eventName) return;
       const eventMethod = element.dataset.metaEventType === "custom" ? "trackCustom" : "track";
       const ticketPrice = Number(element.dataset.metaTicketPrice);
+      const currency = element.dataset.metaCurrency === "EUR" ? "EUR" : "TRY";
+      const country = element.dataset.metaCountry || "TR";
       const ticketOption = element.dataset.metaTicketOption || undefined;
       const contentId = element.dataset.metaContentId || "notwork-ticket";
       const contentName = element.dataset.metaContent || "notwork etkinlik bileti";
@@ -151,14 +153,16 @@ export function MetaPixelTracker() {
         button_location: element.dataset.metaButtonLocation || undefined,
         ticket_option: ticketOption,
         ticket_price: Number.isFinite(ticketPrice) ? ticketPrice : undefined,
-        currency: "TRY",
+        currency,
+        country,
       });
       sendMetaEvent("track", "InitiateCheckout", {
         content_name: contentName,
         content_category: "Etkinlik Bileti",
         content_type: "product",
         content_ids: [contentId],
-        currency: "TRY",
+        currency,
+        country,
         value: Number.isFinite(ticketPrice) ? ticketPrice : undefined,
         num_items: ticketOption === "duo" ? 2 : 1,
       });

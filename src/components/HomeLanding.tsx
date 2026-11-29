@@ -69,10 +69,10 @@ const faq = [
   },
 ];
 
-export function HomeLanding({ german = false, english = false }: { german?: boolean; english?: boolean }) {
+export function HomeLanding({ german = false, english = false, country }: { german?: boolean; english?: boolean; country?: "DE" }) {
   const content = (
     <>
-      <Hero german={german} english={english} />
+      <Hero german={german} english={english} germany={country === "DE" || german} />
       <Nedir german={german} english={english} />
       <InterviewReels german={german} english={english} />
       <EventReviewsFlow german={german} english={english} />
@@ -212,7 +212,7 @@ const turkishTitles = ["networking club", "notworking club", "network community"
 const englishTitles = ["Networking club", "New connections", "A community"];
 const germanTitles = ["Networking-Club", "Neue Kontakte", "Eine Community"];
 
-function Hero({ german, english }: { german: boolean; english: boolean }) {
+function Hero({ german, english, germany = false }: { german: boolean; english: boolean; germany?: boolean }) {
   const t = english ? (text: string) => englishHomeText[text] ?? text : homeText(german);
   const heroTitleVariants = english ? englishTitles : german ? germanTitles : turkishTitles;
   const [titleIndex, setTitleIndex] = useState(0);
@@ -265,7 +265,7 @@ function Hero({ german, english }: { german: boolean; english: boolean }) {
     <section className="relative">
       <div className="mx-auto max-w-5xl px-4 pb-8 pt-5 text-center sm:px-5 sm:pb-10 sm:pt-10">
         <p className="hero-dates">
-          <span className="hero-date-pulse">{english ? "19 December" : german ? "Deutschland" : "19 Aralık"}</span>
+          <span className="hero-date-pulse">{germany ? (english ? "12 December · Munich" : "12 Aralık · Münih") : english ? "19 December" : "19 Aralık"}</span>
         </p>
         <div className="mx-auto mt-3 h-px w-10 bg-primary" />
 
@@ -285,14 +285,14 @@ function Hero({ german, english }: { german: boolean; english: boolean }) {
         <section className="hero-upcoming" aria-label={t("Sonraki etkinlikler")}>
           <p className="mt-6 text-xs text-muted-foreground">{t("Sonraki buluşmalar")}</p>
           <div className="hero-event-links hero-upcoming-links">
-            {(german ? [] : [{date:english ? "19 December 2026" : "19 Aralık 2026",name:"notwork fast",subtitle:english ? "Fast networking" : "Hızlı networking",location:"Sosyal Sahne · Folkart Time, İzmir",to:"/19-aralik",flag:"🇹🇷",cta:english ? "Get tickets" : "Bilet al"}]
+            {(germany ? [{date:english?"12 December 2026":"12 Aralık 2026",name:"notwork sahne",subtitle:english?"Stories of failure & networking":"Başarısızlık hikâyeleri ve networking",location:"Kulturhaus Milbertshofen · München",to:english?"/de/en/12-december":"/de/12-aralik",flag:"🇩🇪",cta:english?"Get tickets":"Bilet al"}] : [{date:english ? "19 December 2026" : "19 Aralık 2026",name:"notwork fast",subtitle:english ? "Fast networking" : "Hızlı networking",location:"Sosyal Sahne · Folkart Time, İzmir",to:"/19-aralik",flag:"🇹🇷",cta:english ? "Get tickets" : "Bilet al"}]
             ).map(({ date, name, subtitle, location, to, flag, cta }) => (
               <Link
                 key={to}
                 to={to}
                 data-analytics="click"
-                data-analytics-label={location ? (english ? "22 November Stage" : "22 Kasım Sahne") : `${date} ${name}`}
-                className={`hero-event-link hero-event-link-contrast${location ? " hero-event-link-poster" : ""}`}
+                data-analytics-label={`${date} ${name}`}
+                className={`hero-event-link hero-event-link-contrast${location ? " hero-event-link-poster" : ""}${germany ? " hero-event-link-germany" : ""}`}
               >
                 <span className="hero-event-date">
                   <span aria-hidden="true">{flag}</span>{" "}{location ? date : `${date} / 2026`}
@@ -317,7 +317,7 @@ function Hero({ german, english }: { german: boolean; english: boolean }) {
             ))}
           </div>
           <p className="mt-4 text-sm text-muted-foreground">
-            {english ? "Join our community for upcoming meetups." : german ? "Aktuell sind keine Veranstaltungen in Deutschland geplant." : "Yeni buluşmalar için topluluğumuza katıl."}
+            {english ? "Join our community for upcoming meetups." : german ? "Tickets verfügbar." : "Yeni buluşmalar için topluluğumuza katıl."}
           </p>
           <a
             href={WHATSAPP_CHANNEL_URL}

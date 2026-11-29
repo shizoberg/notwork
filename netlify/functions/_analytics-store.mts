@@ -47,6 +47,7 @@ export type DailyAnalyticsSummary = {
     november22: number;
     december10: number;
     december19: number;
+    germanyDecember12: number;
   };
   pageTimeTotal: number;
   pageTimeCount: number;
@@ -234,6 +235,7 @@ export function summarizeEvents(
   let november22 = 0;
   let december10 = 0;
   let december19 = 0;
+  let germanyDecember12 = 0;
   let pageTimeTotal = 0;
   let pageTimeCount = 0;
 
@@ -294,6 +296,7 @@ export function summarizeEvents(
       if (isNovember22Ticket(event)) november22 += 1;
       if (isDecember10Ticket(event)) december10 += 1;
       if (isDecember19Ticket(event)) december19 += 1;
+      if (["/de/12-aralik","/de/en/12-december"].includes(event.path) || event.target.includes("zpuPdQi5yRVIwYi5wP42")) germanyDecember12 += 1;
     }
   }
 
@@ -305,7 +308,7 @@ export function summarizeEvents(
     skipped,
     counts,
     sessionIds: [...sessionIds],
-    ticketClicksByEvent: { july14, august21, september17, october11, november22, december10, december19 },
+    ticketClicksByEvent: { july14, august21, september17, october11, november22, december10, december19, germanyDecember12 },
     pageTimeTotal,
     pageTimeCount,
     topPages,

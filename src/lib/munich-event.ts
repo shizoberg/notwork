@@ -1,10 +1,1 @@
-export const munichEvent = {
-  id: "4-aralik-2026",
-  path: "/de/4-dezember",
-  dateIso: "2026-12-04",
-  date: "4. Dezember",
-  year: "2026",
-  city: "München",
-  status: "Coming Soon",
-  image: "/community/8.jpg",
-} as const;
+export const munichEvent={id:"12-aralik-2026",path:"/de/12-aralik",dateIso:"2026-12-12",date:"12 Aralık",year:"2026",city:"Münih",status:"Biletler satışta",image:"/brand/notwork-munich-12-december.png"} as const;

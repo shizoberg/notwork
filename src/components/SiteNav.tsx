@@ -117,11 +117,13 @@ export function RegionSwitch({
   const registration = pathname === "/de/registrieren" || pathname === "/en/register" ||
     (pathname === "/profil" && new URLSearchParams(searchStr).get("mode") === "register");
   const turkeySearch = registration ? { mode: "register" } : undefined;
+  const inGermany = pathname === "/de" || pathname.startsWith("/de/");
   const germany = registration ? "/de/registrieren" : regionalPages[source] ??
     (source.startsWith("/u/") ? `/de${source}` : "/de");
   const turkey = registration ? "/profil" : source === "/de/4-dezember" ? "/22-kasim" :
     source.startsWith("/de") || source.startsWith("/en") ? "/" : source;
-  const englishTarget = registration ? "/en/register" : englishPath(source);
+  const englishTarget = inGermany ? (pathname.includes("12-aralik") ? "/de/en/12-december" : "/de/en") : registration ? "/en/register" : englishPath(source);
+  if (inGermany) return <nav aria-label="Ülke ve dil" className="flex items-center gap-2 text-xs"><Link to="/" title="Türkiye">🇹🇷</Link><Link to="/de" title="Almanya">🇩🇪</Link><Link to={pathname.includes("12-") ? "/de/12-aralik" : pathname.includes("events") ? "/de/events" : "/de"} className={!english ? "font-black underline" : ""}>TR</Link><Link to={pathname.includes("12-") ? "/de/en/12-december" : pathname.includes("events") ? "/de/en/events" : "/de/en"} className={english ? "font-black underline" : ""}>EN</Link></nav>;
   if (inMenu) {
     return (
       <>
@@ -229,7 +231,7 @@ export function SiteNav({
   }, [variant]);
 
   if (variant !== "default") return <EventSiteNav variant={variant} />;
-  const home = english ? "/en" : german ? "/de" : "/";
+  const home = location.pathname.startsWith("/de") ? (english ? "/de/en" : "/de") : english ? "/en" : german ? "/de" : "/";
   const labels: Record<string, string> = {
     "/notwork-nedir": english ? "About" : "Was ist notwork?",
     "/etkinlikler": german ? "Veranstaltungen" : "Events",
@@ -259,7 +261,7 @@ export function SiteNav({
         <nav className="desktop-site-links" aria-label={english ? "Main navigation" : german ? "Hauptmenü" : "Ana menü"}>
           {desktopLinks.map((item) => {
             const Icon = item.icon;
-            const target = english ? englishPath(item.to) : regionalPath(item.to, german);
+            const target = location.pathname.startsWith("/de") && item.to === "/etkinlikler" ? (english ? "/de/en/events" : "/de/events") : english ? englishPath(item.to) : regionalPath(item.to, german);
             const active = location.pathname === target;
             return (
               <Link

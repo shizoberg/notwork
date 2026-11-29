@@ -4,8 +4,11 @@ export const eventPageContent: Record<
     contentId: string;
     contentName: string;
     value?: number;
+    currency?: "TRY" | "EUR";
   }
 > = {
+  "/de/12-aralik": {contentId:"notwork-sahne-de-2026-12-12",contentName:"notwork sahne · München · 12 December",value:9.90,currency:"EUR"},
+  "/de/en/12-december": {contentId:"notwork-sahne-de-2026-12-12",contentName:"notwork sahne · München · 12 December",value:9.90,currency:"EUR"},
   "/19-aralik": {
     contentId: "notwork-fast-2026-12-19",
     contentName: "notwork Fast · 19 Aralık 2026",

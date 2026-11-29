@@ -52,6 +52,8 @@ export type EventFlowStep = {
 };
 
 export type EventProductConfig = {
+  currency?: "TRY" | "EUR";
+  country?: "TR" | "DE";
   english?: boolean;
   german?: boolean;
   comingSoon?: boolean;
@@ -463,7 +465,7 @@ function PurchasePanel({
                       </span>
                     ) : null}
                   </span>
-                  <span className="shrink-0 text-lg font-black">{option.price} TL</span>
+                  <span className="shrink-0 text-lg font-black">{option.price.toFixed(config.currency === "EUR" ? 2 : 0)} {config.currency === "EUR" ? "€" : "TL"}</span>
                 </button>
               );
             })}
@@ -514,6 +516,8 @@ function TicketButton({
         data-meta-button-location="purchase_panel"
         data-meta-ticket-option={selectedOption.id}
         data-meta-ticket-price={selectedOption.price}
+        data-meta-currency={config.currency || "TRY"}
+        data-meta-country={config.country || "TR"}
         onClick={onTicketRedirect}
         className="mt-5 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-5 py-4 text-base font-black text-background transition hover:-translate-y-0.5 hover:bg-primary-deep"
       >
@@ -739,7 +743,7 @@ function FloatingTicketCta({
     <>
       <Ticket size={15} /> {config.comingSoon ? "Coming Soon" : config.english ? "Get tickets" : "Bilet al"}
       <span className="rounded-full bg-white/12 px-2 py-1 text-[10px] text-white/75">
-        {selectedOption.price} TL
+        {selectedOption.price.toFixed(config.currency === "EUR" ? 2 : 0)} {config.currency === "EUR" ? "€" : "TL"}
       </span>
     </>
   );
@@ -762,6 +766,8 @@ function FloatingTicketCta({
         data-meta-button-location="floating_cta"
         data-meta-ticket-option={selectedOption.id}
         data-meta-ticket-price={selectedOption.price}
+        data-meta-currency={config.currency || "TRY"}
+        data-meta-country={config.country || "TR"}
         onClick={onTicketRedirect}
         className={className}
       >

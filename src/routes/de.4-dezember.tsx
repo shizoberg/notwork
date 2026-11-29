@@ -1,3 +1,4 @@
+import {redirect} from "@tanstack/react-router";
 import {Link} from "@tanstack/react-router";
 import { createFileRoute } from "@tanstack/react-router";
 import { EventProductPage, type EventProductConfig } from "@/components/EventProductPage";
@@ -106,6 +107,7 @@ const config: EventProductConfig = {
 };
 
 export const Route = createFileRoute("/de/4-dezember")({
+  beforeLoad:()=>{throw redirect({to:"/de/12-aralik"});},
   head: () =>
     germanySeo(munichEvent.path, "notwork Bühne · 4. Dezember in München", config.description),
   component: () => <main className="mx-auto max-w-3xl px-6 py-24"><h1>Aktuell keine Veranstaltungen in Deutschland</h1><Link to="/de/events">Alle Veranstaltungen</Link></main>,

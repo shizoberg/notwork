@@ -36,7 +36,8 @@ export default async (request: Request, _context: Context) => {
             !summary.pageMetrics ||
             typeof summary.ticketClicksByEvent?.september17 !== "number" ||
             typeof summary.ticketClicksByEvent?.october11 !== "number" ||
-            typeof summary.ticketClicksByEvent?.december19 !== "number"),
+            typeof summary.ticketClicksByEvent?.december19 !== "number" ||
+            typeof summary.ticketClicksByEvent?.germanyDecember12 !== "number"),
       )
       .map(({ date }) => date);
 

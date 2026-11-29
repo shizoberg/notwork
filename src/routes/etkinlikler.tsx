@@ -239,9 +239,9 @@ const catalogEvents: EventCatalogItem[] = [
   },
 ];
 
-const upcomingEventIds = new Set(["19-aralik-2026"]);
+const upcomingEventIds = new Set(["19-aralik-2026", munichEvent.id]);
 
-export const germanCatalog: EventCatalogItem[] = [];
+export const germanCatalog: EventCatalogItem[] = [{id:munichEvent.id,dateIso:munichEvent.dateIso,date:"12 Aralık 2026 · 17.00",year:"2026",venue:"Kulturhaus Milbertshofen · Münih",title:"notwork sahne",summary:"Üç gerçek hikâye, interaktif Wordcloud ve notwork Match. Etkinlik Türkçe.",participants:"9,90 € / 13,90 €",tags:["Münih","Networking","Wordcloud"],href:munichEvent.path,image:munichEvent.image,accent:"from-[#071416] via-[#6b304e] to-[#d8c6ff]"}];
 
 export const englishCatalog: EventCatalogItem[] = [
   { ...catalogEvents[0], date: "22 November 2026", title: "notwork Stage", summary: "Stories of failure, an interactive word cloud and networking with notwork Match.", participants: "Tickets on sale", href: "/en/22-november" },
@@ -256,14 +256,14 @@ export const englishCatalog: EventCatalogItem[] = [
   })),
 ];
 
-export function EventsCatalogPage({ german = false, english = false }: { german?: boolean; english?: boolean } = {}) {
+export function EventsCatalogPage({ german = false, english = false, country }: { german?: boolean; english?: boolean; country?: "DE" } = {}) {
   const locale = english ? "en-GB" : german ? "de-DE" : "tr-TR";
   const [activeFilter, setActiveFilter] = useState("Tümü");
   const [activeScope, setActiveScope] = useState<"all" | "upcoming" | "past">("all");
   const [query, setQuery] = useState("");
 
   const visibleEvents = useMemo(() => {
-    return (english ? englishCatalog : german ? germanCatalog : catalogEvents).filter(
+    return (country === "DE" ? germanCatalog.map(e=>({...e,href:english ? "/de/en/12-december" : e.href,title:"notwork sahne",date:english?"12 December 2026 · 17:00":e.date,summary:english?"Three stories of failure, Wordcloud and Match. Event held in Turkish.":e.summary})) : english ? englishCatalog : german ? germanCatalog : catalogEvents).filter(
       (event) =>
         (activeScope === "all" ||
           (activeScope === "upcoming"
@@ -279,7 +279,7 @@ export function EventsCatalogPage({ german = false, english = false }: { german?
           .toLocaleLowerCase(locale)
           .includes(query.trim().toLocaleLowerCase(locale)),
     );
-  }, [activeFilter, activeScope, english, german, locale, query]);
+  }, [activeFilter, activeScope, english, german, locale, query,country]);
 
   const upcomingEvents = visibleEvents.filter((event) => upcomingEventIds.has(event.id));
   const pastEvents = visibleEvents.filter((event) => !upcomingEventIds.has(event.id));

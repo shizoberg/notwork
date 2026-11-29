@@ -6,5 +6,5 @@ import { EventsCatalogPage } from "./etkinlikler";
 export const Route = createFileRoute("/de/events")({
   head: () =>
     germanySeo("/de/events", "Events in Deutschland", "Kommende notwork Events in Deutschland."),
-  component: () => <EventsCatalogPage german />,
+  component: () => <EventsCatalogPage country="DE" />,
 });

@@ -1,0 +1,1 @@
+import {createFileRoute} from '@tanstack/react-router';import {EventsCatalogPage} from './etkinlikler';export const Route=createFileRoute('/de/en/events')({component:()=> <EventsCatalogPage country="DE" english/>});

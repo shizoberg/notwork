@@ -130,6 +130,7 @@ type AnalyticsDailySummary = {
     november22?: number;
     december10?: number;
     december19?: number;
+    germanyDecember12?: number;
   };
   pageTimeTotal: number;
   pageTimeCount: number;
@@ -278,6 +279,8 @@ const adminTabs: Array<{ id: AdminTab; label: string; description: string }> = [
 const adminUiVersion = "Admin v3 · etkinlik platformu";
 
 const eventPageAnalyticsOptions = [
+  {path:"/de/12-aralik", label:"🇩🇪 12 Aralık · Münih"},
+  {path:"/de/en/12-december", label:"🇩🇪 Munich · English"},
   { path: "/22-kasim", label: "22 Kasım · Sahne" },
   { path: "/19-aralik", label: "19 Aralık · Fast" },
   { path: "/17-eylul", label: "17 Eylül · Fast" },
@@ -1480,6 +1483,7 @@ function AdminPage() {
               highlight
             />
           </div>
+          <section className="mt-4 rounded-2xl border border-primary/30 bg-primary/5 p-4"><h3 className="font-black">🇩🇪 Almanya · 12 Aralık Münih</h3><Metric icon={Ticket} label="Almanya bilet tıklaması" value={report.ticketClicksByEvent.germanyDecember12} highlight /><p className="mt-2 text-xs">Meta: TicketButtonClick · InitiateCheckout · EUR</p><code className="text-xs">notwork-sahne-de-2026-12-12</code><div className="mt-3 flex gap-4"><button className="underline" onClick={()=>{setSelectedEventAnalyticsPath("/de/12-aralik");setAnalyticsSection("pages");}}>Almanya sayfa analizi</button><button className="underline" onClick={()=>{setSelectedHeatmapPath("/de/12-aralik");setAnalyticsSection("heatmap");}}>Almanya ısı haritası</button><a href="/de/12-aralik" target="_blank" rel="noreferrer" className="underline">Bilet sayfası ↗</a></div></section>
           <details className="mt-3 rounded-2xl border border-border bg-background px-4 py-3">
             <summary className="cursor-pointer text-xs font-black uppercase tracking-[0.16em] text-foreground/55">
               Geçmiş etkinlik verileri
@@ -4739,11 +4743,12 @@ function buildReport(
       november22: totals.november22 + (summary.ticketClicksByEvent.november22 || 0),
       december10: totals.december10 + (summary.ticketClicksByEvent.december10 || 0),
       december19: totals.december19 + (summary.ticketClicksByEvent.december19 || 0),
+      germanyDecember12: totals.germanyDecember12 + (summary.ticketClicksByEvent.germanyDecember12 || 0),
       october11:
         totals.october11 +
         (summary.ticketClicksByEvent.october11 ?? summary.ticketClicksByEvent.october9 ?? 0),
     }),
-    { july14: 0, august21: 0, september17: 0, october11: 0, november22: 0, december10: 0, december19: 0 },
+    { july14: 0, august21: 0, september17: 0, october11: 0, november22: 0, december10: 0, december19: 0, germanyDecember12: 0 },
   );
   const pageTimeTotal = summaries.reduce((total, summary) => total + summary.pageTimeTotal, 0);
   const pageTimeCount = summaries.reduce((total, summary) => total + summary.pageTimeCount, 0);

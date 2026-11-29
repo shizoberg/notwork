@@ -6152,3 +6152,5 @@ html[data-notwork-entry-ready="true"] .event-entry-dock {
   width: 30px;
   opacity: 1;
 }
+
+.hero-event-link-germany::before{background-image:url("/brand/notwork-munich-12-december.png")}

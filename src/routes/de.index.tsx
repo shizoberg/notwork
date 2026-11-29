@@ -10,5 +10,5 @@ export const Route = createFileRoute("/de/")({
       "Networking-Community",
       "Entdecke notwork, die Community für persönliche Begegnungen und Networking in Deutschland.",
     ),
-  component: () => <HomeLanding german />,
+  component: () => <HomeLanding country="DE" />,
 });

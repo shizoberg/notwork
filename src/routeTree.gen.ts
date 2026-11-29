@@ -37,6 +37,7 @@ import { Route as DokumantasyonRouteImport } from './routes/dokumantasyon'
 import { Route as Demo2RouteImport } from './routes/demo2'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as DeRouteImport } from './routes/de'
+import { Route as DRouteImport } from './routes/d'
 import { Route as CreativeRouteImport } from './routes/creative'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as CerezPolitikasiRouteImport } from './routes/cerez-politikasi'
@@ -92,13 +93,17 @@ import { Route as DeDatenschutzRouteImport } from './routes/de.datenschutz'
 import { Route as DeCookiesRouteImport } from './routes/de.cookies'
 import { Route as DeCommunityRouteImport } from './routes/de.community'
 import { Route as De4DezemberRouteImport } from './routes/de.4-dezember'
+import { Route as De12AralikRouteImport } from './routes/de.12-aralik'
 import { Route as R21AgustosWordcloudRouteImport } from './routes/21-agustos.wordcloud'
 import { Route as R21AgustosSonuclarRouteImport } from './routes/21-agustos.sonuclar'
 import { Route as R21AgustosNetworkRouteImport } from './routes/21-agustos.network'
 import { Route as R21AgustosEslesmeRouteImport } from './routes/21-agustos.eslesme'
+import { Route as DeEnIndexRouteImport } from './routes/de.en.index'
 import { Route as EnUUsernameRouteImport } from './routes/en.u.$username'
 import { Route as EnArchiveEventIdRouteImport } from './routes/en.archive.$eventId'
 import { Route as DeUUsernameRouteImport } from './routes/de.u.$username'
+import { Route as DeEnEventsRouteImport } from './routes/de.en.events'
+import { Route as DeEn12DecemberRouteImport } from './routes/de.en.12-december'
 import { Route as DeArchivEventIdRouteImport } from './routes/de.archiv.$eventId'
 
 const SunumYukleRoute = SunumYukleRouteImport.update({
@@ -239,6 +244,11 @@ const DemoRoute = DemoRouteImport.update({
 const DeRoute = DeRouteImport.update({
   id: '/de',
   path: '/de',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DRoute = DRouteImport.update({
+  id: '/d',
+  path: '/d',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CreativeRoute = CreativeRouteImport.update({
@@ -516,6 +526,11 @@ const De4DezemberRoute = De4DezemberRouteImport.update({
   path: '/4-dezember',
   getParentRoute: () => DeRoute,
 } as any)
+const De12AralikRoute = De12AralikRouteImport.update({
+  id: '/12-aralik',
+  path: '/12-aralik',
+  getParentRoute: () => DeRoute,
+} as any)
 const R21AgustosWordcloudRoute = R21AgustosWordcloudRouteImport.update({
   id: '/21-agustos/wordcloud',
   path: '/21-agustos/wordcloud',
@@ -536,6 +551,11 @@ const R21AgustosEslesmeRoute = R21AgustosEslesmeRouteImport.update({
   path: '/21-agustos/eslesme',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DeEnIndexRoute = DeEnIndexRouteImport.update({
+  id: '/en/',
+  path: '/en/',
+  getParentRoute: () => DeRoute,
+} as any)
 const EnUUsernameRoute = EnUUsernameRouteImport.update({
   id: '/u/$username',
   path: '/u/$username',
@@ -549,6 +569,16 @@ const EnArchiveEventIdRoute = EnArchiveEventIdRouteImport.update({
 const DeUUsernameRoute = DeUUsernameRouteImport.update({
   id: '/u/$username',
   path: '/u/$username',
+  getParentRoute: () => DeRoute,
+} as any)
+const DeEnEventsRoute = DeEnEventsRouteImport.update({
+  id: '/en/events',
+  path: '/en/events',
+  getParentRoute: () => DeRoute,
+} as any)
+const DeEn12DecemberRoute = DeEn12DecemberRouteImport.update({
+  id: '/en/12-december',
+  path: '/en/12-december',
   getParentRoute: () => DeRoute,
 } as any)
 const DeArchivEventIdRoute = DeArchivEventIdRouteImport.update({
@@ -577,6 +607,7 @@ export interface FileRoutesByFullPath {
   '/cerez-politikasi': typeof CerezPolitikasiRoute
   '/community': typeof CommunityRoute
   '/creative': typeof CreativeRoute
+  '/d': typeof DRoute
   '/de': typeof DeRouteWithChildren
   '/demo': typeof DemoRoute
   '/demo2': typeof Demo2Route
@@ -609,6 +640,7 @@ export interface FileRoutesByFullPath {
   '/21-agustos/network': typeof R21AgustosNetworkRoute
   '/21-agustos/sonuclar': typeof R21AgustosSonuclarRoute
   '/21-agustos/wordcloud': typeof R21AgustosWordcloudRoute
+  '/de/12-aralik': typeof De12AralikRoute
   '/de/4-dezember': typeof De4DezemberRoute
   '/de/community': typeof DeCommunityRoute
   '/de/cookies': typeof DeCookiesRoute
@@ -646,9 +678,12 @@ export interface FileRoutesByFullPath {
   '/de/': typeof DeIndexRoute
   '/en/': typeof EnIndexRoute
   '/de/archiv/$eventId': typeof DeArchivEventIdRoute
+  '/de/en/12-december': typeof DeEn12DecemberRoute
+  '/de/en/events': typeof DeEnEventsRoute
   '/de/u/$username': typeof DeUUsernameRoute
   '/en/archive/$eventId': typeof EnArchiveEventIdRoute
   '/en/u/$username': typeof EnUUsernameRoute
+  '/de/en/': typeof DeEnIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -670,6 +705,7 @@ export interface FileRoutesByTo {
   '/cerez-politikasi': typeof CerezPolitikasiRoute
   '/community': typeof CommunityRoute
   '/creative': typeof CreativeRoute
+  '/d': typeof DRoute
   '/demo': typeof DemoRoute
   '/demo2': typeof Demo2Route
   '/dokumantasyon': typeof DokumantasyonRoute
@@ -700,6 +736,7 @@ export interface FileRoutesByTo {
   '/21-agustos/network': typeof R21AgustosNetworkRoute
   '/21-agustos/sonuclar': typeof R21AgustosSonuclarRoute
   '/21-agustos/wordcloud': typeof R21AgustosWordcloudRoute
+  '/de/12-aralik': typeof De12AralikRoute
   '/de/4-dezember': typeof De4DezemberRoute
   '/de/community': typeof DeCommunityRoute
   '/de/cookies': typeof DeCookiesRoute
@@ -737,9 +774,12 @@ export interface FileRoutesByTo {
   '/de': typeof DeIndexRoute
   '/en': typeof EnIndexRoute
   '/de/archiv/$eventId': typeof DeArchivEventIdRoute
+  '/de/en/12-december': typeof DeEn12DecemberRoute
+  '/de/en/events': typeof DeEnEventsRoute
   '/de/u/$username': typeof DeUUsernameRoute
   '/en/archive/$eventId': typeof EnArchiveEventIdRoute
   '/en/u/$username': typeof EnUUsernameRoute
+  '/de/en': typeof DeEnIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -762,6 +802,7 @@ export interface FileRoutesById {
   '/cerez-politikasi': typeof CerezPolitikasiRoute
   '/community': typeof CommunityRoute
   '/creative': typeof CreativeRoute
+  '/d': typeof DRoute
   '/de': typeof DeRouteWithChildren
   '/demo': typeof DemoRoute
   '/demo2': typeof Demo2Route
@@ -794,6 +835,7 @@ export interface FileRoutesById {
   '/21-agustos/network': typeof R21AgustosNetworkRoute
   '/21-agustos/sonuclar': typeof R21AgustosSonuclarRoute
   '/21-agustos/wordcloud': typeof R21AgustosWordcloudRoute
+  '/de/12-aralik': typeof De12AralikRoute
   '/de/4-dezember': typeof De4DezemberRoute
   '/de/community': typeof DeCommunityRoute
   '/de/cookies': typeof DeCookiesRoute
@@ -831,9 +873,12 @@ export interface FileRoutesById {
   '/de/': typeof DeIndexRoute
   '/en/': typeof EnIndexRoute
   '/de/archiv/$eventId': typeof DeArchivEventIdRoute
+  '/de/en/12-december': typeof DeEn12DecemberRoute
+  '/de/en/events': typeof DeEnEventsRoute
   '/de/u/$username': typeof DeUUsernameRoute
   '/en/archive/$eventId': typeof EnArchiveEventIdRoute
   '/en/u/$username': typeof EnUUsernameRoute
+  '/de/en/': typeof DeEnIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -857,6 +902,7 @@ export interface FileRouteTypes {
     | '/cerez-politikasi'
     | '/community'
     | '/creative'
+    | '/d'
     | '/de'
     | '/demo'
     | '/demo2'
@@ -889,6 +935,7 @@ export interface FileRouteTypes {
     | '/21-agustos/network'
     | '/21-agustos/sonuclar'
     | '/21-agustos/wordcloud'
+    | '/de/12-aralik'
     | '/de/4-dezember'
     | '/de/community'
     | '/de/cookies'
@@ -926,9 +973,12 @@ export interface FileRouteTypes {
     | '/de/'
     | '/en/'
     | '/de/archiv/$eventId'
+    | '/de/en/12-december'
+    | '/de/en/events'
     | '/de/u/$username'
     | '/en/archive/$eventId'
     | '/en/u/$username'
+    | '/de/en/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -950,6 +1000,7 @@ export interface FileRouteTypes {
     | '/cerez-politikasi'
     | '/community'
     | '/creative'
+    | '/d'
     | '/demo'
     | '/demo2'
     | '/dokumantasyon'
@@ -980,6 +1031,7 @@ export interface FileRouteTypes {
     | '/21-agustos/network'
     | '/21-agustos/sonuclar'
     | '/21-agustos/wordcloud'
+    | '/de/12-aralik'
     | '/de/4-dezember'
     | '/de/community'
     | '/de/cookies'
@@ -1017,9 +1069,12 @@ export interface FileRouteTypes {
     | '/de'
     | '/en'
     | '/de/archiv/$eventId'
+    | '/de/en/12-december'
+    | '/de/en/events'
     | '/de/u/$username'
     | '/en/archive/$eventId'
     | '/en/u/$username'
+    | '/de/en'
   id:
     | '__root__'
     | '/'
@@ -1041,6 +1096,7 @@ export interface FileRouteTypes {
     | '/cerez-politikasi'
     | '/community'
     | '/creative'
+    | '/d'
     | '/de'
     | '/demo'
     | '/demo2'
@@ -1073,6 +1129,7 @@ export interface FileRouteTypes {
     | '/21-agustos/network'
     | '/21-agustos/sonuclar'
     | '/21-agustos/wordcloud'
+    | '/de/12-aralik'
     | '/de/4-dezember'
     | '/de/community'
     | '/de/cookies'
@@ -1110,9 +1167,12 @@ export interface FileRouteTypes {
     | '/de/'
     | '/en/'
     | '/de/archiv/$eventId'
+    | '/de/en/12-december'
+    | '/de/en/events'
     | '/de/u/$username'
     | '/en/archive/$eventId'
     | '/en/u/$username'
+    | '/de/en/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1135,6 +1195,7 @@ export interface RootRouteChildren {
   CerezPolitikasiRoute: typeof CerezPolitikasiRoute
   CommunityRoute: typeof CommunityRoute
   CreativeRoute: typeof CreativeRoute
+  DRoute: typeof DRoute
   DeRoute: typeof DeRouteWithChildren
   DemoRoute: typeof DemoRoute
   Demo2Route: typeof Demo2Route
@@ -1367,6 +1428,13 @@ declare module '@tanstack/react-router' {
       path: '/de'
       fullPath: '/de'
       preLoaderRoute: typeof DeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/d': {
+      id: '/d'
+      path: '/d'
+      fullPath: '/d'
+      preLoaderRoute: typeof DRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/creative': {
@@ -1754,6 +1822,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof De4DezemberRouteImport
       parentRoute: typeof DeRoute
     }
+    '/de/12-aralik': {
+      id: '/de/12-aralik'
+      path: '/12-aralik'
+      fullPath: '/de/12-aralik'
+      preLoaderRoute: typeof De12AralikRouteImport
+      parentRoute: typeof DeRoute
+    }
     '/21-agustos/wordcloud': {
       id: '/21-agustos/wordcloud'
       path: '/21-agustos/wordcloud'
@@ -1782,6 +1857,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof R21AgustosEslesmeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/de/en/': {
+      id: '/de/en/'
+      path: '/en'
+      fullPath: '/de/en/'
+      preLoaderRoute: typeof DeEnIndexRouteImport
+      parentRoute: typeof DeRoute
+    }
     '/en/u/$username': {
       id: '/en/u/$username'
       path: '/u/$username'
@@ -1803,6 +1885,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DeUUsernameRouteImport
       parentRoute: typeof DeRoute
     }
+    '/de/en/events': {
+      id: '/de/en/events'
+      path: '/en/events'
+      fullPath: '/de/en/events'
+      preLoaderRoute: typeof DeEnEventsRouteImport
+      parentRoute: typeof DeRoute
+    }
+    '/de/en/12-december': {
+      id: '/de/en/12-december'
+      path: '/en/12-december'
+      fullPath: '/de/en/12-december'
+      preLoaderRoute: typeof DeEn12DecemberRouteImport
+      parentRoute: typeof DeRoute
+    }
     '/de/archiv/$eventId': {
       id: '/de/archiv/$eventId'
       path: '/archiv/$eventId'
@@ -1814,6 +1910,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface DeRouteChildren {
+  De12AralikRoute: typeof De12AralikRoute
   De4DezemberRoute: typeof De4DezemberRoute
   DeCommunityRoute: typeof DeCommunityRoute
   DeCookiesRoute: typeof DeCookiesRoute
@@ -1832,10 +1929,14 @@ interface DeRouteChildren {
   DeVortragRoute: typeof DeVortragRoute
   DeIndexRoute: typeof DeIndexRoute
   DeArchivEventIdRoute: typeof DeArchivEventIdRoute
+  DeEn12DecemberRoute: typeof DeEn12DecemberRoute
+  DeEnEventsRoute: typeof DeEnEventsRoute
   DeUUsernameRoute: typeof DeUUsernameRoute
+  DeEnIndexRoute: typeof DeEnIndexRoute
 }
 
 const DeRouteChildren: DeRouteChildren = {
+  De12AralikRoute: De12AralikRoute,
   De4DezemberRoute: De4DezemberRoute,
   DeCommunityRoute: DeCommunityRoute,
   DeCookiesRoute: DeCookiesRoute,
@@ -1854,7 +1955,10 @@ const DeRouteChildren: DeRouteChildren = {
   DeVortragRoute: DeVortragRoute,
   DeIndexRoute: DeIndexRoute,
   DeArchivEventIdRoute: DeArchivEventIdRoute,
+  DeEn12DecemberRoute: DeEn12DecemberRoute,
+  DeEnEventsRoute: DeEnEventsRoute,
   DeUUsernameRoute: DeUUsernameRoute,
+  DeEnIndexRoute: DeEnIndexRoute,
 }
 
 const DeRouteWithChildren = DeRoute._addFileChildren(DeRouteChildren)
@@ -1925,6 +2029,7 @@ const rootRouteChildren: RootRouteChildren = {
   CerezPolitikasiRoute: CerezPolitikasiRoute,
   CommunityRoute: CommunityRoute,
   CreativeRoute: CreativeRoute,
+  DRoute: DRoute,
   DeRoute: DeRouteWithChildren,
   DemoRoute: DemoRoute,
   Demo2Route: Demo2Route,

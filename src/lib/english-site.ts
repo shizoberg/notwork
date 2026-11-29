@@ -1,4 +1,4 @@
-export const isEnglishPath = (path: string) => path === "/en" || path.startsWith("/en/");
+export const isEnglishPath = (path: string) => path === "/en" || path.startsWith("/en/") || path === "/de/en" || path.startsWith("/de/en/");
 
 export const englishPaths: Record<string, string> = {
   "/": "/en",
