@@ -53,7 +53,7 @@ const filters = [
 ];
 
 const catalogEvents: EventCatalogItem[] = [
-  { id: "14-aralik-2026", dateIso: "2026-12-14", date: "14 Aralık 2026 · 13.00", year: "2026", venue: "Atılım Üniversitesi · Ankara", title: "notwork sahne", summary: "Başarısızlık hikâyeleri ve networking. Katılım başvuru ile alınacaktır.", participants: "Başvurular yakında", tags: ["Ankara", "Networking", "notwork match", "WordCloud"], href: "/14-aralik", accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]", image: "/community/8.jpg" },
+  { id: "14-aralik-2026", dateIso: "2026-12-14", date: "14 Aralık 2026 · 13.30", year: "2026", venue: "Atılım Üniversitesi · Ankara", title: "notwork sahne", summary: "Başarısızlık hikâyeleri ve networking. Katılım başvuru ile alınacaktır.", participants: "Başvurular yakında", tags: ["Ankara", "Networking", "notwork match", "WordCloud"], href: "/14-aralik", accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]", image: "/community/8.jpg" },
   {
     id: "22-kasim-2026",
     dateIso: "2026-11-22",

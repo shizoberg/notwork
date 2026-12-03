@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { EventProductPage, type EventProductConfig } from '@/components/EventProductPage';
+import { UsersRound, Mic2, MessagesSquare } from 'lucide-react';
 import { createSeo } from '@/lib/seo';
 import { eventConfig as sahne } from './22-kasim';
 
@@ -7,8 +8,8 @@ export const eventConfig: EventProductConfig = {
   ...sahne,
   trackingId: 'notwork-sahne-2026-12-14-ankara',
   trackingName: 'notwork sahne · Ankara',
-  imageSubtitle: '14 aralık · 13.00 · atılım üniversitesi · ankara',
-  date: '14 Aralık 2026', day: 'Pazartesi', time: '13.00', timeDetail: 'Başlangıç',
+  imageSubtitle: '14 aralık · 13.30 · atılım üniversitesi · ankara',
+  date: '14 Aralık 2026', day: 'Pazartesi', time: '13.30–15.30', timeDetail: 'Başlangıç',
   venue: 'Atılım Üniversitesi', city: 'Ankara', venueAddress: undefined, venueUrl: undefined,
   titleSubtitle: 'social networking event',
   description: 'Ankara’da başarısızlık hikâyeleri ve gerçek bağlantılar. Atılım Üniversitesi’nde notwork sahne deneyimi.',
@@ -16,11 +17,20 @@ export const eventConfig: EventProductConfig = {
   tickets: [], ticketGift: undefined, ticketUrl: undefined,
   application: { notice: 'Başvurular yakında açılacak. Katılım başvuru ile alınacaktır; başvuru bağlantısı bu sayfada paylaşılacak.' },
   capacityLabel: 'Başvuru ile katılım',
-  gallery: sahne.gallery.filter(item => item.label !== 'mekân').map(item => ({...item, title: undefined, subtitle: undefined, hideSubtitle: true, alt: 'Önceki notwork etkinliklerinden ' + item.label})),
+  gallery: sahne.gallery.filter(item => item.label !== 'mekân' && item.label !== 'akış').map(item => ({...item, title: undefined, subtitle: undefined, hideSubtitle: true, alt: 'Önceki notwork etkinliklerinden ' + item.label})),
   communityEyebrow: 'Etkinlikten fazlası',
-  flow: sahne.flow.map(step => ({...step, time: undefined, title: step.title.replace('Gece gerçek', 'Etkinlik gerçek')})),
+  flowLayoutClass: 'lg:grid-cols-2 xl:grid-cols-4',
+  flowEyebrow: 'Taslak etkinlik akışı',
+  flowTitleLines: ['notwork akış'],
+  flowDescription: 'Programın 13.30–15.30 arasında, en fazla iki saat sürmesi planlanıyor. Konuşmacı sıralaması ve ayrıntılı akış değişiklik gösterebilir.',
+  flow: [
+    { time: '13.30–14.00', duration: 'Açılış', product: 'Nodes · icebreaker', title: 'Tanışarak başlıyoruz.', description: 'Katılımcıların yerleşmesi, notwork kurucularının sunumu ve Nodes üzerinden interaktif icebreaker etkinliği.', icon: UsersRound, accent: 'bg-[#bfeaf0] text-[#173e4c]' },
+    { time: '14.00', duration: 'Konuşma ve sunum', product: 'Sahne', title: 'Ezgi Uluç', description: 'Ezgi Uluç’un konuşması ve sunumu.', icon: Mic2, accent: 'bg-[#f4c8dd] text-[#63304b]' },
+    { time: '14.30', duration: 'Karşılıklı sohbet', product: 'Deneyim paylaşımı', title: 'Erhan Eren & Tuğra Barış Aşkın', description: 'Birlikte sahne alarak deneyimlerini karşılıklı sohbet ve paslaşma formatında paylaşırlar.', icon: MessagesSquare, accent: 'bg-[#d8c6ff] text-[#483561]' },
+    { time: '15.00', duration: 'Konuşma', product: 'Sahne', title: 'Hilal Gedik', description: 'Hilal Gedik’in konuşması. Programın 15.30 dolaylarında tamamlanması planlanıyor.', icon: Mic2, accent: 'bg-[#ffdf95] text-[#6d5425]' },
+  ],
 };
 export const Route = createFileRoute('/14-aralik')({
-  head: () => createSeo({title:'14 Aralık notwork Sahne · Atılım Üniversitesi, Ankara',description:'14 Aralık 2026 saat 13.00 · Atılım Üniversitesi, Ankara. Başarısızlık hikâyeleri ve networking. Katılım başvuru ile alınacaktır.',path:'/14-aralik'}),
+  head: () => createSeo({title:'14 Aralık notwork Sahne · Atılım Üniversitesi, Ankara',description:'14 Aralık 2026 saat 13.30 · Atılım Üniversitesi, Ankara. Başarısızlık hikâyeleri ve networking. Katılım başvuru ile alınacaktır.',path:'/14-aralik'}),
   component: () => <EventProductPage config={eventConfig}/>,
 });
