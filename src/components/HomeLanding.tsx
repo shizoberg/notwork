@@ -214,6 +214,7 @@ const germanTitles = ["Networking-Club", "Neue Kontakte", "Eine Community"];
 
 function Hero({ german, english, germany = false }: { german: boolean; english: boolean; germany?: boolean }) {
   const t = english ? (text: string) => englishHomeText[text] ?? text : homeText(german);
+  const heroEvents = germany ? [{date:english?"12 December 2026":"12 Aralık 2026",name:"notwork sahne",subtitle:english?"Stories of failure & networking":"Başarısızlık hikâyeleri ve networking",location:"Kulturhaus Milbertshofen · München",to:english?"/de/en/12-december":"/de/12-aralik",flag:"🇩🇪",cta:english?"Get tickets":"Bilet al"}] : [...(!english ? [{date:"14 Aralık 2026 · 13.30",name:"notwork sahne",subtitle:"Başarısızlık hikâyeleri ve networking",location:"Atılım Üniversitesi · Ankara",to:"/14-aralik",flag:"🇹🇷",cta:"Katılım için başvur"}] : []), {date:english ? "19 December 2026" : "19 Aralık 2026",name:"notwork fast",subtitle:english ? "Fast networking" : "Hızlı networking",location:"Sosyal Sahne · Folkart Time, İzmir",to:"/19-aralik",flag:"🇹🇷",cta:english ? "Get tickets" : "Bilet al"}];
   const heroTitleVariants = english ? englishTitles : german ? germanTitles : turkishTitles;
   const [titleIndex, setTitleIndex] = useState(0);
   const [displayTitle, setDisplayTitle] = useState(heroTitleVariants[0]);
@@ -264,6 +265,13 @@ function Hero({ german, english, germany = false }: { german: boolean; english: 
   return (
     <section className="relative">
       <div className="mx-auto max-w-5xl px-4 pb-8 pt-5 text-center sm:px-5 sm:pb-10 sm:pt-10">
+        <div className="hero-date-strip" aria-label={t("Sonraki etkinlikler")}>
+          <div className="hero-date-track">
+            {[0, 1].map(copy => <div className="hero-date-group" key={copy} aria-hidden={copy === 1 ? true : undefined}>
+              {[0, 1, 2].map(repeat => heroEvents.map(event => <span key={`${repeat}-${event.to}`} data-repeat={repeat} aria-hidden={repeat > 0 ? true : undefined}><span aria-hidden="true">{event.flag}</span> {event.date} <span className="hero-date-city">· {event.location}</span><span className="hero-date-dot" aria-hidden="true">✦</span></span>))}
+            </div>)}
+          </div>
+        </div>
         <h1
           className="mt-3 text-balance break-keep font-display text-[3.5rem] font-black leading-[0.82] tracking-[-0.05em] text-foreground sm:text-7xl md:text-8xl lg:text-9xl"
           aria-label={heroTitleVariants[titleIndex]}
@@ -280,14 +288,13 @@ function Hero({ german, english, germany = false }: { german: boolean; english: 
         <section className="hero-upcoming" aria-label={t("Sonraki etkinlikler")}>
           <p className="mt-6 text-xs text-muted-foreground">{t("Sonraki buluşmalar")}</p>
           <div className="hero-event-links hero-upcoming-links">
-            {(germany ? [{date:english?"12 December 2026":"12 Aralık 2026",name:"notwork sahne",subtitle:english?"Stories of failure & networking":"Başarısızlık hikâyeleri ve networking",location:"Kulturhaus Milbertshofen · München",to:english?"/de/en/12-december":"/de/12-aralik",flag:"🇩🇪",cta:english?"Get tickets":"Bilet al"}] : [...(!english ? [{date:"14 Aralık 2026 · 13.30",name:"notwork sahne",subtitle:"Başarısızlık hikâyeleri ve networking",location:"Atılım Üniversitesi · Ankara",to:"/14-aralik",flag:"🇹🇷",cta:"Katılım için başvur"}] : []), {date:english ? "19 December 2026" : "19 Aralık 2026",name:"notwork fast",subtitle:english ? "Fast networking" : "Hızlı networking",location:"Sosyal Sahne · Folkart Time, İzmir",to:"/19-aralik",flag:"🇹🇷",cta:english ? "Get tickets" : "Bilet al"}]
-            ).map(({ date, name, subtitle, location, to, flag, cta }) => (
+            {heroEvents.map(({ date, name, subtitle, location, to, flag, cta }) => (
               <Link
                 key={to}
                 to={to}
                 data-analytics="click"
                 data-analytics-label={`${date} ${name}`}
-                className={`hero-event-link hero-event-link-contrast${location ? " hero-event-link-poster" : ""}${germany ? " hero-event-link-germany" : ""}`}
+                className={`hero-event-link hero-event-link-contrast${location ? " hero-event-link-poster" : ""}${germany ? " hero-event-link-germany" : ""}${name === "notwork sahne" ? " hero-event-link-people" : ""}`}
               >
                 <span className="hero-event-date">
                   <span aria-hidden="true">{flag}</span>{" "}{location ? date : `${date} / 2026`}
