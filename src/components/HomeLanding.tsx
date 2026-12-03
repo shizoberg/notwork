@@ -294,6 +294,7 @@ function Hero({ german, english, germany = false }: { german: boolean; english: 
                 to={to}
                 data-analytics="click"
                 data-analytics-label={`${date} ${name}`}
+                data-event-format={name === "notwork fast" ? "fast" : germany ? "munich" : "sahne"}
                 className={`hero-event-link hero-event-link-contrast${location ? " hero-event-link-poster" : ""}${germany ? " hero-event-link-germany" : ""}${name === "notwork sahne" || name === "notwork fast" ? " hero-event-link-people" : ""}`}
               >
                 <span className="hero-event-date">

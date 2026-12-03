@@ -6261,3 +6261,12 @@ html[data-notwork-entry-ready="true"] .event-entry-dock {
   .hero-date-group { flex-wrap: wrap; justify-content: center; }
   .hero-date-group[aria-hidden="true"], .hero-date-group > span[data-repeat]:not([data-repeat="0"]) { display: none; }
 }
+
+.hero-event-link-people[data-event-format="fast"]::before {
+  background-image: url('/community/19.jpg');
+  background-position: center 40%;
+}
+.hero-event-link-people[data-event-format="munich"]::before {
+  background-image: url('/community/8.jpg');
+  background-position: center 38%;
+}
