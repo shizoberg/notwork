@@ -264,11 +264,6 @@ function Hero({ german, english, germany = false }: { german: boolean; english: 
   return (
     <section className="relative">
       <div className="mx-auto max-w-5xl px-4 pb-8 pt-5 text-center sm:px-5 sm:pb-10 sm:pt-10">
-        <p className="hero-dates">
-          <span className="hero-date-pulse">{germany ? (english ? "12 December · Munich" : "12 Aralık · Münih") : english ? "19 December" : "19 Aralık"}</span>
-        </p>
-        <div className="mx-auto mt-3 h-px w-10 bg-primary" />
-
         <h1
           className="mt-3 text-balance break-keep font-display text-[3.5rem] font-black leading-[0.82] tracking-[-0.05em] text-foreground sm:text-7xl md:text-8xl lg:text-9xl"
           aria-label={heroTitleVariants[titleIndex]}
