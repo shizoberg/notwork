@@ -53,6 +53,7 @@ const filters = [
 ];
 
 const catalogEvents: EventCatalogItem[] = [
+  { id: "14-aralik-2026", dateIso: "2026-12-14", date: "14 Aralık 2026 · 13.00", year: "2026", venue: "Atılım Üniversitesi · Ankara", title: "notwork sahne", summary: "Başarısızlık hikâyeleri ve networking. Katılım başvuru ile alınacaktır.", participants: "Başvurular yakında", tags: ["Ankara", "Networking", "notwork match", "WordCloud"], href: "/14-aralik", accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]", image: "/community/8.jpg" },
   {
     id: "22-kasim-2026",
     dateIso: "2026-11-22",
@@ -239,13 +240,13 @@ const catalogEvents: EventCatalogItem[] = [
   },
 ];
 
-const upcomingEventIds = new Set(["19-aralik-2026", munichEvent.id]);
+const upcomingEventIds = new Set(["14-aralik-2026", "19-aralik-2026", munichEvent.id]);
 
 export const germanCatalog: EventCatalogItem[] = [{id:munichEvent.id,dateIso:munichEvent.dateIso,date:"12 Aralık 2026 · 17.00",year:"2026",venue:"Kulturhaus Milbertshofen · Münih",title:"notwork sahne",summary:"Üç gerçek hikâye, interaktif Wordcloud ve notwork Match. Etkinlik Türkçe.",participants:"9,90 € / 13,90 €",tags:["Münih","Networking","Wordcloud"],href:munichEvent.path,image:munichEvent.image,accent:"from-[#071416] via-[#6b304e] to-[#d8c6ff]"}];
 
 export const englishCatalog: EventCatalogItem[] = [
-  { ...catalogEvents[0], date: "22 November 2026", title: "notwork Stage", summary: "Stories of failure, an interactive word cloud and networking with notwork Match.", participants: "Tickets on sale", href: "/en/22-november" },
-  { ...catalogEvents[1], date: "19 December 2026 · 20:30", title: "notwork Fast", summary: "Fast networking with Match and Five at Sosyal Sahne, İzmir.", href: "/19-aralik" },
+  { ...catalogEvents.find(event => event.id === "22-kasim-2026")!, date: "22 November 2026", title: "notwork Stage", summary: "Stories of failure, an interactive word cloud and networking with notwork Match.", participants: "Tickets on sale", href: "/en/22-november" },
+  { ...catalogEvents.find(event => event.id === "19-aralik-2026")!, date: "19 December 2026 · 20:30", title: "notwork Fast", summary: "Fast networking with Match and Five at Sosyal Sahne, İzmir.", href: "/19-aralik" },
   ...catalogEvents.filter((event) => englishArchive[event.id]).map((event) => ({
     ...event,
     date: englishArchive[event.id].date,

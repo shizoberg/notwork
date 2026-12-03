@@ -54,6 +54,7 @@ import { Route as R19AralikRouteImport } from './routes/19-aralik'
 import { Route as R17EylulRouteImport } from './routes/17-eylul'
 import { Route as R14temmuznetworkingRouteImport } from './routes/14temmuznetworking'
 import { Route as R14temmuzRouteImport } from './routes/14temmuz'
+import { Route as R14AralikRouteImport } from './routes/14-aralik'
 import { Route as R11EkimRouteImport } from './routes/11-ekim'
 import { Route as R10AralikRouteImport } from './routes/10-aralik'
 import { Route as IndexRouteImport } from './routes/index'
@@ -331,6 +332,11 @@ const R14temmuzRoute = R14temmuzRouteImport.update({
   path: '/14temmuz',
   getParentRoute: () => rootRouteImport,
 } as any)
+const R14AralikRoute = R14AralikRouteImport.update({
+  id: '/14-aralik',
+  path: '/14-aralik',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const R11EkimRoute = R11EkimRouteImport.update({
   id: '/11-ekim',
   path: '/11-ekim',
@@ -591,6 +597,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/10-aralik': typeof R10AralikRoute
   '/11-ekim': typeof R11EkimRoute
+  '/14-aralik': typeof R14AralikRoute
   '/14temmuz': typeof R14temmuzRoute
   '/14temmuznetworking': typeof R14temmuznetworkingRoute
   '/17-eylul': typeof R17EylulRoute
@@ -689,6 +696,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/10-aralik': typeof R10AralikRoute
   '/11-ekim': typeof R11EkimRoute
+  '/14-aralik': typeof R14AralikRoute
   '/14temmuz': typeof R14temmuzRoute
   '/14temmuznetworking': typeof R14temmuznetworkingRoute
   '/17-eylul': typeof R17EylulRoute
@@ -786,6 +794,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/10-aralik': typeof R10AralikRoute
   '/11-ekim': typeof R11EkimRoute
+  '/14-aralik': typeof R14AralikRoute
   '/14temmuz': typeof R14temmuzRoute
   '/14temmuznetworking': typeof R14temmuznetworkingRoute
   '/17-eylul': typeof R17EylulRoute
@@ -886,6 +895,7 @@ export interface FileRouteTypes {
     | '/'
     | '/10-aralik'
     | '/11-ekim'
+    | '/14-aralik'
     | '/14temmuz'
     | '/14temmuznetworking'
     | '/17-eylul'
@@ -984,6 +994,7 @@ export interface FileRouteTypes {
     | '/'
     | '/10-aralik'
     | '/11-ekim'
+    | '/14-aralik'
     | '/14temmuz'
     | '/14temmuznetworking'
     | '/17-eylul'
@@ -1080,6 +1091,7 @@ export interface FileRouteTypes {
     | '/'
     | '/10-aralik'
     | '/11-ekim'
+    | '/14-aralik'
     | '/14temmuz'
     | '/14temmuznetworking'
     | '/17-eylul'
@@ -1179,6 +1191,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   R10AralikRoute: typeof R10AralikRoute
   R11EkimRoute: typeof R11EkimRoute
+  R14AralikRoute: typeof R14AralikRoute
   R14temmuzRoute: typeof R14temmuzRoute
   R14temmuznetworkingRoute: typeof R14temmuznetworkingRoute
   R17EylulRoute: typeof R17EylulRoute
@@ -1547,6 +1560,13 @@ declare module '@tanstack/react-router' {
       path: '/14temmuz'
       fullPath: '/14temmuz'
       preLoaderRoute: typeof R14temmuzRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/14-aralik': {
+      id: '/14-aralik'
+      path: '/14-aralik'
+      fullPath: '/14-aralik'
+      preLoaderRoute: typeof R14AralikRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/11-ekim': {
@@ -2013,6 +2033,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   R10AralikRoute: R10AralikRoute,
   R11EkimRoute: R11EkimRoute,
+  R14AralikRoute: R14AralikRoute,
   R14temmuzRoute: R14temmuzRoute,
   R14temmuznetworkingRoute: R14temmuznetworkingRoute,
   R17EylulRoute: R17EylulRoute,

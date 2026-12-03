@@ -57,6 +57,7 @@ export type EventProductConfig = {
   english?: boolean;
   german?: boolean;
   comingSoon?: boolean;
+  application?: { url?: string; notice: string };
   trackingId: string;
   trackingName: string;
   eventLabel: string;
@@ -98,7 +99,8 @@ export function EventProductPage({ config }: { config: EventProductConfig }) {
   const [ticketRedirectNotice, setTicketRedirectNotice] = useState(false);
   const [primaryTicketVisible, setPrimaryTicketVisible] = useState(false);
   const selectedOption =
-    config.tickets.find((option) => option.id === selectedTicket) || config.tickets[0];
+    config.tickets.find((option) => option.id === selectedTicket) || config.tickets[0] ||
+    (config.application ? { id: "application", name: "Katılım başvurusu", note: "", price: 0 } : undefined);
 
   const moveGallery = (direction: number) => {
     setActiveImage(
@@ -423,7 +425,7 @@ function PurchasePanel({
           <div className="flex items-end justify-between gap-3">
             <div>
               <div className="text-xs font-black uppercase tracking-[0.2em] text-primary-deep">
-                {config.english ? "Ticket options" : config.german ? "Ticketoptionen" : "biletini seç"}
+                {config.application ? "Başvuru ile katılım" : config.english ? "Ticket options" : config.german ? "Ticketoptionen" : "biletini seç"}
               </div>
             </div>
             <Ticket className="text-primary-deep" size={24} />
@@ -497,6 +499,11 @@ function TicketButton({
   selectedOption: EventTicketOption;
   onTicketRedirect: () => void;
 }) {
+  if (config.application) {
+    const style = "mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#173e4c] px-5 py-3 font-semibold text-white";
+    return config.application.url ? <a id="primary-ticket-cta" href={config.application.url} target="_blank" rel="noreferrer" className={style} data-analytics="application_click">Katılım için başvur <ArrowRight size={18}/></a> :
+      <details id="primary-ticket-cta" className="mt-4"><summary className={style + " cursor-pointer list-none"}>Katılım için başvur <ArrowRight size={18}/></summary><p className="mt-3 text-sm leading-relaxed text-muted-foreground" role="status">{config.application.notice}</p></details>;
+  }
   if (config.ticketUrl) {
     return (
       <a
@@ -739,6 +746,7 @@ function FloatingTicketCta({
 }) {
   const className =
     "fixed bottom-3 left-1/2 z-40 inline-flex min-h-11 -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/20 bg-[#071416]/94 px-3 py-2 text-xs font-bold text-white shadow-[0_18px_55px_rgba(5,22,24,0.3)] backdrop-blur-xl transition hover:-translate-y-0.5 hover:bg-primary-deep sm:bottom-5 sm:min-h-12 sm:px-4";
+  if (config.application) return <a href="#biletler" className={className}>Katılım için başvur <ArrowRight size={16}/></a>;
   const content = (
     <>
       <Ticket size={15} /> {config.comingSoon ? "Coming Soon" : config.english ? "Get tickets" : "Bilet al"}
