@@ -6154,3 +6154,64 @@ html[data-notwork-entry-ready="true"] .event-entry-dock {
 }
 
 .hero-event-link-germany::before{background-image:url("/brand/notwork-munich-12-december.png")}
+
+/* Keep mobile event actions readable when more than one meetup is listed. */
+@media (max-width: 639px) {
+  .hero-upcoming .hero-upcoming-links {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 440px;
+    gap: 12px;
+  }
+  .hero-upcoming .hero-event-link.hero-event-link-poster {
+    min-width: 0;
+    min-height: 0;
+    padding: 16px !important;
+    border-radius: 22px;
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 6px 12px;
+    align-items: center;
+  }
+  .hero-upcoming .hero-event-link-poster > .hero-event-date,
+  .hero-upcoming .hero-event-link-poster > .hero-event-name,
+  .hero-upcoming .hero-event-link-poster > .hero-event-subtitle,
+  .hero-upcoming .hero-event-link-poster > .hero-event-location {
+    grid-column: 1 / -1;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .hero-upcoming .hero-event-link-poster .hero-event-date {
+    font-size: 11px;
+    letter-spacing: .07em;
+  }
+  .hero-upcoming .hero-event-link.hero-event-link-poster .hero-event-name {
+    font-size: 26px !important;
+    line-height: 1.12;
+  }
+  .hero-upcoming .hero-event-link-poster .hero-event-subtitle {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .hero-upcoming .hero-event-link-poster .hero-event-location {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .hero-upcoming .hero-event-link-poster .hero-event-logo {
+    position: static;
+    width: 30px;
+    margin-top: 6px;
+  }
+  .hero-upcoming .hero-event-link-poster .hero-event-buy {
+    position: static;
+    justify-self: end;
+    min-height: 44px;
+    max-width: 100%;
+    margin-top: 6px;
+    padding: 10px 14px;
+    font-size: 12px;
+    line-height: 1.25;
+    text-align: center;
+  }
+  .hero-upcoming .hero-event-buy svg { flex-shrink: 0; }
+}
