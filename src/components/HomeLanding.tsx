@@ -268,7 +268,7 @@ function Hero({ german, english, germany = false }: { german: boolean; english: 
         <div className="hero-date-strip" aria-label={t("Sonraki etkinlikler")}>
           <div className="hero-date-track">
             {[0, 1].map(copy => <div className="hero-date-group" key={copy} aria-hidden={copy === 1 ? true : undefined}>
-              {[0, 1, 2].map(repeat => heroEvents.map(event => <span key={`${repeat}-${event.to}`} data-repeat={repeat} aria-hidden={repeat > 0 ? true : undefined}><span aria-hidden="true">{event.flag}</span> {event.date} <span className="hero-date-city">· {event.location}</span><span className="hero-date-dot" aria-hidden="true">✦</span></span>))}
+              {[0, 1, 2].map(repeat => heroEvents.map(event => <span key={`${repeat}-${event.to}`} data-repeat={repeat} aria-hidden={repeat > 0 ? true : undefined}>{event.date} <span className="hero-date-city">· {event.location}</span><span className="hero-date-dot" aria-hidden="true">✦</span></span>))}
             </div>)}
           </div>
         </div>
@@ -288,16 +288,16 @@ function Hero({ german, english, germany = false }: { german: boolean; english: 
         <section className="hero-upcoming" aria-label={t("Sonraki etkinlikler")}>
           <p className="mt-6 text-xs text-muted-foreground">{t("Sonraki buluşmalar")}</p>
           <div className="hero-event-links hero-upcoming-links">
-            {heroEvents.map(({ date, name, subtitle, location, to, flag, cta }) => (
+            {heroEvents.map(({ date, name, subtitle, location, to, cta }) => (
               <Link
                 key={to}
                 to={to}
                 data-analytics="click"
                 data-analytics-label={`${date} ${name}`}
-                className={`hero-event-link hero-event-link-contrast${location ? " hero-event-link-poster" : ""}${germany ? " hero-event-link-germany" : ""}${name === "notwork sahne" ? " hero-event-link-people" : ""}`}
+                className={`hero-event-link hero-event-link-contrast${location ? " hero-event-link-poster" : ""}${germany ? " hero-event-link-germany" : ""}${name === "notwork sahne" || name === "notwork fast" ? " hero-event-link-people" : ""}`}
               >
                 <span className="hero-event-date">
-                  <span aria-hidden="true">{flag}</span>{" "}{location ? date : `${date} / 2026`}
+                  {location ? date : `${date} / 2026`}
                 </span>
                 <span className="hero-event-name">{name}</span>
                 <span className="hero-event-subtitle">{subtitle}</span>

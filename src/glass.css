@@ -6232,6 +6232,9 @@ html[data-notwork-entry-ready="true"] .event-entry-dock {
 }
 .hero-date-group { display: flex; flex-shrink: 0; }
 .hero-date-group > span {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   display: inline-flex;
   align-items: center;
   gap: 7px;
