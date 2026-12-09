@@ -179,6 +179,29 @@ function configKey() {
   return `${getWordcloudPrefix()}/config.json`;
 }
 
+const decemberWordcloudQuestions: Record<string, Record<string, [string, string]>> = {
+  "12-aralik-2026-de": {
+    q2: ["En son başarısız olduğun / failladığın / yapamadın şey ne?", "Kısa bir örnek yaz."],
+    q3: ["Önümüzdeki altı ayda neyi başarmak istiyorsun?", "Örn: yeni bir işe başlamak."],
+  },
+  "14-aralik-2026": {
+    q1: ["Şu an hangi alanda okuyorsun ya da çalışıyorsun?", "Örn: yazılım, psikoloji, tasarım."],
+    q2: ["Önümüzdeki altı ayda neyi başarmak istiyorsun?", "Örn: staj bulmak, bir proje başlatmak."],
+    q3: ["Bu etkinlikte kiminle tanışmak sana iyi gelir?", "Örn: bir mentor, ekip arkadaşı ya da tasarımcı."],
+  },
+};
+
+function applyEventQuestionDefault(question: WordcloudQuestion): WordcloudQuestion {
+  const slug = getWordcloudContext()?.event.slug;
+  const replacement = slug && decemberWordcloudQuestions[slug]?.[question.id];
+  const original = (seedData as SeedData).questions.find(({ id }) => id === question.id);
+  if (!replacement || question.title !== original?.title || question.updatedAt !== original.updatedAt) {
+    return question;
+  }
+  const [title, helper] = replacement;
+  return { ...question, title, helper };
+}
+
 export async function ensureSeeded(store = getWordcloudStore()) {
   const seededKey = getSeededKey();
   const seeded = await store.get(seededKey, { consistency: "strong" });
@@ -198,7 +221,7 @@ export async function ensureSeeded(store = getWordcloudStore()) {
     : seed.event;
   await store.setJSON(configKey(), event);
   await Promise.all(
-    seed.questions.map((question) => store.setJSON(questionKey(question.id), question)),
+    seed.questions.map((question) => store.setJSON(questionKey(question.id), applyEventQuestionDefault(question))),
   );
   await store.set(seededKey, new Date().toISOString());
 }
@@ -275,7 +298,7 @@ export async function getQuestions(store = getWordcloudStore()) {
   const rows = await Promise.all(
     blobs.map((blob) => store.get(blob.key, { type: "json", consistency: "strong" })),
   );
-  return (rows.filter(Boolean) as WordcloudQuestion[]).sort(
+  return (rows.filter(Boolean) as WordcloudQuestion[]).map(applyEventQuestionDefault).sort(
     (first, second) => first.order - second.order || first.title.localeCompare(second.title, "tr"),
   );
 }
