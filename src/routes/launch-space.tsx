@@ -42,6 +42,10 @@ export const Route = createFileRoute("/launch-space")({
   component: LaunchSpace,
 });
 
+function readDeviceStorage(key: string) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+
 const keySuffix = (datasetId?: string) =>
   datasetId && datasetId !== "legacy-demo" ? `:${datasetId}` : "";
 type Tab = "home" | "match" | "poll";
@@ -85,6 +89,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
   const [tab, setTab] = useState<Tab>("home");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [signInNotice, setSignInNotice] = useState("");
   const [deviceResume, setDeviceResume] = useState(false);
   const [signInLink, setSignInLink] = useState("");
   useEffect(() => {
@@ -92,7 +97,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
     const link = hash.get("sign-in");
     if (link) {
       setSignInLink(link);
-      history.replaceState(history.state, "", location.pathname + location.search);
+
     }
   }, []);
   const [jobTitle, setJobTitle] = useState("");
@@ -141,7 +146,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
         setFlow(savedFlow);
         setDataset(currentDataset);
         const currentSelection = { ...eventSelection, datasetId: currentDataset.id };
-        const saved = localStorage.getItem(tokenKeyFor(currentDataset.id));
+        const saved = readDeviceStorage(tokenKeyFor(currentDataset.id));
         // Cookie backup also restores a session when browser storage was cleared.
         if (!saved) {
           try {
@@ -154,7 +159,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
             }
           } catch { /* Registration stays available during transient failures. */ }
         }
-        const draft = localStorage.getItem(draftKeyFor(currentDataset.id));
+        const draft = readDeviceStorage(draftKeyFor(currentDataset.id));
         if (draft) {
           try {
             setName(JSON.parse(draft).name || "");
@@ -199,8 +204,9 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
     };
   }, []);
   useEffect(() => {
-    if (ready && !registration)
-      localStorage.setItem(draftKeyFor(dataset?.id), JSON.stringify({ name }));
+    if (ready && !registration) {
+      try { localStorage.setItem(draftKeyFor(dataset?.id), JSON.stringify({ name })); } catch { /* Draft storage is optional. */ }
+    }
   }, [name, ready, registration, dataset?.id]);
 
   useEffect(() => {
@@ -232,8 +238,10 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
 
   function accept(r: EventNetworkRegistration, id = dataset?.id) {
     if (!r.accessToken) throw Error("Oturum anahtarı alınamadı");
-    localStorage.setItem(tokenKeyFor(id), r.accessToken);
-    localStorage.removeItem(draftKeyFor(id));
+    try {
+      localStorage.setItem(tokenKeyFor(id), r.accessToken);
+      localStorage.removeItem(draftKeyFor(id));
+    } catch { /* The server also sets a device cookie. */ }
     setToken(r.accessToken);
     setRegistration(r);
   }
@@ -392,24 +400,29 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
     if (!r.ok) throw Error(await r.text());
     return r.json();
   }
+  function clearSignInLink() {
+    setSignInLink("");
+    history.replaceState(history.state, "", location.pathname + location.search);
+  }
   async function recoverSession(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
     setError("");
+    setSignInNotice("");
     try {
       if (!signInLink) {
         try {
-          const result = await network("launchDeviceResume", {email:email.trim(),accessToken:token || localStorage.getItem(tokenKeyFor(dataset?.id)) || ""});
+          const result = await network("launchDeviceResume", {email:email.trim(),accessToken:token || readDeviceStorage(tokenKeyFor(dataset?.id)) || ""});
           accept(result); return;
         } catch { /* A new device proves ownership through a one-time email link. */ }
         await network("launchSignIn", {email:email.trim()});
-        setError("Bu e-postayla kaydın varsa giriş bağlantın gönderildi. Gelen kutunu ve spam klasörünü kontrol et."); return;
+        setSignInNotice("Bu e-postayla kaydın varsa giriş bağlantın gönderilir. Gelen kutunu ve spam klasörünü kontrol et. Ulaşmazsa bir dakika sonra tekrar dene veya etkinlik ekibine danış."); return;
       }
       const result = signInLink
         ? await network("launchSignInComplete", { accessToken: signInLink })
-        : await network("launchDeviceResume", { email: email.trim(), accessToken: token || localStorage.getItem(tokenKeyFor(dataset?.id)) || "" });
+        : await network("launchDeviceResume", { email: email.trim(), accessToken: token || readDeviceStorage(tokenKeyFor(dataset?.id)) || "" });
       accept(result);
-      setSignInLink("");
+      clearSignInLink();
     } catch (error) {
       setError(error instanceof Error ? error.message : "Giriş yapılamadı.");
     } finally {
@@ -568,8 +581,9 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                 {busy ? "Bekle…" : "Oturumu aç"}
               </button>
               <button type="button" className="ls-secondary" onClick={() => {
-                setSignInLink(""); setDeviceResume(false); setError("");
-              }}>Kayıt ekranına dön</button>
+                clearSignInLink(); setDeviceResume(Boolean(signInLink)); setSignInNotice(""); setError("");
+              }}>{signInLink ? "Yeni bağlantı iste" : "Kayıt ekranına dön"}</button>
+              {signInNotice && <p className="ls-caption" role="status">{signInNotice}</p>}
             </form>
           </section>
         ) : !registration ? (

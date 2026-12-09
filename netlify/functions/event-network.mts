@@ -107,6 +107,11 @@ export default async (request: Request, _context: Context) => {
           database.datasetId &&
           !database.datasetId.startsWith("legacy-"));
       const action = clean(input.action, 30);
+      const cookieName = `launch_device_${database.eventSlug}`;
+      const secureCookie = isLocalRequest(request) ? "" : "; Secure";
+      const deviceCookie = (token: string) =>
+        `${cookieName}=${token}; Path=/api/event-products/network; HttpOnly; SameSite=Lax; Max-Age=604800${secureCookie}`;
+
       const store = getEventNetworkStore();
       // Matching/chat authenticate with the event token; only registration/resume need the profile cookie.
       const memberSession =
@@ -116,8 +121,11 @@ export default async (request: Request, _context: Context) => {
 
       if (action === "launchDeviceResume") {
         if (!isExperienceEvent(database.eventSlug)) return new Response("Geçersiz etkinlik", { status: 403 });
-        const cookieToken = request.headers.get("cookie")?.match(/(?:^|;\s*)launch_device=([a-f0-9-]{36})(?:;|$)/)?.[1];
-        const tokens = [...new Set([clean(input.accessToken, 100), cookieToken].filter(Boolean))] as string[];
+        const cookies = (request.headers.get("cookie") || "").split(";").map(part => part.trim());
+        const cookieToken = [cookieName, "launch_device"].map(name =>
+          cookies.find(part => part.startsWith(name + "="))?.slice(name.length + 1),
+        ).filter(value => value && /^[a-f0-9-]{36}$/.test(value));
+        const tokens = [...new Set([clean(input.accessToken, 100), ...cookieToken].filter(Boolean))] as string[];
         for (const token of tokens) {
           const registration = await getRegistrationByToken(store, token);
           if (!registration || registration.participant.status !== "registered") continue;
@@ -126,7 +134,7 @@ export default async (request: Request, _context: Context) => {
           const email = contact?.email || registration.profile.email;
           if (input.email && normalizeEmail(email) !== normalizeEmail(clean(input.email, 120))) continue;
           return json({ ...registration, accessToken: token }, { headers: {
-            "Set-Cookie": `launch_device=${token}; Path=/api/event-products/network; HttpOnly; SameSite=Lax; Max-Age=604800${isLocalRequest(request) ? "" : "; Secure"}`,
+            "Set-Cookie": deviceCookie(token),
           } });
         }
         return new Response("Bu cihazdaki oturum bulunamadı. Kayıt olduğun tarayıcıyı kullan veya etkinlik ekibinden mevcut kaydını geri açmasını iste. Yeniden kayıt oluşturma.", { status: 401 });
@@ -139,7 +147,7 @@ export default async (request: Request, _context: Context) => {
           return json({ok:true});
         }
         const registration = await completeLaunchSignIn(store, clean(input.accessToken, 100));
-        return registration ? json(registration) : new Response("Bağlantı geçersiz veya süresi dolmuş.", { status: 401 });
+        return registration ? json(registration, { headers: { "Set-Cookie": deviceCookie(registration.accessToken) } }) : new Response("Bağlantı geçersiz veya süresi dolmuş.", { status: 401 });
       }
       if (action === "launchProfile" || action === "launchProfileUpdate") {
         if (!isExperienceEvent(database.eventSlug)) return new Response("Geçersiz etkinlik", { status: 403 });
@@ -194,9 +202,8 @@ export default async (request: Request, _context: Context) => {
             if (launch.status === "open") await getNextMatchGroup(store, registration.accessToken!);
           } catch (error) { console.error("Otomatik eşleşme sonraki istekte sürdürülecek", error); }
         }
-        const secure = isLocalRequest(request) ? "" : "; Secure";
         return json(registration, { status: 201, headers: {
-          "Set-Cookie": `launch_device=${registration.accessToken}; Path=/api/event-products/network; HttpOnly; SameSite=Lax; Max-Age=604800${secure}`,
+          "Set-Cookie": deviceCookie(registration.accessToken!),
         } });
       }
 
@@ -246,7 +253,7 @@ export default async (request: Request, _context: Context) => {
         const registration = await getRegistrationByToken(store, clean(input.accessToken, 100));
         if (!registration) return new Response("Kayıt bulunamadı", { status: 404 });
         return json(registration, isExperienceEvent(database.eventSlug) ? { headers: {
-          "Set-Cookie": `launch_device=${clean(input.accessToken, 100)}; Path=/api/event-products/network; HttpOnly; SameSite=Lax; Max-Age=604800${isLocalRequest(request) ? "" : "; Secure"}`,
+          "Set-Cookie": deviceCookie(clean(input.accessToken, 100)),
         } } : undefined);
       }
 

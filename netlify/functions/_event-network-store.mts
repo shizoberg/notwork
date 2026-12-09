@@ -2116,5 +2116,7 @@ export async function completeLaunchSignIn(
     return true;
   });
   if (!claimed) return null;
-  return resumeNetworkProfile(store, registration.profile.emailNormalized);
+  const accessToken = crypto.randomUUID();
+  await store.set(tokenKey(hashToken(accessToken)), registration.participant.id);
+  return { ...registration, accessToken };
 }
