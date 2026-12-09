@@ -181,7 +181,7 @@ function configKey() {
 
 const decemberWordcloudQuestions: Record<string, Record<string, [string, string]>> = {
   "12-aralik-2026-de": {
-    q2: ["Kendini nasıl tanımlarsın?", "Örn: girişimci, öğrenci, tasarımcı."],
+    q2: ["Kendini nasıl tanımlarsın?", "Cevaplarla bu etkinlikte kimlerin olduğunu birlikte keşfedeceğiz. Örneğin öğrenci, girişimci veya tasarımcı yazabilirsin."],
     q3: ["Önümüzdeki bir yılda neyi başarmak istersin?", "Örn: yeni bir işe başlamak."],
   },
   "14-aralik-2026": {
