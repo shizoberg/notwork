@@ -16,7 +16,9 @@ import { Route as ProfilRouteImport } from './routes/profil'
 import { Route as NtwRouteImport } from './routes/ntw'
 import { Route as NotworkSahneRouteImport } from './routes/notwork-sahne'
 import { Route as NotworkNedirRouteImport } from './routes/notwork-nedir'
+import { Route as NotworkMunihRouteImport } from './routes/notwork-munih'
 import { Route as NotworkEtkinlikRouteImport } from './routes/notwork-etkinlik'
+import { Route as NotworkAnkaraRouteImport } from './routes/notwork-ankara'
 import { Route as NodesRouteImport } from './routes/nodes'
 import { Route as NetworkingRouteImport } from './routes/networking'
 import { Route as NetworkStartupRouteImport } from './routes/network-startup'
@@ -45,8 +47,6 @@ import { Route as AnketRouteImport } from './routes/anket'
 import { Route as AdminnotworkRouteImport } from './routes/adminnotwork'
 import { Route as AdminlaunchRouteImport } from './routes/adminlaunch'
 import { Route as AdminalaunchRouteImport } from './routes/adminalaunch'
-import { Route as Admin14AralikRouteImport } from './routes/admin-14-aralik'
-import { Route as Admin12AralikRouteImport } from './routes/admin-12-aralik'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AcikRizaRouteImport } from './routes/acik-riza'
 import { Route as R9EkimRouteImport } from './routes/9-ekim'
@@ -148,9 +148,19 @@ const NotworkNedirRoute = NotworkNedirRouteImport.update({
   path: '/notwork-nedir',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NotworkMunihRoute = NotworkMunihRouteImport.update({
+  id: '/notwork-munih',
+  path: '/notwork-munih',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NotworkEtkinlikRoute = NotworkEtkinlikRouteImport.update({
   id: '/notwork-etkinlik',
   path: '/notwork-etkinlik',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotworkAnkaraRoute = NotworkAnkaraRouteImport.update({
+  id: '/notwork-ankara',
+  path: '/notwork-ankara',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NodesRoute = NodesRouteImport.update({
@@ -291,16 +301,6 @@ const AdminlaunchRoute = AdminlaunchRouteImport.update({
 const AdminalaunchRoute = AdminalaunchRouteImport.update({
   id: '/adminalaunch',
   path: '/adminalaunch',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const Admin14AralikRoute = Admin14AralikRouteImport.update({
-  id: '/admin-14-aralik',
-  path: '/admin-14-aralik',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const Admin12AralikRoute = Admin12AralikRouteImport.update({
-  id: '/admin-12-aralik',
-  path: '/admin-12-aralik',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -647,8 +647,6 @@ export interface FileRoutesByFullPath {
   '/9-ekim': typeof R9EkimRoute
   '/acik-riza': typeof AcikRizaRoute
   '/admin': typeof AdminRoute
-  '/admin-12-aralik': typeof Admin12AralikRoute
-  '/admin-14-aralik': typeof Admin14AralikRoute
   '/adminalaunch': typeof AdminalaunchRoute
   '/adminlaunch': typeof AdminlaunchRoute
   '/adminnotwork': typeof AdminnotworkRoute
@@ -677,7 +675,9 @@ export interface FileRoutesByFullPath {
   '/network-startup': typeof NetworkStartupRoute
   '/networking': typeof NetworkingRoute
   '/nodes': typeof NodesRoute
+  '/notwork-ankara': typeof NotworkAnkaraRoute
   '/notwork-etkinlik': typeof NotworkEtkinlikRoute
+  '/notwork-munih': typeof NotworkMunihRoute
   '/notwork-nedir': typeof NotworkNedirRoute
   '/notwork-sahne': typeof NotworkSahneRoute
   '/ntw': typeof NtwRoute
@@ -752,8 +752,6 @@ export interface FileRoutesByTo {
   '/9-ekim': typeof R9EkimRoute
   '/acik-riza': typeof AcikRizaRoute
   '/admin': typeof AdminRoute
-  '/admin-12-aralik': typeof Admin12AralikRoute
-  '/admin-14-aralik': typeof Admin14AralikRoute
   '/adminalaunch': typeof AdminalaunchRoute
   '/adminlaunch': typeof AdminlaunchRoute
   '/adminnotwork': typeof AdminnotworkRoute
@@ -780,7 +778,9 @@ export interface FileRoutesByTo {
   '/network-startup': typeof NetworkStartupRoute
   '/networking': typeof NetworkingRoute
   '/nodes': typeof NodesRoute
+  '/notwork-ankara': typeof NotworkAnkaraRoute
   '/notwork-etkinlik': typeof NotworkEtkinlikRoute
+  '/notwork-munih': typeof NotworkMunihRoute
   '/notwork-nedir': typeof NotworkNedirRoute
   '/notwork-sahne': typeof NotworkSahneRoute
   '/ntw': typeof NtwRoute
@@ -856,8 +856,6 @@ export interface FileRoutesById {
   '/9-ekim': typeof R9EkimRoute
   '/acik-riza': typeof AcikRizaRoute
   '/admin': typeof AdminRoute
-  '/admin-12-aralik': typeof Admin12AralikRoute
-  '/admin-14-aralik': typeof Admin14AralikRoute
   '/adminalaunch': typeof AdminalaunchRoute
   '/adminlaunch': typeof AdminlaunchRoute
   '/adminnotwork': typeof AdminnotworkRoute
@@ -886,7 +884,9 @@ export interface FileRoutesById {
   '/network-startup': typeof NetworkStartupRoute
   '/networking': typeof NetworkingRoute
   '/nodes': typeof NodesRoute
+  '/notwork-ankara': typeof NotworkAnkaraRoute
   '/notwork-etkinlik': typeof NotworkEtkinlikRoute
+  '/notwork-munih': typeof NotworkMunihRoute
   '/notwork-nedir': typeof NotworkNedirRoute
   '/notwork-sahne': typeof NotworkSahneRoute
   '/ntw': typeof NtwRoute
@@ -963,8 +963,6 @@ export interface FileRouteTypes {
     | '/9-ekim'
     | '/acik-riza'
     | '/admin'
-    | '/admin-12-aralik'
-    | '/admin-14-aralik'
     | '/adminalaunch'
     | '/adminlaunch'
     | '/adminnotwork'
@@ -993,7 +991,9 @@ export interface FileRouteTypes {
     | '/network-startup'
     | '/networking'
     | '/nodes'
+    | '/notwork-ankara'
     | '/notwork-etkinlik'
+    | '/notwork-munih'
     | '/notwork-nedir'
     | '/notwork-sahne'
     | '/ntw'
@@ -1068,8 +1068,6 @@ export interface FileRouteTypes {
     | '/9-ekim'
     | '/acik-riza'
     | '/admin'
-    | '/admin-12-aralik'
-    | '/admin-14-aralik'
     | '/adminalaunch'
     | '/adminlaunch'
     | '/adminnotwork'
@@ -1096,7 +1094,9 @@ export interface FileRouteTypes {
     | '/network-startup'
     | '/networking'
     | '/nodes'
+    | '/notwork-ankara'
     | '/notwork-etkinlik'
+    | '/notwork-munih'
     | '/notwork-nedir'
     | '/notwork-sahne'
     | '/ntw'
@@ -1171,8 +1171,6 @@ export interface FileRouteTypes {
     | '/9-ekim'
     | '/acik-riza'
     | '/admin'
-    | '/admin-12-aralik'
-    | '/admin-14-aralik'
     | '/adminalaunch'
     | '/adminlaunch'
     | '/adminnotwork'
@@ -1201,7 +1199,9 @@ export interface FileRouteTypes {
     | '/network-startup'
     | '/networking'
     | '/nodes'
+    | '/notwork-ankara'
     | '/notwork-etkinlik'
+    | '/notwork-munih'
     | '/notwork-nedir'
     | '/notwork-sahne'
     | '/ntw'
@@ -1277,8 +1277,6 @@ export interface RootRouteChildren {
   R9EkimRoute: typeof R9EkimRoute
   AcikRizaRoute: typeof AcikRizaRoute
   AdminRoute: typeof AdminRoute
-  Admin12AralikRoute: typeof Admin12AralikRoute
-  Admin14AralikRoute: typeof Admin14AralikRoute
   AdminalaunchRoute: typeof AdminalaunchRoute
   AdminlaunchRoute: typeof AdminlaunchRoute
   AdminnotworkRoute: typeof AdminnotworkRoute
@@ -1307,7 +1305,9 @@ export interface RootRouteChildren {
   NetworkStartupRoute: typeof NetworkStartupRoute
   NetworkingRoute: typeof NetworkingRoute
   NodesRoute: typeof NodesRoute
+  NotworkAnkaraRoute: typeof NotworkAnkaraRoute
   NotworkEtkinlikRoute: typeof NotworkEtkinlikRoute
+  NotworkMunihRoute: typeof NotworkMunihRoute
   NotworkNedirRoute: typeof NotworkNedirRoute
   NotworkSahneRoute: typeof NotworkSahneRoute
   NtwRoute: typeof NtwRoute
@@ -1374,11 +1374,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NotworkNedirRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/notwork-munih': {
+      id: '/notwork-munih'
+      path: '/notwork-munih'
+      fullPath: '/notwork-munih'
+      preLoaderRoute: typeof NotworkMunihRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/notwork-etkinlik': {
       id: '/notwork-etkinlik'
       path: '/notwork-etkinlik'
       fullPath: '/notwork-etkinlik'
       preLoaderRoute: typeof NotworkEtkinlikRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notwork-ankara': {
+      id: '/notwork-ankara'
+      path: '/notwork-ankara'
+      fullPath: '/notwork-ankara'
+      preLoaderRoute: typeof NotworkAnkaraRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/nodes': {
@@ -1575,20 +1589,6 @@ declare module '@tanstack/react-router' {
       path: '/adminalaunch'
       fullPath: '/adminalaunch'
       preLoaderRoute: typeof AdminalaunchRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-14-aralik': {
-      id: '/admin-14-aralik'
-      path: '/admin-14-aralik'
-      fullPath: '/admin-14-aralik'
-      preLoaderRoute: typeof Admin14AralikRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-12-aralik': {
-      id: '/admin-12-aralik'
-      path: '/admin-12-aralik'
-      fullPath: '/admin-12-aralik'
-      preLoaderRoute: typeof Admin12AralikRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -2167,8 +2167,6 @@ const rootRouteChildren: RootRouteChildren = {
   R9EkimRoute: R9EkimRoute,
   AcikRizaRoute: AcikRizaRoute,
   AdminRoute: AdminRoute,
-  Admin12AralikRoute: Admin12AralikRoute,
-  Admin14AralikRoute: Admin14AralikRoute,
   AdminalaunchRoute: AdminalaunchRoute,
   AdminlaunchRoute: AdminlaunchRoute,
   AdminnotworkRoute: AdminnotworkRoute,
@@ -2197,7 +2195,9 @@ const rootRouteChildren: RootRouteChildren = {
   NetworkStartupRoute: NetworkStartupRoute,
   NetworkingRoute: NetworkingRoute,
   NodesRoute: NodesRoute,
+  NotworkAnkaraRoute: NotworkAnkaraRoute,
   NotworkEtkinlikRoute: NotworkEtkinlikRoute,
+  NotworkMunihRoute: NotworkMunihRoute,
   NotworkNedirRoute: NotworkNedirRoute,
   NotworkSahneRoute: NotworkSahneRoute,
   NtwRoute: NtwRoute,

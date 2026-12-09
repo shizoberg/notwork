@@ -14,3 +14,13 @@
   to = "https://nodes-app.com/:splat"
   status = 301
   force = true
+
+[[redirects]]
+  from = "/admin-14-aralik"
+  to = "/notwork-ankara"
+  status = 302
+
+[[redirects]]
+  from = "/admin-12-aralik"
+  to = "/notwork-munih"
+  status = 302

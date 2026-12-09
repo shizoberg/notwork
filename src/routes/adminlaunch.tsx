@@ -1,3 +1,5 @@
+import { decemberExperiences } from "@/lib/experience-events";
+
 import { useExperience } from "@/lib/event-experience";
 import { ExperienceWordcloudAdmin } from "@/components/launch-space/ExperienceWordcloud";
 import { experienceAdminUrl } from "@/lib/experience-api";
@@ -154,7 +156,9 @@ export function LaunchAdminPanel() {
         <span className="ls-demo">ORGANİZATÖR</span>
       </header>
       <main className="ls-main">
-        <LaunchEventHeader flow={flow} />
+        {decemberExperiences.some(({ event }) => event === experience.event)
+          ? <h1>{flow.organizerName}</h1>
+          : <LaunchEventHeader flow={flow} />}
         {!active ? (
           <form
             onSubmit={(e) => {
