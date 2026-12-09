@@ -181,12 +181,12 @@ function configKey() {
 
 const decemberWordcloudQuestions: Record<string, Record<string, [string, string]>> = {
   "12-aralik-2026-de": {
-    q2: ["En son başarısız olduğun / failladığın / yapamadın şey ne?", "Kısa bir örnek yaz."],
-    q3: ["Önümüzdeki altı ayda neyi başarmak istiyorsun?", "Örn: yeni bir işe başlamak."],
+    q2: ["Kendini nasıl tanımlarsın?", "Örn: girişimci, öğrenci, tasarımcı."],
+    q3: ["Önümüzdeki bir yılda neyi başarmak istersin?", "Örn: yeni bir işe başlamak."],
   },
   "14-aralik-2026": {
     q1: ["Şu an hangi alanda okuyorsun ya da çalışıyorsun?", "Örn: yazılım, psikoloji, tasarım."],
-    q2: ["Önümüzdeki altı ayda neyi başarmak istiyorsun?", "Örn: staj bulmak, bir proje başlatmak."],
+    q2: ["Önümüzdeki bir yılda neyi başarmak istersin?", "Örn: staj bulmak, bir proje başlatmak."],
     q3: ["Bu etkinlikte kiminle tanışmak sana iyi gelir?", "Örn: bir mentor, ekip arkadaşı ya da tasarımcı."],
   },
 };
