@@ -1,12 +1,11 @@
 import { isExperienceEvent } from "./_event-experience.mjs";
-import { defaultNotworkFlow } from "../../src/lib/launch-flow.ts";
+import { defaultExperienceFlow } from "../../src/lib/launch-flow.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { getStore } from "@netlify/blobs";
 import type { Config, Context } from "@netlify/functions";
 import { changeLaunchDataset, getLaunchBulletin, getLaunchDatasets } from "./_launch-datasets.mjs";
 import { getEvent } from "./_event-registry-store.mjs";
 import {
-  defaultLaunchFlow,
   launchAssetPattern,
   launchImageLimit,
   validateLaunchFlow,
@@ -15,7 +14,7 @@ import { atomicState, readAtomicState } from "./_atomic-state.mjs";
 import {
   launchCredentials,
   launchSession,
-  launchCookie,
+  launchCookieFor,
   hasLaunchSession,
   launchAdminSlug,
 } from "./_launch-admin-auth.mjs";
@@ -46,7 +45,7 @@ export default async (request: Request, context: Context) => {
     const params = new URL(request.url).searchParams;
     const selectedSlug = params.get("event") || launchAdminSlug;
     if (!isExperienceEvent(selectedSlug)) return new Response("Geçersiz etkinlik", { status: 404 });
-    const defaults = selectedSlug === "22-kasim-2026" ? defaultNotworkFlow : defaultLaunchFlow;
+    const defaults = defaultExperienceFlow(selectedSlug);
     if (params.has("asset")) {
       const store = getStore({ name: "launchspace-brand", consistency: "strong" });
       if (request.method === "POST") {
@@ -158,7 +157,7 @@ export default async (request: Request, context: Context) => {
         {
           headers: {
             ...headers,
-            "set-cookie": `${launchCookie}=; Path=/api; HttpOnly; SameSite=Strict; Max-Age=0${secure}`,
+            "set-cookie": `${launchCookieFor(selectedSlug)}=; Path=/api; HttpOnly; SameSite=Strict; Max-Age=0${secure}`,
           },
         },
       );
@@ -203,7 +202,7 @@ export default async (request: Request, context: Context) => {
       {
         headers: {
           ...headers,
-          "set-cookie": `${launchCookie}=${launchSession(event.id)}; Path=/api; HttpOnly; SameSite=Strict; Max-Age=28800${secure}`,
+          "set-cookie": `${launchCookieFor(selectedSlug)}=${launchSession(event.id)}; Path=/api; HttpOnly; SameSite=Strict; Max-Age=28800${secure}`,
         },
       },
     );

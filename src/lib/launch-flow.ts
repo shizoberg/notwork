@@ -1,3 +1,4 @@
+import { decemberExperiences } from "./experience-events.ts";
 import { experienceAdminUrl } from "./experience-api.ts";
 export const launchQuestionKeys = ["intro", "offersDetail", "needs"] as const;
 export type LaunchApp = "match" | "poll";
@@ -165,3 +166,9 @@ export async function getLaunchFlow(): Promise<LaunchFlow> {
 }
 
 export const defaultNotworkFlow: LaunchFlow = { ...defaultLaunchFlow, organizerName:"notwork sahne", eventDate:"22 Kasım", logo:"/brand/notwork-logo.png", cover:"/brand/notwork-event-cover.png", welcomeText:"Gerçek hikâyeler, yeni insanlar ve anlamlı bağlantılar. Notwork deneyimine hoş geldin.", matchLabel:"notwork match", votesLabel:"Wordcloud", voteReminder:"", schedule:[{time:"20:20",label:"Başlangıç · interaktif Wordcloud"},{time:"20:50",label:"İlk sunum"},{time:"21:00",label:"İlk mola · networking"},{time:"21:30",label:"2 sunum"},{time:"22:00",label:"Final · final networking"}] };
+
+export function defaultExperienceFlow(slug: string): LaunchFlow {
+  const event = decemberExperiences.find(item => item.event === slug);
+  if (event) return { ...defaultNotworkFlow, organizerName: event.title, eventDate: event.date, cover: event.cover, schedule: event.schedule };
+  return slug === "22-kasim-2026" ? defaultNotworkFlow : defaultLaunchFlow;
+}

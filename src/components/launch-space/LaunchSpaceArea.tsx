@@ -180,7 +180,7 @@ export function LaunchSpaceArea({
       .includes(query.toLocaleLowerCase("tr-TR")),
   );
   const self = people.find((person) => person.isSelf);
-  const routeReady = event !== "22-kasim-2026" || people.length >= 50;
+  const routeReady = !["22-kasim-2026", "12-aralik-2026-de", "14-aralik-2026"].includes(event) || people.length >= 50;
   const suggested = routeReady ? rankNetworkRoute(people) : [];
   const requests = people.filter((person) => person.sent || person.received);
   const formatTime = (value: string) => new Intl.DateTimeFormat("tr-TR", {

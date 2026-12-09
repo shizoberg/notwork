@@ -437,7 +437,7 @@ export async function ensureEventRegistrySeeded() {
 
   if(!await store.get(slugKey("12-aralik-2026-de"),{consistency:"strong"})){
     const now=new Date().toISOString();
-    const event:NotworkEvent={schemaVersion:1,id:"evt_12_aralik_2026_de",...normalizeEventDraft({slug:"12-aralik-2026-de",title:"Almanya · notwork sahne · Münih",shortTitle:"Münih · 12 Aralık",startsAt:"2026-12-12T17:00:00+01:00",endsAt:"2026-12-12T20:00:00+01:00",timezone:"Europe/Berlin",status:"scheduled",location:{name:"Kulturhaus Milbertshofen",city:"München",address:"Foyer 2.OG · 2.17/18 Freundorfer-Zimmer",mapUrl:"https://www.google.com/maps/search/?api=1&query=Kulturhaus+Milbertshofen+Munich"},entry:{isOpen:false,isPrimary:false,requireRegistration:true},products:{matchlab:{enabled:true,visible:true,state:"ready",dataMode:"demo",label:"notwork match"},wordcloud:{enabled:true,visible:true,state:"ready",dataMode:"demo",label:"Wordcloud"},five:{enabled:false,visible:false,state:"disabled",dataMode:"demo"}}}),revision:1,createdAt:now,updatedAt:now};
+    const event:NotworkEvent={schemaVersion:1,id:"evt_12_aralik_2026_de",...normalizeEventDraft({slug:"12-aralik-2026-de",title:"Almanya · notwork sahne · Münih",shortTitle:"Münih · 12 Aralık",startsAt:"2026-12-12T17:00:00+01:00",endsAt:"2026-12-12T20:00:00+01:00",timezone:"Europe/Berlin",status:"scheduled",location:{name:"Kulturhaus Milbertshofen",city:"München",address:"Foyer 2.OG · 2.17/18 Freundorfer-Zimmer",mapUrl:"https://www.google.com/maps/search/?api=1&query=Kulturhaus+Milbertshofen+Munich"},entry:{isOpen:true,isPrimary:false,requireRegistration:true},products:{matchlab:{enabled:true,visible:true,state:"ready",dataMode:"live",label:"notwork match"},wordcloud:{enabled:true,visible:true,state:"ready",dataMode:"live",label:"Wordcloud"},five:{enabled:false,visible:false,state:"disabled",dataMode:"live"}}}),revision:1,createdAt:now,updatedAt:now};
     await store.setJSON(eventKey(event.id),event,{onlyIfNew:true});await store.setJSON(slugKey(event.slug),{eventId:event.id},{onlyIfNew:true});
   }
   // Provision the Notwork experience once, without changing another event or its datasets.
@@ -496,6 +496,7 @@ export async function ensureEventRegistrySeeded() {
 }
 
 export async function listEvents() {
+  await ensureAnkaraEvent();
   await ensureEventRegistrySeeded();
   const store = getEventRegistryStore();
   const { blobs } = await store.list({ prefix: `${eventsPrefix}/` });
@@ -514,11 +515,36 @@ export async function listEvents() {
     .sort((left, right) => Date.parse(right.startsAt) - Date.parse(left.startsAt));
 }
 
+async function ensureAnkaraEvent() {
+  const store = getEventRegistryStore();
+  if (!await store.get(slugKey("14-aralik-2026"), { consistency: "strong" })) {
+    const now = new Date().toISOString();
+    const event: NotworkEvent = {
+      schemaVersion: 1, id: "evt_14_aralik_2026",
+      ...normalizeEventDraft({
+        slug: "14-aralik-2026", title: "notwork Ankara", shortTitle: "Ankara · 14 Aralık",
+        startsAt: "2026-12-14T13:30:00+03:00", endsAt: "2026-12-14T15:30:00+03:00",
+        timezone: "Europe/Istanbul", status: "scheduled",
+        location: { name: "Atılım Üniversitesi", city: "Ankara", address: "", mapUrl: "" },
+        entry: { isOpen: true, isPrimary: false, requireRegistration: true },
+        products: {
+          matchlab: { enabled: true, visible: true, state: "ready", dataMode: "live", label: "notwork match" },
+          wordcloud: { enabled: true, visible: true, state: "ready", dataMode: "live", label: "Wordcloud" },
+        },
+      }),
+      revision: 1, createdAt: now, updatedAt: now,
+    };
+    await store.setJSON(eventKey(event.id), event, { onlyIfNew: true });
+    await store.setJSON(slugKey(event.slug), { eventId: event.id }, { onlyIfNew: true });
+  }
+}
+
 export async function getEvent(identifier: string) {
   await ensureEventRegistrySeeded();
   const store = getEventRegistryStore();
   const cleanIdentifier = clean(identifier, 100);
   if (!cleanIdentifier) return null;
+  if (["14-aralik-2026", "evt_14_aralik_2026"].includes(cleanIdentifier)) await ensureAnkaraEvent();
 
   const direct = (await store.get(eventKey(cleanIdentifier), {
     type: "json",

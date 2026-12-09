@@ -45,6 +45,8 @@ import { Route as AnketRouteImport } from './routes/anket'
 import { Route as AdminnotworkRouteImport } from './routes/adminnotwork'
 import { Route as AdminlaunchRouteImport } from './routes/adminlaunch'
 import { Route as AdminalaunchRouteImport } from './routes/adminalaunch'
+import { Route as Admin14AralikRouteImport } from './routes/admin-14-aralik'
+import { Route as Admin12AralikRouteImport } from './routes/admin-12-aralik'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AcikRizaRouteImport } from './routes/acik-riza'
 import { Route as R9EkimRouteImport } from './routes/9-ekim'
@@ -54,7 +56,11 @@ import { Route as R19AralikRouteImport } from './routes/19-aralik'
 import { Route as R17EylulRouteImport } from './routes/17-eylul'
 import { Route as R14temmuznetworkingRouteImport } from './routes/14temmuznetworking'
 import { Route as R14temmuzRouteImport } from './routes/14temmuz'
+import { Route as R14AralikSahneRouteImport } from './routes/14-aralik-sahne'
+import { Route as R14AralikEventRouteImport } from './routes/14-aralik-event'
 import { Route as R14AralikRouteImport } from './routes/14-aralik'
+import { Route as R12AralikSahneRouteImport } from './routes/12-aralik-sahne'
+import { Route as R12AralikEventRouteImport } from './routes/12-aralik-event'
 import { Route as R11EkimRouteImport } from './routes/11-ekim'
 import { Route as R10AralikRouteImport } from './routes/10-aralik'
 import { Route as IndexRouteImport } from './routes/index'
@@ -287,6 +293,16 @@ const AdminalaunchRoute = AdminalaunchRouteImport.update({
   path: '/adminalaunch',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Admin14AralikRoute = Admin14AralikRouteImport.update({
+  id: '/admin-14-aralik',
+  path: '/admin-14-aralik',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Admin12AralikRoute = Admin12AralikRouteImport.update({
+  id: '/admin-12-aralik',
+  path: '/admin-12-aralik',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -332,9 +348,29 @@ const R14temmuzRoute = R14temmuzRouteImport.update({
   path: '/14temmuz',
   getParentRoute: () => rootRouteImport,
 } as any)
+const R14AralikSahneRoute = R14AralikSahneRouteImport.update({
+  id: '/14-aralik-sahne',
+  path: '/14-aralik-sahne',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const R14AralikEventRoute = R14AralikEventRouteImport.update({
+  id: '/14-aralik-event',
+  path: '/14-aralik-event',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const R14AralikRoute = R14AralikRouteImport.update({
   id: '/14-aralik',
   path: '/14-aralik',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const R12AralikSahneRoute = R12AralikSahneRouteImport.update({
+  id: '/12-aralik-sahne',
+  path: '/12-aralik-sahne',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const R12AralikEventRoute = R12AralikEventRouteImport.update({
+  id: '/12-aralik-event',
+  path: '/12-aralik-event',
   getParentRoute: () => rootRouteImport,
 } as any)
 const R11EkimRoute = R11EkimRouteImport.update({
@@ -597,7 +633,11 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/10-aralik': typeof R10AralikRoute
   '/11-ekim': typeof R11EkimRoute
+  '/12-aralik-event': typeof R12AralikEventRoute
+  '/12-aralik-sahne': typeof R12AralikSahneRoute
   '/14-aralik': typeof R14AralikRoute
+  '/14-aralik-event': typeof R14AralikEventRoute
+  '/14-aralik-sahne': typeof R14AralikSahneRoute
   '/14temmuz': typeof R14temmuzRoute
   '/14temmuznetworking': typeof R14temmuznetworkingRoute
   '/17-eylul': typeof R17EylulRoute
@@ -607,6 +647,8 @@ export interface FileRoutesByFullPath {
   '/9-ekim': typeof R9EkimRoute
   '/acik-riza': typeof AcikRizaRoute
   '/admin': typeof AdminRoute
+  '/admin-12-aralik': typeof Admin12AralikRoute
+  '/admin-14-aralik': typeof Admin14AralikRoute
   '/adminalaunch': typeof AdminalaunchRoute
   '/adminlaunch': typeof AdminlaunchRoute
   '/adminnotwork': typeof AdminnotworkRoute
@@ -696,7 +738,11 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/10-aralik': typeof R10AralikRoute
   '/11-ekim': typeof R11EkimRoute
+  '/12-aralik-event': typeof R12AralikEventRoute
+  '/12-aralik-sahne': typeof R12AralikSahneRoute
   '/14-aralik': typeof R14AralikRoute
+  '/14-aralik-event': typeof R14AralikEventRoute
+  '/14-aralik-sahne': typeof R14AralikSahneRoute
   '/14temmuz': typeof R14temmuzRoute
   '/14temmuznetworking': typeof R14temmuznetworkingRoute
   '/17-eylul': typeof R17EylulRoute
@@ -706,6 +752,8 @@ export interface FileRoutesByTo {
   '/9-ekim': typeof R9EkimRoute
   '/acik-riza': typeof AcikRizaRoute
   '/admin': typeof AdminRoute
+  '/admin-12-aralik': typeof Admin12AralikRoute
+  '/admin-14-aralik': typeof Admin14AralikRoute
   '/adminalaunch': typeof AdminalaunchRoute
   '/adminlaunch': typeof AdminlaunchRoute
   '/adminnotwork': typeof AdminnotworkRoute
@@ -794,7 +842,11 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/10-aralik': typeof R10AralikRoute
   '/11-ekim': typeof R11EkimRoute
+  '/12-aralik-event': typeof R12AralikEventRoute
+  '/12-aralik-sahne': typeof R12AralikSahneRoute
   '/14-aralik': typeof R14AralikRoute
+  '/14-aralik-event': typeof R14AralikEventRoute
+  '/14-aralik-sahne': typeof R14AralikSahneRoute
   '/14temmuz': typeof R14temmuzRoute
   '/14temmuznetworking': typeof R14temmuznetworkingRoute
   '/17-eylul': typeof R17EylulRoute
@@ -804,6 +856,8 @@ export interface FileRoutesById {
   '/9-ekim': typeof R9EkimRoute
   '/acik-riza': typeof AcikRizaRoute
   '/admin': typeof AdminRoute
+  '/admin-12-aralik': typeof Admin12AralikRoute
+  '/admin-14-aralik': typeof Admin14AralikRoute
   '/adminalaunch': typeof AdminalaunchRoute
   '/adminlaunch': typeof AdminlaunchRoute
   '/adminnotwork': typeof AdminnotworkRoute
@@ -895,7 +949,11 @@ export interface FileRouteTypes {
     | '/'
     | '/10-aralik'
     | '/11-ekim'
+    | '/12-aralik-event'
+    | '/12-aralik-sahne'
     | '/14-aralik'
+    | '/14-aralik-event'
+    | '/14-aralik-sahne'
     | '/14temmuz'
     | '/14temmuznetworking'
     | '/17-eylul'
@@ -905,6 +963,8 @@ export interface FileRouteTypes {
     | '/9-ekim'
     | '/acik-riza'
     | '/admin'
+    | '/admin-12-aralik'
+    | '/admin-14-aralik'
     | '/adminalaunch'
     | '/adminlaunch'
     | '/adminnotwork'
@@ -994,7 +1054,11 @@ export interface FileRouteTypes {
     | '/'
     | '/10-aralik'
     | '/11-ekim'
+    | '/12-aralik-event'
+    | '/12-aralik-sahne'
     | '/14-aralik'
+    | '/14-aralik-event'
+    | '/14-aralik-sahne'
     | '/14temmuz'
     | '/14temmuznetworking'
     | '/17-eylul'
@@ -1004,6 +1068,8 @@ export interface FileRouteTypes {
     | '/9-ekim'
     | '/acik-riza'
     | '/admin'
+    | '/admin-12-aralik'
+    | '/admin-14-aralik'
     | '/adminalaunch'
     | '/adminlaunch'
     | '/adminnotwork'
@@ -1091,7 +1157,11 @@ export interface FileRouteTypes {
     | '/'
     | '/10-aralik'
     | '/11-ekim'
+    | '/12-aralik-event'
+    | '/12-aralik-sahne'
     | '/14-aralik'
+    | '/14-aralik-event'
+    | '/14-aralik-sahne'
     | '/14temmuz'
     | '/14temmuznetworking'
     | '/17-eylul'
@@ -1101,6 +1171,8 @@ export interface FileRouteTypes {
     | '/9-ekim'
     | '/acik-riza'
     | '/admin'
+    | '/admin-12-aralik'
+    | '/admin-14-aralik'
     | '/adminalaunch'
     | '/adminlaunch'
     | '/adminnotwork'
@@ -1191,7 +1263,11 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   R10AralikRoute: typeof R10AralikRoute
   R11EkimRoute: typeof R11EkimRoute
+  R12AralikEventRoute: typeof R12AralikEventRoute
+  R12AralikSahneRoute: typeof R12AralikSahneRoute
   R14AralikRoute: typeof R14AralikRoute
+  R14AralikEventRoute: typeof R14AralikEventRoute
+  R14AralikSahneRoute: typeof R14AralikSahneRoute
   R14temmuzRoute: typeof R14temmuzRoute
   R14temmuznetworkingRoute: typeof R14temmuznetworkingRoute
   R17EylulRoute: typeof R17EylulRoute
@@ -1201,6 +1277,8 @@ export interface RootRouteChildren {
   R9EkimRoute: typeof R9EkimRoute
   AcikRizaRoute: typeof AcikRizaRoute
   AdminRoute: typeof AdminRoute
+  Admin12AralikRoute: typeof Admin12AralikRoute
+  Admin14AralikRoute: typeof Admin14AralikRoute
   AdminalaunchRoute: typeof AdminalaunchRoute
   AdminlaunchRoute: typeof AdminlaunchRoute
   AdminnotworkRoute: typeof AdminnotworkRoute
@@ -1499,6 +1577,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminalaunchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin-14-aralik': {
+      id: '/admin-14-aralik'
+      path: '/admin-14-aralik'
+      fullPath: '/admin-14-aralik'
+      preLoaderRoute: typeof Admin14AralikRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-12-aralik': {
+      id: '/admin-12-aralik'
+      path: '/admin-12-aralik'
+      fullPath: '/admin-12-aralik'
+      preLoaderRoute: typeof Admin12AralikRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin': {
       id: '/admin'
       path: '/admin'
@@ -1562,11 +1654,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof R14temmuzRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/14-aralik-sahne': {
+      id: '/14-aralik-sahne'
+      path: '/14-aralik-sahne'
+      fullPath: '/14-aralik-sahne'
+      preLoaderRoute: typeof R14AralikSahneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/14-aralik-event': {
+      id: '/14-aralik-event'
+      path: '/14-aralik-event'
+      fullPath: '/14-aralik-event'
+      preLoaderRoute: typeof R14AralikEventRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/14-aralik': {
       id: '/14-aralik'
       path: '/14-aralik'
       fullPath: '/14-aralik'
       preLoaderRoute: typeof R14AralikRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/12-aralik-sahne': {
+      id: '/12-aralik-sahne'
+      path: '/12-aralik-sahne'
+      fullPath: '/12-aralik-sahne'
+      preLoaderRoute: typeof R12AralikSahneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/12-aralik-event': {
+      id: '/12-aralik-event'
+      path: '/12-aralik-event'
+      fullPath: '/12-aralik-event'
+      preLoaderRoute: typeof R12AralikEventRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/11-ekim': {
@@ -2033,7 +2153,11 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   R10AralikRoute: R10AralikRoute,
   R11EkimRoute: R11EkimRoute,
+  R12AralikEventRoute: R12AralikEventRoute,
+  R12AralikSahneRoute: R12AralikSahneRoute,
   R14AralikRoute: R14AralikRoute,
+  R14AralikEventRoute: R14AralikEventRoute,
+  R14AralikSahneRoute: R14AralikSahneRoute,
   R14temmuzRoute: R14temmuzRoute,
   R14temmuznetworkingRoute: R14temmuznetworkingRoute,
   R17EylulRoute: R17EylulRoute,
@@ -2043,6 +2167,8 @@ const rootRouteChildren: RootRouteChildren = {
   R9EkimRoute: R9EkimRoute,
   AcikRizaRoute: AcikRizaRoute,
   AdminRoute: AdminRoute,
+  Admin12AralikRoute: Admin12AralikRoute,
+  Admin14AralikRoute: Admin14AralikRoute,
   AdminalaunchRoute: AdminalaunchRoute,
   AdminlaunchRoute: AdminlaunchRoute,
   AdminnotworkRoute: AdminnotworkRoute,

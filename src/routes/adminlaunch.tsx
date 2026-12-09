@@ -15,7 +15,7 @@ import {
 import { LaunchAnnouncementAdmin } from "@/components/launch-space/LaunchAnnouncementAdmin";
 import { LaunchDatasetAdmin } from "@/components/launch-space/LaunchDatasetAdmin";
 import { LaunchEventHeader } from "@/components/launch-space/LaunchEventHeader";
-import { defaultLaunchFlow, defaultNotworkFlow, getLaunchFlow } from "@/lib/launch-flow";
+import { defaultExperienceFlow, getLaunchFlow } from "@/lib/launch-flow";
 import { LaunchFlowAdmin } from "@/components/LaunchFlowAdmin";
 import { EventPollAdmin } from "@/components/EventPollAdmin";
 import { createNoIndexSeo } from "@/lib/seo";
@@ -79,7 +79,7 @@ export function LaunchAdminPanel() {
   const [section, setSection] = useState<
     "event" | "flow" | "match" | "poll" | "database" | "announcement" | "report"
   >("event");
-  const [flow, setFlow] = useState(experience.notwork ? defaultNotworkFlow : defaultLaunchFlow);
+  const [flow, setFlow] = useState(defaultExperienceFlow(experience.event));
   const [recovery, setRecovery] = useState<Record<string, string>>({});
   const [query, setQuery] = useState("");
   const [username, setUsername] = useState("");

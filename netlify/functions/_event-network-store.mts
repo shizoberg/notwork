@@ -1,3 +1,4 @@
+import { decemberExperiences } from "../../src/lib/experience-events.ts";
 import { isExperienceEvent } from "./_event-experience.mjs";
 import { matchFeedbackKey } from "./_match-quality.mjs";
 import {
@@ -2017,7 +2018,10 @@ export async function createLaunchRecovery(store: ReturnType<typeof getEventNetw
   if (!row || row.participant.status !== "registered") throw Error("Kayıt bulunamadı");
   const token = randomUUID() + randomUUID();
   await store.setJSON(`${getNetworkPrefix()}/sign-in/${hashToken(token)}.json`, { id: participantId, expires: Date.now() + 15 * 60_000 });
-  return { path: `/launch-space#sign-in=${token}` };
+  const slug = getNetworkEventSlug();
+  const path = decemberExperiences.find(event => event.event === slug)?.path ??
+    (slug === "22-kasim-2026" ? "/notwork-etkinlik" : "/launch-space");
+  return { path: `${path}#sign-in=${token}` };
 }
 
 export async function requestLaunchSignIn(store: ReturnType<typeof getEventNetworkStore>, email: string, ip: string) {
