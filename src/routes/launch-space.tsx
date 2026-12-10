@@ -1009,31 +1009,6 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                 )}
               </section>
             )}
-            <nav className="ls-nav" aria-label="Etkinlik uygulamaları">
-              {(
-                [
-                  { id: "home", label: "My Space", icon: UserRound },
-                  ...flow.apps.map((id) => ({
-                    id,
-                    label: id === "match" ? flow.matchLabel : flow.votesLabel,
-                    icon: id === "match" ? Network : Radio,
-                  })),
-                ] as const
-              ).map(({ id, label, icon: Icon }) => (
-                <button
-                  key={id}
-                  aria-current={tab === id ? "page" : undefined}
-                  onClick={() => {
-                    setError("");
-                    if (id === "poll") openVotes();
-                    else setTab(id);
-                  }}
-                >
-                  <Icon size={20} />
-                  <span>{label}</span>
-                </button>
-              ))}
-            </nav>
           </>
         )}
         {error ? (
@@ -1045,6 +1020,33 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
           </div>
         ) : null}
       </main>
+      {ready && registration && !contextError && !signInLink && (
+        <nav className="ls-nav" aria-label="Etkinlik uygulamaları">
+          {(
+            [
+              { id: "home", label: "My Space", icon: UserRound },
+              ...flow.apps.map((id) => ({
+                id,
+                label: id === "match" ? flow.matchLabel : flow.votesLabel,
+                icon: id === "match" ? Network : Radio,
+              })),
+            ] as const
+          ).map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              aria-current={tab === id ? "page" : undefined}
+              onClick={() => {
+                setError("");
+                if (id === "poll") openVotes();
+                else setTab(id);
+              }}
+            >
+              <Icon size={20} />
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
+      )}
       {complete ? (
         <div className="ls-completion" role="status">
           <div className="ls-orbit">
