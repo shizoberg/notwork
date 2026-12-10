@@ -1,3 +1,4 @@
+import { decemberExperiences } from "@/lib/experience-events";
 import { isEnglishPath } from "@/lib/english-site";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -158,7 +159,11 @@ function RootComponent() {
   const hideWhatsAppChannel = pathname === "/de/live" || isEventExperiencePath(pathname);
   const publicPage = !pathname.startsWith("/admin");
   const eventApp = isEventAppPath(pathname);
+  const standaloneExperience = decemberExperiences.some(({ path, admin, stage }) =>
+    [path, admin, stage].includes(pathname.replace(/\/$/, "")),
+  );
   const demo =
+    standaloneExperience ||
     pathname === "/demo" ||
     pathname === "/demo2" ||
     pathname === "/nodes" ||
