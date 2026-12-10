@@ -3,7 +3,14 @@ export const decemberExperiences = [
     event: "12-aralik-2026-de", path: "/12-aralik-event", admin: "/notwork-munih",
     stage: "/12-aralik-sahne", notwork: true, title: "notwork Münih", date: "12 Aralık",
     cover: "/brand/notwork-munich-12-december.png",
-    schedule: [{ time: "17:00", label: "Açılış · Wordcloud, hikâyeler ve Match" }],
+    schedule: [
+      { time: "17:00", label: "Açılış sunumu ve WordCloud · 17.30’a kadar" },
+      { time: "17:30", label: "1. konuşmacı · 17.45’e kadar" },
+      { time: "17:45", label: "2. konuşmacı · 18.00’e kadar" },
+      { time: "18:00", label: "Ara ve Notwork Match · 18.45’e kadar" },
+      { time: "18:45", label: "3. konuşmacı · 19.00’a kadar" },
+      { time: "19:00", label: "Notwork Match · 20.00’ye kadar" },
+    ],
   },
   {
     event: "14-aralik-2026", path: "/14-aralik-event", admin: "/notwork-ankara",
