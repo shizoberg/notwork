@@ -2003,3 +2003,43 @@
 .ls-select-five input:not([type="checkbox"]),
 .ls-select-five textarea { width: 100%; min-width: 0; }
 .ls-select-five button:focus-visible { outline: 2px solid #a1cadf; outline-offset: 3px; }
+
+.launch-space .ls-select-cover {
+  height: clamp(120px, 30vw, 220px);
+  min-height: 0;
+  overflow: visible;
+  background: #191d23;
+  margin-bottom: 32px;
+}
+.ls-select-avatar {
+  position: absolute;
+  inset: auto auto -22px 18px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 66px;
+  aspect-ratio: 1;
+  border: 4px solid #111214;
+  border-radius: 50%;
+  background: #c7aff5;
+  color: #211733;
+  font-size: 15px;
+  font-weight: 700;
+}
+.ls-select-progress { margin: 0; }
+.ls-select-five .five-paths button:first-child,
+.five-tables.ls-select-five .five-table-room {
+  border-color: #65517e;
+  background: #282035;
+}
+.ls-select-five .five-paths button + button,
+.five-tables.ls-select-five .five-group-chat {
+  border-color: #365c70;
+  background: #172933;
+}
+.ls-select-five .five-paths button:first-child svg { color: #d2b7ff; }
+.ls-select-five .five-seats > div:nth-child(2n) span {
+  border-color: #65517e;
+  background: #35274a;
+  color: #edddff;
+}

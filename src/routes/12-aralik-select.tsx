@@ -38,6 +38,9 @@ function SelectExperience() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [step, setStep] = useState(0);
+  const [name, setName] = useState("");
+  const [intro, setIntro] = useState("");
 
   async function resume() {
     setLoading(true);
@@ -59,13 +62,22 @@ function SelectExperience() {
 
   async function register(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setError("");
+    if (step < 2) {
+      if (!(step === 0 ? name : intro).trim()) {
+        setError(step === 0 ? "Adını yaz." : "Kendini kısaca tanıt.");
+        return;
+      }
+      setStep(step + 1);
+      return;
+    }
     const form = new FormData(event.currentTarget);
     setBusy(true);
     setError("");
     try {
       const session = await entryRequest("launchGuest", {
-        firstName: String(form.get("name") || "").trim(),
-        intro: String(form.get("intro") || "").trim(),
+        firstName: name.trim(),
+        intro: intro.trim(),
         eventConsent: form.get("consent") === "on",
       });
       remember(session);
@@ -97,17 +109,24 @@ function SelectExperience() {
           {!token && (
             <div className="ls-event-header">
               <div className="ls-event-cover ls-select-cover">
-                <img src="/brand/notwork-event-cover.png" alt="Notwork etkinliğinde sahneyi izleyen katılımcılar" />
+                <span className="ls-select-avatar">select</span>
               </div>
             </div>
           )}
           {loading ? <p role="status">Oturum kontrol ediliyor…</p> : !token && (
             <form className="ls-form ls-panel ls-entry-form" onSubmit={register}>
-              <h1>Kendini tanıt</h1>
-              <label>Adın ve soyadın<input name="name" autoComplete="name" required maxLength={100} /></label>
-              <label>Kendini nasıl tanımlarsın?<textarea name="intro" required maxLength={500} placeholder="Kendinden ve ilgilendiğin konulardan kısaca bahset." /></label>
-              <label className="ls-check"><input type="checkbox" name="consent" required /><span>Bilgilerimin etkinlik ve Five deneyimi için kullanılmasını kabul ediyorum. <a href="/kvkk" target="_blank" rel="noreferrer">Aydınlatma metni</a></span></label>
-              <button className="ls-primary" disabled={busy}>{busy ? "Kaydediliyor…" : "Kaydol ve Five’a geç"}</button>
+              <div className="ls-word-progress ls-select-progress">
+                <div><span>Adım {step + 1} / 3</span><strong>{Math.round((step / 3) * 100)}%</strong></div>
+                <div role="progressbar" aria-label="Kayıt ilerlemesi" aria-valuemin={0} aria-valuemax={3} aria-valuenow={step}>
+                  <span style={{ width: `${(step / 3) * 100}%` }} />
+                </div>
+              </div>
+              <h1>{["Hoş geldin", "Kendini tanıt", "Five’a hazırsın"][step]}</h1>
+              {step === 0 && <label>Adın ve soyadın<input autoComplete="name" required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} /></label>}
+              {step === 1 && <label>Kendini nasıl tanımlarsın?<textarea required maxLength={500} value={intro} onChange={(event) => setIntro(event.target.value)} placeholder="Kendinden ve ilgilendiğin konulardan kısaca bahset." /></label>}
+              {step === 2 && <label className="ls-check"><input type="checkbox" name="consent" required /><span>Bilgilerimin etkinlik ve Five deneyimi için kullanılmasını kabul ediyorum. <a href="/kvkk" target="_blank" rel="noreferrer">Aydınlatma metni</a></span></label>}
+              <button className="ls-primary" disabled={busy}>{busy ? "Kaydediliyor…" : step === 2 ? "Kaydol ve Five’a geç" : "Devam et"}</button>
+              {step > 0 && <button type="button" className="ls-secondary" disabled={busy} onClick={() => { setError(""); setStep(step - 1); }}>Geri</button>}
             </form>
           )}
           {error && <p role="alert">{error}</p>}
