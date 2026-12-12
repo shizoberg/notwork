@@ -1,3 +1,4 @@
+import { selectEvent } from "../../src/lib/select-event.js";
 import { isExperienceEvent } from "./_event-experience.mjs";
 import type { Config, Context } from "@netlify/functions";
 import { readFile } from "node:fs/promises";
@@ -96,6 +97,9 @@ export default async (request: Request, _context: Context) => {
   try {
     const input = (await request.json()) as NetworkInput;
     const eventIdentifier = eventIdentifierFromRequest(request, input);
+    const selectEntry = [selectEvent.slug, "evt_12_aralik_2026_select"].some(id => id === eventIdentifier);
+    if (selectEntry && !["launchGuest", "launchDeviceResume"].includes(clean(input.action, 30)))
+      return new Response("Select etkinliğinde yalnızca Five kullanılabilir.", { status: 403 });
     return await runWithEventRequestContext(eventIdentifier, "matchlab", async () => {
       const database = getEventNetworkDatasetInfo();
       if (input.datasetId && input.datasetId !== database.datasetId)
@@ -120,7 +124,7 @@ export default async (request: Request, _context: Context) => {
           : null;
 
       if (action === "launchDeviceResume") {
-        if (!isExperienceEvent(database.eventSlug)) return new Response("Geçersiz etkinlik", { status: 403 });
+        if (!selectEntry && !isExperienceEvent(database.eventSlug)) return new Response("Geçersiz etkinlik", { status: 403 });
         const cookies = (request.headers.get("cookie") || "").split(";").map(part => part.trim());
         const cookieToken = [cookieName, "launch_device"].map(name =>
           cookies.find(part => part.startsWith(name + "="))?.slice(name.length + 1),
@@ -159,13 +163,15 @@ export default async (request: Request, _context: Context) => {
         return json(await launchProfilePhoto(store, input, clean((input as NetworkInput & { targetId?: string }).targetId, 100) || undefined));
       }
       if (action === "launchGuest" || action === "groupSelfie") {
-        if (!isExperienceEvent(database.eventSlug))
-          return new Response("Bu işlem Launchspace’e özel", { status: 403 });
+        if (!selectEntry && !isExperienceEvent(database.eventSlug))
+          return new Response("Bu işlem etkinliğe özel", { status: 403 });
         if (action === "groupSelfie") {
           await saveLaunchGroupSelfie(store, input);
           return json({ ok: true });
         }
         const name = clean(input.firstName, 100);
+        if (selectEntry && !clean(input.intro, 500))
+          return new Response("Kendini kısaca tanıt.", { status: 400 });
         if (!name || input.eventConsent !== true)
           return new Response("İsim ve etkinlik onayı gerekli", { status: 400 });
         const contactEmail = clean(input.email, 120);
@@ -340,7 +346,7 @@ export default async (request: Request, _context: Context) => {
       }
 
       return new Response("Geçersiz işlem", { status: 400 });
-    });
+    }, { allowDisabled: selectEntry, allowHidden: selectEntry });
   } catch (error) {
     return new Response(error instanceof Error ? error.message : "Kayıt alınamadı", {
       status: 400,

@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dial
 import { Camera, Clock3, ArrowUpRight, LogOut, Maximize2, Plus, Sparkles } from "lucide-react";
 import { fiveRequest, getFiveEventTokenStorageKey } from "@/lib/five";
 import { resumeEventNetwork } from "@/lib/event-network-api";
-import { withEventSelection, getEventSelectionFromLocation } from "@/lib/event-registry";
+import { withEventSelection, getEventSelectionFromLocation, type EventSelection } from "@/lib/event-registry";
 import {
   emptyTables,
   hasCompleteTableOutcome,
@@ -130,7 +130,11 @@ function demoRequest(action: string, input: Record<string, unknown>): Payload {
     serverNow: Date.now() + saved.offset,
   };
 }
-export function FiveTables() {
+export function FiveTables({ entry }: {
+  entry?: { selection: EventSelection; accessToken: string; path: string };
+} = {}) {
+  const requirePhoto = !entry;
+  const accessToken = () => entry?.accessToken || localStorage.getItem(getFiveEventTokenStorageKey()) || "";
   const [codeOpen, setCodeOpen] = useState(false);
   const [transitionAction, setTransitionAction] = useState("");
   const [message, setMessage] = useState("");
@@ -161,8 +165,8 @@ export function FiveTables() {
       : await fiveRequest<Payload>({
           action,
           ...input,
-          accessToken: localStorage.getItem(getFiveEventTokenStorageKey()) || "",
-        });
+          accessToken: accessToken(),
+        }, entry?.selection);
     setData(result);
     setOffset(result.serverNow - Date.now());
     return result;
@@ -175,7 +179,7 @@ export function FiveTables() {
         await request();
       } catch {
         try {
-          if (!preview) {
+          if (!preview && !entry) {
             const registration = await resumeEventNetwork();
             if (registration.accessToken)
               localStorage.setItem(getFiveEventTokenStorageKey(), registration.accessToken);
@@ -245,8 +249,7 @@ export function FiveTables() {
   }
   return (
     <div className="event-tool five-tables">
-      <SiteNav variant="event" />
-      <EventFlowBanner product="five" />
+      {!entry && <><SiteNav variant="event" /><EventFlowBanner product="five" /></>}
       <main className="app-preview" id="five-tables">
         {transitionAction && (
           <div className="five-thinking-overlay" role="status">
@@ -290,7 +293,7 @@ export function FiveTables() {
           <div className="tool-surface">
             <p>{error ? "Profilinle giriş yaparak devam edebilirsin." : "Masan hazırlanıyor…"}</p>
             {error && (
-              <a href={withEventSelection("/linkler", getEventSelectionFromLocation())}>
+              <a href={entry?.path || withEventSelection("/linkler", getEventSelectionFromLocation())}>
                 Giriş yap →
               </a>
             )}
@@ -339,8 +342,8 @@ export function FiveTables() {
                             ...form,
                             category: "other",
                             attending: true,
-                            accessToken: localStorage.getItem(getFiveEventTokenStorageKey()) || "",
-                          });
+                            accessToken: accessToken(),
+                          }, entry?.selection);
                           await request();
                           setFiveMode("solve");
                         } catch (e) {
@@ -459,7 +462,7 @@ export function FiveTables() {
                   </div>
                 ))}
               </div>
-              {table.photoOwner && (
+              {requirePhoto && table.photoOwner && (
                 <p className="five-photographer">
                   <Camera size={16} /> Grup fotoğrafçısı ·{" "}
                   {table.people.find((person) => person.id === table.photoOwner)?.name}
@@ -505,7 +508,7 @@ export function FiveTables() {
                       Demo: 5 dakikayı ilerlet
                     </button>
                   )}
-                  {remaining === 0 &&
+                  {requirePhoto && remaining === 0 &&
                     !table.photoSaved &&
                     (table.photoOwner === data.identity.id ? (
                       <div className="five-photo-task">
@@ -571,7 +574,7 @@ export function FiveTables() {
                         )}
                       </div>
                     ))}
-                  {remaining === 0 && table.photoSaved && (
+                  {remaining === 0 && (!requirePhoto || table.photoSaved) && (
                     <button
                       className="tool-primary"
                       disabled={busy}

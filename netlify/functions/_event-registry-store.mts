@@ -1,3 +1,4 @@
+import { selectEvent } from "../../src/lib/select-event.js";
 import { randomUUID } from "node:crypto";
 import { getStore } from "@netlify/blobs";
 import type {
@@ -496,7 +497,7 @@ export async function ensureEventRegistrySeeded() {
 }
 
 export async function listEvents() {
-  await ensureAnkaraEvent();
+  await Promise.all([ensureAnkaraEvent(), ensureSelectEvent()]);
   await ensureEventRegistrySeeded();
   const store = getEventRegistryStore();
   const { blobs } = await store.list({ prefix: `${eventsPrefix}/` });
@@ -513,6 +514,29 @@ export async function listEvents() {
     .filter((event): event is NotworkEvent => Boolean(event?.id))
     .map(hydrateEvent)
     .sort((left, right) => Date.parse(right.startsAt) - Date.parse(left.startsAt));
+}
+
+async function ensureSelectEvent() {
+  const store = getEventRegistryStore();
+  if (await store.get(slugKey(selectEvent.slug), { consistency: "strong" })) return;
+  const now = new Date().toISOString();
+  const event: NotworkEvent = {
+    schemaVersion: 1,
+    id: "evt_12_aralik_2026_select",
+    ...normalizeEventDraft({
+      slug: selectEvent.slug, title: "notwork Select", shortTitle: "Select · 12 Aralık",
+      startsAt: selectEvent.start, timezone: "Europe/Istanbul", status: "live",
+      entry: { isOpen: true, isPrimary: false, requireRegistration: true },
+      products: {
+        matchlab: { enabled: false, visible: false, state: "disabled", dataMode: "live" },
+        wordcloud: { enabled: false, visible: false, state: "disabled", dataMode: "live" },
+        five: { enabled: true, visible: true, state: "live", dataMode: "live", label: "Notwork Five" },
+      },
+    }),
+    revision: 1, createdAt: now, updatedAt: now,
+  };
+  await store.setJSON(eventKey(event.id), event, { onlyIfNew: true });
+  await store.setJSON(slugKey(event.slug), { eventId: event.id }, { onlyIfNew: true });
 }
 
 async function ensureAnkaraEvent() {
@@ -545,6 +569,8 @@ export async function getEvent(identifier: string) {
   const cleanIdentifier = clean(identifier, 100);
   if (!cleanIdentifier) return null;
   if (["14-aralik-2026", "evt_14_aralik_2026"].includes(cleanIdentifier)) await ensureAnkaraEvent();
+
+  if ([selectEvent.slug, "evt_12_aralik_2026_select"].includes(cleanIdentifier)) await ensureSelectEvent();
 
   const direct = (await store.get(eventKey(cleanIdentifier), {
     type: "json",

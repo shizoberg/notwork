@@ -59,6 +59,7 @@ import { Route as R14temmuzRouteImport } from './routes/14temmuz'
 import { Route as R14AralikSahneRouteImport } from './routes/14-aralik-sahne'
 import { Route as R14AralikEventRouteImport } from './routes/14-aralik-event'
 import { Route as R14AralikRouteImport } from './routes/14-aralik'
+import { Route as R12AralikSelectRouteImport } from './routes/12-aralik-select'
 import { Route as R12AralikSahneRouteImport } from './routes/12-aralik-sahne'
 import { Route as R12AralikEventRouteImport } from './routes/12-aralik-event'
 import { Route as R11EkimRouteImport } from './routes/11-ekim'
@@ -363,6 +364,11 @@ const R14AralikRoute = R14AralikRouteImport.update({
   path: '/14-aralik',
   getParentRoute: () => rootRouteImport,
 } as any)
+const R12AralikSelectRoute = R12AralikSelectRouteImport.update({
+  id: '/12-aralik-select',
+  path: '/12-aralik-select',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const R12AralikSahneRoute = R12AralikSahneRouteImport.update({
   id: '/12-aralik-sahne',
   path: '/12-aralik-sahne',
@@ -635,6 +641,7 @@ export interface FileRoutesByFullPath {
   '/11-ekim': typeof R11EkimRoute
   '/12-aralik-event': typeof R12AralikEventRoute
   '/12-aralik-sahne': typeof R12AralikSahneRoute
+  '/12-aralik-select': typeof R12AralikSelectRoute
   '/14-aralik': typeof R14AralikRoute
   '/14-aralik-event': typeof R14AralikEventRoute
   '/14-aralik-sahne': typeof R14AralikSahneRoute
@@ -740,6 +747,7 @@ export interface FileRoutesByTo {
   '/11-ekim': typeof R11EkimRoute
   '/12-aralik-event': typeof R12AralikEventRoute
   '/12-aralik-sahne': typeof R12AralikSahneRoute
+  '/12-aralik-select': typeof R12AralikSelectRoute
   '/14-aralik': typeof R14AralikRoute
   '/14-aralik-event': typeof R14AralikEventRoute
   '/14-aralik-sahne': typeof R14AralikSahneRoute
@@ -844,6 +852,7 @@ export interface FileRoutesById {
   '/11-ekim': typeof R11EkimRoute
   '/12-aralik-event': typeof R12AralikEventRoute
   '/12-aralik-sahne': typeof R12AralikSahneRoute
+  '/12-aralik-select': typeof R12AralikSelectRoute
   '/14-aralik': typeof R14AralikRoute
   '/14-aralik-event': typeof R14AralikEventRoute
   '/14-aralik-sahne': typeof R14AralikSahneRoute
@@ -951,6 +960,7 @@ export interface FileRouteTypes {
     | '/11-ekim'
     | '/12-aralik-event'
     | '/12-aralik-sahne'
+    | '/12-aralik-select'
     | '/14-aralik'
     | '/14-aralik-event'
     | '/14-aralik-sahne'
@@ -1056,6 +1066,7 @@ export interface FileRouteTypes {
     | '/11-ekim'
     | '/12-aralik-event'
     | '/12-aralik-sahne'
+    | '/12-aralik-select'
     | '/14-aralik'
     | '/14-aralik-event'
     | '/14-aralik-sahne'
@@ -1159,6 +1170,7 @@ export interface FileRouteTypes {
     | '/11-ekim'
     | '/12-aralik-event'
     | '/12-aralik-sahne'
+    | '/12-aralik-select'
     | '/14-aralik'
     | '/14-aralik-event'
     | '/14-aralik-sahne'
@@ -1265,6 +1277,7 @@ export interface RootRouteChildren {
   R11EkimRoute: typeof R11EkimRoute
   R12AralikEventRoute: typeof R12AralikEventRoute
   R12AralikSahneRoute: typeof R12AralikSahneRoute
+  R12AralikSelectRoute: typeof R12AralikSelectRoute
   R14AralikRoute: typeof R14AralikRoute
   R14AralikEventRoute: typeof R14AralikEventRoute
   R14AralikSahneRoute: typeof R14AralikSahneRoute
@@ -1673,6 +1686,13 @@ declare module '@tanstack/react-router' {
       path: '/14-aralik'
       fullPath: '/14-aralik'
       preLoaderRoute: typeof R14AralikRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/12-aralik-select': {
+      id: '/12-aralik-select'
+      path: '/12-aralik-select'
+      fullPath: '/12-aralik-select'
+      preLoaderRoute: typeof R12AralikSelectRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/12-aralik-sahne': {
@@ -2155,6 +2175,7 @@ const rootRouteChildren: RootRouteChildren = {
   R11EkimRoute: R11EkimRoute,
   R12AralikEventRoute: R12AralikEventRoute,
   R12AralikSahneRoute: R12AralikSahneRoute,
+  R12AralikSelectRoute: R12AralikSelectRoute,
   R14AralikRoute: R14AralikRoute,
   R14AralikEventRoute: R14AralikEventRoute,
   R14AralikSahneRoute: R14AralikSahneRoute,

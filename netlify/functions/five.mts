@@ -1,9 +1,11 @@
+import { selectEvent } from "../../src/lib/select-event.js";
 import type { Config, Context } from "@netlify/functions";
 import { fiveTables, hasFiveTable } from "./_five-tables.mjs";
 
 import {
   eventIdentifierFromRequest,
   runWithEventRequestContext,
+  getEventProductRuntimeContext,
 } from "./_event-product-context.mjs";
 import { getEventNetworkStore, getRegistrationByToken } from "./_event-network-store.mjs";
 import {
@@ -198,6 +200,9 @@ export default async (request: Request, _context: Context) => {
     const eventIdentifier = eventIdentifierFromRequest(request, input);
     return await runWithEventRequestContext(eventIdentifier, "five", async () => {
       const action = cleanFiveText(input.action, 30);
+      const selectOnly = getEventProductRuntimeContext("five")?.event.slug === selectEvent.slug;
+      if (selectOnly && !action.startsWith("table") && action !== "submitLive")
+        return new Response("Select etkinliğinde yalnızca Five masaları kullanılabilir.", { status: 403 });
 
       if (action === "submitPublic") {
         if (cleanFiveText(input.website, 120)) return json({ ok: true }, { status: 201 });
@@ -206,7 +211,7 @@ export default async (request: Request, _context: Context) => {
       }
 
       const identity = await resolveIdentity(request, input);
-      if (!identity)
+      if (!identity || (selectOnly && identity.type !== "event"))
         return new Response("Notwork oturumu veya etkinlik kaydı gerekli", { status: 401 });
 
       if (action.startsWith("table")) return json(await fiveTables(identity, input));

@@ -181,6 +181,7 @@ export function tableAction(
   action: "start" | "next" | "leave" | "photo",
   now: number,
   expectedRound: number,
+  requirePhoto = true,
 ) {
   const table = memberTable(state, personId, id);
   if (action === "leave") {
@@ -219,7 +220,7 @@ export function tableAction(
   }
   if (table.phase !== "active" || now < table.endsAt)
     throw new Error("Bu turun beş dakikası henüz bitmedi.");
-  if (!table.photoSaved)
+  if (requirePhoto && !table.photoSaved)
     throw new Error("Önce fotoğraf görevi tamamlanmalı. İstersen masadan ayrılabilirsin.");
   if (table.round >= table.topics.length - 1) {
     table.phase = "finished";

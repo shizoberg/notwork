@@ -1,3 +1,4 @@
+import { selectEvent } from "@/lib/select-event";
 import { decemberExperiences } from "@/lib/experience-events";
 import { isEnglishPath } from "@/lib/english-site";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -164,6 +165,7 @@ function RootComponent() {
   );
   const demo =
     standaloneExperience ||
+    pathname.replace(/\/$/, "") === selectEvent.path ||
     pathname === "/demo" ||
     pathname === "/demo2" ||
     pathname === "/nodes" ||

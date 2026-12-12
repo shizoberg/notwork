@@ -1,3 +1,5 @@
+import { selectEvent } from "../../src/lib/select-event.js";
+import { getEventProductRuntimeContext } from "./_event-product-context.mjs";
 import { createHash } from "node:crypto";
 import { atomicState } from "./_atomic-state.mjs";
 import { getEventReviewStore } from "./_event-review-store.mjs";
@@ -91,6 +93,7 @@ export async function fiveTables(
 ) {
   const store = getFiveStore();
   const key = `${getFivePrefix()}/tables-v1.json`;
+  const requirePhoto = getEventProductRuntimeContext("five")?.event.slug !== selectEvent.slug;
   const action = input.action;
   if (action === "tableJoin") {
     const previous = await getFiveMyState(identity);
@@ -171,6 +174,7 @@ export async function fiveTables(
     )[action as "tableStart" | "tableNext" | "tableLeave" | "tablePhoto"];
     if (!operation) throw new Error("Geçersiz masa işlemi");
     if (operation === "photo") {
+      if (!requirePhoto) throw new Error("Bu etkinlikte fotoğraf yükleme kapalı.");
       const photo = input.photoDataUrl || "";
       if (
         !input.consent ||
@@ -206,6 +210,7 @@ export async function fiveTables(
         operation,
         Date.now(),
         Number(input.round),
+        requirePhoto,
       ),
     );
   }
