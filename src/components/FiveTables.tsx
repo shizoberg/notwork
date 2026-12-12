@@ -138,7 +138,7 @@ export function FiveTables({ entry }: {
   const [codeOpen, setCodeOpen] = useState(false);
   const [transitionAction, setTransitionAction] = useState("");
   const [message, setMessage] = useState("");
-  const [fiveMode, setFiveMode] = useState<"choose" | "problem" | "solve">("choose");
+  const [fiveMode, setFiveMode] = useState<"choose" | "problem" | "solve">(entry ? "solve" : "choose");
   const [solved, setSolved] = useState<boolean | null>(null);
   const [solution, setSolution] = useState("");
   const [reviewRating, setReviewRating] = useState(5);
@@ -276,7 +276,7 @@ export function FiveTables({ entry }: {
             />
           </div>
         )}
-        <h1>{entry ? "Notwork Five" : "ntw.five"}</h1>
+        <h1>{entry ? "nodes.five" : "ntw.five"}</h1>
         <p>5 dakikada üretilen çözümler</p>
         {preview && <p className="five-demo-label">Demo · örnek kişiler · canlıya gönderilmez</p>}
         {error && (
@@ -300,7 +300,15 @@ export function FiveTables({ entry }: {
           </div>
         ) : !table ? (
           <>
-            {fiveMode === "choose" ? (
+            {entry ? (
+              <section className="five-paths" aria-label="Kendi masanı oluştur">
+                <button aria-expanded={fiveMode === "problem"} onClick={() => setFiveMode(fiveMode === "problem" ? "solve" : "problem")}>
+                  <strong>Kendi masanı oluştur</strong>
+                  <span>Üzerinde konuşmak istediğin problemi paylaş.</span>
+                  <Plus size={18} />
+                </button>
+              </section>
+            ) : fiveMode === "choose" ? (
               <section className="five-paths" aria-label="Five başlangıç seçenekleri">
                 <button onClick={() => setFiveMode("problem")}>
                   <strong>{entry ? "Kendi masanı aç" : "Problemini yaz"}</strong>
@@ -388,10 +396,11 @@ export function FiveTables({ entry }: {
                     </button>
                   </form>
                 )}
-                {fiveMode === "solve" && data.board.length === 0 && (
+                {entry && <h2>Var olan masalar</h2>}
+                {(entry || fiveMode === "solve") && data.board.length === 0 && (
                   <p className="tool-surface">İlk problem masasını sen aç.</p>
                 )}
-                {fiveMode === "solve" &&
+                {(entry || fiveMode === "solve") &&
                   data.board.map((problem) => (
                     <section className="tool-surface" key={problem.id}>
                       <span className="tool-eyebrow">4 kişi · ortak çözüm</span>

@@ -42,6 +42,7 @@ export function LaunchSpaceArea({
   flow,
   datasetId,
   children,
+  directoryOnly = false,
 }: {
   event: string;
   token: string;
@@ -51,6 +52,7 @@ export function LaunchSpaceArea({
   flow: LaunchFlow;
   datasetId?: string;
   children?: ReactNode;
+  directoryOnly?: boolean;
 }) {
   const [people, setPeople] = useState<Person[]>([]);
   const [query, setQuery] = useState("");
@@ -137,7 +139,7 @@ export function LaunchSpaceArea({
     setMeetingMessage(selected?.outgoing?.message || "");
     setEditing(false);
     setPersonPhoto("");
-    if (!selected) return;
+    if (!selected || directoryOnly) return;
     let active = true;
     void fetch("/api/event-products/network", {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -189,6 +191,7 @@ export function LaunchSpaceArea({
   const incoming = people.filter((p) => p.received && !p.sent);
   return (
     <div className="ls-space-area">
+      {!directoryOnly && <>
       <LaunchEventHeader flow={flow} avatar={avatar} initials={firstName[0]} />
       <p className="ls-eyebrow">Hoş geldin, {firstName}</p>
       <button className="ls-secondary ls-dialog-action" onClick={() => {
@@ -220,6 +223,7 @@ export function LaunchSpaceArea({
           <Route size={16} /> <span>{routeReady ? "Rotanı oluşturduk tıkla" : `Rotan 50 katılımcıda hazır · ${people.length}/50`}</span> <ArrowRight size={15} />
         </button>
       </section>
+      </>}
       {children}
       {incoming.length > 0 && (
         <div className="ls-intro-notice">
@@ -232,7 +236,7 @@ export function LaunchSpaceArea({
       )}
       <section className="ls-directory-product" aria-label="Etkinliktekiler">
       <div className="ls-directory-heading">
-        <h2>Birlikte aynı alandayız.</h2>
+        <h2>{directoryOnly ? "Kayıtlı kişiler" : "Birlikte aynı alandayız."}</h2>
         <div className="ls-directory-tools">
         <button aria-label="Katılımcıları yenile" title="Katılımcıları yenile"
           disabled={loading}
@@ -247,7 +251,7 @@ export function LaunchSpaceArea({
         >
           <RefreshCw size={18} className={loading ? "ls-refreshing" : undefined} />
         </button>
-        <button aria-label="Tanışma yardımı" aria-expanded={helpOpen} onClick={() => setHelpOpen(!helpOpen)}><CircleHelp size={18} /></button>
+        {!directoryOnly && <button aria-label="Tanışma yardımı" aria-expanded={helpOpen} onClick={() => setHelpOpen(!helpOpen)}><CircleHelp size={18} /></button>}
         </div>
       </div>
       {helpOpen && <p className="ls-directory-help">Profili açıp tanışma isteği gönder. Tik, istek gönderdiğin kişileri gösterir. Yenile düğmesi katılımcıları günceller.</p>}
@@ -282,7 +286,7 @@ export function LaunchSpaceArea({
               onClick={() => setSelected(p)}
               aria-label={`${p.name}${p.isSelf ? " · sen" : ""} · profili aç`}
             >
-              <LaunchAvatar event={event} datasetId={datasetId} token={token} id={p.id} name={p.name} className="ls-people-avatar" />
+              {directoryOnly ? <span className="ls-people-avatar" aria-hidden="true">{p.name[0]}</span> : <LaunchAvatar event={event} datasetId={datasetId} token={token} id={p.id} name={p.name} className="ls-people-avatar" />}
               <span className="ls-person-copy"><strong>
                 {p.name}
                 {p.isSelf ? " · sen" : ""}
@@ -374,12 +378,12 @@ export function LaunchSpaceArea({
                 <section data-profile-field="offers"><h3>Paylaşabilecekleri</h3><p>{selected.offersDetail || selected.offers.join(" · ")}</p></section>
                 {selected.needs && <section data-profile-field="needs"><h3>Bu buluşmada aradığı</h3><p>{selected.needs}</p></section>}
               </div>
-              {!selected.isSelf && <button className="ls-secondary ls-dialog-action ls-reason-action" disabled={reasonPending} onClick={() => void showReason(selected)}>
+              {!directoryOnly && !selected.isSelf && <button className="ls-secondary ls-dialog-action ls-reason-action" disabled={reasonPending} onClick={() => void showReason(selected)}>
                 {reasonPending ? "Hazırlanıyor…" : "Neden tanışmalıyım?"}
               </button>}
               {reason.startsWith(selected.id + ":") && <p role="status" className="ls-profile-reason">{reason.slice(selected.id.length + 1)}</p>}
             </>}
-            {!selected.isSelf && (
+            {!directoryOnly && !selected.isSelf && (
               <div className="ls-introduction-actions">
                 {!editing && [["Gelen istek", selected.incoming], ["Gönderdiğin istek", selected.outgoing]].map(([label, proposal]) => {
                   const detail = proposal as Proposal | undefined;

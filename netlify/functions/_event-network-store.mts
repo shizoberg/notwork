@@ -1012,7 +1012,7 @@ export async function registerNetworkProfile(
 }
 
 // Only the authenticated participant may edit their event profile. Match identity stays fixed.
-export async function editLaunchProfile(store: ReturnType<typeof getEventNetworkStore>, input: NetworkInput) {
+export async function editLaunchProfile(store: ReturnType<typeof getEventNetworkStore>, input: NetworkInput, { requireTitle = true } = {}) {
   const row = await getRegistrationByToken(store, clean(input.accessToken, 100));
   if (!row || row.participant.status !== "registered") throw Error("Etkinlik oturumu gerekli");
   const contactKey = `${getNetworkPrefix()}/guest-contacts/${row.participant.id}.json`;
@@ -1021,7 +1021,8 @@ export async function editLaunchProfile(store: ReturnType<typeof getEventNetwork
   const name = clean(input.firstName, 100);
   const jobTitle = clean(input.jobTitle, 100);
   const email = normalizeEmail(clean(input.email, 120));
-  if (!name || !jobTitle) throw Error("Ad soyad ve ünvan gerekli.");
+  if (!name || (requireTitle && !jobTitle)) throw Error(requireTitle ? "Ad soyad ve ünvan gerekli." : "Ad soyad gerekli.");
+  if (!requireTitle && !clean(input.intro, 500)) throw Error("Kendini kısaca tanıt.");
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw Error("Geçerli bir e-posta yaz.");
   if (email) {
     const key = `${getNetworkPrefix()}/guest-email-index/${hashToken(email)}.json`;

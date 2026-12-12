@@ -1,3 +1,6 @@
+import { Network, UserRound } from "lucide-react";
+import { LaunchSpaceArea } from "@/components/launch-space/LaunchSpaceArea";
+import { defaultExperienceFlow } from "@/lib/launch-flow";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { FiveTables } from "@/components/FiveTables";
@@ -22,11 +25,9 @@ async function entryRequest(action: string, fields: Record<string, unknown>) {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ event: selectEvent.slug, action, ...fields }),
   });
-  if (response.status === 401 && action === "launchDeviceResume") return "";
+  if (response.status === 401 && action === "launchDeviceResume") return null;
   if (!response.ok) throw new Error(await response.text());
-  const { accessToken } = await response.json();
-  if (typeof accessToken !== "string" || !accessToken) throw new Error("Oturum açılamadı.");
-  return accessToken;
+  return response.json();
 }
 
 function remember(token: string) {
@@ -41,6 +42,39 @@ function SelectExperience() {
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
   const [intro, setIntro] = useState("");
+  const [profile, setProfile] = useState({ name: "", intro: "" });
+  const [tab, setTab] = useState<"space" | "five">("space");
+  const [editing, setEditing] = useState(false);
+
+  function openTab(next: "space" | "five") {
+    setTab(next);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function accept(registration: { accessToken: string; profile: { firstName: string; lastName: string }; intro?: string }) {
+    if (!registration.accessToken) throw new Error("Oturum açılamadı.");
+    remember(registration.accessToken);
+    setToken(registration.accessToken);
+    setProfile({
+      name: [registration.profile.firstName, registration.profile.lastName].filter(Boolean).join(" "),
+      intro: registration.intro || "",
+    });
+  }
+
+  async function updateProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const result = await entryRequest("launchProfileUpdate", { accessToken: token, firstName: name.trim(), intro: intro.trim() });
+      accept(result.registration);
+      setEditing(false);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Profil kaydedilemedi.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function resume() {
     setLoading(true);
@@ -49,8 +83,7 @@ function SelectExperience() {
     try { saved = localStorage.getItem(storageKey) || ""; } catch { /* Try the device cookie. */ }
     try {
       const session = await entryRequest("launchDeviceResume", { accessToken: saved });
-      if (session) remember(session);
-      setToken(session);
+      if (session) accept(session);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Oturum yüklenemedi.");
     } finally {
@@ -80,8 +113,7 @@ function SelectExperience() {
         intro: intro.trim(),
         eventConsent: form.get("consent") === "on",
       });
-      remember(session);
-      setToken(session);
+      accept(session);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Kayıt tamamlanamadı.");
     } finally {
@@ -91,12 +123,13 @@ function SelectExperience() {
 
   return (
     <>
-      <div className="launch-space" style={{ minHeight: token ? "auto" : undefined }}>
+      <div className={token ? "launch-space ls-select-joined" : "launch-space"}>
         <header className="ls-header">
           <a className="ls-brand" href={selectEvent.path}>nodes x select point</a>
           <span className="ls-demo">12 Aralık · 15.00</span>
         </header>
-        <main className="ls-main" style={{ paddingBottom: 28 }}>
+        <main className="ls-main ls-select-main">
+          {tab === "space" && (<>
           <div className="ls-program-ticker" aria-label="Etkinlik akışı">
             <div className="ls-program-track">
               {[false, true].map((copy) => (
@@ -106,13 +139,12 @@ function SelectExperience() {
               ))}
             </div>
           </div>
-          {!token && (
-            <div className="ls-event-header">
-              <div className="ls-event-cover ls-select-cover">
-                <span className="ls-select-avatar">select</span>
-              </div>
+          <div className="ls-event-header">
+            <div className="ls-event-cover ls-select-cover">
+              <span className="ls-select-avatar">select</span>
             </div>
-          )}
+          </div>
+          </>)}
           {loading ? <p role="status">Oturum kontrol ediliyor…</p> : !token && (
             <form className="ls-form ls-panel ls-entry-form" onSubmit={register}>
               <div className="ls-word-progress ls-select-progress">
@@ -124,15 +156,48 @@ function SelectExperience() {
               <h1>{["Hoş geldin", "Kendini tanıt", "Five’a hazırsın"][step]}</h1>
               {step === 0 && <label>Adın ve soyadın<input autoComplete="name" required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} /></label>}
               {step === 1 && <label>Kendini nasıl tanımlarsın?<textarea required maxLength={500} value={intro} onChange={(event) => setIntro(event.target.value)} placeholder="Kendinden ve ilgilendiğin konulardan kısaca bahset." /></label>}
-              {step === 2 && <label className="ls-check"><input type="checkbox" name="consent" required /><span>Bilgilerimin etkinlik ve Five deneyimi için kullanılmasını kabul ediyorum. <a href="/kvkk" target="_blank" rel="noreferrer">Aydınlatma metni</a></span></label>}
-              <button className="ls-primary" disabled={busy}>{busy ? "Kaydediliyor…" : step === 2 ? "Kaydol ve Five’a geç" : "Devam et"}</button>
+              {step === 2 && <label className="ls-check"><input type="checkbox" name="consent" required /><span>Adımın ve tanıtımımın etkinlik katılımcılarına görünmesini, bilgilerimin Five için kullanılmasını kabul ediyorum. <a href="/kvkk" target="_blank" rel="noreferrer">Aydınlatma metni</a></span></label>}
+              <button className="ls-primary" disabled={busy}>{busy ? "Kaydediliyor…" : step === 2 ? "Kaydol ve My Space’e geç" : "Devam et"}</button>
               {step > 0 && <button type="button" className="ls-secondary" disabled={busy} onClick={() => { setError(""); setStep(step - 1); }}>Geri</button>}
             </form>
           )}
-          {error && <p role="alert">{error}</p>}
+          {token && tab === "space" && <>
+            <section className="ls-panel">
+              <h2>{profile.name}</h2>
+              <p className="ls-muted">{profile.intro}</p>
+              <button className="ls-secondary" onClick={() => {
+                setName(profile.name);
+                setIntro(profile.intro);
+                setError("");
+                setEditing(true);
+              }}>Profilimi düzenle</button>
+            </section>
+            {editing && <form className="ls-profile-editor ls-profile-modal" role="dialog" aria-modal="true" aria-label="Profil bilgilerin" onSubmit={updateProfile}>
+              <h2>Profil bilgilerin</h2>
+              <label>Ad soyad<input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} /></label>
+              <label>Kendini tanıt<textarea required maxLength={500} value={intro} onChange={(e) => setIntro(e.target.value)} /></label>
+              {error && <p role="alert">{error}</p>}
+              <div className="ls-editor-actions">
+                <button disabled={busy}>{busy ? "Kaydediliyor…" : "Kaydet"}</button>
+                <button type="button" className="ls-secondary" disabled={busy} onClick={() => { setEditing(false); setError(""); }}>Vazgeç</button>
+              </div>
+            </form>}
+            <section className="ls-panel ls-select-module">
+              <h2>nodes.five</h2>
+              <p>Kendi masanı oluştur veya var olan bir masaya katıl.</p>
+              <button className="ls-primary" onClick={() => openTab("five")}><Network size={18} /> Five’a geç</button>
+            </section>
+            <LaunchSpaceArea directoryOnly event={selectEvent.slug} token={token} firstName={profile.name}
+              goal="" flow={defaultExperienceFlow(selectEvent.slug)} />
+          </>}
+          {error && !editing && <p role="alert">{error}</p>}
         </main>
+        {token && <nav className="ls-nav ls-select-nav" aria-label="Select etkinlik menüsü">
+          <button aria-current={tab === "space" ? "page" : undefined} onClick={() => openTab("space")}><UserRound size={20} /> My Space</button>
+          <button aria-current={tab === "five" ? "page" : undefined} onClick={() => openTab("five")}><Network size={20} /> nodes.five</button>
+        </nav>}
       </div>
-      {token && <FiveTables entry={{ selection: { event: selectEvent.slug }, accessToken: token, path: selectEvent.path }} />}
+      {token && tab === "five" && <FiveTables entry={{ selection: { event: selectEvent.slug }, accessToken: token, path: selectEvent.path }} />}
     </>
   );
 }

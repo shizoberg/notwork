@@ -98,7 +98,7 @@ export default async (request: Request, _context: Context) => {
     const input = (await request.json()) as NetworkInput;
     const eventIdentifier = eventIdentifierFromRequest(request, input);
     const selectEntry = [selectEvent.slug, "evt_12_aralik_2026_select"].some(id => id === eventIdentifier);
-    if (selectEntry && !["launchGuest", "launchDeviceResume"].includes(clean(input.action, 30)))
+    if (selectEntry && !["launchGuest", "launchDeviceResume", "launchProfile", "launchProfileUpdate", "people"].includes(clean(input.action, 30)))
       return new Response("Select etkinliğinde yalnızca Five kullanılabilir.", { status: 403 });
     return await runWithEventRequestContext(eventIdentifier, "matchlab", async () => {
       const database = getEventNetworkDatasetInfo();
@@ -154,8 +154,8 @@ export default async (request: Request, _context: Context) => {
         return registration ? json(registration, { headers: { "Set-Cookie": deviceCookie(registration.accessToken) } }) : new Response("Bağlantı geçersiz veya süresi dolmuş.", { status: 401 });
       }
       if (action === "launchProfile" || action === "launchProfileUpdate") {
-        if (!isExperienceEvent(database.eventSlug)) return new Response("Geçersiz etkinlik", { status: 403 });
-        return json(await editLaunchProfile(store, input));
+        if (!selectEntry && !isExperienceEvent(database.eventSlug)) return new Response("Geçersiz etkinlik", { status: 403 });
+        return json(await editLaunchProfile(store, selectEntry ? { ...input, email: undefined, offers: undefined, jobTitle: undefined, offersDetail: undefined, needs: undefined, aiAnalysisConsent: false } : input, { requireTitle: !selectEntry }));
       }
       if (action === "launchProfilePhoto") {
         if (!isExperienceEvent(database.eventSlug))
@@ -274,7 +274,7 @@ export default async (request: Request, _context: Context) => {
       }
 
       if (action === "people" || action === "introduce") {
-        if (!isExperienceEvent(database.eventSlug))
+        if (!selectEntry && !isExperienceEvent(database.eventSlug))
           return new Response("Bu alan etkinliğe özel", { status: 403 });
         if (
           action === "introduce" &&

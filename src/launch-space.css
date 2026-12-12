@@ -2043,3 +2043,9 @@
   background: #35274a;
   color: #edddff;
 }
+.ls-select-joined { min-height: 0; }
+.ls-select-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ls-select-main > .ls-panel,
+.ls-select-main > .ls-space-area { margin-top: 14px; }
+.ls-select-main:empty { display: none; }
+.ls-select-module { background: #282035; border-color: #65517e; }
