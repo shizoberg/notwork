@@ -5,7 +5,7 @@ import { selectEvent } from "@/lib/select-event";
 import "@/launch-space.css";
 
 export const Route = createFileRoute("/12-aralik-select")({
-  head: () => ({ meta: [{ title: "notwork Select · 12 Aralık" }, { name: "robots", content: "noindex,nofollow" }] }),
+  head: () => ({ meta: [{ title: "nodes x select point · 12 Aralık" }, { name: "robots", content: "noindex,nofollow" }] }),
   component: SelectExperience,
 });
 
@@ -81,19 +81,29 @@ function SelectExperience() {
     <>
       <div className="launch-space" style={{ minHeight: token ? "auto" : undefined }}>
         <header className="ls-header">
-          <a className="ls-brand" href={selectEvent.path}><img src="/brand/notwork-logo.png" width={64} alt="notwork" /></a>
+          <a className="ls-brand" href={selectEvent.path}>nodes x select point</a>
           <span className="ls-demo">12 Aralık · 15.00</span>
         </header>
         <main className="ls-main" style={{ paddingBottom: 28 }}>
-          <h1>notwork Select</h1>
-          <p className="ls-muted">Notwork Five’da problemini yaz, kendi masanı aç ve birlikte çözüm üret.</p>
-          <section className="ls-panel" aria-labelledby="select-schedule">
-            <h2 id="select-schedule">Etkinlik akışı</h2>
-            <ol>{schedule.map(([time, label]) => <li key={time}><strong>{time}</strong> · {label}</li>)}</ol>
-          </section>
+          <div className="ls-program-ticker" aria-label="Etkinlik akışı">
+            <div className="ls-program-track">
+              {[false, true].map((copy) => (
+                <div key={String(copy)} className="ls-program-items" aria-hidden={copy || undefined}>
+                  {schedule.map(([time, label]) => <span key={time}>{time} · {label}</span>)}
+                </div>
+              ))}
+            </div>
+          </div>
+          {!token && (
+            <div className="ls-event-header">
+              <div className="ls-event-cover ls-select-cover">
+                <img src="/brand/notwork-event-cover.png" alt="Notwork etkinliğinde sahneyi izleyen katılımcılar" />
+              </div>
+            </div>
+          )}
           {loading ? <p role="status">Oturum kontrol ediliyor…</p> : !token && (
             <form className="ls-form ls-panel ls-entry-form" onSubmit={register}>
-              <h2>Kendini tanıt</h2>
+              <h1>Kendini tanıt</h1>
               <label>Adın ve soyadın<input name="name" autoComplete="name" required maxLength={100} /></label>
               <label>Kendini nasıl tanımlarsın?<textarea name="intro" required maxLength={500} placeholder="Kendinden ve ilgilendiğin konulardan kısaca bahset." /></label>
               <label className="ls-check"><input type="checkbox" name="consent" required /><span>Bilgilerimin etkinlik ve Five deneyimi için kullanılmasını kabul ediyorum. <a href="/kvkk" target="_blank" rel="noreferrer">Aydınlatma metni</a></span></label>
