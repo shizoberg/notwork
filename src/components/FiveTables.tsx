@@ -20,7 +20,7 @@ import {
   type ProblemTable,
   type TableState,
 } from "@/lib/five-table-model";
-type Board = { id: string; title: string; description: string; meetingPoint?: string; joinable?: boolean }[];
+type Board = { id: string; title: string; description: string; meetingPoint?: string; joinable?: boolean; code?: string; people?: string[] }[];
 type Payload = {
   identity: { id: string; name: string; code: string };
   board: Board;
@@ -350,7 +350,7 @@ export function FiveTables({ entry }: {
                         try {
                           await fiveRequest({
                             action: "submitLive",
-                            ...form,
+                            ...(entry ? { title: form.title, meetingPoint: form.meetingPoint, consent: true } : form),
                             category: "other",
                             attending: true,
                             accessToken: accessToken(),
@@ -368,9 +368,13 @@ export function FiveTables({ entry }: {
                     {entry && <label>Buluşma noktası
                       <select required value={form.meetingPoint} onChange={(e) => setForm({ ...form, meetingPoint: e.target.value })}>
                         <option value="">Bir nokta seç</option>
-                        {selectMeetingPoints.map((point) => <option key={point} disabled={data.board.some((p) => p.meetingPoint === point)}>{point}</option>)}
+                        {selectMeetingPoints.map((point) => <option key={point} value={point} disabled={data.board.some((p) => p.meetingPoint === point)}>{point}{data.board.find((p) => p.meetingPoint === point) ? " · " + data.board.find((p) => p.meetingPoint === point)?.title : ""}</option>)}
                       </select>
                     </label>}
+                    {entry ? <label>Konuşmak istediğin konu
+                      <input required minLength={2} maxLength={48} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+                    </label> : null}
+                    {!entry && <>
                     {(
                       [
                         ["title", "Problemin", 48],
@@ -400,6 +404,8 @@ export function FiveTables({ entry }: {
                       />{" "}
                       Problemimin etkinlik katılımcılarıyla paylaşılmasını kabul ediyorum.
                     </label>
+                    </>}
+                    {entry && <p className="ls-caption">Başlık ve masadaki katılımcılar etkinlikte görünür.</p>}
                     <button className="tool-primary" disabled={busy}>
                       {entry ? "Masayı oluştur" : "Problemi ekle"}
                     </button>
@@ -410,7 +416,13 @@ export function FiveTables({ entry }: {
                   <ol className="ls-select-points">
                     {selectMeetingPoints.map((point) => {
                       const problem = data.board.find((item) => item.meetingPoint === point);
-                      return <li key={point}><strong>{point}</strong><span>{problem?.title || "Masa açılabilir"}</span></li>;
+                      return <li key={point}>
+                        <strong>{point}{problem?.code && ` · Masa ${problem.code}`}</strong>
+                        <span>{problem?.title || "Masa açılabilir"}</span>
+                        {problem && <><span>{problem.people?.join(", ")}</span>
+                          <button className="tool-primary" disabled={busy || !problem.joinable} onClick={() => void act("tableJoin", { problemId: problem.id })}>{problem.joinable ? "Katıl" : "Katılıma kapalı"}</button>
+                        </>}
+                      </li>;
                     })}
                   </ol>
                 </>}
@@ -418,7 +430,7 @@ export function FiveTables({ entry }: {
                   <p className="tool-surface">İlk problem masasını sen aç.</p>
                 )}
                 {(entry || fiveMode === "solve") &&
-                  data.board.map((problem) => (
+                  data.board.filter((problem) => !entry || !problem.meetingPoint).map((problem) => (
                     <section className="tool-surface five-board-card" key={problem.id}>
                       <span className="tool-eyebrow">{problem.meetingPoint || "4 kişi · ortak çözüm"}</span>
                       <h2>{problem.title}</h2>
@@ -440,7 +452,7 @@ export function FiveTables({ entry }: {
           <>
             <section className="tool-surface five-table-room">
               <div className="five-table-heading">
-                <span>Grup kodun</span>
+                <span>{entry ? "Masa numarası" : "Grup kodun"}</span>
                 <strong>{table.code}</strong>
               </div>
               <button className="code-expand-action" onClick={() => setCodeOpen(true)}>
@@ -489,6 +501,10 @@ export function FiveTables({ entry }: {
                   </div>
                 ))}
               </div>
+              {entry && Boolean(table.activity?.length) && <details>
+                <summary>Masa hareketleri</summary>
+                <ul>{table.activity?.slice().reverse().map(({ name, kind }, index) => <li key={index}>{name} {kind === "joined" ? "katıldı" : "ayrıldı"}</li>)}</ul>
+              </details>}
               {requirePhoto && table.photoOwner && (
                 <p className="five-photographer">
                   <Camera size={16} /> Grup fotoğrafçısı ·{" "}
@@ -767,13 +783,13 @@ export function FiveTables({ entry }: {
               className="tool-primary five-leave"
               disabled={
                 busy ||
-                (table.ownerId === data.identity.id && table.phase !== "finished") ||
-                (table.phase === "finished" &&
+                (!entry && table.ownerId === data.identity.id && table.phase !== "finished") ||
+                (!entry && table.phase === "finished" &&
                   !hasCompleteTableOutcome(table.outcomes?.[data.identity.id]))
               }
               onClick={() => void act("tableLeave")}
             >
-              {table.ownerId === data.identity.id && table.phase !== "finished"
+              {!entry && table.ownerId === data.identity.id && table.phase !== "finished"
                 ? "Problem masan açık"
                 : "Masadan ayrıl"}
               <LogOut size={17} />

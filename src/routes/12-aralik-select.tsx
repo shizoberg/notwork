@@ -179,16 +179,16 @@ function SelectExperience() {
           )}
           {token && tab === "space" && <>
             <section className="ls-panel ls-select-profile">
-              <h2>{profile.name}</h2>
-              <p className="ls-muted">{profile.intro}</p>
-              {extraQuestions.filter(({ key }) => profile[key]).map(({ key, label }) => <p key={key} className="ls-muted"><strong>{label}</strong><br />{profile[key]}</p>)}
-              <button className="ls-secondary" onClick={() => {
+              <div className="ls-select-profile-heading"><h2>{profile.name}</h2><button className="ls-secondary" aria-label="Profilimi düzenle" onClick={() => {
                 setName(profile.name);
                 setIntro(profile.intro);
                 setDetails({ jobTitle: profile.jobTitle, offersDetail: profile.offersDetail, needs: profile.needs });
                 setError("");
                 setEditing(true);
-              }}><Pencil size={16} /> Profilimi düzenle</button>
+              }}><Pencil size={14} /> Düzenle</button></div>
+              <p className="ls-muted">{profile.intro}</p>
+              {extraQuestions.filter(({ key }) => profile[key]).map(({ key, label }) => <p key={key} className="ls-muted"><strong>{label}</strong><br />{profile[key]}</p>)}
+
             </section>
             <Dialog open={editing} onOpenChange={(open) => { if (!busy) { setEditing(open); setError(""); } }}>
             <DialogContent className="launch-space ls-select-editor">

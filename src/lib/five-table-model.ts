@@ -24,6 +24,7 @@ export type ProblemTable = {
   code: string;
   problemId: string;
   meetingPoint?: string;
+  activity?: { name: string; kind: "joined" | "left" }[];
   ownerId: string;
   title: string;
   aiAnalysis?: string;
@@ -95,6 +96,7 @@ export function joinTable(
     state.tables[table.id] = table;
   }
   table.people.push(person);
+  if (problem.tableLimit) table.activity = [...(table.activity ?? []), { name: person.name, kind: "joined" as const }].slice(-20);
   state.members[person.id] = table.id;
   if (table.people.length === 4) {
     table.phase = "ready";
@@ -194,16 +196,19 @@ export function tableAction(
 ) {
   const table = memberTable(state, personId, id);
   if (action === "leave") {
-    if (table.ownerId === personId && table.phase !== "finished")
+    if (requirePhoto && table.ownerId === personId && table.phase !== "finished")
       throw new Error("Masa sahibi masa tamamlanmadan ayrılamaz.");
-    if (table.phase === "finished" && !hasCompleteTableOutcome(table.outcomes?.[personId]))
+    if (requirePhoto && table.phase === "finished" && !hasCompleteTableOutcome(table.outcomes?.[personId]))
       throw new Error("Ayrılmadan önce çözüm sonucunu paylaş.");
+    const leaving = table.people.find((p) => p.id === personId);
+    if (!requirePhoto && leaving) table.activity = [...(table.activity ?? []), { name: leaving.name, kind: "left" as const }].slice(-20);
     table.people = table.people.filter((p) => p.id !== personId);
     delete state.members[personId];
     if (!table.people.length) {
       delete state.tables[id];
       return null;
     }
+    if (!requirePhoto && table.ownerId === personId) table.ownerId = table.people[0].id;
     if (table.phase === "ready") {
       table.phase = "waiting";
       table.topics = [];

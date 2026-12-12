@@ -230,7 +230,7 @@ export default async (request: Request, _context: Context) => {
       if (action === "submitLive") {
         const meetingPoint = selectOnly ? selectMeetingPoints.find((point) => point === input.meetingPoint) : undefined;
         if (selectOnly && !meetingPoint) return new Response("Buluşma noktası seç.", { status: 400 });
-        const problem = await createFiveProblem({ ...input, source: "live" }, identity);
+        const problem = await createFiveProblem({ ...(selectOnly ? { title: input.title, attending: true, consent: input.consent } : input), source: "live" }, identity);
         try {
           await fiveTables(identity, { action: "tableJoin", problemId: problem.id, meetingPoint });
         } catch (error) {

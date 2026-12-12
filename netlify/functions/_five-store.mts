@@ -1,3 +1,4 @@
+import { selectEvent } from "../../src/lib/select-event.js";
 import { createHash } from "node:crypto";
 import { getStore } from "@netlify/blobs";
 import { getEventProductRuntimeContext } from "./_event-product-context.mjs";
@@ -406,6 +407,7 @@ export async function createFiveProblem(
   store = getFiveStore(),
 ) {
   const liveEntry = input.source === "live";
+  const topicOnly = getEventProductRuntimeContext("five")?.event.slug === selectEvent.slug;
   const name = identity?.name || cleanFiveText(input.name, 80);
   const email = identity?.email || normalizeEmail(input.email);
   const title = cleanFiveText(input.title, 48);
@@ -418,25 +420,26 @@ export async function createFiveProblem(
 
   if (name.length < 2) throw new Error("Adını yazmalısın");
   if (!email.includes("@")) throw new Error("Geçerli bir e-posta gerekli");
-  if (title.length < (liveEntry ? 20 : 6))
+  if (topicOnly && title.length < 2) throw new Error("Konuşmak istediğin konuyu yaz.");
+  if (!topicOnly && title.length < (liveEntry ? 20 : 6))
     throw new Error(
       liveEntry
         ? "Problem başlığı en az 20 karakter olmalı"
         : "Problem başlığı en az 6 karakter olmalı",
     );
-  if (description.length < (liveEntry ? 20 : 30))
+  if (!topicOnly && description.length < (liveEntry ? 20 : 30))
     throw new Error(
       liveEntry
         ? "Problemini en az 20 karakterle anlatmalısın"
         : "Problemini en az 30 karakterle anlatmalısın",
     );
-  if (tried.length < (liveEntry ? 20 : 8))
+  if (!topicOnly && tried.length < (liveEntry ? 20 : 8))
     throw new Error(
       liveEntry
         ? "Şimdiye kadar ne denediğini en az 20 karakterle anlatmalısın"
         : "Şimdiye kadar ne denediğini kısaca anlatmalısın",
     );
-  if (desiredOutcome.length < (liveEntry ? 20 : 8))
+  if (!topicOnly && desiredOutcome.length < (liveEntry ? 20 : 8))
     throw new Error(
       liveEntry
         ? "Beklediğin sonucu en az 20 karakterle anlatmalısın"
@@ -448,7 +451,7 @@ export async function createFiveProblem(
   }
 
   const ownerId = identity?.id || `public:${hash(email)}`;
-  const [ownedProblems, emailProblems] = await Promise.all([
+  const [ownedProblems, emailProblems] = topicOnly ? [[], []] : await Promise.all([
     listJson<FiveProblem>(`${getFivePrefix()}/problem-owners/${hash(ownerId)}/`, store),
     listJson<FiveProblem>(`${getFivePrefix()}/problems/`, store),
   ]);

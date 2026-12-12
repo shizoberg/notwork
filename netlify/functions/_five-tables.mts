@@ -237,7 +237,13 @@ export async function fiveTables(
       }
     }
   }
-  const board = (await getFiveLiveBoard(identity))
+  const board = !requirePhoto
+    ? Object.values(state.tables).filter((table) => table.phase !== "finished").map((table) => ({
+        id: table.problemId, title: table.title, description: "", code: table.code,
+        meetingPoint: table.meetingPoint, joinable: table.phase === "waiting",
+        people: table.people.map(({ name }) => name),
+      }))
+    : (await getFiveLiveBoard(identity))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .flatMap((p) => {
       const table = Object.values(state.tables).find((t) => t.problemId === p.id && t.phase !== "finished");
