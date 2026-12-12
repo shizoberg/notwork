@@ -187,8 +187,6 @@ function SelectExperience() {
                 setError("");
                 setEditing(true);
               }}><Pencil size={14} /> Düzenle</button></div>
-              <p className="ls-muted">{profile.intro}</p>
-              {extraQuestions.filter(({ key }) => profile[key]).map(({ key, label }) => <p key={key} className="ls-muted"><strong>{label}</strong><br />{profile[key]}</p>)}
 
             </section>
             <Dialog open={editing} onOpenChange={(open) => { if (!busy) { setEditing(open); setError(""); } }}>
@@ -217,7 +215,7 @@ function SelectExperience() {
           {error && !editing && <p role="alert">{error}</p>}
         </main>
         {token && tab === "five" && <>
-          <div className="ls-select-back"><button className="ls-secondary" onClick={() => openTab("space")}><ArrowLeft size={17} /> My Space’e dön</button></div>
+          <div className="ls-select-back"><button className="ls-secondary" aria-label="My Space’e dön" onClick={() => openTab("space")}><ArrowLeft size={15} /> Dön</button></div>
           <FiveTables entry={{ selection: { event: selectEvent.slug }, accessToken: token, path: selectEvent.path }} />
         </>}
         {token && <nav className="ls-nav ls-select-nav" aria-label="Select etkinlik menüsü">

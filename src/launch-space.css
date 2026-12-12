@@ -2104,3 +2104,10 @@
 .ls-select-profile-heading h2 { min-width: 0; overflow-wrap: anywhere; margin: 0; }
 .ls-select-profile-heading .ls-secondary { flex: none; min-height: 34px; border-radius: 10px; }
 .ls-select-points .tool-primary { min-height: 36px; margin-top: 4px; }
+.ls-select-back { padding-bottom: 4px; }
+.ls-select-back .ls-secondary {
+  min-height: 38px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  font-size: 13px;
+}

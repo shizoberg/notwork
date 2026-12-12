@@ -279,8 +279,10 @@ export function FiveTables({ entry }: {
             />
           </div>
         )}
-        <h1>{entry ? "nodes.five" : "ntw.five"}</h1>
-        <p>5 dakikada üretilen çözümler</p>
+        {!entry && <>
+          <h1>ntw.five</h1>
+          <p>5 dakikada üretilen çözümler</p>
+        </>}
         {preview && <p className="five-demo-label">Demo · örnek kişiler · canlıya gönderilmez</p>}
         {error && (
           <p className="match-status-note" role="status">
