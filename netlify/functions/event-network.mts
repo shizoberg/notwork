@@ -155,7 +155,7 @@ export default async (request: Request, _context: Context) => {
       }
       if (action === "launchProfile" || action === "launchProfileUpdate") {
         if (!selectEntry && !isExperienceEvent(database.eventSlug)) return new Response("Geçersiz etkinlik", { status: 403 });
-        return json(await editLaunchProfile(store, selectEntry ? { ...input, email: undefined, offers: undefined, jobTitle: undefined, offersDetail: undefined, needs: undefined, aiAnalysisConsent: false } : input, { requireTitle: !selectEntry }));
+        return json(await editLaunchProfile(store, selectEntry ? { ...input, email: undefined, offers: undefined, aiAnalysisConsent: false } : input, { requireTitle: !selectEntry }));
       }
       if (action === "launchProfilePhoto") {
         if (!isExperienceEvent(database.eventSlug))

@@ -35,6 +35,14 @@ function remember(token: string) {
   try { localStorage.setItem(storageKey, token); } catch { /* Device cookie remains available. */ }
 }
 
+const extraQuestions = [
+  { key: "jobTitle", label: "Unvanın veya yaptığın iş", max: 100 },
+  { key: "offersDetail", label: "Neler paylaşabilir veya hangi konuda destek olabilirsin?", max: 500 },
+  { key: "needs", label: "Bu buluşmada ne arıyorsun?", max: 500 },
+] as const;
+const totalSteps = extraQuestions.length + 3;
+const emptyDetails = { jobTitle: "", offersDetail: "", needs: "" };
+
 function SelectExperience() {
   const [token, setToken] = useState("");
   const [loading, setLoading] = useState(true);
@@ -43,7 +51,9 @@ function SelectExperience() {
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
   const [intro, setIntro] = useState("");
-  const [profile, setProfile] = useState({ name: "", intro: "" });
+  const [details, setDetails] = useState(emptyDetails);
+  const [profile, setProfile] = useState({ name: "", intro: "", ...emptyDetails });
+  const extra = extraQuestions[step - 2];
   const [tab, setTab] = useState<"space" | "five">("space");
   const [editing, setEditing] = useState(false);
 
@@ -52,13 +62,16 @@ function SelectExperience() {
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
-  function accept(registration: { accessToken: string; profile: { firstName: string; lastName: string }; intro?: string }) {
+  function accept(registration: { accessToken: string; profile: { firstName: string; lastName: string }; intro?: string; jobTitle?: string; offersDetail?: string; needs?: string }) {
     if (!registration.accessToken) throw new Error("Oturum açılamadı.");
     remember(registration.accessToken);
     setToken(registration.accessToken);
     setProfile({
       name: [registration.profile.firstName, registration.profile.lastName].filter(Boolean).join(" "),
       intro: registration.intro || "",
+      jobTitle: registration.jobTitle || "",
+      offersDetail: registration.offersDetail || "",
+      needs: registration.needs || "",
     });
   }
 
@@ -67,7 +80,7 @@ function SelectExperience() {
     setBusy(true);
     setError("");
     try {
-      const result = await entryRequest("launchProfileUpdate", { accessToken: token, firstName: name.trim(), intro: intro.trim() });
+      const result = await entryRequest("launchProfileUpdate", { accessToken: token, firstName: name.trim(), intro: intro.trim(), ...details });
       accept(result.registration);
       setEditing(false);
     } catch (cause) {
@@ -97,9 +110,9 @@ function SelectExperience() {
   async function register(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    if (step < 2) {
-      if (!(step === 0 ? name : intro).trim()) {
-        setError(step === 0 ? "Adını yaz." : "Kendini kısaca tanıt.");
+    if (step < totalSteps - 1) {
+      if (!(step === 0 ? name : extra ? details[extra.key] : intro).trim()) {
+        setError("Devam etmek için bu alanı doldur.");
         return;
       }
       setStep(step + 1);
@@ -112,6 +125,7 @@ function SelectExperience() {
       const session = await entryRequest("launchGuest", {
         firstName: name.trim(),
         intro: intro.trim(),
+        ...details,
         eventConsent: form.get("consent") === "on",
       });
       accept(session);
@@ -149,16 +163,17 @@ function SelectExperience() {
           {loading ? <p role="status">Oturum kontrol ediliyor…</p> : !token && (
             <form className="ls-form ls-panel ls-entry-form" onSubmit={register}>
               <div className="ls-word-progress ls-select-progress">
-                <div><span>Adım {step + 1} / 3</span><strong>{Math.round((step / 3) * 100)}%</strong></div>
-                <div role="progressbar" aria-label="Kayıt ilerlemesi" aria-valuemin={0} aria-valuemax={3} aria-valuenow={step}>
-                  <span style={{ width: `${(step / 3) * 100}%` }} />
+                <div><span>Adım {step + 1} / {totalSteps}</span><strong>{Math.round((step / totalSteps) * 100)}%</strong></div>
+                <div role="progressbar" aria-label="Kayıt ilerlemesi" aria-valuemin={0} aria-valuemax={totalSteps} aria-valuenow={step}>
+                  <span style={{ width: `${(step / totalSteps) * 100}%` }} />
                 </div>
               </div>
-              <h1>{["Hoş geldin", "Kendini tanıt", "Five’a hazırsın"][step]}</h1>
+              <h1>{step === 0 ? "Hoş geldin" : step === 1 ? "Kendini tanıt" : extra ? "Profilini tamamla" : "Five’a hazırsın"}</h1>
               {step === 0 && <label>Adın ve soyadın<input autoComplete="name" required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} /></label>}
               {step === 1 && <label>Kendini nasıl tanımlarsın?<textarea required maxLength={500} value={intro} onChange={(event) => setIntro(event.target.value)} placeholder="Kendinden ve ilgilendiğin konulardan kısaca bahset." /></label>}
-              {step === 2 && <label className="ls-check"><input type="checkbox" name="consent" required /><span>Adımın ve tanıtımımın etkinlik katılımcılarına görünmesini, bilgilerimin Five için kullanılmasını kabul ediyorum. <a href="/kvkk" target="_blank" rel="noreferrer">Aydınlatma metni</a></span></label>}
-              <button className="ls-primary" disabled={busy}>{busy ? "Kaydediliyor…" : step === 2 ? "Kaydol ve My Space’e geç" : "Devam et"}</button>
+              {extra && <label>{extra.label}<textarea required maxLength={extra.max} value={details[extra.key]} onChange={(event) => setDetails({ ...details, [extra.key]: event.target.value })} /></label>}
+              {step === totalSteps - 1 && <label className="ls-check"><input type="checkbox" name="consent" required /><span>Adımın ve tanıtımımın etkinlik katılımcılarına görünmesini, bilgilerimin Five için kullanılmasını kabul ediyorum. <a href="/kvkk" target="_blank" rel="noreferrer">Aydınlatma metni</a></span></label>}
+              <button className="ls-primary" disabled={busy}>{busy ? "Kaydediliyor…" : step === totalSteps - 1 ? "Kaydol ve My Space’e geç" : "Devam et"}</button>
               {step > 0 && <button type="button" className="ls-secondary" disabled={busy} onClick={() => { setError(""); setStep(step - 1); }}>Geri</button>}
             </form>
           )}
@@ -166,9 +181,11 @@ function SelectExperience() {
             <section className="ls-panel ls-select-profile">
               <h2>{profile.name}</h2>
               <p className="ls-muted">{profile.intro}</p>
+              {extraQuestions.filter(({ key }) => profile[key]).map(({ key, label }) => <p key={key} className="ls-muted"><strong>{label}</strong><br />{profile[key]}</p>)}
               <button className="ls-secondary" onClick={() => {
                 setName(profile.name);
                 setIntro(profile.intro);
+                setDetails({ jobTitle: profile.jobTitle, offersDetail: profile.offersDetail, needs: profile.needs });
                 setError("");
                 setEditing(true);
               }}><Pencil size={16} /> Profilimi düzenle</button>
@@ -179,6 +196,7 @@ function SelectExperience() {
             <form className="ls-profile-editor" onSubmit={updateProfile}>
               <label>Ad soyad<input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} /></label>
               <label>Kendini tanıt<textarea required maxLength={500} value={intro} onChange={(e) => setIntro(e.target.value)} /></label>
+              {extraQuestions.map(({ key, label, max }) => <label key={key}>{label}<textarea rows={2} maxLength={max} value={details[key]} onChange={(e) => setDetails({ ...details, [key]: e.target.value })} /></label>)}
               {error && <p role="alert">{error}</p>}
               <div className="ls-editor-actions">
                 <button className="ls-primary" disabled={busy}>{busy ? "Kaydediliyor…" : "Kaydet"}</button>

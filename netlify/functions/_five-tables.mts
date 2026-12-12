@@ -1,4 +1,4 @@
-import { selectEvent } from "../../src/lib/select-event.js";
+import { selectEvent, selectMeetingPoints } from "../../src/lib/select-event.js";
 import { getEventProductRuntimeContext } from "./_event-product-context.mjs";
 import { createHash } from "node:crypto";
 import { atomicState } from "./_atomic-state.mjs";
@@ -78,6 +78,7 @@ export async function fiveTables(
   input: {
     action?: string;
     problemId?: string;
+    meetingPoint?: string;
     tableId?: string;
     round?: number;
     photoDataUrl?: string;
@@ -115,7 +116,13 @@ export async function fiveTables(
           needs: identity.matchingProfile.needs,
           aiAnalysisConsent: identity.aiAnalysisConsent,
         },
-        { id: problem.id, title: problem.title, ownerId: problem.ownerId },
+        {
+          id: problem.id, title: problem.title, ownerId: problem.ownerId,
+          ...(!requirePhoto && {
+            tableLimit: selectMeetingPoints.length,
+            meetingPoint: input.meetingPoint,
+          }),
+        },
       ),
     );
     if (
@@ -232,11 +239,12 @@ export async function fiveTables(
   }
   const board = (await getFiveLiveBoard(identity))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .map((p) => ({
-      id: p.id,
-      title: p.title,
-      description: p.description,
-    }));
+    .flatMap((p) => {
+      const table = Object.values(state.tables).find((t) => t.problemId === p.id && t.phase !== "finished");
+      if (!requirePhoto && !table) return [];
+      return [{ id: p.id, title: p.title, description: p.description,
+        meetingPoint: table?.meetingPoint, joinable: table?.phase === "waiting" }];
+    });
   return {
     identity: { id: identity.id, name: identity.name, code: identity.publicCode },
     board,

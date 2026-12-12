@@ -1,3 +1,4 @@
+import { selectMeetingPoints } from "@/lib/select-event";
 import { useEffect, useState } from "react";
 import { SiteNav } from "./SiteNav";
 import { EventThinkingStatus } from "./EventThinkingStatus";
@@ -19,7 +20,7 @@ import {
   type ProblemTable,
   type TableState,
 } from "@/lib/five-table-model";
-type Board = { id: string; title: string; description: string }[];
+type Board = { id: string; title: string; description: string; meetingPoint?: string; joinable?: boolean }[];
 type Payload = {
   identity: { id: string; name: string; code: string };
   board: Board;
@@ -154,6 +155,7 @@ export function FiveTables({ entry }: {
     [photo, setPhoto] = useState(""),
     [consent, setConsent] = useState(false);
   const [form, setForm] = useState({
+    meetingPoint: "",
     title: "",
     description: "",
     tried: "",
@@ -363,6 +365,12 @@ export function FiveTables({ entry }: {
                       }
                     }}
                   >
+                    {entry && <label>Buluşma noktası
+                      <select required value={form.meetingPoint} onChange={(e) => setForm({ ...form, meetingPoint: e.target.value })}>
+                        <option value="">Bir nokta seç</option>
+                        {selectMeetingPoints.map((point) => <option key={point} disabled={data.board.some((p) => p.meetingPoint === point)}>{point}</option>)}
+                      </select>
+                    </label>}
                     {(
                       [
                         ["title", "Problemin", 48],
@@ -397,22 +405,30 @@ export function FiveTables({ entry }: {
                     </button>
                   </form>
                 )}
-                {entry && <h2>Var olan masalar</h2>}
+                {entry && <>
+                  <h2>Var olan masalar</h2>
+                  <ol className="ls-select-points">
+                    {selectMeetingPoints.map((point) => {
+                      const problem = data.board.find((item) => item.meetingPoint === point);
+                      return <li key={point}><strong>{point}</strong><span>{problem?.title || "Masa açılabilir"}</span></li>;
+                    })}
+                  </ol>
+                </>}
                 {(entry || fiveMode === "solve") && data.board.length === 0 && (
                   <p className="tool-surface">İlk problem masasını sen aç.</p>
                 )}
                 {(entry || fiveMode === "solve") &&
                   data.board.map((problem) => (
                     <section className="tool-surface five-board-card" key={problem.id}>
-                      <span className="tool-eyebrow">4 kişi · ortak çözüm</span>
+                      <span className="tool-eyebrow">{problem.meetingPoint || "4 kişi · ortak çözüm"}</span>
                       <h2>{problem.title}</h2>
                       <p>{problem.description}</p>
                       <button
                         className="tool-primary"
-                        disabled={busy}
+                        disabled={busy || Boolean(entry && !problem.joinable)}
                         onClick={() => void act("tableJoin", { problemId: problem.id })}
                       >
-                        Bu masaya katıl
+                        {entry && !problem.joinable ? "Katılıma kapalı" : "Bu masaya katıl"}
                         <ArrowUpRight size={18} />
                       </button>
                     </section>
@@ -454,6 +470,7 @@ export function FiveTables({ entry }: {
                   <div className="five-code-number">{table.code}</div>
                 </DialogContent>
               </Dialog>
+              {table.meetingPoint && <p className="tool-eyebrow">Buluşma noktası · {table.meetingPoint}</p>}
               <h2>{table.topics[table.round] || table.title}</h2>
               {table.aiAnalysis && (
                 <div className="ntw-ai-analysis" role="note">

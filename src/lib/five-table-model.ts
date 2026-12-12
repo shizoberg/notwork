@@ -23,6 +23,7 @@ export type ProblemTable = {
   id: string;
   code: string;
   problemId: string;
+  meetingPoint?: string;
   ownerId: string;
   title: string;
   aiAnalysis?: string;
@@ -56,7 +57,7 @@ export function hasCompleteTableOutcome(outcome?: TableOutcome) {
 export function joinTable(
   state: TableState,
   person: TablePerson,
-  problem: { id: string; title: string; ownerId?: string },
+  problem: { id: string; title: string; ownerId?: string; meetingPoint?: string; tableLimit?: number },
 ) {
   const existing = state.members[person.id];
   if (existing) {
@@ -67,11 +68,19 @@ export function joinTable(
     (t) => t.problemId === problem.id && t.phase === "waiting" && t.people.length < 4,
   );
   if (!table) {
+    if (problem.tableLimit) {
+      const open = Object.values(state.tables).filter((item) => item.phase !== "finished");
+      if (!problem.meetingPoint) throw new Error("Bu masa şu anda katılıma açık değil.");
+      if (open.some((item) => problem.meetingPoint && item.meetingPoint === problem.meetingPoint))
+        throw new Error("Bu buluşma noktasında açık bir masa var.");
+      if (open.length >= problem.tableLimit) throw new Error("Altı masa da dolu.");
+    }
     const n = ++state.sequence;
     table = {
       id: `table-${n}`,
       code: `F${String(n).padStart(3, "0")}`,
       problemId: problem.id,
+      ...(problem.meetingPoint && { meetingPoint: problem.meetingPoint }),
       // A popular problem can have several tables; each needs a seated host.
       ownerId: person.id,
       title: problem.title,

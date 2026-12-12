@@ -1,4 +1,4 @@
-import { selectEvent } from "../../src/lib/select-event.js";
+import { selectEvent, selectMeetingPoints } from "../../src/lib/select-event.js";
 import type { Config, Context } from "@netlify/functions";
 import { fiveTables, hasFiveTable } from "./_five-tables.mjs";
 
@@ -16,6 +16,7 @@ import {
   createFiveDemoEncounter,
   createFiveHelpRequest,
   createFiveProblem,
+  discardFiveProblem,
   declineFiveHelpRequest,
   getFiveDatasetInfo,
   getFiveLiveBoard,
@@ -37,6 +38,7 @@ import { getMemberFiveSummary, getMemberProfileBySession } from "./_member-profi
 const memberSessionCookieName = "notwork_profile_session";
 
 type FiveInput = {
+  meetingPoint?: string;
   tableId?: string;
   messageId?: string;
   text?: string;
@@ -214,7 +216,7 @@ export default async (request: Request, _context: Context) => {
       if (!identity || (selectOnly && identity.type !== "event"))
         return new Response("Notwork oturumu veya etkinlik kaydı gerekli", { status: 401 });
 
-      if (action.startsWith("table")) return json(await fiveTables(identity, input));
+      if (action.startsWith("table")) return json(await fiveTables(identity, { ...input, meetingPoint: undefined }));
       if (
         ["help", "accept", "confirm", "start", "extend", "complete", "demoEncounter"].includes(
           action,
@@ -226,8 +228,15 @@ export default async (request: Request, _context: Context) => {
       if (action === "session" || action === "state") return json(await fiveSession(identity));
 
       if (action === "submitLive") {
+        const meetingPoint = selectOnly ? selectMeetingPoints.find((point) => point === input.meetingPoint) : undefined;
+        if (selectOnly && !meetingPoint) return new Response("Buluşma noktası seç.", { status: 400 });
         const problem = await createFiveProblem({ ...input, source: "live" }, identity);
-        await fiveTables(identity, { action: "tableJoin", problemId: problem.id });
+        try {
+          await fiveTables(identity, { action: "tableJoin", problemId: problem.id, meetingPoint });
+        } catch (error) {
+          if (selectOnly) await discardFiveProblem(problem);
+          throw error;
+        }
         return json(await fiveSession(identity), { status: 201 });
       }
 

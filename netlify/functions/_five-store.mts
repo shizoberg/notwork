@@ -650,6 +650,13 @@ export async function seedFiveDemoData(store = getFiveStore()) {
   return getFiveAdminSnapshot(store);
 }
 
+export async function discardFiveProblem(problem: FiveProblem, store = getFiveStore()) {
+  await Promise.all([
+    store.delete(problemKey(problem.id)),
+    store.delete(ownerProblemKey(problem.ownerId, problem.id)),
+  ]);
+}
+
 export async function getFiveLiveBoard(identity: FiveIdentity, store = getFiveStore()) {
   const [problems, requests] = await Promise.all([
     listJson<FiveProblem>(`${getFivePrefix()}/problems/`, store),
