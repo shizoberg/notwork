@@ -291,7 +291,7 @@ export function LaunchSpaceArea({
                 {p.name}
                 {p.isSelf ? " · sen" : ""}
               </strong>
-              <small>{p.jobTitle || p.offers.join(" · ") || "Katılımcı"}</small>
+              <small>{p.jobTitle || (directoryOnly ? "" : p.offers.join(" · ") || "Katılımcı")}</small>
               <span className="ls-person-intro">{p.intro || "Henüz kendini tanıtmadı."}</span></span>
               {(p.sent || p.received) && <span className="ls-request-marker" title={p.sent ? "Tanışma isteğin iletildi" : "Seninle tanışmak istiyor"} aria-label={p.sent ? "İstek gönderildi" : "Gelen istek"}>
                 {p.sent ? <Check size={14} /> : <Bell size={14} />}
@@ -373,9 +373,9 @@ export function LaunchSpaceArea({
             </div>
             {!editing && <>
               <div className="ls-profile-fields">
-                <section data-profile-field="title"><h3>Unvan / yaptığı iş</h3><p>{selected.jobTitle || selected.offers.join(" · ") || "Henüz eklenmedi"}</p></section>
+                <section data-profile-field="title"><h3>Unvan / yaptığı iş</h3><p>{selected.jobTitle || (!directoryOnly && selected.offers.join(" · ")) || "Henüz eklenmedi"}</p></section>
                 <section data-profile-field="intro"><h3>Kendi sözleriyle</h3><p>{selected.intro || "Henüz tanıtım cümlesi eklenmedi."}</p></section>
-                <section data-profile-field="offers"><h3>Paylaşabilecekleri</h3><p>{selected.offersDetail || selected.offers.join(" · ")}</p></section>
+                <section data-profile-field="offers"><h3>Paylaşabilecekleri</h3><p>{selected.offersDetail || (!directoryOnly && selected.offers.join(" · ")) || "Henüz eklenmedi"}</p></section>
                 {selected.needs && <section data-profile-field="needs"><h3>Bu buluşmada aradığı</h3><p>{selected.needs}</p></section>}
               </div>
               {!directoryOnly && !selected.isSelf && <button className="ls-secondary ls-dialog-action ls-reason-action" disabled={reasonPending} onClick={() => void showReason(selected)}>
