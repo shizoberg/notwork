@@ -144,7 +144,8 @@ export function FiveTables({ entry }: {
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState("");
   const [reviewConsent, setReviewConsent] = useState(false);
-  const preview = useEventPreview();
+  const eventPreview = useEventPreview();
+  const preview = entry ? false : eventPreview;
   const [data, setData] = useState<Payload | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -284,7 +285,7 @@ export function FiveTables({ entry }: {
             {error}
           </p>
         )}
-        {error.includes("önceki Five") && (
+        {!entry && error.includes("önceki Five") && (
           <a href={withEventSelection("/five/live?legacy=1", getEventSelectionFromLocation())}>
             Önceki görüşmeyi aç →
           </a>
