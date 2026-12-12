@@ -61,6 +61,9 @@ function SelectExperience() {
   const [returnName, setReturnName] = useState("");
   const [personalCode, setPersonalCode] = useState("");
   const [codeError, setCodeError] = useState("");
+  const fullReturnCode = profile.name.replace(/\s+/g, "").toLocaleLowerCase("tr-TR") + personalCode;
+  const combinedReturnCode = /^(.+?)([0-9]{8})$/.exec(returnCode.trim());
+  const legacyReturnCode = /^(?:[0-9]{8}|[a-f0-9-]{36})$/.test(returnCode.trim());
   const [copied, setCopied] = useState(false);
   const [entered, setEntered] = useState(false);
 
@@ -75,7 +78,7 @@ function SelectExperience() {
     setBusy(true);
     setError("");
     try {
-      const session = await entryRequest("selectRecover", { firstName: returnName.trim(), returnCode: returnCode.trim() });
+      const session = await entryRequest("selectRecover", { firstName: legacyReturnCode ? returnName.trim() : combinedReturnCode?.[1], returnCode: legacyReturnCode ? returnCode.trim() : combinedReturnCode?.[2] });
       if (!session) throw new Error("Dönüş kodu bulunamadı. Kodu kontrol edip tekrar dene.");
       accept(session);
       setReturnCode("");
@@ -196,8 +199,8 @@ function SelectExperience() {
           {loading ? <p role="status">Oturum kontrol ediliyor…</p> : !token && (recovering ? (
             <form className="ls-form ls-panel ls-entry-form" onSubmit={recover}>
               <h1>Kaydıma dön</h1>
-              <label>Adın ve soyadın<input required autoComplete="name" maxLength={100} placeholder="Örn. adasoyad" value={returnName} onChange={(e) => setReturnName(e.target.value)} /></label>
-              <label>Dönüş kodu<input required type="password" inputMode="numeric" autoComplete="off" maxLength={36} value={returnCode} onChange={(e) => setReturnCode(e.target.value)} /></label>
+              <label>Dönüş kodun<input required type="password" autoComplete="off" maxLength={108} value={returnCode} onChange={(e) => setReturnCode(e.target.value)} /></label>
+              {legacyReturnCode && <label>Adın ve soyadın<input required autoComplete="name" maxLength={100} value={returnName} onChange={(e) => setReturnName(e.target.value)} /></label>}
               <button className="ls-primary" disabled={busy}>{busy ? "Açılıyor…" : "Oturumu aç"}</button>
               <button type="button" className="ls-secondary" disabled={busy} onClick={() => { setError(""); setRecovering(false); }}>Kayıt ekranına dön</button>
               {error && <p role="alert">{error}</p>}
@@ -237,12 +240,12 @@ function SelectExperience() {
                 catch (cause) { setCodeError(cause instanceof Error ? cause.message : "Kod alınamadı."); }
               }}>
                 <summary>Dönüş kodum</summary>
-                <p>Yeni tarayıcıda veya gizli sekmede “Kaydım var”ı seçip adını ve bu kodu yaz. Kodu kimseyle paylaşma.</p>
+                <p>Yeni tarayıcıda veya gizli sekmede “Kaydım var”ı seçip bu kodu tek parça olarak gir. Kodu kimseyle paylaşma.</p>
                 {codeError && <p role="alert">{codeError}</p>}
                 {personalCode && <>
-                  <input aria-label="Kişisel dönüş kodun" readOnly value={personalCode} onFocus={(e) => e.currentTarget.select()} />
+                  <input aria-label="Kişisel dönüş kodun" readOnly value={fullReturnCode} onFocus={(e) => e.currentTarget.select()} />
                   <button type="button" className="ls-secondary" onClick={async () => {
-                    try { await navigator.clipboard.writeText(personalCode); setCopied(true); }
+                    try { await navigator.clipboard.writeText(fullReturnCode); setCopied(true); }
                     catch { setCopied(false); }
                   }}>{copied ? "Kopyalandı" : "Kodu kopyala"}</button>
                 </>}
