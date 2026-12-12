@@ -58,6 +58,9 @@ function SelectExperience() {
   const [editing, setEditing] = useState(false);
   const [recovering, setRecovering] = useState(false);
   const [returnCode, setReturnCode] = useState("");
+  const [returnName, setReturnName] = useState("");
+  const [personalCode, setPersonalCode] = useState("");
+  const [codeError, setCodeError] = useState("");
   const [copied, setCopied] = useState(false);
 
   async function recover(event: FormEvent<HTMLFormElement>) {
@@ -65,7 +68,7 @@ function SelectExperience() {
     setBusy(true);
     setError("");
     try {
-      const session = await entryRequest("launchDeviceResume", { accessToken: returnCode.trim(), recoveryOnly: true });
+      const session = await entryRequest("selectRecover", { firstName: returnName.trim(), returnCode: returnCode.trim() });
       if (!session) throw new Error("Dönüş kodu bulunamadı. Kodu kontrol edip tekrar dene.");
       accept(session);
       setReturnCode("");
@@ -184,7 +187,8 @@ function SelectExperience() {
           {loading ? <p role="status">Oturum kontrol ediliyor…</p> : !token && (recovering ? (
             <form className="ls-form ls-panel ls-entry-form" onSubmit={recover}>
               <h1>Kaydıma dön</h1>
-              <label>Dönüş kodu<input required type="password" autoComplete="off" maxLength={100} value={returnCode} onChange={(e) => setReturnCode(e.target.value)} /></label>
+              <label>Adın ve soyadın<input required autoComplete="name" maxLength={100} value={returnName} onChange={(e) => setReturnName(e.target.value)} /></label>
+              <label>Dönüş kodu<input required type="password" inputMode="numeric" autoComplete="off" maxLength={36} value={returnCode} onChange={(e) => setReturnCode(e.target.value)} /></label>
               <button className="ls-primary" disabled={busy}>{busy ? "Açılıyor…" : "Oturumu aç"}</button>
               <button type="button" className="ls-secondary" disabled={busy} onClick={() => { setError(""); setRecovering(false); }}>Kayıt ekranına dön</button>
               {error && <p role="alert">{error}</p>}
@@ -217,14 +221,22 @@ function SelectExperience() {
                 setEditing(true);
               }}><Pencil size={14} /> Düzenle</button></div>
 
-              <details className="ls-select-return-code">
+              <details className="ls-select-return-code" onToggle={async (event) => {
+                if (!event.currentTarget.open || personalCode) return;
+                setCodeError("");
+                try { setPersonalCode((await entryRequest("selectReturnCode", { accessToken: token })).code); }
+                catch (cause) { setCodeError(cause instanceof Error ? cause.message : "Kod alınamadı."); }
+              }}>
                 <summary>Dönüş kodum</summary>
-                <p>Gizli sekmeyi kapatmadan önce bu kodu kaydet. Yeni tarayıcıda “Kaydım var” ile aynı profile dön. Kodu kimseyle paylaşma.</p>
-                <input aria-label="Dönüş kodunu kopyalamak için seç" readOnly value={token} onFocus={(e) => e.currentTarget.select()} />
-                <button type="button" className="ls-secondary" onClick={async () => {
-                  try { await navigator.clipboard.writeText(token); setCopied(true); }
-                  catch { setCopied(false); }
-                }}>{copied ? "Kopyalandı" : "Kodu kopyala"}</button>
+                <p>Yeni tarayıcıda veya gizli sekmede “Kaydım var”ı seçip adını ve bu kodu yaz. Kodu kimseyle paylaşma.</p>
+                {codeError && <p role="alert">{codeError}</p>}
+                {personalCode && <>
+                  <input aria-label="Kişisel dönüş kodun" readOnly value={personalCode} onFocus={(e) => e.currentTarget.select()} />
+                  <button type="button" className="ls-secondary" onClick={async () => {
+                    try { await navigator.clipboard.writeText(personalCode); setCopied(true); }
+                    catch { setCopied(false); }
+                  }}>{copied ? "Kopyalandı" : "Kodu kopyala"}</button>
+                </>}
               </details>
             </section>
             <Dialog open={editing} onOpenChange={(open) => { if (!busy) { setEditing(open); setError(""); } }}>

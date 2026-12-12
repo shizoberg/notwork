@@ -2129,3 +2129,30 @@
 .ls-select-return-code { margin-top: 8px; font-size: 13px; color: #c4d7e7; }
 .ls-select-return-code summary { cursor: pointer; }
 .ls-select-return-code input { width: 100%; margin-bottom: 6px; }
+.ls-select-points > li {
+  background: var(--point-bg);
+  border-color: color-mix(in srgb, var(--point-ink) 38%, var(--point-bg));
+}
+.ls-select-points [data-point-color="0"] { --point-bg: #192e28; --point-ink: #a8e5bd; }
+.ls-select-points [data-point-color="1"] { --point-bg: #202b43; --point-ink: #b4cbff; }
+.ls-select-points [data-point-color="2"] { --point-bg: #36271c; --point-ink: #f5c794; }
+.ls-select-points [data-point-color="3"] { --point-bg: #152e33; --point-ink: #a4e2e9; }
+.ls-select-points [data-point-color="4"] { --point-bg: #30243d; --point-ink: #dbc0fc; }
+.ls-select-points [data-point-color="5"] { --point-bg: #38252f; --point-ink: #f0b9d1; }
+.ls-select-points summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 17px;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  color: var(--point-ink);
+  list-style: none;
+}
+.ls-select-points summary::-webkit-details-marker { display: none; }
+.ls-select-points summary span {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #0003;
+  color: inherit;
+}
+.ls-select-points details[open] summary svg { transform: rotate(180deg); }

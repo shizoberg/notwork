@@ -11,7 +11,7 @@ import {
   type RoomIndex,
 } from "./_atomic-state.mjs";
 import { recordMarketingPreference } from "./_announcements.mjs";
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { getStore } from "@netlify/blobs";
 import { getEventProductRuntimeContext } from "./_event-product-context.mjs";
 import { getEventReviewStore } from "./_event-review-store.mjs";
@@ -1164,6 +1164,49 @@ export async function resumeNetworkProfile(
   ]);
   await upsertGeneralNetworkingMember(registration);
   return registration;
+}
+
+function selectReturnCode(participantId: string) {
+  const secret = process.env.LAUNCH_ADMIN_SECRET;
+  if (!secret || secret.length < 32) throw new Error("Dönüş kodu şu anda kullanılamıyor.");
+  const digest = createHmac("sha256", secret).update("select-return:" + participantId).digest();
+  return String(digest.readUInt32BE(0) % 100_000_000).padStart(8, "0");
+}
+
+export async function getSelectReturnCode(store: ReturnType<typeof getEventNetworkStore>, token: string) {
+  const registration = await getRegistrationByToken(store, token);
+  if (registration?.participant.status !== "registered") return null;
+  return selectReturnCode(registration.participant.id);
+}
+
+export async function recoverSelectRegistration(store: ReturnType<typeof getEventNetworkStore>, rawName: string, rawCode: string, ip: string) {
+  const normalizeName = (value: string) => clean(value, 100).normalize("NFKC").replace(/\s+/g, " ").toLocaleLowerCase("tr-TR");
+  const name = normalizeName(rawName);
+  const code = clean(rawCode, 100).replace(/\s+/g, "");
+  if (!name || !/^(?:[0-9]{8}|[a-f0-9-]{36})$/.test(code)) return null;
+  async function allowAttempt(scope: string, limit: number) {
+    const key = `${getNetworkPrefix()}/select-recovery-limit/${hashToken(scope)}.json`;
+    const now = Date.now();
+    return atomicState(store, key, () => ({ count: 0, until: 0 }), (state) => {
+      if (state.until <= now) { state.count = 0; state.until = now + 15 * 60_000; }
+      if (state.count >= limit) return false;
+      state.count += 1;
+      return true;
+    });
+  }
+  if (!await allowAttempt("ip:" + ip, 120) || !await allowAttempt("name-ip:" + name + ":" + ip, 8))
+    throw new Error("Çok fazla deneme. Biraz sonra tekrar dene.");
+  const rows = code.length === 36
+    ? [await getRegistrationByToken(store, code)]
+    : (await directoryRegistrations(store)).filter((row) =>
+      normalizeName(displayName(row)) === name &&
+      timingSafeEqual(Buffer.from(selectReturnCode(row.participant.id)), Buffer.from(code)));
+  const matches = rows.filter((row) => row?.participant.status === "registered" && normalizeName(displayName(row)) === name);
+  if (matches.length !== 1 || !matches[0]) return null;
+  const registration = matches[0];
+  const accessToken = randomUUID();
+  await store.set(tokenKey(hashToken(accessToken)), registration.participant.id);
+  return { ...registration, accessToken };
 }
 
 export async function getRegistrationByToken(

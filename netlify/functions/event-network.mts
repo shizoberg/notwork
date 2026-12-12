@@ -22,6 +22,8 @@ import {
   getEventNetworkStore,
   getNextMatchGroup,
   getRegistrationByToken,
+  getSelectReturnCode,
+  recoverSelectRegistration,
   registerNetworkProfile,
   rotateActiveMatchByToken,
   resumeNetworkProfile,
@@ -98,7 +100,7 @@ export default async (request: Request, _context: Context) => {
     const input = (await request.json()) as NetworkInput;
     const eventIdentifier = eventIdentifierFromRequest(request, input);
     const selectEntry = [selectEvent.slug, "evt_12_aralik_2026_select"].some(id => id === eventIdentifier);
-    if (selectEntry && !["launchGuest", "launchDeviceResume", "launchProfile", "launchProfileUpdate", "people"].includes(clean(input.action, 30)))
+    if (selectEntry && !["launchGuest", "launchDeviceResume", "launchProfile", "launchProfileUpdate", "people", "selectReturnCode", "selectRecover"].includes(clean(input.action, 30)))
       return new Response("Select etkinliğinde yalnızca Five kullanılabilir.", { status: 403 });
     return await runWithEventRequestContext(eventIdentifier, "matchlab", async () => {
       const database = getEventNetworkDatasetInfo();
@@ -122,6 +124,18 @@ export default async (request: Request, _context: Context) => {
         action === "register" || action === "resume"
           ? await getMemberProfileBySession(readMemberSessionCookie(request))
           : null;
+
+      if (selectEntry && action === "selectReturnCode") {
+        const code = await getSelectReturnCode(store, clean(input.accessToken, 100));
+        return code ? json({ code }) : new Response("Etkinlik oturumu gerekli", { status: 401 });
+      }
+      if (selectEntry && action === "selectRecover") {
+        const code = clean((input as NetworkInput & { returnCode?: string }).returnCode, 100);
+        const registration = await recoverSelectRegistration(store, clean(input.firstName, 100), code, _context.ip || "unknown");
+        return registration
+          ? json(registration, { headers: { "Set-Cookie": deviceCookie(registration.accessToken) } })
+          : new Response("Ad soyad veya dönüş kodu eşleşmedi.", { status: 401 });
+      }
 
       if (action === "launchDeviceResume") {
         if (!selectEntry && !isExperienceEvent(database.eventSlug)) return new Response("Geçersiz etkinlik", { status: 403 });

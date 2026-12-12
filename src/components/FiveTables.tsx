@@ -5,7 +5,7 @@ import { EventThinkingStatus } from "./EventThinkingStatus";
 import { EventFlowBanner } from "./EventFlowBanner";
 import { useEventPreview } from "@/lib/event-preview";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
-import { Camera, Clock3, ArrowUpRight, LogOut, Maximize2, Plus, Sparkles } from "lucide-react";
+import { Camera, ChevronDown, Clock3, ArrowUpRight, LogOut, Maximize2, Plus, Sparkles } from "lucide-react";
 import { fiveRequest, getFiveEventTokenStorageKey } from "@/lib/five";
 import { resumeEventNetwork } from "@/lib/event-network-api";
 import { withEventSelection, getEventSelectionFromLocation, type EventSelection } from "@/lib/event-registry";
@@ -416,11 +416,11 @@ export function FiveTables({ entry }: {
                 {entry && <>
                   <h2>Var olan masalar</h2>
                   <ol className="ls-select-points">
-                    {selectMeetingPoints.map((point) => {
+                    {selectMeetingPoints.map((point, index) => {
                       const tables = data.board.filter((item) => item.meetingPoint === point);
-                      return <li key={point}>
+                      return <li key={point} data-point-color={index}>
                         <details>
-                          <summary><strong>{point}</strong><span>{tables.length} masa</span></summary>
+                          <summary><strong>{point}</strong><span>{tables.length} masa</span><ChevronDown aria-hidden="true" size={17} /></summary>
                           {tables.length === 0 && <p>Burada henüz masa yok.</p>}
                           {tables.map((table) => <article key={table.id} className="ls-select-location-table">
                             <span>Masa {table.code}</span>
