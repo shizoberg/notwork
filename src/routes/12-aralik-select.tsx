@@ -156,6 +156,7 @@ function SelectExperience() {
           </div>
           <div className="ls-event-header">
             <div className="ls-event-cover ls-select-cover">
+              <img src="/brand/select-point-cover.webp" alt="" />
               <span className="ls-select-avatar">select</span>
             </div>
           </div>
