@@ -422,12 +422,12 @@ export function FiveTables({ entry }: {
                         <details>
                           <summary><strong>{point}</strong><span>{tables.length} masa</span><ChevronDown aria-hidden="true" size={17} /></summary>
                           {tables.length === 0 && <p>Burada henüz masa yok.</p>}
-                          {tables.map((table) => <article key={table.id} className="ls-select-location-table">
+                          {tables.length > 0 && <div className="ls-select-table-cards">{tables.map((table) => <article key={table.id} className="ls-select-location-table">
                             <span>Masa {table.code}</span>
                             <strong>{table.title}</strong>
                             <span>{table.people?.join(", ")}</span>
                             <button className="tool-primary" disabled={busy || !table.joinable} onClick={() => void act("tableJoin", { problemId: table.id })}>{table.joinable ? "Katıl" : "Katılıma kapalı"}</button>
-                          </article>)}
+                          </article>)}</div>}
                         </details>
                       </li>;
                     })}

@@ -2178,3 +2178,19 @@
 @media (prefers-reduced-motion: reduce) {
   .ls-select-entered { display: none; }
 }
+
+.ls-select-table-cards {
+  display: grid;
+  gap: 8px;
+  padding: 0 10px 10px;
+}
+.ls-select-table-cards .ls-select-location-table {
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--point-ink) 36%, var(--point-bg));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--point-bg) 72%, #0f1114);
+  overflow-wrap: anywhere;
+}
+.ls-select-table-cards .ls-select-location-table > span:first-child {
+  color: var(--point-ink);
+}
