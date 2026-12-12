@@ -248,9 +248,9 @@ export function FiveTables({ entry }: {
     setPhoto(canvas.toDataURL("image/jpeg", 0.65));
   }
   return (
-    <div className="event-tool five-tables">
+    <div className={entry ? "launch-space five-tables ls-select-five" : "event-tool five-tables"}>
       {!entry && <><SiteNav variant="event" /><EventFlowBanner product="five" /></>}
-      <main className="app-preview" id="five-tables">
+      <main className={entry ? "ls-main" : "app-preview"} id="five-tables">
         {transitionAction && (
           <div className="five-thinking-overlay" role="status">
             <span className="five-thinking-mark" aria-hidden="true">
@@ -276,7 +276,7 @@ export function FiveTables({ entry }: {
             />
           </div>
         )}
-        <h1>ntw.five</h1>
+        <h1>{entry ? "Notwork Five" : "ntw.five"}</h1>
         <p>5 dakikada üretilen çözümler</p>
         {preview && <p className="five-demo-label">Demo · örnek kişiler · canlıya gönderilmez</p>}
         {error && (
@@ -303,7 +303,7 @@ export function FiveTables({ entry }: {
             {fiveMode === "choose" ? (
               <section className="five-paths" aria-label="Five başlangıç seçenekleri">
                 <button onClick={() => setFiveMode("problem")}>
-                  <strong>Problemini yaz</strong>
+                  <strong>{entry ? "Kendi masanı aç" : "Problemini yaz"}</strong>
                   <span>Kendi problemine bir çözüm masası aç</span>
                   <ArrowUpRight size={18} />
                 </button>
@@ -384,7 +384,7 @@ export function FiveTables({ entry }: {
                       Problemimin etkinlik katılımcılarıyla paylaşılmasını kabul ediyorum.
                     </label>
                     <button className="tool-primary" disabled={busy}>
-                      Problemi ekle
+                      {entry ? "Masayı oluştur" : "Problemi ekle"}
                     </button>
                   </form>
                 )}
