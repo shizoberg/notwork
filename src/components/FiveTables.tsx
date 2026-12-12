@@ -249,7 +249,7 @@ export function FiveTables({ entry }: {
     setPhoto(canvas.toDataURL("image/jpeg", 0.65));
   }
   return (
-    <div className={entry ? "launch-space five-tables ls-select-five" : "event-tool five-tables"}>
+    <div className={entry ? "five-tables ls-select-five" : "event-tool five-tables"}>
       {!entry && <><SiteNav variant="event" /><EventFlowBanner product="five" /></>}
       <main className={entry ? "ls-main" : "app-preview"} id="five-tables">
         {transitionAction && (
@@ -329,12 +329,12 @@ export function FiveTables({ entry }: {
             )}
             {fiveMode !== "choose" && (
               <>
-                <div className="five-pool-heading">
+                {!entry && <div className="five-pool-heading">
                   <span>{fiveMode === "problem" ? "Problemini yaz" : "Problem masaları"}</span>
                   <button aria-label="Problem ekle" onClick={() => setFiveMode("problem")}>
                     <Plus size={20} />
                   </button>
-                </div>
+                </div>}
                 {fiveMode === "problem" && (
                   <form
                     className="tool-surface five-compose"
@@ -403,7 +403,7 @@ export function FiveTables({ entry }: {
                 )}
                 {(entry || fiveMode === "solve") &&
                   data.board.map((problem) => (
-                    <section className="tool-surface" key={problem.id}>
+                    <section className="tool-surface five-board-card" key={problem.id}>
                       <span className="tool-eyebrow">4 kişi · ortak çözüm</span>
                       <h2>{problem.title}</h2>
                       <p>{problem.description}</p>

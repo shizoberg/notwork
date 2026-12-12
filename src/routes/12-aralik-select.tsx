@@ -1,4 +1,5 @@
-import { Network, UserRound } from "lucide-react";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { ArrowLeft, Network, Pencil, UserRound } from "lucide-react";
 import { LaunchSpaceArea } from "@/components/launch-space/LaunchSpaceArea";
 import { defaultExperienceFlow } from "@/lib/launch-flow";
 import { createFileRoute } from "@tanstack/react-router";
@@ -162,7 +163,7 @@ function SelectExperience() {
             </form>
           )}
           {token && tab === "space" && <>
-            <section className="ls-panel">
+            <section className="ls-panel ls-select-profile">
               <h2>{profile.name}</h2>
               <p className="ls-muted">{profile.intro}</p>
               <button className="ls-secondary" onClick={() => {
@@ -170,18 +171,22 @@ function SelectExperience() {
                 setIntro(profile.intro);
                 setError("");
                 setEditing(true);
-              }}>Profilimi düzenle</button>
+              }}><Pencil size={16} /> Profilimi düzenle</button>
             </section>
-            {editing && <form className="ls-profile-editor ls-profile-modal" role="dialog" aria-modal="true" aria-label="Profil bilgilerin" onSubmit={updateProfile}>
-              <h2>Profil bilgilerin</h2>
+            <Dialog open={editing} onOpenChange={(open) => { if (!busy) { setEditing(open); setError(""); } }}>
+            <DialogContent className="launch-space ls-select-editor">
+            <DialogTitle>Profil bilgilerin</DialogTitle>
+            <form className="ls-profile-editor" onSubmit={updateProfile}>
               <label>Ad soyad<input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} /></label>
               <label>Kendini tanıt<textarea required maxLength={500} value={intro} onChange={(e) => setIntro(e.target.value)} /></label>
               {error && <p role="alert">{error}</p>}
               <div className="ls-editor-actions">
-                <button disabled={busy}>{busy ? "Kaydediliyor…" : "Kaydet"}</button>
+                <button className="ls-primary" disabled={busy}>{busy ? "Kaydediliyor…" : "Kaydet"}</button>
                 <button type="button" className="ls-secondary" disabled={busy} onClick={() => { setEditing(false); setError(""); }}>Vazgeç</button>
               </div>
-            </form>}
+            </form>
+            </DialogContent>
+            </Dialog>
             <section className="ls-panel ls-select-module">
               <h2>nodes.five</h2>
               <p>Kendi masanı oluştur veya var olan bir masaya katıl.</p>
@@ -192,12 +197,15 @@ function SelectExperience() {
           </>}
           {error && !editing && <p role="alert">{error}</p>}
         </main>
+        {token && tab === "five" && <>
+          <div className="ls-select-back"><button className="ls-secondary" onClick={() => openTab("space")}><ArrowLeft size={17} /> My Space’e dön</button></div>
+          <FiveTables entry={{ selection: { event: selectEvent.slug }, accessToken: token, path: selectEvent.path }} />
+        </>}
         {token && <nav className="ls-nav ls-select-nav" aria-label="Select etkinlik menüsü">
           <button aria-current={tab === "space" ? "page" : undefined} onClick={() => openTab("space")}><UserRound size={20} /> My Space</button>
           <button aria-current={tab === "five" ? "page" : undefined} onClick={() => openTab("five")}><Network size={20} /> nodes.five</button>
         </nav>}
       </div>
-      {token && tab === "five" && <FiveTables entry={{ selection: { event: selectEvent.slug }, accessToken: token, path: selectEvent.path }} />}
     </>
   );
 }
