@@ -370,7 +370,7 @@ export function FiveTables({ entry }: {
                     {entry && <label>Buluşma noktası
                       <select required value={form.meetingPoint} onChange={(e) => setForm({ ...form, meetingPoint: e.target.value })}>
                         <option value="">Bir nokta seç</option>
-                        {selectMeetingPoints.map((point) => <option key={point} value={point} disabled={data.board.some((p) => p.meetingPoint === point)}>{point}{data.board.find((p) => p.meetingPoint === point) ? " · " + data.board.find((p) => p.meetingPoint === point)?.title : ""}</option>)}
+                        {selectMeetingPoints.map((point) => <option key={point} value={point}>{point}</option>)}
                       </select>
                     </label>}
                     {entry ? <label>Konuşmak istediğin konu
@@ -417,13 +417,18 @@ export function FiveTables({ entry }: {
                   <h2>Var olan masalar</h2>
                   <ol className="ls-select-points">
                     {selectMeetingPoints.map((point) => {
-                      const problem = data.board.find((item) => item.meetingPoint === point);
+                      const tables = data.board.filter((item) => item.meetingPoint === point);
                       return <li key={point}>
-                        <strong>{point}{problem?.code && ` · Masa ${problem.code}`}</strong>
-                        <span>{problem?.title || "Masa açılabilir"}</span>
-                        {problem && <><span>{problem.people?.join(", ")}</span>
-                          <button className="tool-primary" disabled={busy || !problem.joinable} onClick={() => void act("tableJoin", { problemId: problem.id })}>{problem.joinable ? "Katıl" : "Katılıma kapalı"}</button>
-                        </>}
+                        <details>
+                          <summary><strong>{point}</strong><span>{tables.length} masa</span></summary>
+                          {tables.length === 0 && <p>Burada henüz masa yok.</p>}
+                          {tables.map((table) => <article key={table.id} className="ls-select-location-table">
+                            <span>Masa {table.code}</span>
+                            <strong>{table.title}</strong>
+                            <span>{table.people?.join(", ")}</span>
+                            <button className="tool-primary" disabled={busy || !table.joinable} onClick={() => void act("tableJoin", { problemId: table.id })}>{table.joinable ? "Katıl" : "Katılıma kapalı"}</button>
+                          </article>)}
+                        </details>
                       </li>;
                     })}
                   </ol>

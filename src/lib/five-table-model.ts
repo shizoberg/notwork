@@ -58,7 +58,7 @@ export function hasCompleteTableOutcome(outcome?: TableOutcome) {
 export function joinTable(
   state: TableState,
   person: TablePerson,
-  problem: { id: string; title: string; ownerId?: string; meetingPoint?: string; tableLimit?: number },
+  problem: { id: string; title: string; ownerId?: string; meetingPoint?: string; requireMeetingPoint?: boolean },
 ) {
   const existing = state.members[person.id];
   if (existing) {
@@ -69,13 +69,8 @@ export function joinTable(
     (t) => t.problemId === problem.id && t.phase === "waiting" && t.people.length < 4,
   );
   if (!table) {
-    if (problem.tableLimit) {
-      const open = Object.values(state.tables).filter((item) => item.phase !== "finished");
-      if (!problem.meetingPoint) throw new Error("Bu masa şu anda katılıma açık değil.");
-      if (open.some((item) => problem.meetingPoint && item.meetingPoint === problem.meetingPoint))
-        throw new Error("Bu buluşma noktasında açık bir masa var.");
-      if (open.length >= problem.tableLimit) throw new Error("Altı masa da dolu.");
-    }
+    if (problem.requireMeetingPoint && !problem.meetingPoint)
+      throw new Error("Bu masa şu anda katılıma açık değil.");
     const n = ++state.sequence;
     table = {
       id: `table-${n}`,
@@ -96,7 +91,7 @@ export function joinTable(
     state.tables[table.id] = table;
   }
   table.people.push(person);
-  if (problem.tableLimit) table.activity = [...(table.activity ?? []), { name: person.name, kind: "joined" as const }].slice(-20);
+  if (problem.requireMeetingPoint) table.activity = [...(table.activity ?? []), { name: person.name, kind: "joined" as const }].slice(-20);
   state.members[person.id] = table.id;
   if (table.people.length === 4) {
     table.phase = "ready";

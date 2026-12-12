@@ -2111,3 +2111,21 @@
   border-radius: 10px;
   font-size: 13px;
 }
+.ls-select-points { grid-template-columns: minmax(0, 1fr); }
+.ls-select-points > li { padding: 0; }
+.ls-select-points summary {
+  cursor: pointer;
+  padding: 12px;
+}
+.ls-select-points summary span { float: inline-end; }
+.ls-select-points details > p { padding: 0 12px 12px; margin: 0; }
+.ls-select-location-table {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border-top: 1px solid #364651;
+}
+.ls-select-location-table button { justify-self: start; }
+.ls-select-return-code { margin-top: 8px; font-size: 13px; color: #c4d7e7; }
+.ls-select-return-code summary { cursor: pointer; }
+.ls-select-return-code input { width: 100%; margin-bottom: 6px; }

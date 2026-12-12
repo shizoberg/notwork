@@ -129,7 +129,8 @@ export default async (request: Request, _context: Context) => {
         const cookieToken = [cookieName, "launch_device"].map(name =>
           cookies.find(part => part.startsWith(name + "="))?.slice(name.length + 1),
         ).filter(value => value && /^[a-f0-9-]{36}$/.test(value));
-        const tokens = [...new Set([clean(input.accessToken, 100), ...cookieToken].filter(Boolean))] as string[];
+        const restoreFromCode = selectEntry && (input as NetworkInput & { recoveryOnly?: boolean }).recoveryOnly === true;
+        const tokens = [...new Set([clean(input.accessToken, 100), ...(restoreFromCode ? [] : cookieToken)].filter(Boolean))] as string[];
         for (const token of tokens) {
           const registration = await getRegistrationByToken(store, token);
           if (!registration || registration.participant.status !== "registered") continue;

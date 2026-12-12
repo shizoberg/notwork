@@ -56,6 +56,26 @@ function SelectExperience() {
   const extra = extraQuestions[step - 2];
   const [tab, setTab] = useState<"space" | "five">("space");
   const [editing, setEditing] = useState(false);
+  const [recovering, setRecovering] = useState(false);
+  const [returnCode, setReturnCode] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  async function recover(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const session = await entryRequest("launchDeviceResume", { accessToken: returnCode.trim(), recoveryOnly: true });
+      if (!session) throw new Error("Dönüş kodu bulunamadı. Kodu kontrol edip tekrar dene.");
+      accept(session);
+      setReturnCode("");
+      setRecovering(false);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Oturum açılamadı.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   function openTab(next: "space" | "five") {
     setTab(next);
@@ -161,7 +181,15 @@ function SelectExperience() {
             </div>
           </div>
           </>)}
-          {loading ? <p role="status">Oturum kontrol ediliyor…</p> : !token && (
+          {loading ? <p role="status">Oturum kontrol ediliyor…</p> : !token && (recovering ? (
+            <form className="ls-form ls-panel ls-entry-form" onSubmit={recover}>
+              <h1>Kaydıma dön</h1>
+              <label>Dönüş kodu<input required type="password" autoComplete="off" maxLength={100} value={returnCode} onChange={(e) => setReturnCode(e.target.value)} /></label>
+              <button className="ls-primary" disabled={busy}>{busy ? "Açılıyor…" : "Oturumu aç"}</button>
+              <button type="button" className="ls-secondary" disabled={busy} onClick={() => { setError(""); setRecovering(false); }}>Kayıt ekranına dön</button>
+              {error && <p role="alert">{error}</p>}
+            </form>
+          ) : (
             <form className="ls-form ls-panel ls-entry-form" onSubmit={register}>
               <div className="ls-word-progress ls-select-progress">
                 <div><span>Adım {step + 1} / {totalSteps}</span><strong>{Math.round((step / totalSteps) * 100)}%</strong></div>
@@ -175,9 +203,10 @@ function SelectExperience() {
               {extra && <label>{extra.label}<textarea required maxLength={extra.max} rows={extra.key === "jobTitle" ? 1 : 2} placeholder={extra.key === "jobTitle" ? "Örn. Ürün tasarımcısı, öğrenci veya kurucu" : undefined} value={details[extra.key]} onChange={(event) => setDetails({ ...details, [extra.key]: event.target.value })} /></label>}
               {step === totalSteps - 1 && <label className="ls-check"><input type="checkbox" name="consent" required /><span>Adımın ve tanıtımımın etkinlik katılımcılarına görünmesini, bilgilerimin Five için kullanılmasını kabul ediyorum. <a href="/kvkk" target="_blank" rel="noreferrer">Aydınlatma metni</a></span></label>}
               <button className="ls-primary" disabled={busy}>{busy ? "Kaydediliyor…" : step === totalSteps - 1 ? "Kaydol ve My Space’e geç" : "Devam et"}</button>
+              {step === 0 && <button type="button" className="ls-secondary" onClick={() => { setError(""); setRecovering(true); }}>Kaydım var</button>}
               {step > 0 && <button type="button" className="ls-secondary" disabled={busy} onClick={() => { setError(""); setStep(step - 1); }}>Geri</button>}
             </form>
-          )}
+          ))}
           {token && tab === "space" && <>
             <section className="ls-panel ls-select-profile">
               <div className="ls-select-profile-heading"><h2>{profile.name}</h2><button className="ls-secondary" aria-label="Profilimi düzenle" onClick={() => {
@@ -188,6 +217,15 @@ function SelectExperience() {
                 setEditing(true);
               }}><Pencil size={14} /> Düzenle</button></div>
 
+              <details className="ls-select-return-code">
+                <summary>Dönüş kodum</summary>
+                <p>Gizli sekmeyi kapatmadan önce bu kodu kaydet. Yeni tarayıcıda “Kaydım var” ile aynı profile dön. Kodu kimseyle paylaşma.</p>
+                <input aria-label="Dönüş kodunu kopyalamak için seç" readOnly value={token} onFocus={(e) => e.currentTarget.select()} />
+                <button type="button" className="ls-secondary" onClick={async () => {
+                  try { await navigator.clipboard.writeText(token); setCopied(true); }
+                  catch { setCopied(false); }
+                }}>{copied ? "Kopyalandı" : "Kodu kopyala"}</button>
+              </details>
             </section>
             <Dialog open={editing} onOpenChange={(open) => { if (!busy) { setEditing(open); setError(""); } }}>
             <DialogContent className="launch-space ls-select-editor">
@@ -212,7 +250,7 @@ function SelectExperience() {
             <LaunchSpaceArea directoryOnly event={selectEvent.slug} token={token} firstName={profile.name}
               goal="" flow={defaultExperienceFlow(selectEvent.slug)} />
           </>}
-          {error && !editing && <p role="alert">{error}</p>}
+          {error && !editing && !recovering && <p role="alert">{error}</p>}
         </main>
         {token && tab === "five" && <>
           <div className="ls-select-back"><button className="ls-secondary" aria-label="My Space’e dön" onClick={() => openTab("space")}><ArrowLeft size={15} /> Dön</button></div>

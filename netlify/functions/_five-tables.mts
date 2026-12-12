@@ -1,4 +1,4 @@
-import { selectEvent, selectMeetingPoints } from "../../src/lib/select-event.js";
+import { selectEvent } from "../../src/lib/select-event.js";
 import { getEventProductRuntimeContext } from "./_event-product-context.mjs";
 import { createHash } from "node:crypto";
 import { atomicState } from "./_atomic-state.mjs";
@@ -119,7 +119,7 @@ export async function fiveTables(
         {
           id: problem.id, title: problem.title, ownerId: problem.ownerId,
           ...(!requirePhoto && {
-            tableLimit: selectMeetingPoints.length,
+            requireMeetingPoint: true,
             meetingPoint: input.meetingPoint,
           }),
         },
