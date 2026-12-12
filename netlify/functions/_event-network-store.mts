@@ -1180,7 +1180,7 @@ export async function getSelectReturnCode(store: ReturnType<typeof getEventNetwo
 }
 
 export async function recoverSelectRegistration(store: ReturnType<typeof getEventNetworkStore>, rawName: string, rawCode: string, ip: string) {
-  const normalizeName = (value: string) => clean(value, 100).normalize("NFKC").replace(/\s+/g, " ").toLocaleLowerCase("tr-TR");
+  const normalizeName = (value: string) => clean(value, 100).normalize("NFKC").replace(/\s+/g, "").toLocaleLowerCase("tr-TR");
   const name = normalizeName(rawName);
   const code = clean(rawCode, 100).replace(/\s+/g, "");
   if (!name || !/^(?:[0-9]{8}|[a-f0-9-]{36})$/.test(code)) return null;

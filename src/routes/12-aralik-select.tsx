@@ -187,7 +187,7 @@ function SelectExperience() {
           {loading ? <p role="status">Oturum kontrol ediliyor…</p> : !token && (recovering ? (
             <form className="ls-form ls-panel ls-entry-form" onSubmit={recover}>
               <h1>Kaydıma dön</h1>
-              <label>Adın ve soyadın<input required autoComplete="name" maxLength={100} value={returnName} onChange={(e) => setReturnName(e.target.value)} /></label>
+              <label>Adın ve soyadın<input required autoComplete="name" maxLength={100} placeholder="Örn. adasoyad" value={returnName} onChange={(e) => setReturnName(e.target.value)} /></label>
               <label>Dönüş kodu<input required type="password" inputMode="numeric" autoComplete="off" maxLength={36} value={returnCode} onChange={(e) => setReturnCode(e.target.value)} /></label>
               <button className="ls-primary" disabled={busy}>{busy ? "Açılıyor…" : "Oturumu aç"}</button>
               <button type="button" className="ls-secondary" disabled={busy} onClick={() => { setError(""); setRecovering(false); }}>Kayıt ekranına dön</button>
