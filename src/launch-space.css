@@ -2156,3 +2156,25 @@
   color: inherit;
 }
 .ls-select-points details[open] summary svg { transform: rotate(180deg); }
+
+.ls-select-entered {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: #111214;
+  color: #e3cbff;
+  font-size: clamp(32px, 8vw, 56px);
+  font-weight: 700;
+  animation: ls-select-entered 850ms ease both;
+}
+@keyframes ls-select-entered {
+  0% { opacity: 0; }
+  20%, 60% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ls-select-entered { display: none; }
+}

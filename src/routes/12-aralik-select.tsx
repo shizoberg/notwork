@@ -62,6 +62,13 @@ function SelectExperience() {
   const [personalCode, setPersonalCode] = useState("");
   const [codeError, setCodeError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [entered, setEntered] = useState(false);
+
+  useEffect(() => {
+    if (!entered) return;
+    const timeout = window.setTimeout(() => setEntered(false), 850);
+    return () => window.clearTimeout(timeout);
+  }, [entered]);
 
   async function recover(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -152,6 +159,7 @@ function SelectExperience() {
         eventConsent: form.get("consent") === "on",
       });
       accept(session);
+      setEntered(true);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Kayıt tamamlanamadı.");
     } finally {
@@ -161,6 +169,7 @@ function SelectExperience() {
 
   return (
     <>
+      {entered && <div className="ls-select-entered" role="status"><span>select point</span></div>}
       <div className={token ? "launch-space ls-select-joined" : "launch-space"}>
         <header className="ls-header">
           <a className="ls-brand" href={selectEvent.path}>nodes x select point</a>
@@ -201,12 +210,12 @@ function SelectExperience() {
                   <span style={{ width: `${(step / totalSteps) * 100}%` }} />
                 </div>
               </div>
-              <h1>{step === 0 ? "Hoş geldin" : step === 1 ? "Kendini tanıt" : extra ? "Profilini tamamla" : "Five’a hazırsın"}</h1>
+              <h1>{step === 0 ? "Hoş geldin" : step === 1 ? "Kendini tanıt" : extra ? "Profilini tamamla" : "Select Point’e hazırsın"}</h1>
               {step === 0 && <label>Adın ve soyadın<input autoComplete="name" required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} /></label>}
               {step === 1 && <label>Kendini nasıl tanımlarsın?<textarea required maxLength={500} value={intro} onChange={(event) => setIntro(event.target.value)} placeholder="Kendinden ve ilgilendiğin konulardan kısaca bahset." /></label>}
               {extra && <label>{extra.label}<textarea required maxLength={extra.max} rows={extra.key === "jobTitle" ? 1 : 2} placeholder={extra.key === "jobTitle" ? "Örn. Ürün tasarımcısı, öğrenci veya kurucu" : undefined} value={details[extra.key]} onChange={(event) => setDetails({ ...details, [extra.key]: event.target.value })} /></label>}
               {step === totalSteps - 1 && <label className="ls-check"><input type="checkbox" name="consent" required /><span>Adımın ve tanıtımımın etkinlik katılımcılarına görünmesini, bilgilerimin Five için kullanılmasını kabul ediyorum. <a href="/kvkk" target="_blank" rel="noreferrer">Aydınlatma metni</a></span></label>}
-              <button className="ls-primary" disabled={busy}>{busy ? "Kaydediliyor…" : step === totalSteps - 1 ? "Kaydol ve My Space’e geç" : "Devam et"}</button>
+              <button className="ls-primary" disabled={busy}>{busy ? "Kaydediliyor…" : step === totalSteps - 1 ? "Select Point’e giriş yap" : "Devam et"}</button>
               {step === 0 && <button type="button" className="ls-secondary" onClick={() => { setError(""); setRecovering(true); }}>Kaydım var</button>}
               {step > 0 && <button type="button" className="ls-secondary" disabled={busy} onClick={() => { setError(""); setStep(step - 1); }}>Geri</button>}
             </form>
