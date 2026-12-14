@@ -2240,3 +2240,11 @@
  .launch-space .ls-apps > button p { grid-column:2; font-size:12px; margin:0; }
  .launch-space .ls-apps > button > svg { grid-column:3; grid-row:1 / span 2; }
 }
+.launch-space .ls-nav button[data-app=poll] { color:#f4d773; }
+.launch-space .ls-nav button[data-app=poll][aria-current] { background:#4a3d1c; }
+.launch-space .ls-nav button[data-app=match] { color:#a5d8f1; }
+.launch-space .ls-nav button[data-app=match][aria-current] { background:#203f50; }
+.launch-space .ls-route-card { background:#182e28; border-color:#477465; }
+.launch-space .ls-route-card h3,
+.launch-space .ls-route-card .ls-dialog-action { color:#b6e7ce; }
+.launch-space .ls-route-card .ls-dialog-action { background:#234439; border-color:#5b917b; }

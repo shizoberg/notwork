@@ -88,6 +88,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
   const [registration, setRegistration] = useState<EventNetworkRegistration | null>(null),
     [token, setToken] = useState("");
   const [tab, setTab] = useState<Tab>("home");
+  const orderedApps = experience.event === "19-aralik-2026" ? [...flow.apps].sort((a, b) => Number(b === "poll") - Number(a === "poll")) : flow.apps;
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [signInNotice, setSignInNotice] = useState("");
@@ -715,8 +716,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                   {photoNotice && <p role="status" className="ls-caption">{photoNotice}</p>}
                   <p className="ls-section-label">BU BULUŞMADAKİ DENEYİMLERİN</p>
                   <div className="ls-apps">
-                    {experience.event === "19-aralik-2026" && <button data-app="five" onClick={() => setTab("five")}><span className="ls-app-icon ls-lilac"><Network /></span><h2>Notwork Five</h2><p>Kendi masanı oluştur veya bir masaya katıl.</p><ArrowRight /></button>}
-                    {flow.apps.map((app) => (
+                    {orderedApps.map((app) => (
                       <button
                         key={app}
                         data-app={app}
@@ -738,6 +738,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                         <ArrowRight />
                       </button>
                     ))}
+                    {experience.event === "19-aralik-2026" && <button data-app="five" onClick={() => setTab("five")}><span className="ls-app-icon ls-lilac"><Network /></span><h2>Notwork Five</h2><p>Kendi masanı oluştur veya bir masaya katıl.</p><ArrowRight /></button>}
                   </div>
                 </LaunchSpaceArea>
               </section>
@@ -1041,12 +1042,12 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
           {(
             [
               { id: "home", label: "My Space", icon: UserRound },
-              ...(experience.event === "19-aralik-2026" ? [{ id: "five" as const, label: "Notwork Five", icon: Network }] : []),
-              ...flow.apps.map((id) => ({
+              ...orderedApps.map((id) => ({
                 id,
                 label: id === "match" ? flow.matchLabel : flow.votesLabel,
                 icon: id === "match" ? Network : Radio,
               })),
+              ...(experience.event === "19-aralik-2026" ? [{ id: "five" as const, label: "Notwork Five", icon: Network }] : []),
             ] as const
           ).map(({ id, label, icon: Icon }) => (
             <button
