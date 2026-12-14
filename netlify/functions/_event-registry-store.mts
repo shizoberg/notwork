@@ -563,12 +563,39 @@ async function ensureAnkaraEvent() {
   }
 }
 
+async function ensureIzmirDecemberEvent() {
+  const store = getEventRegistryStore();
+  if (!await store.get(slugKey("19-aralik-2026"), { consistency: "strong" })) {
+    const now = new Date().toISOString();
+    const event: NotworkEvent = {
+      schemaVersion: 1, id: "evt_19_aralik_2026",
+      ...normalizeEventDraft({
+        slug: "19-aralik-2026", title: "notwork Fast", shortTitle: "İzmir · 19 Aralık",
+        startsAt: "2026-12-19T20:30:00+03:00", endsAt: "2026-12-19T23:30:00+03:00",
+        timezone: "Europe/Istanbul", status: "scheduled",
+        location: { name: "Sosyal Sahne · Folkart Time", city: "İzmir", address: "", mapUrl: "" },
+        entry: { isOpen: true, isPrimary: false, requireRegistration: true },
+        products: {
+          five: { enabled: true, visible: true, state: "ready", dataMode: "live", label: "Notwork Five" },
+          matchlab: { enabled: true, visible: true, state: "ready", dataMode: "live", label: "notwork match" },
+          wordcloud: { enabled: true, visible: true, state: "ready", dataMode: "live", label: "Wordcloud" },
+        },
+      }),
+      revision: 1, createdAt: now, updatedAt: now,
+    };
+    await store.setJSON(eventKey(event.id), event, { onlyIfNew: true });
+    await store.setJSON(slugKey(event.slug), { eventId: event.id }, { onlyIfNew: true });
+  }
+}
+
 export async function getEvent(identifier: string) {
   await ensureEventRegistrySeeded();
   const store = getEventRegistryStore();
   const cleanIdentifier = clean(identifier, 100);
   if (!cleanIdentifier) return null;
   if (["14-aralik-2026", "evt_14_aralik_2026"].includes(cleanIdentifier)) await ensureAnkaraEvent();
+
+  if (["19-aralik-2026", "evt_19_aralik_2026"].includes(cleanIdentifier)) await ensureIzmirDecemberEvent();
 
   if ([selectEvent.slug, "evt_12_aralik_2026_select"].includes(cleanIdentifier)) await ensureSelectEvent();
 

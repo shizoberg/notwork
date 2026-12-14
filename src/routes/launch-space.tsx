@@ -1,3 +1,4 @@
+import { FiveTables } from "@/components/FiveTables";
 import { useExperience } from "@/lib/event-experience";
 import { ExperienceWordcloud } from "@/components/launch-space/ExperienceWordcloud";
 import { MatchRating } from "@/components/launch-space/MatchRating";
@@ -48,7 +49,7 @@ function readDeviceStorage(key: string) {
 
 const keySuffix = (datasetId?: string) =>
   datasetId && datasetId !== "legacy-demo" ? `:${datasetId}` : "";
-type Tab = "home" | "match" | "poll";
+type Tab = "home" | "match" | "poll" | "five";
 export function NodeMark() {
   return (
     <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
@@ -586,7 +587,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
               {signInNotice && <p className="ls-caption" role="status">{signInNotice}</p>}
             </form>
           </section>
-        ) : !registration && experience.event === "14-aralik-2026" ? (
+        ) : !registration && ["14-aralik-2026", "19-aralik-2026"].includes(experience.event) ? (
           <section className="ls-enter">
             <LaunchEventHeader flow={flow} />
             <form className="ls-form ls-panel ls-entry-form" onSubmit={event => { event.preventDefault(); void submit(); }}>
@@ -714,6 +715,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                   {photoNotice && <p role="status" className="ls-caption">{photoNotice}</p>}
                   <p className="ls-section-label">BU BULUŞMADAKİ DENEYİMLERİN</p>
                   <div className="ls-apps">
+                    {experience.event === "19-aralik-2026" && <button onClick={() => setTab("five")}><span className="ls-app-icon ls-lilac"><Network /></span><h2>Notwork Five</h2><p>Kendi masanı oluştur veya bir masaya katıl.</p><ArrowRight /></button>}
                     {flow.apps.map((app) => (
                       <button
                         key={app}
@@ -739,6 +741,8 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                   </div>
                 </LaunchSpaceArea>
               </section>
+            ) : tab === "five" ? (
+              <section className="ls-enter"><button className="ls-secondary" onClick={() => setTab("home")}>My Space’e dön</button><FiveTables entry={{ selection, accessToken: token, path: experience.path }} /></section>
             ) : tab === "match" ? (
               <section className="ls-enter">
                 {!group ? (
@@ -1037,6 +1041,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
           {(
             [
               { id: "home", label: "My Space", icon: UserRound },
+              ...(experience.event === "19-aralik-2026" ? [{ id: "five" as const, label: "Notwork Five", icon: Network }] : []),
               ...flow.apps.map((id) => ({
                 id,
                 label: id === "match" ? flow.matchLabel : flow.votesLabel,

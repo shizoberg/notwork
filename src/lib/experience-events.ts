@@ -24,4 +24,14 @@ export const decemberExperiences = [
       { time: "15:30", label: "Planlanan bitiş" },
     ],
   },
+  {
+    event: "19-aralik-2026", path: "/19-aralik-event", admin: "/notwork-izmir",
+    stage: "/19-aralik-sahne", notwork: true, title: "notwork fast", date: "19 Aralık",
+    cover: "/community/8.jpg",
+    schedule: [
+      { time: "20:30", label: "Açılış ve Wordcloud" },
+      { time: "", label: "Notwork Match · tanışma ve networking" },
+      { time: "", label: "Notwork Five · problem masaları" },
+    ],
+  },
 ];

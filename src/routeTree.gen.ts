@@ -17,6 +17,7 @@ import { Route as NtwRouteImport } from './routes/ntw'
 import { Route as NotworkSahneRouteImport } from './routes/notwork-sahne'
 import { Route as NotworkNedirRouteImport } from './routes/notwork-nedir'
 import { Route as NotworkMunihRouteImport } from './routes/notwork-munih'
+import { Route as NotworkIzmirRouteImport } from './routes/notwork-izmir'
 import { Route as NotworkEtkinlikRouteImport } from './routes/notwork-etkinlik'
 import { Route as NotworkAnkaraRouteImport } from './routes/notwork-ankara'
 import { Route as NodesRouteImport } from './routes/nodes'
@@ -52,6 +53,8 @@ import { Route as AcikRizaRouteImport } from './routes/acik-riza'
 import { Route as R9EkimRouteImport } from './routes/9-ekim'
 import { Route as R22KasimRouteImport } from './routes/22-kasim'
 import { Route as R21agustosRouteImport } from './routes/21agustos'
+import { Route as R19AralikSahneRouteImport } from './routes/19-aralik-sahne'
+import { Route as R19AralikEventRouteImport } from './routes/19-aralik-event'
 import { Route as R19AralikRouteImport } from './routes/19-aralik'
 import { Route as R17EylulRouteImport } from './routes/17-eylul'
 import { Route as R14temmuznetworkingRouteImport } from './routes/14temmuznetworking'
@@ -152,6 +155,11 @@ const NotworkNedirRoute = NotworkNedirRouteImport.update({
 const NotworkMunihRoute = NotworkMunihRouteImport.update({
   id: '/notwork-munih',
   path: '/notwork-munih',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotworkIzmirRoute = NotworkIzmirRouteImport.update({
+  id: '/notwork-izmir',
+  path: '/notwork-izmir',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotworkEtkinlikRoute = NotworkEtkinlikRouteImport.update({
@@ -327,6 +335,16 @@ const R22KasimRoute = R22KasimRouteImport.update({
 const R21agustosRoute = R21agustosRouteImport.update({
   id: '/21agustos',
   path: '/21agustos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const R19AralikSahneRoute = R19AralikSahneRouteImport.update({
+  id: '/19-aralik-sahne',
+  path: '/19-aralik-sahne',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const R19AralikEventRoute = R19AralikEventRouteImport.update({
+  id: '/19-aralik-event',
+  path: '/19-aralik-event',
   getParentRoute: () => rootRouteImport,
 } as any)
 const R19AralikRoute = R19AralikRouteImport.update({
@@ -649,6 +667,8 @@ export interface FileRoutesByFullPath {
   '/14temmuznetworking': typeof R14temmuznetworkingRoute
   '/17-eylul': typeof R17EylulRoute
   '/19-aralik': typeof R19AralikRoute
+  '/19-aralik-event': typeof R19AralikEventRoute
+  '/19-aralik-sahne': typeof R19AralikSahneRoute
   '/21agustos': typeof R21agustosRoute
   '/22-kasim': typeof R22KasimRoute
   '/9-ekim': typeof R9EkimRoute
@@ -684,6 +704,7 @@ export interface FileRoutesByFullPath {
   '/nodes': typeof NodesRoute
   '/notwork-ankara': typeof NotworkAnkaraRoute
   '/notwork-etkinlik': typeof NotworkEtkinlikRoute
+  '/notwork-izmir': typeof NotworkIzmirRoute
   '/notwork-munih': typeof NotworkMunihRoute
   '/notwork-nedir': typeof NotworkNedirRoute
   '/notwork-sahne': typeof NotworkSahneRoute
@@ -755,6 +776,8 @@ export interface FileRoutesByTo {
   '/14temmuznetworking': typeof R14temmuznetworkingRoute
   '/17-eylul': typeof R17EylulRoute
   '/19-aralik': typeof R19AralikRoute
+  '/19-aralik-event': typeof R19AralikEventRoute
+  '/19-aralik-sahne': typeof R19AralikSahneRoute
   '/21agustos': typeof R21agustosRoute
   '/22-kasim': typeof R22KasimRoute
   '/9-ekim': typeof R9EkimRoute
@@ -788,6 +811,7 @@ export interface FileRoutesByTo {
   '/nodes': typeof NodesRoute
   '/notwork-ankara': typeof NotworkAnkaraRoute
   '/notwork-etkinlik': typeof NotworkEtkinlikRoute
+  '/notwork-izmir': typeof NotworkIzmirRoute
   '/notwork-munih': typeof NotworkMunihRoute
   '/notwork-nedir': typeof NotworkNedirRoute
   '/notwork-sahne': typeof NotworkSahneRoute
@@ -860,6 +884,8 @@ export interface FileRoutesById {
   '/14temmuznetworking': typeof R14temmuznetworkingRoute
   '/17-eylul': typeof R17EylulRoute
   '/19-aralik': typeof R19AralikRoute
+  '/19-aralik-event': typeof R19AralikEventRoute
+  '/19-aralik-sahne': typeof R19AralikSahneRoute
   '/21agustos': typeof R21agustosRoute
   '/22-kasim': typeof R22KasimRoute
   '/9-ekim': typeof R9EkimRoute
@@ -895,6 +921,7 @@ export interface FileRoutesById {
   '/nodes': typeof NodesRoute
   '/notwork-ankara': typeof NotworkAnkaraRoute
   '/notwork-etkinlik': typeof NotworkEtkinlikRoute
+  '/notwork-izmir': typeof NotworkIzmirRoute
   '/notwork-munih': typeof NotworkMunihRoute
   '/notwork-nedir': typeof NotworkNedirRoute
   '/notwork-sahne': typeof NotworkSahneRoute
@@ -968,6 +995,8 @@ export interface FileRouteTypes {
     | '/14temmuznetworking'
     | '/17-eylul'
     | '/19-aralik'
+    | '/19-aralik-event'
+    | '/19-aralik-sahne'
     | '/21agustos'
     | '/22-kasim'
     | '/9-ekim'
@@ -1003,6 +1032,7 @@ export interface FileRouteTypes {
     | '/nodes'
     | '/notwork-ankara'
     | '/notwork-etkinlik'
+    | '/notwork-izmir'
     | '/notwork-munih'
     | '/notwork-nedir'
     | '/notwork-sahne'
@@ -1074,6 +1104,8 @@ export interface FileRouteTypes {
     | '/14temmuznetworking'
     | '/17-eylul'
     | '/19-aralik'
+    | '/19-aralik-event'
+    | '/19-aralik-sahne'
     | '/21agustos'
     | '/22-kasim'
     | '/9-ekim'
@@ -1107,6 +1139,7 @@ export interface FileRouteTypes {
     | '/nodes'
     | '/notwork-ankara'
     | '/notwork-etkinlik'
+    | '/notwork-izmir'
     | '/notwork-munih'
     | '/notwork-nedir'
     | '/notwork-sahne'
@@ -1178,6 +1211,8 @@ export interface FileRouteTypes {
     | '/14temmuznetworking'
     | '/17-eylul'
     | '/19-aralik'
+    | '/19-aralik-event'
+    | '/19-aralik-sahne'
     | '/21agustos'
     | '/22-kasim'
     | '/9-ekim'
@@ -1213,6 +1248,7 @@ export interface FileRouteTypes {
     | '/nodes'
     | '/notwork-ankara'
     | '/notwork-etkinlik'
+    | '/notwork-izmir'
     | '/notwork-munih'
     | '/notwork-nedir'
     | '/notwork-sahne'
@@ -1285,6 +1321,8 @@ export interface RootRouteChildren {
   R14temmuznetworkingRoute: typeof R14temmuznetworkingRoute
   R17EylulRoute: typeof R17EylulRoute
   R19AralikRoute: typeof R19AralikRoute
+  R19AralikEventRoute: typeof R19AralikEventRoute
+  R19AralikSahneRoute: typeof R19AralikSahneRoute
   R21agustosRoute: typeof R21agustosRoute
   R22KasimRoute: typeof R22KasimRoute
   R9EkimRoute: typeof R9EkimRoute
@@ -1320,6 +1358,7 @@ export interface RootRouteChildren {
   NodesRoute: typeof NodesRoute
   NotworkAnkaraRoute: typeof NotworkAnkaraRoute
   NotworkEtkinlikRoute: typeof NotworkEtkinlikRoute
+  NotworkIzmirRoute: typeof NotworkIzmirRoute
   NotworkMunihRoute: typeof NotworkMunihRoute
   NotworkNedirRoute: typeof NotworkNedirRoute
   NotworkSahneRoute: typeof NotworkSahneRoute
@@ -1392,6 +1431,13 @@ declare module '@tanstack/react-router' {
       path: '/notwork-munih'
       fullPath: '/notwork-munih'
       preLoaderRoute: typeof NotworkMunihRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notwork-izmir': {
+      id: '/notwork-izmir'
+      path: '/notwork-izmir'
+      fullPath: '/notwork-izmir'
+      preLoaderRoute: typeof NotworkIzmirRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notwork-etkinlik': {
@@ -1637,6 +1683,20 @@ declare module '@tanstack/react-router' {
       path: '/21agustos'
       fullPath: '/21agustos'
       preLoaderRoute: typeof R21agustosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/19-aralik-sahne': {
+      id: '/19-aralik-sahne'
+      path: '/19-aralik-sahne'
+      fullPath: '/19-aralik-sahne'
+      preLoaderRoute: typeof R19AralikSahneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/19-aralik-event': {
+      id: '/19-aralik-event'
+      path: '/19-aralik-event'
+      fullPath: '/19-aralik-event'
+      preLoaderRoute: typeof R19AralikEventRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/19-aralik': {
@@ -2183,6 +2243,8 @@ const rootRouteChildren: RootRouteChildren = {
   R14temmuznetworkingRoute: R14temmuznetworkingRoute,
   R17EylulRoute: R17EylulRoute,
   R19AralikRoute: R19AralikRoute,
+  R19AralikEventRoute: R19AralikEventRoute,
+  R19AralikSahneRoute: R19AralikSahneRoute,
   R21agustosRoute: R21agustosRoute,
   R22KasimRoute: R22KasimRoute,
   R9EkimRoute: R9EkimRoute,
@@ -2218,6 +2280,7 @@ const rootRouteChildren: RootRouteChildren = {
   NodesRoute: NodesRoute,
   NotworkAnkaraRoute: NotworkAnkaraRoute,
   NotworkEtkinlikRoute: NotworkEtkinlikRoute,
+  NotworkIzmirRoute: NotworkIzmirRoute,
   NotworkMunihRoute: NotworkMunihRoute,
   NotworkNedirRoute: NotworkNedirRoute,
   NotworkSahneRoute: NotworkSahneRoute,
