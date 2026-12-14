@@ -2218,3 +2218,25 @@
  .launch-space.ls-entry-active .ls-entry-form h1 { font-size:27px; }
  .launch-space.ls-entry-active .ls-event-header { margin-bottom:0; }
 }
+
+.launch-space .ls-nav { gap: 4px; padding: 6px; }
+.launch-space .ls-nav button { min-width: 0; padding: 10px 3px; gap: 5px; }
+.launch-space .ls-nav button span { font-size: 11px; line-height: 1.2; overflow-wrap: normal; }
+.launch-space .ls-apps button[data-app=five] { background:#30243d; border-color:#705284; }
+.launch-space .ls-apps button[data-app=five] .ls-app-icon { background:#c9a4ec; color:#382144; }
+.launch-space .ls-nav button[data-app=five] { color:#d3b4ee; }
+.launch-space .ls-nav button[data-app=five][aria-current] { background:#49315c; }
+.launch-space .ls-person { flex-wrap:wrap; gap:12px; }
+.launch-space .ls-person > div:nth-child(2) { flex:1; min-width:100px; }
+.launch-space .ls-person .ls-profile-edit-inline { width:auto; min-height:32px; padding:6px 10px; border-radius:10px; font-size:12px; margin:0; }
+.launch-space .ls-person strong { display:block; }
+.launch-space .ls-person .ls-code { font-size:11px; }
+.launch-space .ls-apps button[data-app=five] h2 { color:#e4c9fa; }
+@media(max-width:600px) {
+ .launch-space .ls-apps { grid-template-columns:1fr; }
+ .launch-space .ls-apps > button { display:grid; grid-template-columns:44px minmax(0,1fr) 20px; align-items:center; gap:4px 12px; padding:16px; }
+ .launch-space .ls-apps > button .ls-app-icon { grid-row:span 2; }
+ .launch-space .ls-apps > button h2 { font-size:17px; margin:0; }
+ .launch-space .ls-apps > button p { grid-column:2; font-size:12px; margin:0; }
+ .launch-space .ls-apps > button > svg { grid-column:3; grid-row:1 / span 2; }
+}

@@ -587,7 +587,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
               {signInNotice && <p className="ls-caption" role="status">{signInNotice}</p>}
             </form>
           </section>
-        ) : !registration && ["14-aralik-2026", "19-aralik-2026"].includes(experience.event) ? (
+        ) : !registration && experience.event === "14-aralik-2026" ? (
           <section className="ls-enter">
             <LaunchEventHeader flow={flow} />
             <form className="ls-form ls-panel ls-entry-form" onSubmit={event => { event.preventDefault(); void submit(); }}>
@@ -696,8 +696,9 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                       <p>{registration.intro}</p>
                     </div>
                     <span className="ls-code">{registration.participant.publicCode}</span>
+                    <button type="button" className="ls-secondary ls-profile-edit-inline" disabled={busy} onClick={openProfileEditor}>Düzenle</button>
                   </div>
-                  <button type="button" className="ls-secondary" disabled={busy} onClick={openProfileEditor}>Profilimi düzenle</button>
+
                   {editingProfile && <form className="ls-profile-editor ls-profile-modal" onSubmit={e => { e.preventDefault(); void saveProfile(); }}>
                     <h2>Profil bilgilerin</h2>
                     <label>Ad soyad<input required maxLength={100} value={name} onChange={e => setName(e.target.value)} autoComplete="name" /></label>
@@ -714,7 +715,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                   {photoNotice && <p role="status" className="ls-caption">{photoNotice}</p>}
                   <p className="ls-section-label">BU BULUŞMADAKİ DENEYİMLERİN</p>
                   <div className="ls-apps">
-                    {experience.event === "19-aralik-2026" && <button onClick={() => setTab("five")}><span className="ls-app-icon ls-lilac"><Network /></span><h2>Notwork Five</h2><p>Kendi masanı oluştur veya bir masaya katıl.</p><ArrowRight /></button>}
+                    {experience.event === "19-aralik-2026" && <button data-app="five" onClick={() => setTab("five")}><span className="ls-app-icon ls-lilac"><Network /></span><h2>Notwork Five</h2><p>Kendi masanı oluştur veya bir masaya katıl.</p><ArrowRight /></button>}
                     {flow.apps.map((app) => (
                       <button
                         key={app}
@@ -1036,7 +1037,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
         ) : null}
       </main>
       {ready && registration && !contextError && !signInLink && (
-        <nav className="ls-nav" aria-label="Etkinlik uygulamaları">
+        <nav className="ls-nav" style={{ gridTemplateColumns: `repeat(${1 + flow.apps.length + (experience.event === "19-aralik-2026" ? 1 : 0)}, minmax(0, 1fr))` }} aria-label="Etkinlik uygulamaları">
           {(
             [
               { id: "home", label: "My Space", icon: UserRound },
@@ -1050,6 +1051,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
           ).map(({ id, label, icon: Icon }) => (
             <button
               key={id}
+              data-app={id}
               aria-current={tab === id ? "page" : undefined}
               onClick={() => {
                 setError("");
