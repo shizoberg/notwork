@@ -1,5 +1,5 @@
-import { createPortal } from "react-dom";
-import { rankNetworkRoute, networkRouteReason } from "@/lib/network-route";
+import { NetworkRouteScreen } from "./NetworkRouteScreen";
+import { rankNetworkRoute } from "@/lib/network-route";
 import { LaunchAvatar } from "./LaunchAvatar";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Check, Cookie, CircleHelp, RefreshCw, Bell, ArrowRight, DoorOpen, Network, Presentation, Route, Search, Users, X } from "lucide-react";
@@ -69,9 +69,8 @@ export function LaunchSpaceArea({
   const [editing, setEditing] = useState(false);
   const [personPhoto, setPersonPhoto] = useState("");
   const [routeOpen, setRouteOpen] = useState(openRoute);
-  const [routeStep, setRouteStep] = useState(0);
   const [routeIds, setRouteIds] = useState<string[]>([]);
-  useEffect(() => { if (openRoute) { setRouteOpen(true); setRouteStep(0); } }, [openRoute, routeRequest]);
+  useEffect(() => { if (openRoute) { setRouteOpen(true); } }, [openRoute, routeRequest]);
   const [selected, setSelected] = useState<Person | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -160,7 +159,7 @@ export function LaunchSpaceArea({
     return () => { active = false; };
   }, [selected?.id, datasetId, event, token]);
   useEffect(() => {
-    if (!selected && !routeOpen && !inbox) return;
+    if (!selected && !inbox) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const escape = (e: KeyboardEvent) => {
@@ -199,6 +198,9 @@ export function LaunchSpaceArea({
     dateStyle: "short", timeStyle: "short", timeZone: "Europe/Istanbul",
   }).format(new Date(value));
   const incoming = people.filter((p) => p.received && !p.sent);
+  if (routeOpen) return <NetworkRouteScreen people={suggested} self={self}
+    onBack={() => setRouteOpen(false)}
+    onSelect={person => { setRouteOpen(false); setSelected(people.find(p => p.id === person.id) || null); }} />;
   return (
     <div className="ls-space-area">
       {!directoryOnly && <>
@@ -227,7 +229,7 @@ export function LaunchSpaceArea({
         </ul>
       </details>
       <section className="ls-panel ls-route-card">
-        <h3 className="flex items-center gap-2"><Cookie size={20} strokeWidth={1.7} aria-hidden="true" /> notwork rota</h3>
+        <h3 className="flex items-center gap-2"><Cookie size={20} strokeWidth={1.7} aria-hidden="true" /> Rota</h3>
         <p className="ls-muted">Bu etkinlikte tanışman gereken kişilerin rotası</p>
         <p className="ls-caption">{goal || flow.welcomeText}</p>
         <button className="ls-secondary ls-dialog-action" disabled={!routeReady} onClick={() => setRouteOpen(true)}>
@@ -326,33 +328,6 @@ export function LaunchSpaceArea({
         <p className="ls-muted">Bu aramada kimseyi bulamadık.</p>
       )}
       </section>
-      {routeOpen && createPortal(
-        <div className="launch-space ls-person-overlay ls-route-overlay" onClick={() => setRouteOpen(false)}>
-          <section className="ls-profile-sheet" role="dialog" aria-modal="true"
-            aria-label={flow.routeLabel} onClick={(event) => event.stopPropagation()}>
-            <button autoFocus className="ls-profile-close" aria-label="Rotayı kapat" onClick={() => setRouteOpen(false)}><X /></button>
-            <h2>{flow.routeLabel}</h2>
-            <p>{suggested.length ? "Etkinlikte aradığın bağlantılardan başla. Bir adım seç, profili incele ve tanışmak için yer öner." : "Yeni katılımcılar geldikçe tanışabileceğin kişiler burada görünecek."}</p>
-            <div className="ls-route-progress" aria-label="Tanışma adımları">
-              {suggested.map((person, index) => <button key={person.id} aria-current={routeStep === index ? "step" : undefined} onClick={() => setRouteStep(index)}>{index + 1}</button>)}
-            </div>
-            {suggested.slice(Math.min(routeStep, Math.max(0, suggested.length - 1)), Math.min(routeStep, Math.max(0, suggested.length - 1)) + 1).map(person => (
-              <article key={person.id} className="ls-route-person">
-                <small>{routeStep + 1} / {suggested.length} · Tanışma rotan</small>
-                <LaunchAvatar event={event} datasetId={datasetId} token={token} id={person.id} name={person.name} />
-                <h3>{person.name}</h3><p>{person.jobTitle || person.offers.join(" · ")}</p>
-                <p className="ls-route-reason">{networkRouteReason(people.find(candidate => candidate.isSelf), person)}</p>
-                <blockquote>{person.intro}</blockquote>
-                <div><small>PAYLAŞABİLECEKLERİ</small><p>{person.offersDetail || person.offers.join(" · ")}</p></div>
-                <div><small>ARADIĞI BAĞLANTI</small><p>{person.needs || "Profilini inceleyerek tanışmaya başlayabilirsin."}</p></div>
-                <button className="ls-primary" onClick={() => { setRouteOpen(false); setSelected(person); }}>Profili incele ve tanış <ArrowRight size={16} /></button>
-              </article>
-            ))}
-            {suggested.length > 1 && <div className="ls-route-controls"><button className="ls-secondary" disabled={routeStep === 0} onClick={() => setRouteStep(step => Math.max(0, step - 1))}>Önceki</button><button className="ls-secondary" disabled={routeStep >= suggested.length - 1} onClick={() => setRouteStep(step => Math.min(suggested.length - 1, step + 1))}>Sonraki kişi <ArrowRight size={16} /></button></div>}
-
-          </section>
-        </div>, document.body
-      )}
       {inbox && !selected && (
         <div className="ls-person-overlay" onClick={() => setInbox(false)}>
           <section className="ls-profile-sheet" role="dialog" aria-modal="true" aria-label="Tanışma isteklerim" onClick={(event) => event.stopPropagation()}>

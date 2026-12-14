@@ -7,6 +7,7 @@ export function MobileDock() {
   const normalizedPath = pathname.replace(/\/$/, "");
   // Standalone Atılım screens have their own dark experience navigation.
   if (
+    normalizedPath === "/19-aralik-rota-demo" ||
     normalizedPath === "/14-aralik-event" ||
     normalizedPath.startsWith("/14-aralik-event/") ||
     normalizedPath === "/14-aralik-sahne" ||

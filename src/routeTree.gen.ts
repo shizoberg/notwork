@@ -54,6 +54,7 @@ import { Route as R9EkimRouteImport } from './routes/9-ekim'
 import { Route as R22KasimRouteImport } from './routes/22-kasim'
 import { Route as R21agustosRouteImport } from './routes/21agustos'
 import { Route as R19AralikSahneRouteImport } from './routes/19-aralik-sahne'
+import { Route as R19AralikRotaDemoRouteImport } from './routes/19-aralik-rota-demo'
 import { Route as R19AralikEventRouteImport } from './routes/19-aralik-event'
 import { Route as R19AralikRouteImport } from './routes/19-aralik'
 import { Route as R17EylulRouteImport } from './routes/17-eylul'
@@ -340,6 +341,11 @@ const R21agustosRoute = R21agustosRouteImport.update({
 const R19AralikSahneRoute = R19AralikSahneRouteImport.update({
   id: '/19-aralik-sahne',
   path: '/19-aralik-sahne',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const R19AralikRotaDemoRoute = R19AralikRotaDemoRouteImport.update({
+  id: '/19-aralik-rota-demo',
+  path: '/19-aralik-rota-demo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const R19AralikEventRoute = R19AralikEventRouteImport.update({
@@ -668,6 +674,7 @@ export interface FileRoutesByFullPath {
   '/17-eylul': typeof R17EylulRoute
   '/19-aralik': typeof R19AralikRoute
   '/19-aralik-event': typeof R19AralikEventRoute
+  '/19-aralik-rota-demo': typeof R19AralikRotaDemoRoute
   '/19-aralik-sahne': typeof R19AralikSahneRoute
   '/21agustos': typeof R21agustosRoute
   '/22-kasim': typeof R22KasimRoute
@@ -777,6 +784,7 @@ export interface FileRoutesByTo {
   '/17-eylul': typeof R17EylulRoute
   '/19-aralik': typeof R19AralikRoute
   '/19-aralik-event': typeof R19AralikEventRoute
+  '/19-aralik-rota-demo': typeof R19AralikRotaDemoRoute
   '/19-aralik-sahne': typeof R19AralikSahneRoute
   '/21agustos': typeof R21agustosRoute
   '/22-kasim': typeof R22KasimRoute
@@ -885,6 +893,7 @@ export interface FileRoutesById {
   '/17-eylul': typeof R17EylulRoute
   '/19-aralik': typeof R19AralikRoute
   '/19-aralik-event': typeof R19AralikEventRoute
+  '/19-aralik-rota-demo': typeof R19AralikRotaDemoRoute
   '/19-aralik-sahne': typeof R19AralikSahneRoute
   '/21agustos': typeof R21agustosRoute
   '/22-kasim': typeof R22KasimRoute
@@ -996,6 +1005,7 @@ export interface FileRouteTypes {
     | '/17-eylul'
     | '/19-aralik'
     | '/19-aralik-event'
+    | '/19-aralik-rota-demo'
     | '/19-aralik-sahne'
     | '/21agustos'
     | '/22-kasim'
@@ -1105,6 +1115,7 @@ export interface FileRouteTypes {
     | '/17-eylul'
     | '/19-aralik'
     | '/19-aralik-event'
+    | '/19-aralik-rota-demo'
     | '/19-aralik-sahne'
     | '/21agustos'
     | '/22-kasim'
@@ -1212,6 +1223,7 @@ export interface FileRouteTypes {
     | '/17-eylul'
     | '/19-aralik'
     | '/19-aralik-event'
+    | '/19-aralik-rota-demo'
     | '/19-aralik-sahne'
     | '/21agustos'
     | '/22-kasim'
@@ -1322,6 +1334,7 @@ export interface RootRouteChildren {
   R17EylulRoute: typeof R17EylulRoute
   R19AralikRoute: typeof R19AralikRoute
   R19AralikEventRoute: typeof R19AralikEventRoute
+  R19AralikRotaDemoRoute: typeof R19AralikRotaDemoRoute
   R19AralikSahneRoute: typeof R19AralikSahneRoute
   R21agustosRoute: typeof R21agustosRoute
   R22KasimRoute: typeof R22KasimRoute
@@ -1690,6 +1703,13 @@ declare module '@tanstack/react-router' {
       path: '/19-aralik-sahne'
       fullPath: '/19-aralik-sahne'
       preLoaderRoute: typeof R19AralikSahneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/19-aralik-rota-demo': {
+      id: '/19-aralik-rota-demo'
+      path: '/19-aralik-rota-demo'
+      fullPath: '/19-aralik-rota-demo'
+      preLoaderRoute: typeof R19AralikRotaDemoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/19-aralik-event': {
@@ -2244,6 +2264,7 @@ const rootRouteChildren: RootRouteChildren = {
   R17EylulRoute: R17EylulRoute,
   R19AralikRoute: R19AralikRoute,
   R19AralikEventRoute: R19AralikEventRoute,
+  R19AralikRotaDemoRoute: R19AralikRotaDemoRoute,
   R19AralikSahneRoute: R19AralikSahneRoute,
   R21agustosRoute: R21agustosRoute,
   R22KasimRoute: R22KasimRoute,

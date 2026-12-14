@@ -733,7 +733,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                         <span className={app === "match" ? "ls-app-icon" : "ls-app-icon ls-lilac"}>
                           {app === "match" ? <Network /> : <Radio />}
                         </span>
-                        <h2>{app === "match" ? flow.matchLabel : flow.votesLabel}</h2>
+                        <h2>{app === "match" ? "Match" : flow.votesLabel}</h2>
                         <p>
                           {app === "match"
                             ? "Yeni bir gruba katıl ve sohbeti başlat."
@@ -742,7 +742,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                         <ArrowRight />
                       </button>
                     ))}
-                    {experience.event === "19-aralik-2026" && <button data-app="five" onClick={() => setTab("five")}><span className="ls-app-icon ls-lilac"><Network /></span><h2>Notwork Five</h2><p>Kendi masanı oluştur veya bir masaya katıl.</p><ArrowRight /></button>}
+                    {experience.event === "19-aralik-2026" && <button data-app="five" onClick={() => setTab("five")}><span className="ls-app-icon ls-lilac"><Network /></span><h2>Five</h2><p>Kendi masanı oluştur veya bir masaya katıl.</p><ArrowRight /></button>}
                   </div>
                 </LaunchSpaceArea>
               </section>
@@ -1048,10 +1048,10 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
               { id: "home", label: "My Space", icon: UserRound },
               ...orderedApps.map((id) => ({
                 id,
-                label: id === "match" ? flow.matchLabel : flow.votesLabel,
+                label: id === "match" ? "Match" : flow.votesLabel,
                 icon: id === "match" ? Network : Radio,
               })),
-              ...(experience.event === "19-aralik-2026" ? [{ id: "five" as const, label: "Notwork Five", icon: Network }] : []),
+              ...(experience.event === "19-aralik-2026" ? [{ id: "five" as const, label: "Five", icon: Network }] : []),
               { id: "route", label: "Rota", icon: RouteIcon },
             ] as const
           ).map(({ id, label, icon: Icon }) => (
