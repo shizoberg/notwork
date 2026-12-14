@@ -586,6 +586,18 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
               {signInNotice && <p className="ls-caption" role="status">{signInNotice}</p>}
             </form>
           </section>
+        ) : !registration && experience.event === "14-aralik-2026" ? (
+          <section className="ls-enter">
+            <LaunchEventHeader flow={flow} />
+            <form className="ls-form ls-panel ls-entry-form" onSubmit={event => { event.preventDefault(); void submit(); }}>
+              <h1>Hoş geldin</h1>
+              <p>İsmini yaz, etkinlikteki insanları keşfet.</p>
+              <label>Kullanıcı adın / ad soyad<input required maxLength={100} autoComplete="name" value={name} onChange={event => setName(event.target.value)} /></label>
+              <label className="ls-editor-consent"><input type="checkbox" required checked={consent} onChange={event => setConsent(event.target.checked)} />Etkinlik aydınlatma metnini okudum ve katılımı onaylıyorum.</label>
+              <a href="/kvkk" target="_blank" rel="noreferrer">Aydınlatma metni</a>
+              <button className="ls-primary" disabled={busy}>{busy ? "Açılıyor…" : "Etkinliğe gir"}</button>
+            </form>
+          </section>
         ) : !registration ? (
           <section className="ls-enter">
             <LaunchEventHeader flow={flow} />
@@ -702,7 +714,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                   {photoNotice && <p role="status" className="ls-caption">{photoNotice}</p>}
                   <p className="ls-section-label">BU BULUŞMADAKİ DENEYİMLERİN</p>
                   <div className="ls-apps">
-                    {flow.apps.map((app) => (
+                    {(experience.event === "14-aralik-2026" ? [] : flow.apps).map((app) => (
                       <button
                         key={app}
                         data-app={app}
@@ -1025,7 +1037,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
           {(
             [
               { id: "home", label: "My Space", icon: UserRound },
-              ...flow.apps.map((id) => ({
+              ...(experience.event === "14-aralik-2026" ? [] : flow.apps).map((id) => ({
                 id,
                 label: id === "match" ? flow.matchLabel : flow.votesLabel,
                 icon: id === "match" ? Network : Radio,
