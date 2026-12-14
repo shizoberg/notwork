@@ -1,4 +1,5 @@
-import { rankNetworkRoute } from "@/lib/network-route";
+import { createPortal } from "react-dom";
+import { rankNetworkRoute, networkRouteReason } from "@/lib/network-route";
 import { LaunchAvatar } from "./LaunchAvatar";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Check, Cookie, CircleHelp, RefreshCw, Bell, ArrowRight, DoorOpen, Network, Presentation, Route, Search, Users, X } from "lucide-react";
@@ -43,6 +44,7 @@ export function LaunchSpaceArea({
   datasetId,
   children,
   directoryOnly = false,
+  openRoute = false,
 }: {
   event: string;
   token: string;
@@ -53,6 +55,7 @@ export function LaunchSpaceArea({
   datasetId?: string;
   children?: ReactNode;
   directoryOnly?: boolean;
+  openRoute?: boolean;
 }) {
   const [people, setPeople] = useState<Person[]>([]);
   const [query, setQuery] = useState("");
@@ -63,7 +66,10 @@ export function LaunchSpaceArea({
   const [meetingMessage, setMeetingMessage] = useState("");
   const [editing, setEditing] = useState(false);
   const [personPhoto, setPersonPhoto] = useState("");
-  const [routeOpen, setRouteOpen] = useState(false);
+  const [routeOpen, setRouteOpen] = useState(openRoute);
+  const [routeStep, setRouteStep] = useState(0);
+  const [routeIds, setRouteIds] = useState<string[]>([]);
+  useEffect(() => { if (openRoute) { setRouteOpen(true); setRouteStep(0); } }, [openRoute]);
   const [selected, setSelected] = useState<Person | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -109,7 +115,9 @@ export function LaunchSpaceArea({
       }),
     });
     if (!response.ok) throw new Error(await response.text());
-    return (await response.json()).people as Person[];
+    const data = await response.json();
+    setRouteIds(data.routeIds || []);
+    return data.people as Person[];
   }
   useEffect(() => {
     let active = true;
@@ -183,7 +191,7 @@ export function LaunchSpaceArea({
   );
   const self = people.find((person) => person.isSelf);
   const routeReady = !["22-kasim-2026", "12-aralik-2026-de", "14-aralik-2026"].includes(event) || people.length >= 50;
-  const suggested = routeReady ? rankNetworkRoute(people) : [];
+  const suggested = routeReady ? (routeIds.length ? routeIds.map(id => people.find(person => person.id === id)).filter((person): person is Person => Boolean(person)) : rankNetworkRoute(people, 3)) : [];
   const requests = people.filter((person) => person.sent || person.received);
   const formatTime = (value: string) => new Intl.DateTimeFormat("tr-TR", {
     dateStyle: "short", timeStyle: "short", timeZone: "Europe/Istanbul",
@@ -316,21 +324,32 @@ export function LaunchSpaceArea({
         <p className="ls-muted">Bu aramada kimseyi bulamadık.</p>
       )}
       </section>
-      {routeOpen && (
-        <div className="ls-person-overlay" onClick={() => setRouteOpen(false)}>
+      {routeOpen && createPortal(
+        <div className="launch-space ls-person-overlay ls-route-overlay" onClick={() => setRouteOpen(false)}>
           <section className="ls-profile-sheet" role="dialog" aria-modal="true"
             aria-label={flow.routeLabel} onClick={(event) => event.stopPropagation()}>
             <button autoFocus className="ls-profile-close" aria-label="Rotayı kapat" onClick={() => setRouteOpen(false)}><X /></button>
             <h2>{flow.routeLabel}</h2>
             <p>{suggested.length ? "Etkinlikte aradığın bağlantılardan başla. Bir adım seç, profili incele ve tanışmak için yer öner." : "Yeni katılımcılar geldikçe tanışabileceğin kişiler burada görünecek."}</p>
-            {suggested.map((person) => (
-              <button key={person.id} className="ls-secondary ls-route-step" onClick={() => {
-                setRouteOpen(false);
-                setSelected(person);
-              }}><LaunchAvatar event={event} datasetId={datasetId} token={token} id={person.id} name={person.name} /><span><strong>{person.name}</strong><small>{person.offers.join(" · ")}</small></span><ArrowRight size={16} /></button>
+            <div className="ls-route-progress" aria-label="Tanışma adımları">
+              {suggested.map((person, index) => <button key={person.id} aria-current={routeStep === index ? "step" : undefined} onClick={() => setRouteStep(index)}>{index + 1}</button>)}
+            </div>
+            {suggested.slice(Math.min(routeStep, Math.max(0, suggested.length - 1)), Math.min(routeStep, Math.max(0, suggested.length - 1)) + 1).map(person => (
+              <article key={person.id} className="ls-route-person">
+                <small>{routeStep + 1} / {suggested.length} · Tanışma rotan</small>
+                <LaunchAvatar event={event} datasetId={datasetId} token={token} id={person.id} name={person.name} />
+                <h3>{person.name}</h3><p>{person.jobTitle || person.offers.join(" · ")}</p>
+                <p className="ls-route-reason">{networkRouteReason(people.find(candidate => candidate.isSelf), person)}</p>
+                <blockquote>{person.intro}</blockquote>
+                <div><small>PAYLAŞABİLECEKLERİ</small><p>{person.offersDetail || person.offers.join(" · ")}</p></div>
+                <div><small>ARADIĞI BAĞLANTI</small><p>{person.needs || "Profilini inceleyerek tanışmaya başlayabilirsin."}</p></div>
+                <button className="ls-primary" onClick={() => { setRouteOpen(false); setSelected(person); }}>Profili incele ve tanış <ArrowRight size={16} /></button>
+              </article>
             ))}
+            {suggested.length > 1 && <div className="ls-route-controls"><button className="ls-secondary" disabled={routeStep === 0} onClick={() => setRouteStep(step => Math.max(0, step - 1))}>Önceki</button><button className="ls-secondary" disabled={routeStep >= suggested.length - 1} onClick={() => setRouteStep(step => Math.min(suggested.length - 1, step + 1))}>Sonraki kişi <ArrowRight size={16} /></button></div>}
+
           </section>
-        </div>
+        </div>, document.body
       )}
       {inbox && !selected && (
         <div className="ls-person-overlay" onClick={() => setInbox(false)}>

@@ -17,6 +17,7 @@ import {
   Send,
   Sparkles,
   UserRound,
+  Route as RouteIcon,
 } from "lucide-react";
 import { createNoIndexSeo } from "@/lib/seo";
 import {
@@ -49,7 +50,7 @@ function readDeviceStorage(key: string) {
 
 const keySuffix = (datasetId?: string) =>
   datasetId && datasetId !== "legacy-demo" ? `:${datasetId}` : "";
-type Tab = "home" | "match" | "poll" | "five";
+type Tab = "home" | "match" | "poll" | "five" | "route";
 export function NodeMark() {
   return (
     <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
@@ -676,9 +677,10 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
           </section>
         ) : (
           <>
-            {tab === "home" ? (
+            {tab === "home" || tab === "route" ? (
               <section className="ls-enter">
                 <LaunchSpaceArea
+                  openRoute={tab === "route"}
                   event={novemberEventSlug}
                   token={token}
                   goal={registration.needs}
@@ -1038,7 +1040,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
         ) : null}
       </main>
       {ready && registration && !contextError && !signInLink && (
-        <nav className="ls-nav" style={{ gridTemplateColumns: `repeat(${1 + flow.apps.length + (experience.event === "19-aralik-2026" ? 1 : 0)}, minmax(0, 1fr))` }} aria-label="Etkinlik uygulamaları">
+        <nav className="ls-nav" style={{ gridTemplateColumns: `repeat(${2 + flow.apps.length + (experience.event === "19-aralik-2026" ? 1 : 0)}, minmax(0, 1fr))` }} aria-label="Etkinlik uygulamaları">
           {(
             [
               { id: "home", label: "My Space", icon: UserRound },
@@ -1048,6 +1050,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                 icon: id === "match" ? Network : Radio,
               })),
               ...(experience.event === "19-aralik-2026" ? [{ id: "five" as const, label: "Notwork Five", icon: Network }] : []),
+              { id: "route", label: "Rota", icon: RouteIcon },
             ] as const
           ).map(({ id, label, icon: Icon }) => (
             <button

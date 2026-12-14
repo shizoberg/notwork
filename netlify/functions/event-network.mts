@@ -1,3 +1,4 @@
+import { rankNetworkRoute } from "../../src/lib/network-route.ts";
 import { selectEvent } from "../../src/lib/select-event.js";
 import { isExperienceEvent } from "./_event-experience.mjs";
 import type { Config, Context } from "@netlify/functions";
@@ -296,16 +297,15 @@ export default async (request: Request, _context: Context) => {
           !clean((input as NetworkInput & { targetId?: string }).targetId, 100)
         )
           return new Response("Kişi seçmelisin", { status: 400 });
-        return json(
-          await launchSpacePeople(
+        const result = await launchSpacePeople(
             store,
             clean(input.accessToken, 100),
             action === "introduce"
               ? clean((input as NetworkInput & { targetId?: string }).targetId, 100)
               : undefined,
             action === "introduce" ? input : undefined,
-          ),
-        );
+          );
+        return json({ ...result, routeIds: rankNetworkRoute(result.people, 3).map(person => person.id) });
       }
 
       if (action === "presence") {
