@@ -2277,3 +2277,27 @@
 .ls-route-initials {display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:#315845;color:#daf2df;font-size:22px}
 .ls-route-demo {display:block;color:#d4c17e;font-size:11px;margin-bottom:16px}
 body:has(.ls-route-demo) a[href*="whatsapp"] {display:none}
+.ls-route-progress {gap:28px}
+.launch-space .ls-route-progress button {position:relative;overflow:visible}
+.ls-route-connector {position:absolute;right:-23px;top:9px;color:#86b99f}
+.ls-route-initials {overflow:hidden;flex-shrink:0}
+.ls-route-initials img {width:100%;height:100%;object-fit:cover;border-radius:50%}
+.ls-route-inbox {margin:20px 0;display:grid;gap:8px}
+.ls-route-inbox h2 {font-size:16px}
+.ls-route-inbox button {display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px 12px}
+.ls-unread {display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;background:#d83149;color:#fff;border-radius:99px;font-size:10px;font-weight:700}
+.launch-space .ls-nav button {position:relative}
+.launch-space .ls-nav .ls-nav-unread {position:absolute;right:8px;top:4px;font-size:10px}
+.ls-direct-chat {padding-bottom:120px}
+.ls-direct-chat h2 {font-size:25px;margin:14px 0 4px}
+.ls-direct-chat > p {font-size:13px;color:#a9bcb4}
+.ls-direct-messages {min-height:200px;display:flex;flex-direction:column;gap:12px;margin:24px 0}
+.ls-direct-bubble {align-self:flex-start;max-width:88%;padding:10px 14px;border-radius:15px;background:#25352e;border:1px solid #42604f}
+.ls-direct-bubble.is-own {align-self:flex-end;background:#234656;border-color:#3d6e85}
+.ls-direct-bubble p {margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.ls-direct-bubble time {font-size:10px;color:#b0c6ba;display:block;text-align:right;margin-top:4px}
+.ls-direct-chat form {display:flex;align-items:end;gap:8px}
+.launch-space .ls-direct-chat textarea {flex:1;min-width:0;min-height:64px;padding:12px;border-radius:14px;font-size:16px;background:#161f1b;border:1px solid #436550;color:white}
+.launch-space .ls-direct-chat form button {min-height:64px;padding:12px 16px}
+body:has(.ls-route-demo-page) a[href*="whatsapp"] {display:none}
+.ls-direct-photo {width:52px;height:52px;border-radius:50%;object-fit:cover}

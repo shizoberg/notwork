@@ -90,6 +90,17 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
     [token, setToken] = useState("");
   const [tab, setTab] = useState<Tab>("home");
   const [routeRequest, setRouteRequest] = useState(0);
+  const [routeUnread, setRouteUnread] = useState(0);
+  useEffect(() => {
+    if (!token || !dataset?.id) return;
+    let active = true;
+    const refresh = () => {
+      if (!document.hidden) void network("routeInbox", {}).then(data => { if (active) setRouteUnread(data.unread || 0); }).catch(() => {});
+    };
+    refresh(); const timer = setInterval(refresh, 8000);
+    return () => { active = false; clearInterval(timer); };
+  }, [token, dataset?.id]);
+
   const orderedApps = experience.event === "19-aralik-2026" ? [...flow.apps].sort((a, b) => Number(b === "poll") - Number(a === "poll")) : flow.apps;
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -1068,6 +1079,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
             >
               <Icon size={20} />
               <span>{label}</span>
+              {id === "route" && routeUnread > 0 && <span className="ls-unread ls-nav-unread" aria-label={`${routeUnread} okunmamış mesaj`}>{routeUnread > 99 ? "99+" : routeUnread}</span>}
             </button>
           ))}
         </nav>

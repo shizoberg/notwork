@@ -9,6 +9,7 @@ import {
   automaticMatchThreshold,
   saveLaunchGroupSelfie,
   launchSpacePeople,
+  routeDirectMessages,
   launchProfilePhoto,
   editLaunchProfile,
   completeLaunchSignIn,
@@ -287,6 +288,15 @@ export default async (request: Request, _context: Context) => {
           clean((input as NetworkInput & { targetId?: string }).targetId, 100),
         );
         return json({ reason });
+      }
+
+      if (action === "routeChat" || action === "routeInbox") {
+        if (!isExperienceEvent(database.eventSlug)) return new Response("Bu alan etkinliğe özel", { status: 403 });
+        const fields = input as NetworkInput & { targetId?: string; clientMessageId?: string; markRead?: boolean };
+        if (action === "routeChat" && !clean(fields.targetId, 100)) return new Response("Kişi seçmelisin", { status: 400 });
+        return json(await routeDirectMessages(store, clean(input.accessToken, 100),
+          action === "routeChat" ? clean(fields.targetId, 100) : undefined,
+          clean(input.message, 1000), clean(fields.clientMessageId, 80), fields.markRead === true));
       }
 
       if (action === "people" || action === "introduce") {

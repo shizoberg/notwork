@@ -2164,3 +2164,67 @@ export async function completeLaunchSignIn(
   await store.set(tokenKey(hashToken(accessToken)), registration.participant.id);
   return { ...registration, accessToken };
 }
+
+type DirectMessage = { id: string; sequence: number; from: string; text: string; at: string };
+type DirectThread = { sequence: number; messages: DirectMessage[]; received: Record<string, number> };
+type DirectInbox = { threads: Record<string, { total: number; read: number; at: string }> };
+const emptyDirectThread = (): DirectThread => ({ sequence: 0, messages: [], received: {} });
+const emptyDirectInbox = (): DirectInbox => ({ threads: {} });
+
+export async function routeDirectMessages(
+  store: ReturnType<typeof getEventNetworkStore>,
+  accessToken: string,
+  targetId?: string,
+  message?: string,
+  clientMessageId?: string,
+  markRead = false,
+) {
+  const self = await getRegistrationByToken(store, accessToken);
+  if (!self || self.participant.status !== "registered") throw new Error("Etkinlik oturumu gerekli");
+  const id = self.participant.id;
+  const prefix = getNetworkPrefix() + "/direct-messages";
+  const inboxKey = (person: string) => prefix + "/inboxes/" + person + ".json";
+  if (!targetId) {
+    const inbox = await readAtomicState(store, inboxKey(id), emptyDirectInbox);
+    const profiles = await directoryRegistrations(store);
+    const threads = Object.entries(inbox.threads).map(([personId, state]) => {
+      const person = profiles.find(row => row.participant.id === personId && row.participant.status === "registered");
+      return person ? { id: personId, name: (person.profile.firstName + " " + person.profile.lastName).trim(),
+        unread: Math.max(0, state.total - state.read), at: state.at } : null;
+    }).filter((row): row is NonNullable<typeof row> => Boolean(row));
+    return { threads, unread: threads.reduce((sum, row) => sum + row.unread, 0) };
+  }
+  const participants = await directoryRegistrations(store);
+  if (targetId === id || !participants.some(row => row.participant.id === targetId && row.participant.status === "registered"))
+    throw new Error("Bu etkinlikte geçerli bir kişi seç");
+  const key = prefix + "/threads/" + [id, targetId].sort().join("_") + ".json";
+  const text = clean(message, 1000);
+  let thread: DirectThread;
+  if (text) {
+    const requestId = clean(clientMessageId, 80);
+    if (!requestId || !/^[a-zA-Z0-9-]+$/.test(requestId)) throw new Error("Mesaj anahtarı gerekli");
+    const messageId = id + ":" + requestId;
+    thread = await atomicState(store, key, emptyDirectThread, state => {
+      if (state.messages.some(row => row.id === messageId)) return state;
+      state.sequence += 1;
+      state.messages.push({ id: messageId, sequence: state.sequence, from: id, text, at: new Date().toISOString() });
+      state.received[targetId] = (state.received[targetId] || 0) + 1;
+      return state;
+    });
+    await atomicState(store, inboxKey(targetId), emptyDirectInbox, inbox => {
+      const previous = inbox.threads[id] || { total: 0, read: 0, at: "" };
+      inbox.threads[id] = { ...previous, total: Math.max(previous.total, thread.received[targetId] || 0), at: thread.messages.at(-1)?.at || previous.at };
+      return inbox;
+    });
+    await atomicState(store, inboxKey(id), emptyDirectInbox, inbox => {
+      inbox.threads[targetId] ||= { total: 0, read: 0, at: new Date().toISOString() };
+      return inbox;
+    });
+  } else thread = await readAtomicState(store, key, emptyDirectThread);
+  if (markRead) await atomicState(store, inboxKey(id), emptyDirectInbox, inbox => {
+    const previous = inbox.threads[targetId] || { total: 0, read: 0, at: "" };
+    inbox.threads[targetId] = { ...previous, read: Math.max(previous.read, thread.received[id] || 0) };
+    return inbox;
+  });
+  return { messages: thread.messages.slice(-150), selfId: id };
+}

@@ -1,3 +1,4 @@
+import { RouteDirectChat } from "./RouteDirectChat";
 import { NetworkRouteScreen } from "./NetworkRouteScreen";
 import { rankNetworkRoute } from "@/lib/network-route";
 import { LaunchAvatar } from "./LaunchAvatar";
@@ -70,8 +71,9 @@ export function LaunchSpaceArea({
   const [personPhoto, setPersonPhoto] = useState("");
   const [routeOpen, setRouteOpen] = useState(openRoute);
   const [routeIds, setRouteIds] = useState<string[]>([]);
-  useEffect(() => { if (openRoute) { setRouteOpen(true); } }, [openRoute, routeRequest]);
+  useEffect(() => { if (openRoute) { setRouteOpen(true); setDirectPerson(null); } }, [openRoute, routeRequest]);
   const [selected, setSelected] = useState<Person | null>(null);
+  const [directPerson, setDirectPerson] = useState<Person | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
@@ -198,7 +200,8 @@ export function LaunchSpaceArea({
     dateStyle: "short", timeStyle: "short", timeZone: "Europe/Istanbul",
   }).format(new Date(value));
   const incoming = people.filter((p) => p.received && !p.sent);
-  if (routeOpen) return <NetworkRouteScreen people={suggested} self={self}
+  if (directPerson) return <RouteDirectChat event={event} datasetId={datasetId} token={token} person={directPerson} onBack={() => setDirectPerson(null)} />;
+  if (routeOpen) return <NetworkRouteScreen key={routeRequest} event={event} datasetId={datasetId} token={token} people={suggested} self={self}
     onBack={() => setRouteOpen(false)}
     onSelect={person => { setRouteOpen(false); setSelected(people.find(p => p.id === person.id) || null); }} />;
   return (
@@ -392,6 +395,7 @@ export function LaunchSpaceArea({
                     {detail.message && <p>{detail.message}</p>}
                   </div>;
                 })}
+                <button className="ls-secondary ls-dialog-action" onClick={() => { setDirectPerson(selected); setSelected(null); }}>Özel sohbet aç</button>
                 {!editing ? (
                   <button className="ls-primary ls-dialog-action" onClick={() => {
                     if (!selected.sent) setMeetingPlace(selected.incoming?.place || "");
