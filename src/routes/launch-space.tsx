@@ -89,6 +89,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
   const [registration, setRegistration] = useState<EventNetworkRegistration | null>(null),
     [token, setToken] = useState("");
   const [tab, setTab] = useState<Tab>("home");
+  const [routeRequest, setRouteRequest] = useState(0);
   const orderedApps = experience.event === "19-aralik-2026" ? [...flow.apps].sort((a, b) => Number(b === "poll") - Number(a === "poll")) : flow.apps;
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -681,6 +682,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
               <section className="ls-enter">
                 <LaunchSpaceArea
                   openRoute={tab === "route"}
+                  routeRequest={routeRequest}
                   event={novemberEventSlug}
                   token={token}
                   goal={registration.needs}
@@ -1059,6 +1061,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
               aria-current={tab === id ? "page" : undefined}
               onClick={() => {
                 setError("");
+                if (id === "route") setRouteRequest(value => value + 1);
                 if (id === "poll") openVotes();
                 else setTab(id);
               }}

@@ -45,6 +45,7 @@ export function LaunchSpaceArea({
   children,
   directoryOnly = false,
   openRoute = false,
+  routeRequest = 0,
 }: {
   event: string;
   token: string;
@@ -56,6 +57,7 @@ export function LaunchSpaceArea({
   children?: ReactNode;
   directoryOnly?: boolean;
   openRoute?: boolean;
+  routeRequest?: number;
 }) {
   const [people, setPeople] = useState<Person[]>([]);
   const [query, setQuery] = useState("");
@@ -69,7 +71,7 @@ export function LaunchSpaceArea({
   const [routeOpen, setRouteOpen] = useState(openRoute);
   const [routeStep, setRouteStep] = useState(0);
   const [routeIds, setRouteIds] = useState<string[]>([]);
-  useEffect(() => { if (openRoute) { setRouteOpen(true); setRouteStep(0); } }, [openRoute]);
+  useEffect(() => { if (openRoute) { setRouteOpen(true); setRouteStep(0); } }, [openRoute, routeRequest]);
   const [selected, setSelected] = useState<Person | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
