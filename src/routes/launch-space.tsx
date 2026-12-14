@@ -714,7 +714,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                   {photoNotice && <p role="status" className="ls-caption">{photoNotice}</p>}
                   <p className="ls-section-label">BU BULUŞMADAKİ DENEYİMLERİN</p>
                   <div className="ls-apps">
-                    {(experience.event === "14-aralik-2026" ? [] : flow.apps).map((app) => (
+                    {flow.apps.map((app) => (
                       <button
                         key={app}
                         data-app={app}
@@ -1037,7 +1037,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
           {(
             [
               { id: "home", label: "My Space", icon: UserRound },
-              ...(experience.event === "14-aralik-2026" ? [] : flow.apps).map((id) => ({
+              ...flow.apps.map((id) => ({
                 id,
                 label: id === "match" ? flow.matchLabel : flow.votesLabel,
                 icon: id === "match" ? Network : Radio,
