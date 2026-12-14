@@ -496,7 +496,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
   }
   useEffect(() => { setSelfieStatus(""); setSelfie(""); }, [group?.id]);
   return (
-    <div className="launch-space">
+    <div className={`launch-space ${!registration ? "ls-entry-active" : ""}`}>
       {introVisible && <div className="ls-welcome-portal" aria-hidden="true"><div className="ls-welcome-mark"><NodeMark /><strong>nodes</strong><small>by notwork</small></div></div>}
       <header className="ls-header">
         <a href={experience.path} className="ls-brand">
@@ -594,8 +594,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
               <h1>Hoş geldin</h1>
               <p>İsmini yaz, etkinlikteki insanları keşfet.</p>
               <label>Kullanıcı adın / ad soyad<input required maxLength={100} autoComplete="name" value={name} onChange={event => setName(event.target.value)} /></label>
-              <label className="ls-editor-consent"><input type="checkbox" required checked={consent} onChange={event => setConsent(event.target.checked)} />Etkinlik aydınlatma metnini okudum ve katılımı onaylıyorum.</label>
-              <a href="/kvkk" target="_blank" rel="noreferrer">Aydınlatma metni</a>
+              <label className="ls-entry-consent"><input type="checkbox" required checked={consent} onChange={event => setConsent(event.target.checked)} /><span><a href="/kvkk" target="_blank" rel="noreferrer">Etkinlik aydınlatma metnini</a> okudum ve katılımı onaylıyorum.</span></label>
               <button className="ls-primary" disabled={busy}>{busy ? "Açılıyor…" : "Etkinliğe gir"}</button>
             </form>
           </section>

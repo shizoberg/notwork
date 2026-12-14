@@ -2194,3 +2194,27 @@
 .ls-select-table-cards .ls-select-location-table > span:first-child {
   color: var(--point-ink);
 }
+
+/* Entry composition: keep the photograph and the form readable on small screens. */
+.launch-space .ls-event-cover > img { object-fit: cover; object-position: center 42%; }
+.launch-space.ls-entry-active .ls-header { padding: 16px 20px; }
+.launch-space.ls-entry-active .ls-brand img { width: 62px; height: auto; }
+.launch-space.ls-entry-active .ls-main { padding-bottom: 32px; }
+.launch-space.ls-entry-active .ls-event-cover { height: clamp(190px, 35vw, 280px); border-radius: 20px; }
+.launch-space.ls-entry-active .ls-event-cover .ls-event-identity { padding: 18px; gap: 12px; }
+.launch-space.ls-entry-active .ls-event-identity .ls-space-logo { width: 54px; height: 54px; border-radius: 15px; }
+.launch-space.ls-entry-active .ls-event-identity h1 { font-size: clamp(23px, 5vw, 30px); line-height: 1.15; }
+.launch-space.ls-entry-active .ls-event-identity p { font-size: 12px; line-height: 1.5; }
+.launch-space.ls-entry-active .ls-entry-form { margin-top: 16px; gap: 16px; border-radius: 20px; background: #15171a; }
+.launch-space.ls-entry-active .ls-entry-form > p { color: #aeb7c0; font-size: 14px; line-height: 1.5; }
+.launch-space .ls-entry-form label.ls-entry-consent { display: flex; align-items: flex-start; gap: 10px; font-size: 12px; line-height: 1.6; color: #b6bfc8; }
+.launch-space .ls-entry-consent input[type=checkbox] { flex: 0 0 18px; width: 18px; height: 18px; min-height: 0; margin: 1px 0 0; padding: 0; accent-color: #9bc8dc; }
+.launch-space .ls-entry-consent a { text-decoration: underline; text-underline-offset: 3px; }
+.launch-space .ls-entry-form input:focus-visible { outline: 2px solid #9bc8dc; outline-offset: 3px; }
+@media(max-width:600px) {
+ .launch-space.ls-entry-active .ls-main { padding-inline:16px; }
+ .launch-space.ls-entry-active .ls-program-ticker { margin-top:0; margin-bottom:16px; font-size:11px; padding-block:9px; }
+ .launch-space.ls-entry-active .ls-entry-form { padding:20px; }
+ .launch-space.ls-entry-active .ls-entry-form h1 { font-size:27px; }
+ .launch-space.ls-entry-active .ls-event-header { margin-bottom:0; }
+}
