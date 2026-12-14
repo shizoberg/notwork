@@ -4,6 +4,15 @@ import { CalendarDays, Network } from "lucide-react";
 
 export function MobileDock() {
   const { pathname } = useLocation();
+  const normalizedPath = pathname.replace(/\/$/, "");
+  // Standalone Atılım screens have their own dark experience navigation.
+  if (
+    normalizedPath === "/14-aralik-event" ||
+    normalizedPath.startsWith("/14-aralik-event/") ||
+    normalizedPath === "/14-aralik-sahne" ||
+    normalizedPath === "/notwork-ankara" ||
+    normalizedPath === "/admin-14-aralik"
+  ) return null;
   const german = pathname === "/de" || pathname.startsWith("/de/");
   const english = isEnglishPath(pathname);
   const items = english ? [
