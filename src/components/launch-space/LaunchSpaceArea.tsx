@@ -218,6 +218,7 @@ export function LaunchSpaceArea({
       </details>
       <section className="ls-panel ls-route-card">
         <h3 className="flex items-center gap-2"><Cookie size={20} strokeWidth={1.7} aria-hidden="true" /> notwork rota</h3>
+        <p className="ls-muted">Bu etkinlikte tanışman gereken kişilerin rotası</p>
         <p className="ls-caption">{goal || flow.welcomeText}</p>
         <button className="ls-secondary ls-dialog-action" disabled={!routeReady} onClick={() => setRouteOpen(true)}>
           <Route size={16} /> <span>{routeReady ? "Rotanı oluşturduk tıkla" : `Rotan 50 katılımcıda hazır · ${people.length}/50`}</span> <ArrowRight size={15} />
