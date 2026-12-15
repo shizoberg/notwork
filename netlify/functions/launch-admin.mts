@@ -137,7 +137,7 @@ export default async (request: Request, context: Context) => {
       const saved = await atomicState(
         store,
         `events/${event.id}/launch-flow.json`,
-        () => structuredClone(defaultLaunchFlow),
+        () => structuredClone(defaults),
         (current) => {
           if (current.revision !== flow.revision) return null;
           Object.assign(current, flow, { revision: flow.revision + 1 });

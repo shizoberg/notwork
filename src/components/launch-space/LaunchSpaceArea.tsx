@@ -46,6 +46,7 @@ export function LaunchSpaceArea({
   children,
   directoryOnly = false,
   openRoute = false,
+  onRouteChange,
   routeRequest = 0,
 }: {
   event: string;
@@ -58,6 +59,7 @@ export function LaunchSpaceArea({
   children?: ReactNode;
   directoryOnly?: boolean;
   openRoute?: boolean;
+  onRouteChange?: (active: boolean) => void;
   routeRequest?: number;
 }) {
   const [people, setPeople] = useState<Person[]>([]);
@@ -71,7 +73,7 @@ export function LaunchSpaceArea({
   const [personPhoto, setPersonPhoto] = useState("");
   const [routeOpen, setRouteOpen] = useState(openRoute);
   const [routeIds, setRouteIds] = useState<string[]>([]);
-  useEffect(() => { if (openRoute) { setRouteOpen(true); setDirectPerson(null); } }, [openRoute, routeRequest]);
+  useEffect(() => { setRouteOpen(openRoute); setDirectPerson(null); }, [openRoute, routeRequest]);
   const [selected, setSelected] = useState<Person | null>(null);
   const [directPerson, setDirectPerson] = useState<Person | null>(null);
   const [error, setError] = useState("");
@@ -165,7 +167,7 @@ export function LaunchSpaceArea({
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const escape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { setSelected(null); setRouteOpen(false); setInbox(false); }
+      if (e.key === "Escape") { setSelected(null); setRouteOpen(false); onRouteChange?.(false); setInbox(false); }
     };
     window.addEventListener("keydown", escape);
     return () => {
@@ -202,8 +204,8 @@ export function LaunchSpaceArea({
   const incoming = people.filter((p) => p.received && !p.sent);
   if (directPerson) return <RouteDirectChat event={event} datasetId={datasetId} token={token} person={directPerson} onBack={() => setDirectPerson(null)} />;
   if (routeOpen) return <NetworkRouteScreen key={routeRequest} event={event} datasetId={datasetId} token={token} people={suggested} self={self}
-    onBack={() => setRouteOpen(false)}
-    onSelect={person => { setRouteOpen(false); setSelected(people.find(p => p.id === person.id) || null); }} />;
+    onBack={() => {setRouteOpen(false); onRouteChange?.(false)}}
+    onSelect={person => { setRouteOpen(false); onRouteChange?.(false); setSelected(people.find(p => p.id === person.id) || null); }} />;
   return (
     <div className="ls-space-area">
       {!directoryOnly && <>
@@ -235,7 +237,7 @@ export function LaunchSpaceArea({
         <h3 className="flex items-center gap-2"><Cookie size={20} strokeWidth={1.7} aria-hidden="true" /> Rota</h3>
         <p className="ls-muted">Bu etkinlikte tanışman gereken kişilerin rotası</p>
         <p className="ls-caption">{goal || flow.welcomeText}</p>
-        <button className="ls-secondary ls-dialog-action" disabled={!routeReady} onClick={() => setRouteOpen(true)}>
+        <button className="ls-secondary ls-dialog-action" disabled={!routeReady} onClick={() => {setRouteOpen(true); onRouteChange?.(true)}}>
           <Route size={16} /> <span>{routeReady ? "Rotanı oluşturduk tıkla" : `Rotan 50 katılımcıda hazır · ${people.length}/50`}</span> <ArrowRight size={15} />
         </button>
       </section>

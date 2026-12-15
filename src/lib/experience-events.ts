@@ -30,8 +30,8 @@ export const decemberExperiences = [
     cover: "/community/8.jpg",
     schedule: [
       { time: "20:30", label: "Açılış ve Wordcloud" },
-      { time: "", label: "Notwork Match · tanışma ve networking" },
-      { time: "", label: "Notwork Five · problem masaları" },
+      { time: "", label: "Match · tanışma ve networking" },
+      { time: "", label: "Five · problem masaları" },
     ],
   },
 ];

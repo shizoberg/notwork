@@ -114,7 +114,7 @@ export function validateLaunchFlow(value: LaunchFlow): LaunchFlow {
   function image(path: string | undefined, key: "logo" | "cover") {
     const fallback = defaultLaunchFlow[key];
     if (!path || path === fallback) return fallback;
-    if (["/brand/notwork-logo.png", "/brand/notwork-event-cover.png"].includes(path)) return path;
+    if ((key === "cover" && decemberExperiences.some(event => event.cover === path)) || ["/brand/notwork-logo.png", "/brand/notwork-event-cover.png"].includes(path)) return path;
     const prefix = "/api/launch-admin?asset=";
     if (!path.startsWith(prefix) || !launchAssetPattern.test(path.slice(prefix.length)))
       throw Error("Geçersiz görsel. Dosyayı yeniden yükle.");
@@ -138,18 +138,18 @@ export function validateLaunchFlow(value: LaunchFlow): LaunchFlow {
     categoryLabel: line(value.categoryLabel, 48),
     matchLabel: line(value.matchLabel ?? defaultLaunchFlow.matchLabel, 32),
     votesLabel: line(value.votesLabel ?? defaultLaunchFlow.votesLabel, 32),
-    voteReminder: line(value.voteReminder ?? defaultLaunchFlow.voteReminder, 180),
+    voteReminder: line(value.voteReminder ?? defaultLaunchFlow.voteReminder, 180, true),
     routeLabel: line(value.routeLabel ?? defaultLaunchFlow.routeLabel, 60),
     showSelfie: value.showSelfie !== false,
     categories: options(value.categories, true),
     apps: [...value.apps],
     schedule: value.schedule
       .map((item) => {
-        if (!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(item.time))
+        if (item.time !== "" && !/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(item.time))
           throw Error("Geçerli bir saat gir.");
         return { time: item.time, label: line(item.label, 55) };
       })
-      .sort((a, b) => a.time.localeCompare(b.time)),
+      .sort((a, b) => (a.time || "24:00").localeCompare(b.time || "24:00")),
     questions: value.questions.map((q) => ({
       title: line(q.title, 90),
       label: line(q.label, 140),

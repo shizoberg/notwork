@@ -11,6 +11,7 @@ import {
   ArrowRight,
   Check,
   Camera,
+  Layers,
   MessageCircle,
   Network,
   Radio,
@@ -89,6 +90,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
   const [registration, setRegistration] = useState<EventNetworkRegistration | null>(null),
     [token, setToken] = useState("");
   const [tab, setTab] = useState<Tab>("home");
+  useEffect(() => { window.scrollTo(0, 0); }, [tab]);
   const [routeRequest, setRouteRequest] = useState(0);
   const [routeUnread, setRouteUnread] = useState(0);
   useEffect(() => {
@@ -524,7 +526,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
             {[false, true].map((copy) => (
               <div className="ls-program-items" key={String(copy)} aria-hidden={copy || undefined}>
                 {flow.schedule.map(({ time, label }, index) => (
-                  <span key={index}>{time.replace(":", ".")} · {label}</span>
+                  <span key={index}>{time && time.replace(":", ".") + " · "}{label}</span>
                 ))}
               </div>
             ))}
@@ -693,6 +695,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
               <section className="ls-enter">
                 <LaunchSpaceArea
                   openRoute={tab === "route"}
+                  onRouteChange={active => setTab(active ? "route" : "home")}
                   routeRequest={routeRequest}
                   event={novemberEventSlug}
                   token={token}
@@ -753,7 +756,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                         <ArrowRight />
                       </button>
                     ))}
-                    {experience.event === "19-aralik-2026" && <button data-app="five" onClick={() => setTab("five")}><span className="ls-app-icon ls-lilac"><Network /></span><h2>Five</h2><p>Kendi masanı oluştur veya bir masaya katıl.</p><ArrowRight /></button>}
+                    {experience.event === "19-aralik-2026" && <button data-app="five" onClick={() => setTab("five")}><span className="ls-app-icon ls-lilac"><Layers /></span><h2>Five</h2><p>Kendi masanı oluştur veya bir masaya katıl.</p><ArrowRight /></button>}
                   </div>
                 </LaunchSpaceArea>
               </section>
@@ -1062,7 +1065,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                 label: id === "match" ? "Match" : flow.votesLabel,
                 icon: id === "match" ? Network : Radio,
               })),
-              ...(experience.event === "19-aralik-2026" ? [{ id: "five" as const, label: "Five", icon: Network }] : []),
+              ...(experience.event === "19-aralik-2026" ? [{ id: "five" as const, label: "Five", icon: Layers }] : []),
               { id: "route", label: "Rota", icon: RouteIcon },
             ] as const
           ).map(({ id, label, icon: Icon }) => (
@@ -1072,7 +1075,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
               aria-current={tab === id ? "page" : undefined}
               onClick={() => {
                 setError("");
-                if (id === "route") setRouteRequest(value => value + 1);
+                if (id === "home" || id === "route") setRouteRequest(value => value + 1);
                 if (id === "poll") openVotes();
                 else setTab(id);
               }}

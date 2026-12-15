@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { UserRound, Radio, Network, Route as RouteIcon } from "lucide-react";
+import { UserRound, Radio, Layers, Network, Route as RouteIcon } from "lucide-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { NetworkRouteScreen } from "@/components/launch-space/NetworkRouteScreen";
 import { rankNetworkRoute } from "@/lib/network-route";
@@ -25,6 +25,6 @@ function RouteDemoPage() {
       onSelect={person => { document.getElementById("demo-detail")!.textContent = `${person.name} · Bu bir örnek profil. Gerçek etkinlikte bu adımda profili inceleyip tanışma isteği gönderebilirsin.`; }} />
     <p id="demo-detail" role="status" className="ls-caption" />
   </main><nav className="ls-nav" style={{ gridTemplateColumns: "repeat(5,minmax(0,1fr))" }} aria-label="Etkinlik uygulamaları">
-    {[{id:"home",label:"My Space",icon:UserRound},{id:"poll",label:"Wordcloud",icon:Radio},{id:"match",label:"Match",icon:Network},{id:"five",label:"Five",icon:Network},{id:"route",label:"Rota",icon:RouteIcon}].map(({id,label,icon:Icon}) => <button key={id} data-app={id} aria-current={id === "route" ? "page" : undefined} onClick={() => { if (id === "route") setRevision(value => value + 1); else window.location.href="/19-aralik-event"; }}><Icon size={19} /><span>{label}</span>{id === "route" && unread > 0 && <span className="ls-unread ls-nav-unread">{unread}</span>}</button>)}
+    {[{id:"home",label:"My Space",icon:UserRound},{id:"poll",label:"Wordcloud",icon:Radio},{id:"match",label:"Match",icon:Network},{id:"five",label:"Five",icon:Layers},{id:"route",label:"Rota",icon:RouteIcon}].map(({id,label,icon:Icon}) => <button key={id} data-app={id} aria-current={id === "route" ? "page" : undefined} onClick={() => { if (id === "route") setRevision(value => value + 1); else window.location.href="/19-aralik-event"; }}><Icon size={19} /><span>{label}</span>{id === "route" && unread > 0 && <span className="ls-unread ls-nav-unread">{unread}</span>}</button>)}
   </nav></div>;
 }

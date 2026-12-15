@@ -46,6 +46,7 @@ for (const name of [
   "member-profiles-admin",
   "event-wordcloud-admin",
   "five-admin",
+  "five", "event-wordcloud",
   "post-event-survey",
 ])
   handlers[name] = (await sandbox.load(name)).default;
@@ -205,6 +206,7 @@ if (process.argv.includes("--populate")) {
 }
 const routes = {
   "/api/launch-admin": "launch-admin",
+  "/api/event-products/five": "five", "/api/event-products/wordcloud": "event-wordcloud",
   "/api/events/context": "event-registry",
   "/api/admin/events": "event-registry-admin",
   "/api/event-products/network": "event-network",

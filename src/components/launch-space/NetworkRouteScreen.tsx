@@ -43,7 +43,7 @@ export function NetworkRouteScreen({ people, self, onSelect, onBack, demo = fals
       {people.map((p, i) => <button key={p.id} aria-label={`${i + 1}. kişi: ${p.name}`} aria-current={index === i ? "step" : undefined} onClick={() => setStep(i)}>{i + 1}{i < people.length - 1 && <ArrowRight className="ls-route-connector" size={15} />}</button>)}
     </div>
     {person ? <article className="ls-route-person">
-      <small>{index + 1} / {people.length} · TANİŞMA ROTAN</small>
+      <small>{index + 1} / {people.length} · TANIŞMA ROTAN</small>
       {event && token ? <LaunchAvatar event={event} datasetId={datasetId} token={token} id={person.id} name={person.name} className="ls-route-initials" /> : <div className="ls-route-initials">{demo ? <img src={person.photoUrl || "/brand/route-demo-ece.jpg"} alt="Örnek profil fotoğrafı" /> : person.name.split(" ").map(n => n[0]).slice(0,2).join("")}</div>}
       <h2>{person.name}</h2><p>{person.jobTitle || person.offers.join(" · ")}</p>
       <p className="ls-route-reason">{networkRouteReason(self, person)}</p>
