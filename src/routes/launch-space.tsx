@@ -1,3 +1,4 @@
+import {useEncounters,Pool,Cards,Round} from "@/components/launch-space/Encounters";
 import { FiveTables } from "@/components/FiveTables";
 import { useExperience } from "@/lib/event-experience";
 import { ExperienceWordcloud } from "@/components/launch-space/ExperienceWordcloud";
@@ -89,6 +90,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
   const mode = dataset?.mode;
   const [registration, setRegistration] = useState<EventNetworkRegistration | null>(null),
     [token, setToken] = useState("");
+  const hub=useEncounters(network,experience.event==="19-aralik-2026"&&dataset?.id&&token?dataset.id+token:"");
   const [tab, setTab] = useState<Tab>("home");
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);
   const [routeRequest, setRouteRequest] = useState(0);
@@ -756,12 +758,13 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                         <ArrowRight />
                       </button>
                     ))}
-                    {experience.event === "19-aralik-2026" && <button data-app="five" onClick={() => setTab("five")}><span className="ls-app-icon ls-lilac"><Layers /></span><h2>Five</h2><p>Kendi masanı oluştur veya bir masaya katıl.</p><ArrowRight /></button>}
+                    {experience.event === "19-aralik-2026" && <button data-app="five" onClick={() => setTab("five")}><span className="ls-app-icon ls-lilac"><Layers /></span><h2>Five</h2><p>{hub.data?.mode==="collect"?"Üç soruyu yanıtla, turdaki yerini al.":hub.data?.mode==="active"?"Masanı ve tur süresini gör.":"Kendi masanı oluştur veya bir masaya katıl."}</p><ArrowRight /></button>}
                   </div>
+                  {experience.event==="19-aralik-2026"&&<Pool hub={hub}/>}
                 </LaunchSpaceArea>
               </section>
             ) : tab === "five" ? (
-              <section className="ls-enter"><button className="ls-secondary" onClick={() => setTab("home")}>My Space’e dön</button><FiveTables entry={{ selection, accessToken: token, path: experience.path }} /></section>
+              <section className="ls-enter"><button className="ls-secondary" onClick={() => setTab("home")}>My Space’e dön</button>{hub.data?.mode==="manual"?<FiveTables entry={{ selection, accessToken: token, path: experience.path }} />:<Round key={hub.data?.round} hub={hub}/>}</section>
             ) : tab === "match" ? (
               <section className="ls-enter">
                 {!group ? (
@@ -821,6 +824,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                       <p className="ls-muted">{group.aiAnalysis || group.reason}</p>
                     </div>
                     </section>
+                    <Cards key={group.id} group={group} hub={hub}/>
                     <section className="ls-chat">
                       <h2>
                         <MessageCircle size={18} />

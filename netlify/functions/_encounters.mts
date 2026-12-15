@@ -1,0 +1,294 @@
+import { atomicState, readAtomicState } from "./_atomic-state.mjs";
+import { randomUUID } from "node:crypto";
+class InputError extends Error {}
+type Person = { id: string; name: string; need: string; offer: string; interest: string };
+type Seat = {
+  arrivalSeconds?: Record<string, number>;
+  number: number;
+  ids: string[];
+  topic: string;
+  arrived: string[];
+  solution: string;
+  ratings: Record<string, number>;
+};
+type Answer = {
+  id: string;
+  group: string;
+  from: string;
+  to: string;
+  question: string;
+  text: string;
+  visible: boolean;
+};
+function initial() {
+  return {
+    revision: 0,
+    mode: "manual",
+    names: Array.from({ length: 12 }, (_, i) => "Masa " + String(i + 1).padStart(2, "0")),
+    questions: [
+      "Son zamanlarda seni en çok heyecanlandıran fikir ne?",
+      "Bu yıl hangi konuda destek arıyorsun?",
+      "Birine öğretebileceğin bir şey ne?",
+    ],
+    people: [] as Person[],
+    answers: [] as Answer[],
+    rounds: [] as { started: number; tables: Seat[] }[],
+  };
+}
+type State = ReturnType<typeof initial>;
+const words = (s: string) =>
+  new Set(
+    s
+      .toLocaleLowerCase("tr")
+      .match(/[\p{L}\d]{3,}/gu)
+      ?.filter(
+        (w) =>
+          !["bir", "için", "ile", "nasıl", "çok", "ben", "istiyorum", "var", "olan"].includes(w),
+      )
+      .map((w) => w.slice(0, 5)),
+  );
+function distribute(s: State, anchor = false) {
+  const pool = s.people.slice(),
+    tables: Seat[] = [];
+  if (pool.length < 2 || pool.length > s.names.length * 5)
+    throw new InputError("En az 2 kişi gerekli. Kapasite için gerekirse masa ekle.");
+  const n = Math.ceil(pool.length / 5);
+  const previousTables = s.rounds.at(-1)?.tables || [];
+  const fixed = Array.from({ length: n }, (_, i) =>
+    anchor
+      ? (previousTables[i]?.ids || []).filter((id) => pool.some((p) => p.id === id)).slice(-2)
+      : [],
+  );
+  const reserved = new Set(fixed.flat());
+  const features = new Map(
+    pool.map((p) => [p.id, [words(p.need), words(p.offer), words(p.interest)]]),
+  );
+  const previous = new Map(
+    s.rounds.flatMap((r) =>
+      r.tables.flatMap((t) => t.ids.flatMap((a) => t.ids.map((b) => [a + ":" + b, true] as const))),
+    ),
+  );
+  const overlap = (a: Set<string>, b: Set<string>) => Array.from(a).filter((w) => b.has(w)).length;
+  for (let i = 0; i < n; i++) {
+    const size = Math.ceil(pool.length / (n - i)),
+      group = fixed[i].map(
+        (id) =>
+          pool.splice(
+            pool.findIndex((p) => p.id === id),
+            1,
+          )[0],
+      );
+    if (!group.length) {
+      const free = pool.filter((p) => !reserved.has(p.id));
+      const first = free[(s.rounds.length * 2) % free.length];
+      group.push(pool.splice(pool.indexOf(first), 1)[0]);
+    }
+    const seed = group[0];
+    while (group.length < size) {
+      let best = 0,
+        max = -Infinity;
+      pool.forEach((p, j) => {
+        if (reserved.has(p.id)) return;
+        const [need, offer, interest] = features.get(p.id)!;
+        const score = group.reduce((v, m) => {
+          const [a, b, c] = features.get(m.id)!;
+          return (
+            v +
+            5 * (overlap(a, offer) + overlap(b, need)) +
+            2 * overlap(c, interest) +
+            overlap(a, need) +
+            overlap(a, interest) -
+            (previous.has(m.id + ":" + p.id) ? 12 : 0)
+          );
+        }, 0);
+        if (score > max) {
+          best = j;
+          max = score;
+        }
+      });
+      group.push(pool.splice(best, 1)[0]);
+    }
+    tables.push({
+      number: i + 1,
+      topic: seed.need,
+      ids: group.map((p) => p.id),
+      arrived: [],
+      solution: "",
+      ratings: {},
+    });
+  }
+  return tables;
+}
+function line(v: unknown, max = 150) {
+  if (typeof v !== "string" || !v.trim() || v.trim().length > max)
+    throw new InputError("Metni kontrol et.");
+  return v.trim();
+}
+function list(v: unknown, max: number, len: number) {
+  if (!Array.isArray(v) || !v.length || v.length > max)
+    throw new InputError("Liste uzunluğunu kontrol et.");
+  const items = v.map((x) => line(x, len));
+  if (new Set(items).size !== items.length) throw new InputError("Tekrarlanan alan var.");
+  return items;
+}
+export async function encounters(
+  store: any,
+  prefix: string,
+  input: any,
+  actor: { id: string; name: string; group?: { id: string; participantIds: string[] } } | null,
+) {
+  const key = prefix + "/encounters-v1.json",
+    id = actor?.id || "",
+    op = input.op || "read";
+  const admin = !actor;
+  const mutate = (s: State) => {
+    const last = s.rounds.at(-1),
+      seat = last?.tables.find((t) => t.ids.includes(id));
+    if (admin) {
+      if (input.revision !== s.revision)
+        throw new InputError("Panel değişti. Yenile ve tekrar dene.");
+      if (op === "settings") {
+        const names = list(input.names, 60, 40),
+          questions = list(input.questions, 20, 150);
+        if (names.length < (last?.tables.length || 0))
+          throw new InputError("Atanmış masayı silemezsin.");
+        s.names = names;
+        s.questions = questions;
+      } else if (op === "collect") {
+        s.mode = "collect";
+      } else if (op === "manual") {
+        s.mode = "manual";
+      } else if (op === "start") {
+        if (s.mode === "manual") throw new InputError("Önce katılımı aç.");
+        s.rounds.push({ started: Date.now(), tables: distribute(s, input.anchor === true) });
+        s.mode = "active";
+      } else if (op === "balance" && last && s.mode === "active") {
+        if (Date.now() - last.started < 90000) throw new InputError("90 saniye dolmadı.");
+        const present = last.tables.flatMap((t) => t.arrived);
+        if (present.length < 2) throw new InputError("En az iki katılımcı masaya ulaşmalı.");
+        const temp = { ...s, people: s.people.filter((p) => present.includes(p.id)) };
+        const tables = distribute(temp);
+        for (const t of tables) t.arrived = t.ids.slice();
+        s.rounds.push({ started: Date.now() - 90000, tables });
+      } else if (op === "hide") {
+        s.answers = s.answers.filter((a) => a.id !== input.answerId);
+      } else throw new InputError("İşlem geçersiz.");
+      s.revision++;
+    } else if (op === "join" && s.mode === "collect") {
+      const row = {
+        id,
+        name: actor.name,
+        need: line(input.need),
+        offer: line(input.offer),
+        interest: line(input.interest),
+      };
+      const old = s.people.find((p) => p.id === id);
+      if (old) Object.assign(old, row);
+      else s.people.push(row);
+    } else if (op === "withdraw" && s.mode === "collect") {
+      s.people = s.people.filter((p) => p.id !== id);
+    } else if (op === "answer") {
+      const g = actor.group;
+      if (
+        !g ||
+        input.groupId !== g.id ||
+        !g.participantIds.includes(input.to) ||
+        input.to === id ||
+        !s.questions.includes(input.question)
+      )
+        throw new InputError("Güncel grubunu ve soruyu kontrol et.");
+      const old = s.answers.find(
+        (a) =>
+          a.group === g.id && a.from === id && a.to === input.to && a.question === input.question,
+      );
+      const answer = {
+        id: randomUUID(),
+        from: id,
+        to: input.to,
+        group: g.id,
+        question: input.question,
+        text: line(input.text, 220),
+        visible: false,
+      };
+      if (old) Object.assign(old, answer);
+      else s.answers.push(answer);
+    } else if (op === "approve" || op === "remove") {
+      const a = s.answers.find((a) => a.id === input.answerId && a.to === id);
+      if (!a) throw new InputError("Cevap bulunamadı.");
+      if (op === "approve") a.visible = true;
+      else s.answers = s.answers.filter((x) => x !== a);
+    } else if (seat && last && input.round === s.rounds.length && s.mode === "active") {
+      if (op !== "arrive" && !seat.arrived.includes(id))
+        throw new InputError("Önce masaya ulaştığını bildir.");
+      if (op === "arrive") {
+        if (!seat.arrived.includes(id)) {
+          seat.arrived.push(id);
+          (seat.arrivalSeconds ??= {})[id] = Math.floor((Date.now() - last.started) / 1000);
+        }
+      } else if (op === "solve") {
+        {
+          if (seat.solution) throw new InputError("Çözüm zaten kaydedildi.");
+          seat.solution = line(input.solution, 300);
+        }
+      } else if (
+        op === "rate" &&
+        Number.isInteger(input.rating) &&
+        input.rating >= 1 &&
+        input.rating <= 5
+      )
+        seat.ratings[id] = input.rating;
+      else throw new InputError("İşlem geçersiz.");
+    } else throw new InputError("Tur değişti. Ekranı yenile.");
+    return s;
+  };
+  try {
+    const s =
+      op === "read"
+        ? await readAtomicState(store, key, initial)
+        : await atomicState(store, key, initial, mutate);
+    const last = s.rounds.at(-1),
+      table = last?.tables.find((t) => t.ids.includes(id));
+    const summary = (t: Seat) => ({
+      number: t.number,
+      topic: t.topic,
+      name: s.names[t.number - 1],
+      solution: t.solution,
+      members: t.ids.map((pid) => ({
+        name: s.people.find((p) => p.id === pid)?.name,
+        arrived: t.arrived.includes(pid),
+        seconds: t.arrivalSeconds?.[pid],
+      })),
+      rating: t.ratings[id],
+      here: t.arrived.includes(id),
+      ratings: admin ? Object.values(t.ratings) : [],
+    });
+    const data = {
+      revision: s.revision,
+      mode: s.mode,
+      round: s.rounds.length,
+      started: last?.started,
+      now: Date.now(),
+      questions: s.questions,
+      count: s.people.length,
+      answers: s.answers
+        .filter((a) => a.visible || a.to === id || a.from === id)
+        .map((a) => ({
+          id: a.id,
+          text: a.text,
+          question: a.question,
+          visible: a.visible,
+          mine: a.to === id,
+          sent: a.from === id,
+        })),
+      ...(admin
+        ? {
+            names: s.names,
+            tables: last?.tables.map(summary) || [],
+          }
+        : { me: s.people.find((p) => p.id === id), table: table && summary(table) }),
+    };
+    return Response.json(data, { headers: { "cache-control": "private,no-store" } });
+  } catch (e) {
+    return new Response(e instanceof InputError ? e.message : "Tekrar dene", { status: 400 });
+  }
+}

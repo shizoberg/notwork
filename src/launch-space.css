@@ -2317,3 +2317,21 @@ body:has(.ls-route-demo-page) a[href*="whatsapp"] {display:none}
 .launch-space :is(.ls-route-person,.ls-person,.ls-word-results,.ls-select-location-table) {overflow-wrap:anywhere;min-width:0}
 .launch-space .ls-word-results span {max-width:100%}
 .launch-space :is(input,textarea,button) {scroll-margin-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+
+/* Match cards, answer pool and Five organizer */
+.enc {--accent:#9edaf7;color:#f1f5f9;background:color-mix(in srgb,var(--accent) 6%,#101317);border:1px solid color-mix(in srgb,var(--accent) 26%,transparent);border-radius:20px;padding:clamp(14px,4vw,22px);margin:16px 0;min-width:0;overflow-wrap:anywhere;text-align:left}
+.enc.gold{--accent:#f4d485}.enc.lilac{--accent:#d1b4ff}
+.enc :is(article,details,form){margin-top:14px;padding:14px;border-radius:15px;background:#0b10167a;border:1px solid #ffffff15;min-width:0}
+.enc :is(h2,h3,b,small,label){display:block;margin:8px 0;line-height:1.35}
+.enc h2{font-size:21px;letter-spacing:-.03em}.enc h2 svg{display:inline;vertical-align:middle;margin-right:6px;width:21px}
+.enc h3{font-size:18px}.enc p,.enc label{font-size:14px;color:#c8d2dc;line-height:1.5;margin:10px 0}
+.enc :is(strong,small,summary){color:var(--accent)}.enc summary{cursor:pointer;font-weight:600;padding:5px 0}
+.enc :is(input:not([type=checkbox]),textarea,select){width:100%;font:inherit;font-size:16px;background:#101317;color:white;border:1px solid #45505b;border-radius:12px;margin:8px 0;padding:12px;min-width:0;height:auto}
+.enc input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+.enc button{width:auto;min-width:40px;min-height:44px;padding:9px 13px;margin:4px 0;background:#26303a;color:#eef4fa;border:1px solid #ffffff20;border-radius:12px;font-size:14px;cursor:pointer;white-space:normal}
+.enc button:first-of-type{background:var(--accent);color:#151821;font-weight:600}.enc button:disabled{opacity:.5;cursor:default}
+.enc .enc-row,.enc .enc-cloud{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.enc .enc-cloud{justify-content:center;gap:12px;padding:12px 0;color:var(--accent)}
+.enc .enc-cloud span:nth-child(3n+2){color:#9fd8fa}.enc .enc-cloud span:nth-child(3n){color:#c8b5ef}
+.enc [role=alert]{color:#ffada5}
+.enc .enc-row button[aria-label]{flex:1;padding:6px 2px;min-width:28px;font-size:20px;color:#ffda80;background:#252931}

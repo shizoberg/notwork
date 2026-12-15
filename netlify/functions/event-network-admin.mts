@@ -1,3 +1,4 @@
+import { encounters } from "./_encounters.mjs";
 import { eventMatchReport } from "./_event-match-report.mjs";
 import { getMatchQuality } from "./_match-quality.mjs";
 import { listEvents } from "./_event-registry-store.mjs";
@@ -48,7 +49,7 @@ export default async (request: Request, _context: Context) => {
       return new Response("Yetkisiz erişim", { status: 401 });
     if (scoped) {
       if (
-        !["syncNetworkingMembers", "retryLoginEmails", "loginMailStatus", "recoverParticipant", "matchReport", "matchReportPhoto", "list", "matchOverview", "startMatching", "processMatching", "repairCodes"].includes(
+        !["encounters", "syncNetworkingMembers", "retryLoginEmails", "loginMailStatus", "recoverParticipant", "matchReport", "matchReportPhoto", "list", "matchOverview", "startMatching", "processMatching", "repairCodes"].includes(
           input.action || "list",
         )
       )
@@ -69,6 +70,11 @@ export default async (request: Request, _context: Context) => {
         }
         if (input.datasetId && input.datasetId !== getEventNetworkDatasetInfo().datasetId)
           return new Response("Veri seti değişti. Sayfayı yenile.", { status: 409 });
+        if(input.action==="encounters"){
+          const db=getEventNetworkDatasetInfo();
+          if(db.eventSlug!=="19-aralik-2026")return new Response("Etkinlik geçersiz",{status:403});
+          return encounters(store,db.keyPrefix,input,null);
+        }
         if(input.action==="syncNetworkingMembers")return Response.json(await syncEventNetworkingMembers(store),{headers:{"cache-control":"no-store, private"}});
         if (input.action === "retryLoginEmails") return Response.json(await retryPendingLoginEmails(store),{headers:{"cache-control":"no-store, private"}});
         if (input.action === "loginMailStatus") {

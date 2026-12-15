@@ -459,7 +459,7 @@ export function FiveTables({ entry }: {
           <>
             <section className="tool-surface five-table-room">
               <div className="five-table-heading">
-                <span>{selectOnly ? "Masa numarası" : "Grup kodun"}</span>
+                <span>{selectOnly ? "Masa numarası" : table.displayName || "Grup kodun"}</span>
                 <strong>{table.code}</strong>
               </div>
               <button className="code-expand-action" onClick={() => setCodeOpen(true)}>

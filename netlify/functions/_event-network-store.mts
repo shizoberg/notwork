@@ -177,6 +177,7 @@ export type NetworkAdminInput = {
   password?: string;
   action?:
     | "list"
+    | "encounters"
     | "syncNetworkingMembers"
     | "retryLoginEmails"
     | "loginMailStatus"
@@ -712,7 +713,7 @@ async function ensureGroupSeenForEveryParticipant(
   );
 }
 
-async function getActiveMatch(
+export async function getActiveMatch(
   store: ReturnType<typeof getEventNetworkStore>,
   participantId: string,
 ) {

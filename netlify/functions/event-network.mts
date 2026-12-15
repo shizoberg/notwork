@@ -1,3 +1,5 @@
+import {getActiveMatch} from "./_event-network-store.mjs";
+import { encounters } from "./_encounters.mjs";
 import { rankNetworkRoute } from "../../src/lib/network-route.ts";
 import { selectEvent } from "../../src/lib/select-event.js";
 import { isExperienceEvent } from "./_event-experience.mjs";
@@ -267,6 +269,12 @@ export default async (request: Request, _context: Context) => {
         return json(registration);
       }
 
+      if(action==="encounters"){
+        const r=await getRegistrationByToken(store,clean(input.accessToken,100));
+        if(database.eventSlug!=="19-aralik-2026"||r?.participant.status!=="registered")return new Response("Etkinlik kaydını kontrol et",{status:403});
+        const id=r.participant.id;
+        return encounters(store,database.keyPrefix,input,{id,name:[r.profile.firstName,r.profile.lastName].join(" ").trim(),group:(input as {op?:string}).op==="answer"?(await getActiveMatch(store,id))||undefined:undefined});
+      }
       if (action === "rateMatch") {
         const saved = await rateActiveMatch(store, clean(input.accessToken, 100), input);
         return saved ? json({ ok: true }) : new Response("Aktif grup bulunamadı", { status: 403 });

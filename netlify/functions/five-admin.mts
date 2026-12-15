@@ -1,3 +1,7 @@
+import {hasLaunchSession} from "./_launch-admin-auth.mjs";
+import {getFivePrefix} from "./_five-store.mjs";
+import {readAtomicState,atomicState} from "./_atomic-state.mjs";
+import {emptyTables} from "../../src/lib/five-table-model.js";
 import { createHash, timingSafeEqual } from "node:crypto";
 import type { Config, Context } from "@netlify/functions";
 
@@ -28,6 +32,7 @@ export default async (request: Request, _context: Context) => {
 
   try {
     const input = (await request.json()) as {
+      id?: string; displayName?: string;
       password?: string;
       action?: string;
       event?: string;
@@ -35,6 +40,21 @@ export default async (request: Request, _context: Context) => {
       eventSlug?: string;
       mode?: "demo" | "live";
     };
+    if(input.action==="tableNames"||input.action==="renameTable"){
+      const event="19-aralik-2026";
+      if(eventIdentifierFromRequest(request,input)!==event||(!validPassword(input.password)&&!await hasLaunchSession(request,event)))return new Response("Yetkisiz erişim",{status:401});
+      return await runWithEventRequestContext(event,"five",async()=>{
+        const store=getFiveStore(),key=getFivePrefix()+"/tables-v1.json";
+        const state=input.action==="tableNames"?await readAtomicState(store,key,emptyTables):await atomicState(store,key,emptyTables,s=>{
+          const table=Object.values(s.tables).find(t=>t.id===input.id&&t.phase!=="finished");
+          const name=input.displayName?.trim();
+          if(!table||!name||name.length>40)throw Error("Masayı ve adını kontrol et.");
+          table.displayName=name;
+          return s;
+        });
+        return Response.json(Object.values(state.tables).filter(t=>t.phase!=="finished").map(({id,code,title,displayName})=>({id,code,title,displayName})),{headers:{"cache-control":"no-store"}});
+      });
+    }
     if (!validPassword(input.password)) return new Response("Yetkisiz erişim", { status: 401 });
     const eventIdentifier = eventIdentifierFromRequest(request, input);
     return runWithEventRequestContext(

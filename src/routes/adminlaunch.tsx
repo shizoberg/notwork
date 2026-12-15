@@ -1,3 +1,4 @@
+import {Organizer} from "@/components/launch-space/Encounters";
 import { decemberExperiences } from "@/lib/experience-events";
 
 import { useExperience } from "@/lib/event-experience";
@@ -62,7 +63,7 @@ export function LaunchAdminPanel() {
         ...extra,
         event: novemberEventSlug,
         password,
-        datasetId: ["startMatching", "processMatching", "recoverParticipant"].includes(action) ? datasetId : undefined,
+        datasetId: ["encounters", "startMatching", "processMatching", "recoverParticipant"].includes(action) ? datasetId : undefined,
       }),
     });
     if (!r.ok) throw Error(await r.text());
@@ -79,7 +80,7 @@ export function LaunchAdminPanel() {
     }>
   >([]);
   const [section, setSection] = useState<
-    "event" | "flow" | "match" | "poll" | "database" | "announcement" | "report"
+    "event" | "flow" | "match" | "poll" | "database" | "announcement" | "report" | "encounters"
   >("event");
   const [flow, setFlow] = useState(defaultExperienceFlow(experience.event));
   const [recovery, setRecovery] = useState<Record<string, string>>({});
@@ -201,6 +202,7 @@ export function LaunchAdminPanel() {
                   ["flow", "Kayıt ve akış", SlidersHorizontal],
                   ["match", "Match", Network],
                   ["poll", experience.notwork ? "Wordcloud" : "Anket", BarChart3],
+                  ...(novemberEventSlug==="19-aralik-2026"?[["encounters","Five ve sorular",Network] as const]:[]),
                   ["report", "Eşleşme raporu", BarChart3],
                   ["database", "Veri setleri", Database],
                   ["announcement", "Duyuru", Megaphone],
@@ -345,6 +347,7 @@ export function LaunchAdminPanel() {
                 )}
               </div>
             )}
+            {section==="encounters"&&datasetId&&<Organizer key={datasetId} request={request}/>}
             {section === "report" && <MatchReportAdmin event={novemberEventSlug} password={password} />}
             {section === "announcement" && <LaunchAnnouncementAdmin key={datasetId} />}
             {section === "database" && (
