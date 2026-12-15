@@ -1,0 +1,110 @@
+export async function preview({ sandbox, registry, ctx, network, handlers, origin }) {
+  const event = "19-aralik-2026",
+    ev = await registry.getEvent(event);
+  await (
+    await sandbox.load("_launch-datasets")
+  ).changeLaunchDataset(ev, {
+    action: "createDataset",
+    mode: "demo",
+    activate: true,
+    name: "Fast • Prova",
+  });
+  const call = async (action, rest = {}, service = "event-network") => {
+    const r = await handlers[service](
+      new Request(origin + "/api/local", {
+        method: "POST",
+        headers: { "content-type": "application/json", origin },
+        body: JSON.stringify({ event, action, ...rest }),
+      }),
+      {},
+    );
+    if (!r.ok) throw Error(await r.text());
+    return r.json();
+  };
+  const people = [];
+  const fields = ["tasarım", "yazılım", "pazarlama", "girişimcilik", "içerik"];
+  for (let i = 0; i < 60; i++) {
+    const topic = fields[i % 5],
+      needs = fields[(i + 1) % 5];
+    people.push(
+      await call("launchGuest", {
+        firstName:
+          "Deniz Ada Ege Melis Can İpek Aslı Cem Defne Ali Mert Ela".split(" ")[i % 12] +
+          " " +
+          "Kaya Yıldız Aydın Şen Akın".split(" ")[Math.floor(i / 12)],
+        email: "fast" + i + "@example.org",
+        jobTitle: topic + " uzmanı",
+        intro: topic + " alanında ekiplerle yeni ürünler geliştiriyorum.",
+        offers: [topic],
+        offersDetail: topic + " konusunda mentorluk sunabilirim.",
+        needs: needs + " alanında proje ortağı arıyorum.",
+        eventConsent: true,
+      }),
+    );
+  }
+  await ctx.runWithEventRequestContext(event, "matchlab", () =>
+    network.startMatchLaunch(network.getEventNetworkStore()),
+  );
+  await ctx.runWithEventRequestContext(event, "matchlab", async () => {
+    for (let i = 0; i < 12; i++) await network.processMatchLaunch(network.getEventNetworkStore());
+  });
+  const match = await call("match", { accessToken: people[0].accessToken });
+  console.log("match", !!match.group);
+  await ctx.runWithEventRequestContext(event, "matchlab", async () => {
+    const { encounters } = await sandbox.load("_encounters"),
+      store = network.getEventNetworkStore(),
+      db = network.getEventNetworkDatasetInfo();
+    if (db.mode !== "demo") throw Error("wrong mode");
+    const run = async (actor, op, args = {}) => {
+      const r = await encounters(store, db.keyPrefix, { op, ...args }, actor);
+      if (!r.ok) throw Error(await r.text());
+      return r.json();
+    };
+    const d = await run(null, "collect", { revision: 0 });
+    for (const p of people)
+      await run({ id: p.participant.id, name: p.profile.firstName }, "join", {
+        need: "Proje ortağı",
+        offer: "Tasarım deneyimi",
+        interest: "Ürün geliştirme",
+      });
+    await run(null, "start", { revision: 1 });
+    const topics = [
+      "yapay zekâ|sürdürülebilirlik|oyun|tasarım|sağlık|enerji|mimari|müzik|eğitim|robotik|uzay|Yerel üreticileri aynı platformda buluşturmak",
+      "ekip|yatırım|mentorluk|iletişim|yazılım|satış|ihracat|pazarlama|finans|tasarım|ürün|İlk müşterilerime ulaşmak istiyorum",
+      "fotoğraf|kodlama|araştırma|sunum|çizim|dans|seramik|video|iletişim|satış|gitar|Yeni bir ürünü kullanıcılarla test etmek",
+    ];
+    for (const [i, p] of people.entries()) {
+      const id = p.participant.id,
+        group = await network.getActiveMatch(store, id);
+      if (!group) continue;
+      const to = group.participantIds.find((x) => x !== id);
+      for (const [j, question] of d.questions.entries()) {
+        const text = topics[j].split("|")[Math.floor(12 * (i / 60) ** 2)];
+        const out = await run({ id, group }, "answer", { question, groupId: group.id, to, text });
+        await run({ id: to }, "approve", {
+          answerId: out.answers.find((a) => a.sent && !a.visible).id,
+        });
+      }
+    }
+    console.log("answers", (await run(null, "read")).answers.length);
+  });
+  const wc = await handlers["event-wordcloud"](
+    new Request(origin + "/api/event-products/wordcloud?event=" + event + "&action=results"),
+    {},
+  );
+  const qs = (await wc.json()).questions;
+  for (let i = 0; i < 25; i++)
+    await call(
+      "submit",
+      {
+        answers: qs.map((q, j) => ({
+          questionId: q.id,
+          answer: "merak cesaret ilham ekip tasarım teknoloji sanat fikir güven emek deneyim".split(
+            " ",
+          )[((i % ((i % 10) + 1)) + j) % 11],
+        })),
+      },
+      "event-wordcloud",
+    );
+  return people[0].accessToken;
+}

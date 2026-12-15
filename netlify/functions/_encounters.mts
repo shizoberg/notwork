@@ -263,6 +263,7 @@ export async function encounters(
       ratings: admin ? Object.values(t.ratings) : [],
     });
     const data = {
+      demo: prefix.includes("/demo/"),
       revision: s.revision,
       mode: s.mode,
       round: s.rounds.length,

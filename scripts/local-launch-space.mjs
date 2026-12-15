@@ -229,9 +229,14 @@ function send(res, response) {
   if (response.body) Readable.fromWeb(response.body).pipe(res);
   else res.end();
 }
+const fastDemo = process.argv.includes('--fast') && await (await import('./fast-preview.mjs')).preview({sandbox,registry,ctx,network,handlers,origin})
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url || "/", origin);
+    if (fastDemo && url.pathname === "/__fast") {
+      res.writeHead(302,{"Set-Cookie":"launch_device_19-aralik-2026="+fastDemo+"; Path=/api/event-products/network; HttpOnly; SameSite=Lax",Location:"/19-aralik-event"+url.search})
+      return res.end()
+    }
     if (url.pathname === "/__launch-space") {
       res.setHeader("content-type", "text/html;charset=utf-8");
       res.end(

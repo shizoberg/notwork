@@ -92,6 +92,13 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
     [token, setToken] = useState("");
   const hub=useEncounters(network,experience.event==="19-aralik-2026"&&dataset?.id&&token?dataset.id+token:"");
   const [tab, setTab] = useState<Tab>("home");
+  const openedPreview=useRef(false)
+  useEffect(()=>{
+    if(!registration || mode!=="demo" || openedPreview.current || experience.event!=="19-aralik-2026")return
+    openedPreview.current=true
+    const screen=new URLSearchParams(location.search).get("screen")
+    if(screen==="route"||screen==="poll"||screen==="five"||screen==="match")setTab(screen)
+  },[registration,mode,experience.event])
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);
   const [routeRequest, setRouteRequest] = useState(0);
   const [routeUnread, setRouteUnread] = useState(0);
@@ -534,7 +541,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
             ))}
           </div>
         </div>
-        {(announcement || (voteNotice && !hasCurrentVote && tab !== "poll")) && (
+        {(announcement || (!experience.notwork && voteNotice && !hasCurrentVote && tab !== "poll")) && (
           <div className="ls-bulletins" aria-live="polite">
             {announcement && (
               <section className="ls-bulletin ls-ticker">
@@ -542,7 +549,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                 <div><p>{announcement.text}</p></div>
               </section>
             )}
-            {voteNotice && !hasCurrentVote && tab !== "poll" && (
+            {!experience.notwork && voteNotice && !hasCurrentVote && tab !== "poll" && (
               <section className="ls-bulletin">
                 <strong>Oylama açık</strong>
                 <p>{voteNotice.title}</p>
@@ -760,7 +767,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                     ))}
                     {experience.event === "19-aralik-2026" && <button data-app="five" onClick={() => setTab("five")}><span className="ls-app-icon ls-lilac"><Layers /></span><h2>Five</h2><p>{hub.data?.mode==="collect"?"Üç soruyu yanıtla, turdaki yerini al.":hub.data?.mode==="active"?"Masanı ve tur süresini gör.":"Kendi masanı oluştur veya bir masaya katıl."}</p><ArrowRight /></button>}
                   </div>
-                  {experience.event==="19-aralik-2026"&&<Pool hub={hub}/>}
+                  {experience.event==="19-aralik-2026"&&<Pool hub={hub} demo={mode==="demo"}/>}
                 </LaunchSpaceArea>
               </section>
             ) : tab === "five" ? (

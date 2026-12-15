@@ -1,0 +1,112 @@
+.answer-stage {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  z-index: 99999;
+  background: radial-gradient(ellipse at 50% 48%, #162538, #0b1018 70%);
+  background-color: #0b1018;
+  color: #f6faff;
+  font: 16px system-ui;
+  padding: max(16px, env(safe-area-inset-top)) 4vw 50px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  color-scheme: dark;
+}
+.answer-stage :is(header, nav, button, .ans-top) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.answer-stage header {
+  justify-content: space-between;
+  border-bottom: 1px solid #ffffff22;
+  padding-bottom: 15px;
+}
+.answer-stage header strong {
+  margin-right: auto;
+  font-size: clamp(15px, 2vw, 25px);
+}
+.answer-stage small {
+  color: #98efd3;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+}
+.answer-stage nav,
+.ans-top {
+  margin: 20px auto;
+  flex-wrap: wrap;
+}
+.answer-stage button {
+  background: #ffffff0a;
+  border: 1px solid #ffffff24;
+  color: #d1dae7;
+  border-radius: 14px;
+  min-height: 42px;
+  padding: 0 clamp(9px, 1.6vw, 22px);
+  font-size: clamp(13px, 1vw, 17px);
+  cursor: pointer;
+}
+.answer-stage button[aria-pressed="true"] {
+  background: #a3e3ff;
+  color: #102639;
+}
+.answer-stage h1 {
+  font: 650 clamp(25px, 3.6vw, 60px)/1.1 system-ui;
+  letter-spacing: -0.035em;
+  max-width: 28em;
+  margin: 20px auto 10px;
+  text-wrap: balance;
+}
+.answer-stage p {
+  color: #b0c1d6;
+}
+.answer-stage svg[viewBox="0 0 1200 620"] {
+  width: 100%;
+  height: auto;
+  max-height: 52dvh;
+}
+.answer-stage article {
+  max-width: 920px;
+  margin: 18px auto;
+  text-align: left;
+}
+.answer-stage article div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: clamp(16px, 1.6vw, 26px);
+}
+.answer-stage b {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.answer-stage article div + div {
+  background: #ffffff10;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+.answer-stage i {
+  display: block;
+  height: 16px;
+  border-radius: 10px;
+  transition: width 0.5s;
+}
+.ans-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 14px;
+}
+.answer-stage blockquote,
+.ans-top span {
+  background: #ffffff08;
+  border-radius: 16px;
+  padding: 16px;
+  margin: 0;
+}
+.answer-stage blockquote {
+  border-top: 3px solid;
+  font-size: clamp(18px, 1.6vw, 28px);
+  text-align: left;
+}

@@ -1,3 +1,4 @@
+import { AnswerStage } from "./AnswerStage";
 import { useEffect, useRef, useState } from "react";
 import { MessagesSquare, Users, MapPin } from "lucide-react";
 type Requester = (a: string, b: Record<string, unknown>) => Promise<any>;
@@ -20,6 +21,7 @@ type Seat = {
   here: boolean;
 };
 type Data = {
+  demo?: boolean;
   revision: number;
   mode: string;
   questions: string[];
@@ -90,7 +92,10 @@ type Props = { hub: ReturnType<typeof useEncounters> };
 function Notice({ hub }: Props) {
   return hub.error ? <p role="alert">{hub.error}</p> : null;
 }
-export function Pool({ hub }: Props) {
+export function Pool({ hub, demo }: Props & { demo: boolean }) {
+  const [opened, show] = useState(
+    () => new URLSearchParams(location.search).get("screen") === "answers",
+  );
   const d = hub.data;
   if (!d) return <Notice hub={hub} />;
   const all = d.answers.filter((a) => a.visible),
@@ -115,41 +120,15 @@ export function Pool({ hub }: Props) {
           <button onClick={() => hub.run("remove", { answerId: a.id })}>Sil</button>
         </article>
       ))}
-      <details>
-        <summary>Tüm cevaplar · {all.length}</summary>
-        {[...new Set([...d.questions, ...all.map((a) => a.question)])].map((q) => {
-          const counts = new Map<string, number>();
-          all
-            .filter((a) => a.question === q)
-            .forEach((a) => {
-              const t = a.text.toLocaleLowerCase("tr");
-              counts.set(t, (counts.get(t) || 0) + 1);
-            });
-          return (
-            <article key={q}>
-              <b>{q}</b>
-              <div className="enc-cloud">
-                {[...counts]
-                  .sort((a, b) => b[1] - a[1])
-                  .map(([t, n]) => (
-                    <span key={t} style={{ fontSize: Math.min(28, 15 + 3 * (n - 1)) }}>
-                      {t}
-                      {n > 1 ? " ×" + n : ""}
-                    </span>
-                  ))}
-                {!counts.size && "Henüz cevap yok."}
-              </div>
-            </article>
-          );
-        })}
-        {all
-          .filter((a) => a.mine)
-          .map((a) => (
-            <button key={a.id} onClick={() => hub.run("remove", { answerId: a.id })}>
-              Geri çek · {a.text}
-            </button>
-          ))}
-      </details>
+      <button onClick={() => show(true)}>Cevap havuzunu aç · {all.length}</button>
+      {opened && <AnswerStage data={{ ...d, demo }} close={() => show(false)} />}
+      {all
+        .filter((a) => a.mine)
+        .map((a) => (
+          <button key={a.id} onClick={() => hub.run("remove", { answerId: a.id })}>
+            Geri çek · {a.text}
+          </button>
+        ))}
       <Notice hub={hub} />
     </section>
   );
@@ -392,6 +371,7 @@ export function Organizer({ request }: { request: Requester }) {
     void refresh();
   }, []);
 
+  const [opened, show] = useState(false);
   const [anchor, toggle] = useState(false);
   if (!d)
     return (
@@ -408,6 +388,8 @@ export function Organizer({ request }: { request: Requester }) {
   ];
   return (
     <section className="enc lilac">
+      <button onClick={() => show(true)}>Cevap havuzunu sahneye yansıt</button>
+      {opened && <AnswerStage data={d} close={() => show(false)} />}
       <h2>Five · Masa yönetimi</h2>
       <details>
         <summary>Serbest masalar · {rows.length}</summary>
