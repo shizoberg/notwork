@@ -1,4 +1,4 @@
-import { selectMeetingPoints } from "@/lib/select-event";
+import { selectEvent, selectMeetingPoints } from "@/lib/select-event";
 import { useEffect, useState } from "react";
 import { SiteNav } from "./SiteNav";
 import { EventThinkingStatus } from "./EventThinkingStatus";
@@ -134,7 +134,7 @@ function demoRequest(action: string, input: Record<string, unknown>): Payload {
 export function FiveTables({ entry }: {
   entry?: { selection: EventSelection; accessToken: string; path: string };
 } = {}) {
-  const requirePhoto = !entry;
+  const selectOnly = entry?.path === selectEvent.path; const requirePhoto = !selectOnly;
   const accessToken = () => entry?.accessToken || localStorage.getItem(getFiveEventTokenStorageKey()) || "";
   const [codeOpen, setCodeOpen] = useState(false);
   const [transitionAction, setTransitionAction] = useState("");
@@ -352,7 +352,7 @@ export function FiveTables({ entry }: {
                         try {
                           await fiveRequest({
                             action: "submitLive",
-                            ...(entry ? { title: form.title, meetingPoint: form.meetingPoint, consent: true } : form),
+                            ...(selectOnly ? { title: form.title, meetingPoint: form.meetingPoint, consent: true } : form),
                             category: "other",
                             attending: true,
                             accessToken: accessToken(),
@@ -367,16 +367,16 @@ export function FiveTables({ entry }: {
                       }
                     }}
                   >
-                    {entry && <label>Buluşma noktası
+                    {selectOnly && <label>Buluşma noktası
                       <select required value={form.meetingPoint} onChange={(e) => setForm({ ...form, meetingPoint: e.target.value })}>
                         <option value="">Bir nokta seç</option>
                         {selectMeetingPoints.map((point) => <option key={point} value={point}>{point}</option>)}
                       </select>
                     </label>}
-                    {entry ? <label>Konuşmak istediğin konu
+                    {selectOnly ? <label>Konuşmak istediğin konu
                       <input required minLength={2} maxLength={48} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
                     </label> : null}
-                    {!entry && <>
+                    {!selectOnly && <>
                     {(
                       [
                         ["title", "Problemin", 48],
@@ -413,7 +413,7 @@ export function FiveTables({ entry }: {
                     </button>
                   </form>
                 )}
-                {entry && <>
+                {selectOnly && <>
                   <h2>Var olan masalar</h2>
                   <ol className="ls-select-points">
                     {selectMeetingPoints.map((point, index) => {
@@ -437,7 +437,7 @@ export function FiveTables({ entry }: {
                   <p className="tool-surface">İlk problem masasını sen aç.</p>
                 )}
                 {(entry || fiveMode === "solve") &&
-                  data.board.filter((problem) => !entry || !problem.meetingPoint).map((problem) => (
+                  data.board.filter((problem) => !selectOnly || !problem.meetingPoint).map((problem) => (
                     <section className="tool-surface five-board-card" key={problem.id}>
                       <span className="tool-eyebrow">{problem.meetingPoint || "4 kişi · ortak çözüm"}</span>
                       <h2>{problem.title}</h2>
@@ -459,7 +459,7 @@ export function FiveTables({ entry }: {
           <>
             <section className="tool-surface five-table-room">
               <div className="five-table-heading">
-                <span>{entry ? "Masa numarası" : "Grup kodun"}</span>
+                <span>{selectOnly ? "Masa numarası" : "Grup kodun"}</span>
                 <strong>{table.code}</strong>
               </div>
               <button className="code-expand-action" onClick={() => setCodeOpen(true)}>
@@ -790,13 +790,13 @@ export function FiveTables({ entry }: {
               className="tool-primary five-leave"
               disabled={
                 busy ||
-                (!entry && table.ownerId === data.identity.id && table.phase !== "finished") ||
-                (!entry && table.phase === "finished" &&
+                (!selectOnly && table.ownerId === data.identity.id && table.phase !== "finished") ||
+                (!selectOnly && table.phase === "finished" &&
                   !hasCompleteTableOutcome(table.outcomes?.[data.identity.id]))
               }
               onClick={() => void act("tableLeave")}
             >
-              {!entry && table.ownerId === data.identity.id && table.phase !== "finished"
+              {!selectOnly && table.ownerId === data.identity.id && table.phase !== "finished"
                 ? "Problem masan açık"
                 : "Masadan ayrıl"}
               <LogOut size={17} />
