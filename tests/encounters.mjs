@@ -90,6 +90,60 @@ try {
   console.log(
     "PASS Five workshop: 60 participants, 15 tables, 6 tasks, roles, swaps, stage, two rounds",
   );
+  {
+    await call(null, "collect", { revision: 8 });
+    const more = Array.from({ length: 7 }, (_, i) => ({ id: "extra" + i, name: "Extra " + i }));
+    for (const person of more)
+      await call(person, "join", { need: "Bir proje", offer: "Test", interest: "Ürün" });
+    await call(null, "points", {
+      revision: 9,
+      ideal: 5,
+      points: ["A", "B", "C"].map((name) => ({ name, capacity: 25, active: true })),
+    });
+    const start = await call(null, "start", { revision: 10, workshop: true });
+    assert.equal(start.tables.length, 13);
+    for (const name of ["A", "B", "C"])
+      assert.ok(start.tables.filter((t) => t.name === name).flatMap((t) => t.members).length <= 25);
+    const actors = [...users, ...more];
+    const rows = await Promise.all(actors.map((a) => call(a, "read")));
+    const table = rows[0].table;
+    const friend = actors[rows.findIndex((r, i) => i && r.table.number === table.number)];
+    const outsider = actors[rows.findIndex((r) => r.table.number !== table.number)];
+    const round = start.round;
+    for (const a of [users[0], friend, outsider]) await call(a, "arrive", { round });
+    const message = { kind: "Not", text: "Özel", round };
+    await call(friend, "note", { ...message, round: round - 1 }, 400);
+    await call(friend, "note", message);
+    assert.equal((await call(users[0], "read")).notes[0].text, "Özel");
+    assert.equal((await call(outsider, "read")).notes.length, 0);
+    assert.equal((await call(null, "read")).notes.length, 0);
+    for (const a of [friend, outsider]) {
+      const t = (await call(a, "read")).table;
+      await call(a, "solve", {
+        round,
+        swaps: 0,
+        outputs: [0, 4].includes(t.task) ? ["A", "B", "C"] : ["D"],
+      });
+    }
+    const poll = await call(null, "openVote", { revision: 11 });
+    const vote = { voteRound: round, number: table.number };
+    await call(friend, "vote", vote, 400);
+    const voter =
+      actors[rows.findIndex((r) => !poll.creations.some((c) => c.number === r.table.number))];
+    await call(voter, "vote", vote);
+    await call(voter, "vote", vote);
+    const changed = await call(voter, "vote", {
+      ...vote,
+      number: poll.creations.find((c) => c.number !== table.number).number,
+    });
+    assert.equal(
+      changed.creations.reduce((n, c) => n + c.votes, 0),
+      1,
+    );
+    await call(null, "closeVote", { revision: 12 });
+    await call(outsider, "vote", vote, 400);
+    console.log("PASS 67 participants, group notes, points, poll");
+  }
   const event = "19-aralik-2026";
   async function api(fn, body) {
     const handler = (await sandbox.load(fn)).default;

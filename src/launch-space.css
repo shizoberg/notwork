@@ -2356,3 +2356,11 @@ body:has(.ls-route-demo-page) a[href*="whatsapp"] {display:none}
 .five-members {display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
 .five-members span {padding:5px 9px;background:#ffffff0d;color:#ced7df;border-radius:20px;font-size:13px}
 .enc .five-brief .five-topic {margin-bottom:0}
+.enc .five-room [role=log]{max-height:240px;overflow:auto;overflow-wrap:anywhere}
+.enc .five-room [role=log]>div{padding:10px 0;border-bottom:1px solid #ffffff24}
+.enc .five-room [role=log] p{margin:4px 0;color:white}
+.enc select,.enc fieldset{background:#171b23;color:white;padding:12px;border:1px solid #445565;border-radius:14px;min-width:0;max-width:100%}
+.five-final progress{width:70%;accent-color:#74dfc1}
+.enc .five-final .five-wall{display:grid;grid-template-columns:1fr;gap:12px}
+.enc .five-final .five-wall>div{padding:16px;background:#18232c;border-radius:16px;overflow-wrap:anywhere}
+.five-final button{display:block;margin-top:10px;width:100%}

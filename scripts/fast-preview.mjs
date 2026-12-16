@@ -89,8 +89,35 @@ export async function preview({ sandbox, registry, ctx, network, handlers, origi
         "Ortak çalışma",
       ],
     });
-    await run(null, "start", { revision: 2, workshop: process.argv.includes("--workshop") });
+    if (process.argv.includes("--workshop"))
+      await run(null, "points", {
+        revision: 2,
+        ideal: 5,
+        points: ["Sahne önü", "Fuaye", "Bahçe"].map((name, i) => ({
+          name,
+          active: true,
+          capacity: 25,
+          info: ["Perdenin solunda", "Girişin yanında", "Işıkların altında"][i],
+        })),
+      });
+    await run(null, "start", {
+      revision: process.argv.includes("--workshop") ? 3 : 2,
+      workshop: process.argv.includes("--workshop"),
+    });
     if (process.argv.includes("--workshop")) {
+      const first = (await run({ id: people[0].participant.id }, "read")).table.number;
+      for (const p of people.slice(1)) {
+        const a = { id: p.participant.id, name: p.profile.firstName };
+        if ((await run(a, "read")).table.number === first) {
+          await run(a, "arrive", { round: 1 });
+          await run(a, "note", {
+            round: 1,
+            kind: "Yapabilirim",
+            text: "İlk prototipi çizebilirim. Kim kullanıcılarla konuşmak ister?",
+          });
+          break;
+        }
+      }
       const examples = [
         ["Bir pilot seçin", "Beş görüşme yapın", "Geri bildirim toplayın"],
         ["Yerel üreticiler için ortak satış ağı"],

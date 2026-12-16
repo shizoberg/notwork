@@ -2,7 +2,10 @@ import { atomicState, readAtomicState } from "./_atomic-state.mjs";
 import { randomUUID } from "node:crypto";
 class InputError extends Error {}
 type Person = { id: string; name: string; need: string; offer: string; interest: string };
+type Point = { name: string; info: string; capacity: number; active: boolean };
+type Note = { name: string; kind: string; text: string; at: number };
 type Seat = {
+  point?: Point;
   task?: number;
   roles?: number[];
   swaps?: number;
@@ -25,6 +28,11 @@ type Answer = {
 };
 function initial() {
   return {
+    ideal: 4,
+    points: [] as Point[],
+    poll: "",
+    votes: {} as Record<string, string>,
+    first: 0,
     revision: 0,
     workshopRound: 0,
     mode: "manual",
@@ -57,9 +65,12 @@ function distribute(s: State, anchor = false) {
   const capacity = s.workshopRound ? 4 : 5;
   const pool = s.people.slice(),
     tables: Seat[] = [];
-  if (pool.length < 2 || pool.length > s.names.length * capacity)
+  if (pool.length < 2 || (!s.workshopRound && pool.length > s.names.length * capacity))
     throw new InputError("En az 2 kişi gerekli. Kapasite için gerekirse masa ekle.");
-  const n = Math.ceil(pool.length / capacity);
+  const n = s.workshopRound
+    ? Math.max(1, Math.round(pool.length / (s.ideal || 4)))
+    : Math.ceil(pool.length / capacity);
+  const points = (s.points || []).filter((p) => p.active).map((p) => ({ p, used: 0 }));
   const previousTables = s.rounds.at(-1)?.tables || [];
   const fixed = Array.from({ length: n }, (_, i) =>
     anchor
@@ -137,7 +148,22 @@ function distribute(s: State, anchor = false) {
     const repeats = (r: number[]) =>
       r.filter((v, j) => old[j]?.roles?.[old[j]!.ids.indexOf(group[j].id)] === v).length;
     const roles = choices.sort((a, b) => repeats(a) - repeats(b))[0];
+    let point: Point | undefined;
+    if (s.workshopRound && s.points?.length) {
+      const slot = points
+        .filter((x) => !x.p.capacity || x.used + size <= x.p.capacity)
+        .sort(
+          (a, b) => a.used - b.used || (a.p.capacity || Infinity) - (b.p.capacity || Infinity),
+        )[0];
+      if (!slot)
+        throw new InputError(
+          "Aktif noktaların kapasitesi gruplara yetmiyor. Kapasiteyi artır veya sınırsız yap.",
+        );
+      slot.used += size;
+      point = slot.p;
+    }
     tables.push({
+      point,
       ...(s.workshopRound ? { task, roles, swaps: 0 } : {}),
       number: i + 1,
       topic: seed.need,
@@ -177,10 +203,43 @@ export async function encounters(
     if (admin) {
       if (input.revision !== s.revision)
         throw new InputError("Panel değişti. Yenile ve tekrar dene.");
-      if (op === "settings") {
+      if (op === "points") {
+        if (
+          s.mode === "active" ||
+          ![4, 5, 6].includes(input.ideal) ||
+          !Array.isArray(input.points) ||
+          input.points.length > 60
+        )
+          throw new InputError("Önce katılımı aç ve grup boyutunu seç.");
+        s.ideal = input.ideal;
+        s.points = input.points.map((p: any) => {
+          if (!Number.isInteger(p.capacity) || p.capacity < 0 || p.capacity > 5000)
+            throw new InputError("Kapasiteyi kontrol et.");
+          return {
+            name: line(p.name, 50),
+            info: p.info ? line(p.info, 180) : "",
+            capacity: p.capacity,
+            active: p.active === true,
+          };
+        });
+        if (
+          s.points.length &&
+          (!s.points.some((p) => p.active) ||
+            new Set(s.points.map((p) => p.name)).size !== s.points.length)
+        )
+          throw new InputError("Farklı adlar kullan ve en az bir noktayı aç.");
+      } else if (
+        op === "openVote" &&
+        s.workshopRound &&
+        s.rounds.slice(s.first || 0).some((r) => r.tables.some((t) => t.solution && t.task != null))
+      ) {
+        s.poll = "open";
+      } else if (op === "closeVote" && s.poll === "open") {
+        s.poll = "closed";
+      } else if (op === "settings") {
         const names = list(input.names, 60, 40),
           questions = list(input.questions, 20, 150);
-        if (names.length < (last?.tables.length || 0))
+        if (!s.workshopRound && names.length < (last?.tables.length || 0))
           throw new InputError("Atanmış masayı silemezsin.");
         if (input.contexts !== undefined) {
           if (
@@ -196,10 +255,14 @@ export async function encounters(
       } else if (op === "collect") {
         s.workshopRound = 0;
         s.mode = "collect";
+        s.first = s.rounds.length;
+        s.poll = "";
+        s.votes = {};
       } else if (op === "manual") {
         s.workshopRound = 0;
         s.mode = "manual";
       } else if (op === "start") {
+        if (s.poll) throw new InputError("Final başladı. Yeni oturum için katılımı aç.");
         if (s.mode === "manual") throw new InputError("Önce katılımı aç.");
         if (s.workshopRound === 2)
           throw new InputError("İki tur tamamlandı. Yeni oturum için katılımı aç.");
@@ -242,6 +305,17 @@ export async function encounters(
       else s.people.push(row);
     } else if (op === "withdraw" && s.mode === "collect") {
       s.people = s.people.filter((p) => p.id !== id);
+    } else if (op === "vote" && s.poll === "open") {
+      const choice = s.rounds[input.voteRound - 1]?.tables.find((t) => t.number === input.number);
+      if (
+        !Number.isInteger(input.voteRound) ||
+        input.voteRound <= (s.first || 0) ||
+        !choice?.solution ||
+        choice.task == null ||
+        choice.ids.includes(id)
+      )
+        throw new InputError("Başka bir grubun sonucunu seç.");
+      s.votes[id] = input.voteRound + "-" + input.number;
     } else if (op === "answer") {
       const g = actor.group;
       if (
@@ -289,6 +363,7 @@ export async function encounters(
         seat.task = (seat.task + 1) % 6;
         seat.swaps = (seat.swaps || 0) + 1;
       } else if (op === "solve") {
+        if (s.poll) throw new InputError("Final başladı.");
         if (seat.solution) throw new InputError("Ortak cevap zaten kaydedildi.");
         if (seat.task != null) {
           if (input.swaps !== seat.swaps)
@@ -314,19 +389,45 @@ export async function encounters(
   };
   try {
     const s =
-      op === "read"
+      op === "read" || op === "note"
         ? await readAtomicState(store, key, initial)
         : await atomicState(store, key, initial, mutate);
     const last = s.rounds.at(-1),
       table = last?.tables.find((t) => t.ids.includes(id));
+    const room = prefix + "/five-chat/" + s.rounds.length + "-" + table?.number + ".json";
+    const allowed =
+      !admin && s.mode === "active" && table?.task != null && table.arrived.includes(id);
+    let notes: Note[] = [];
+    const empty = (): Note[] => [];
+    if (op === "note") {
+      if (
+        !allowed ||
+        input.round !== s.rounds.length ||
+        !["Rolüm", "Yapabilirim", "Fikrim var", "Problem", "Not"].includes(input.kind)
+      )
+        throw new InputError("Güncel grubunu kontrol et.");
+      const note = {
+        name: actor!.name,
+        kind: input.kind,
+        text: line(input.text, 300),
+        at: Date.now(),
+      };
+      notes = await atomicState(store, room, empty, (rows) => {
+        rows.push(note);
+        if (rows.length > 150) rows.shift();
+        return rows;
+      });
+    } else if (allowed) notes = await readAtomicState(store, room, empty);
+    const counts = new Map<string, number>();
+    for (const v of Object.values(s.votes || {})) counts.set(v, (counts.get(v) || 0) + 1);
     const next = s.mode === "active" && s.next?.find((t) => t.ids.includes(id));
     const summary = (t: Seat) => ({
       task: t.task,
       swaps: t.swaps,
       role: t.roles?.[t.ids.indexOf(id)],
       number: t.number,
-      topic: s.contexts?.[t.number - 1] || t.topic,
-      name: s.names[t.number - 1],
+      topic: t.point?.info || (t.point ? "" : s.contexts?.[t.number - 1]) || t.topic,
+      name: t.point?.name || s.names[(t.number - 1) % s.names.length],
       solution: t.solution,
       members: t.ids.map((pid) => ({
         name: s.people.find((p) => p.id === pid)?.name,
@@ -357,19 +458,33 @@ export async function encounters(
           mine: a.to === id,
           sent: a.from === id,
         })),
+      notes,
+      poll: s.poll || "",
+      choice: s.votes?.[id],
+      ideal: s.ideal || 4,
+      creations:
+        admin || s.poll
+          ? s.rounds.flatMap((r, i) =>
+              i < (s.first || 0)
+                ? []
+                : r.tables
+                    .filter((t) => t.task != null && t.solution)
+                    .map((t) => ({
+                      round: i + 1,
+                      number: t.number,
+                      task: t.task,
+                      solution: t.solution,
+                      mine: t.ids.includes(id),
+                      votes: counts.get(i + 1 + "-" + t.number) || 0,
+                    })),
+            )
+          : [],
       ...(admin
         ? {
-            creations: s.rounds.flatMap((r, i) =>
-              r.tables
-                .filter((t) => t.task != null && t.solution)
-                .map((t) => ({
-                  round: i + 1,
-                  number: t.number,
-                  task: t.task,
-                  solution: t.solution,
-                })),
-            ),
-            groups: s.rounds.reduce((n, r) => n + r.tables.filter((t) => t.task != null).length, 0),
+            points: s.points || [],
+            groups: s.rounds
+              .slice(s.first || 0)
+              .reduce((n, r) => n + r.tables.filter((t) => t.task != null).length, 0),
             names: s.names,
             contexts: s.contexts || [],
             tables: last?.tables.map(summary) || [],
@@ -378,8 +493,11 @@ export async function encounters(
             nextTable: next
               ? {
                   number: next.number,
-                  name: s.names[next.number - 1],
-                  topic: s.contexts?.[next.number - 1] || next.topic,
+                  name: next.point?.name || s.names[(next.number - 1) % s.names.length],
+                  topic:
+                    next.point?.info ||
+                    (next.point ? "" : s.contexts?.[next.number - 1]) ||
+                    next.topic,
                 }
               : undefined,
             me: s.people.find((p) => p.id === id),
