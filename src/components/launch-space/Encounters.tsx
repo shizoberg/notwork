@@ -61,6 +61,9 @@ type Seat = {
   cards: { text: string; share: boolean }[];
   progress: number[];
   project: string[];
+  version: number;
+  purpose?: string;
+  comment?: string;
   writer?: string;
   writing: boolean;
   approved: boolean;
@@ -72,6 +75,7 @@ type Seat = {
   name: string;
   topic: string;
   members: {
+    left?: boolean;
     participantId?: string;
     publicCode?: string;
     jobTitle?: string;
@@ -145,6 +149,7 @@ export function useEncounters(request: Requester, scope: string) {
         op,
         revision: data?.revision,
         round: data?.round,
+        seatNumber: data?.table?.number,
         ...extra,
       });
       if (k !== seq.current) return false;
@@ -394,7 +399,7 @@ export function Round({ hub, faces }: Props & { faces?: Faces }) {
         <Notice hub={hub} />
       </section>
     );
-  if (d.guided) return <Guided hub={hub} faces={faces} />;
+  if (d.guided) return <Guided key={t?.number} hub={hub} faces={faces} />;
   return (
     <section className="enc lilac">
       <h2>
@@ -632,7 +637,7 @@ export function Organizer({ request }: { request: Requester }) {
               void hub.run("guided", { challenge: new FormData(e.currentTarget).get("challenge") });
           }}
         >
-          <h3>Rehberli akış · 3 × 15 dk</h3>
+          <h3>Rehberli akış · Match süresiz · Five 15 dk</h3>
           {!d.guided && (
             <label>
               Five ortak sorusu
@@ -640,7 +645,7 @@ export function Organizer({ request }: { request: Requester }) {
                 name="challenge"
                 maxLength={200}
                 required
-                defaultValue="Şehre yeni taşınan birinin ilk arkadaşını bulmasını nasıl kolaylaştırırız?"
+                defaultValue="Bu gece tanışan insanların bir hafta içinde birlikte bir şey üretmesini nasıl sağlarız?"
               />
             </label>
           )}
@@ -648,6 +653,37 @@ export function Organizer({ request }: { request: Requester }) {
             {["Match · Keşfet", "Match · Bağ kur", "Five · Birlikte üret"][d.guided]} turunu başlat
           </button>
         </form>
+      )}
+      {d.guided === 3 && (
+        <article>
+          <h3>Anket · Grup fikirleri</h3>
+          {d.tables.map((t) => (
+            <details key={t.number}>
+              <summary>
+                {t.number} · {t.project[0] || t.name} · {t.solution || "Taslak"}
+              </summary>
+              <Project values={t.project} />
+              {t.solution && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void hub.run("comment", {
+                      number: t.number,
+                      text: new FormData(e.currentTarget).get("comment"),
+                    });
+                  }}
+                >
+                  <label>
+                    Moderatör notu · yalnızca yönetici
+                    <textarea name="comment" defaultValue={t.comment} maxLength={500} />
+                  </label>
+                  <button disabled={hub.busy}>Notu kaydet</button>
+                  {t.comment && <p>{t.comment}</p>}
+                </form>
+              )}
+            </details>
+          ))}
+        </article>
       )}
       {d.poll !== "closed" && d.creations.length > 0 && !!d.workshopRound && (
         <button
@@ -1058,10 +1094,10 @@ function Locations({ hub }: Props) {
   );
 }
 const personal = [
-  "Ne iş yapıyorsun?",
-  "Gruba nasıl katkı sunabilirsin?",
-  "Bu sorunu sen nasıl yaşıyorsun?",
-  "Senin çözüm önerin ne?",
+  "Bu sorundan en çok kim etkileniyor?",
+  "Sence asıl engel ne?",
+  "Nasıl bir çözüm öneriyorsun?",
+  "Fikrini küçük ölçekte nasıl denersin?",
 ];
 const fields = [
   "Grubunuzun adı ne?",
@@ -1087,7 +1123,11 @@ function Guided({ hub, faces }: Props & { faces?: Faces }) {
   }, [d.round, t?.here, t?.cards.length, t?.project.length]);
   if (!t)
     return (
-      <section className="enc">Bu turda grubun yok. Katılım için etkinlik ekibine ulaş.</section>
+      <section className="enc">
+        {d.me && d.guided < 3
+          ? "Yeni grubun aranıyor. Farklı bir üçlü hazır olduğunda burada göreceksin."
+          : "Bu tur için etkinlik ekibine ulaş."}
+      </section>
     );
   const five = d.guided === 3;
   const questions = five
@@ -1096,12 +1136,14 @@ function Guided({ hub, faces }: Props & { faces?: Faces }) {
         i === t.mine
           ? []
           : (d.guided === 1
-              ? ["Ne iş yapıyorsun?", "İş dışında neye meraklısın?"]
-              : ["Şu sıralar neye ihtiyaç duyuyorsun?", "Birlikte ne yapabiliriz?"]
+              ? ["Ne iş yapıyorsun?", d.questions[0] || "İş dışında neye meraklısın?"]
+              : [
+                  d.questions[1] || "Şu sıralar neye ihtiyaç duyuyorsun?",
+                  d.questions[2] || "Birlikte ne yapabiliriz?",
+                ]
             ).map((q) => m.name + " · " + q),
       );
-  const all = t.progress.every((n) => n === questions.length),
-    own = t.cards.length < questions.length;
+  const own = t.cards.length < questions.length && !t.solution;
   const idx = own ? t.cards.length : t.project.length,
     prompts = own ? questions : fields;
   return (
@@ -1110,7 +1152,7 @@ function Guided({ hub, faces }: Props & { faces?: Faces }) {
         <strong>
           {["", "Match · Keşfet", "Match · Bağ kur", "Five · Birlikte üret"][d.guided]}
         </strong>
-        <Clock data={d} />
+        {five && <Clock data={d} />}
       </div>
       <TeamPanel t={t} five={five} faces={faces} phase={d.guided} />
       <GroupChat hub={hub} />
@@ -1127,7 +1169,30 @@ function Guided({ hub, faces }: Props & { faces?: Faces }) {
               <p>{d.challenge}</p>
             </aside>
           )}
-          {own || (five && all && idx < 7 && (!t.writer || t.writing)) ? (
+          {five && !t.solution && (
+            <article className="scribe">
+              <strong>
+                {t.writer ? "Not tutucu · " + t.writer : "Masada bir not tutucu seçin"}
+              </strong>
+              <p>
+                Herkes kendi önerisini yazsın. Not tutucu ortak fikri kaydedip sahneye gönderir.
+              </p>
+              <button
+                disabled={hub.busy}
+                onClick={() => {
+                  if (t.writing) void hub.run("release");
+                  else if (
+                    !t.writer ||
+                    confirm("Masayla anlaştıysan notları devral. Kaydedilen cevaplar korunacak.")
+                  )
+                    void hub.run("claim", { version: t.version });
+                }}
+              >
+                {t.writing ? "Görevi bırak" : t.writer ? "Notları devral" : "Notları ben tutacağım"}
+              </button>
+            </article>
+          )}
+          {own || (five && idx < 7 && t.writing) ? (
             <form
               key={String(own) + idx}
               onSubmit={(e) => {
@@ -1155,7 +1220,7 @@ function Guided({ hub, faces }: Props & { faces?: Faces }) {
                     own
                       ? five
                         ? "Kendi cevabını yaz"
-                        : "Cevabını kısaca not et"
+                        : "Soruyu kendi sözlerinle sor ve yanıtı yaz"
                       : "Grup adına yaz"
                   }
                 />
@@ -1169,47 +1234,39 @@ function Guided({ hub, faces }: Props & { faces?: Faces }) {
                 <small>
                   {own
                     ? "Notu sadece sen görürsün. Özel bilgileri yazma."
-                    : "Onaylanan grup cevabı herkese gösterilir."}
+                    : "Not tutucu gönderdiğinde ortak fikir herkesle paylaşılır."}
                 </small>
               )}
               <button disabled={hub.busy}>
                 Kaydet{idx + 1 < prompts.length ? " ve ilerle" : ""}
               </button>
-              {t.writing && (
-                <button type="button" onClick={() => hub.run("release")}>
-                  Yazmayı devret
-                </button>
-              )}
             </form>
           ) : (
             <article>
               {!five
-                ? "Kartların tamamlandı. Yeni turu sunucu başlatacak."
-                : !all
-                  ? "Notlar bekleniyor · " +
-                    t.progress.filter((n) => n === 4).length +
-                    "/" +
-                    t.members.length +
-                    " kişi hazır"
-                  : t.solution
-                    ? "Fikriniz sahneye hazır."
-                    : idx < 7
-                      ? t.writer + " ortak fikri yazıyor…"
-                      : "Grup onayı · " + t.approvedCount + "/" + t.members.length}
+                ? "Tanışma kartların tamamlandı."
+                : t.solution
+                  ? "Fikriniz sahneye hazır."
+                  : t.writing
+                    ? "Ortak fikri kontrol edip sahneye gönder."
+                    : t.writer
+                      ? t.writer + " ortak fikri yazıyor."
+                      : "Masadan biri not tutmayı üstlensin."}
             </article>
           )}
           {t.project.length > 0 && (
-            <article>
+            <article className="team-result">
+              <strong>Ortak fikrimiz</strong>
               <Project values={t.project} />
-              {t.project.length === 7 && !t.approved && (
-                <button disabled={hub.busy} onClick={() => hub.run("acceptProject")}>
-                  Sahnede paylaşmayı onayla
+              {t.writing && t.project.length === 7 && !t.solution && (
+                <button disabled={hub.busy} onClick={() => hub.run("publish")}>
+                  Sahneye gönder
                 </button>
               )}
             </article>
           )}
           {!!t.cards.length && (
-            <details>
+            <details className="my-ideas">
               <summary>Benim notlarım · {t.cards.length}</summary>
               {t.cards.map((c, i) => (
                 <p key={i}>
@@ -1224,13 +1281,24 @@ function Guided({ hub, faces }: Props & { faces?: Faces }) {
           )}
         </>
       )}
+      {!five && (
+        <button
+          disabled={hub.busy}
+          onClick={() => {
+            if (confirm("Bu gruptan ayrılıp yeni bir eşleşme beklemek istiyor musun?"))
+              void hub.run("rematch");
+          }}
+        >
+          Yeni grup bul
+        </button>
+      )}
       <Notice hub={hub} />
     </section>
   );
 }
 function Project({ values }: { values: string[] }) {
   return (
-    <div>
+    <div className="idea-fields">
       {values.map((v, i) => (
         <p key={i}>
           <small>{fields[i]}</small>
@@ -1470,7 +1538,7 @@ function TeamPanel({
                 {m.publicCode && <small className="ls-member-code">{m.publicCode}</small>}
                 {m.jobTitle && <small className="ls-member-title">{m.jobTitle}</small>}
                 <small className="team-status" data-arrived={m.arrived}>
-                  {m.arrived ? "✓ Burada" : "Yolda"}
+                  {m.left ? "Ayrıldı" : m.arrived ? "✓ Burada" : "Yolda"}
                 </small>
               </button>
             </div>
@@ -1482,8 +1550,10 @@ function TeamPanel({
             {
               [
                 "",
-                "Herkesle tanış. Ne yaptıklarını ve iş dışında neleri sevdiklerini sor.",
-                "Birbirinizin ihtiyaçlarını dinleyin ve birlikte atabileceğiniz bir adım bulun.",
+                t.purpose ||
+                  "Herkesle tanış. Ne yaptıklarını ve iş dışında neleri sevdiklerini sor.",
+                t.purpose ||
+                  "Birbirinizin ihtiyaçlarını dinleyin ve birlikte atabileceğiniz bir adım bulun.",
                 "Önce kendi önerini yaz. Sonra masadaki fikirleri tek bir projede birleştirin.",
               ][phase]
             }

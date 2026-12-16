@@ -2541,3 +2541,10 @@ body:has(.ls-route-demo-page) a[href*="whatsapp"] {display:none}
 .team-dialog h1{font-size:clamp(42px,15vw,86px);margin:12px 0}
 .team-dialog .ls-avatar{margin:auto}
 @media(min-width:580px){.launch-space .guide .guided-team .ls-members:is([data-size="5"],[data-size="6"]){grid-template-columns:repeat(auto-fit,minmax(82px,1fr))}}
+.enc .idea-fields,.enc .my-ideas[open],.enc .scribe{display:grid;gap:10px}
+.enc .idea-fields p,.enc .my-ideas p{display:grid;gap:5px;padding:12px 14px;border-radius:14px;background:#ffffff08;margin:0;overflow-wrap:anywhere;color:#f0f4fa;line-height:1.45}
+.enc .idea-fields small,.enc .my-ideas small{font-size:12px;color:#a9dbeb}
+.enc .my-ideas small,.enc .scribe strong{color:#ddc4ff}
+.enc.guide .scribe,.enc.guide .my-ideas{background:#211c2b;border:1px solid #514261;border-radius:20px;padding:16px}
+.enc.guide .team-result{display:grid;gap:12px;background:#13252b}
+.enc.guide .my-ideas summary{cursor:pointer;font-weight:600}

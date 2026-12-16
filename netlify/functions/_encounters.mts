@@ -15,6 +15,9 @@ type Seat = {
   cards?: Record<string, { text: string; share: boolean }[]>;
   project?: string[];
   writer?: string;
+  version?: number;
+  comment?: string;
+  left?: string[];
   accepted?: string[];
   scores?: Record<string, number[]>;
   point?: Point;
@@ -75,6 +78,7 @@ const words = (s: string) =>
       )
       .map((w) => w.slice(0, 5)),
   );
+const overlap = (a: Set<string>, b: Set<string>) => Array.from(a).filter((w) => b.has(w)).length;
 function distribute(s: State, anchor = false) {
   const capacity = s.workshopRound ? 4 : 5;
   const pool = s.people.slice(),
@@ -100,7 +104,6 @@ function distribute(s: State, anchor = false) {
       r.tables.flatMap((t) => t.ids.flatMap((a) => t.ids.map((b) => [a + ":" + b, true] as const))),
     ),
   );
-  const overlap = (a: Set<string>, b: Set<string>) => Array.from(a).filter((w) => b.has(w)).length;
   for (let i = 0; i < n; i++) {
     const size = Math.ceil(pool.length / (n - i)),
       group = fixed[i].map(
@@ -215,11 +218,15 @@ export async function encounters(
   const admin = !actor;
   const mutate = (s: State) => {
     const last = s.rounds.at(-1),
-      seat = last?.tables.find((t) => t.ids.includes(id));
+      seat = last?.tables.find((t) => t.ids.includes(id) && !t.left?.includes(id));
     if (admin) {
       if (input.revision !== s.revision)
         throw new InputError("Panel değişti. Yenile ve tekrar dene.");
-      if (op === "guided") {
+      if (op === "comment" && s.guided === 3 && input.round === s.rounds.length) {
+        const target = last?.tables.find((t) => t.number === input.number);
+        if (!target?.solution) throw new InputError("Fikir henüz tamamlanmadı.");
+        target.comment = input.text ? line(input.text, 500) : "";
+      } else if (op === "guided") {
         if (
           s.poll ||
           !(s.mode === "collect" || (s.mode === "active" && s.guided > 0 && s.guided < 3))
@@ -391,6 +398,47 @@ export async function encounters(
       if (op === "approve") a.visible = true;
       else s.answers = s.answers.filter((x) => x !== a);
     } else if (seat && last && input.round === s.rounds.length && s.mode === "active") {
+      if (s.guided && input.seatNumber != null && input.seatNumber !== seat.number)
+        throw new InputError("Grup değişti.");
+      if (op === "rematch" && s.guided > 0 && s.guided < 3 && input.seatNumber === seat.number) {
+        (seat.left ??= []).push(id);
+        const waiting = last.tables.flatMap((t) =>
+          (t.left || []).filter(
+            (pid) =>
+              !last.tables.some((other) => other.ids.includes(pid) && !other.left?.includes(pid)),
+          ),
+        );
+        const pool = [...new Set(waiting)];
+        const trio = pool.slice(0, 3);
+        if (
+          trio.length === 3 &&
+          last.tables.some((t) => trio.every((pid) => t.ids.includes(pid)))
+        ) {
+          const fresh = pool
+            .slice(3)
+            .find(
+              (pid) =>
+                !last.tables.some((t) =>
+                  [...trio.slice(0, 2), pid].every((k) => t.ids.includes(k)),
+                ),
+            );
+          if (fresh) trio[2] = fresh;
+          else trio.pop();
+        }
+        if (trio.length === 3) {
+          const [next] = distribute({
+            ...s,
+            ideal: 3,
+            points: [],
+            people: s.people.filter((p) => trio.includes(p.id)),
+          });
+          next.number = last.tables.length + 1;
+          next.point = seat.point;
+          next.task = 1;
+          last.tables.push(next);
+        }
+        return s;
+      }
       if (op !== "arrive" && !seat.arrived.includes(id))
         throw new InputError("Önce masaya ulaştığını bildir.");
       if (op === "arrive") {
@@ -405,25 +453,25 @@ export async function encounters(
         const count = s.guided === 3 ? 4 : 2 * (seat.ids.length - 1);
         if (op === "card" && input.index === mine.length && mine.length < count) {
           mine.push({ text: line(input.text, 240), share: s.guided === 3 && input.share === true });
-        } else if (s.guided === 3 && seat.ids.every((pid) => cards[pid]?.length === 4)) {
+        } else if (s.guided === 3) {
           const project = (seat.project ??= []);
-          if (
+          if (op === "claim" && input.version === (seat.version || 0)) {
+            seat.writer = id;
+            seat.version = (seat.version || 0) + 1;
+          } else if (seat.writer === id && op === "release") {
+            delete seat.writer;
+            seat.version = (seat.version || 0) + 1;
+          } else if (
+            seat.writer === id &&
             op === "project" &&
-            (!seat.writer || seat.writer === id) &&
             project.length < 7 &&
             input.index === project.length
           ) {
             project.push(line(input.text, project.length < 2 ? 55 : 240));
-            seat.writer = id;
-            seat.accepted = [id];
-          } else if (op === "release" && seat.writer === id && project.length < 7) {
-            delete seat.writer;
-          } else if (op === "acceptProject" && project.length === 7) {
-            const accepted = (seat.accepted ??= []);
-            if (!accepted.includes(id)) accepted.push(id);
-            if (seat.ids.every((pid) => accepted.includes(pid))) seat.solution = project[1];
-          } else throw new InputError("Kart değişti. Grubunla tekrar kontrol et.");
-        } else throw new InputError("Önce herkes kendi kartlarını tamamlamalı.");
+          } else if (seat.writer === id && op === "publish" && project.length === 7) {
+            seat.solution = project[1];
+          } else throw new InputError("Not tutucu veya kart değişti. Masayı kontrol et.");
+        } else throw new InputError("Kart değişti.");
       } else if (
         op === "swap" &&
         seat.task != null &&
@@ -463,7 +511,7 @@ export async function encounters(
         ? await readAtomicState(store, key, initial)
         : await atomicState(store, key, initial, mutate);
     const last = s.rounds.at(-1),
-      table = last?.tables.find((t) => t.ids.includes(id));
+      table = last?.tables.find((t) => t.ids.includes(id) && !t.left?.includes(id));
     const room = prefix + "/five-chat/" + s.rounds.length + "-" + table?.number + ".json";
     const allowed =
       !admin &&
@@ -475,6 +523,7 @@ export async function encounters(
     if (op === "note") {
       if (
         !allowed ||
+        (input.seatNumber != null && input.seatNumber !== table?.number) ||
         input.round !== s.rounds.length ||
         !["Rolüm", "Yapabilirim", "Fikrim var", "Problem", "Not"].includes(input.kind)
       )
@@ -494,7 +543,8 @@ export async function encounters(
     } else if (allowed) notes = await readAtomicState(store, room, empty);
     const counts = new Map<string, number>();
     for (const v of Object.values(s.votes || {})) counts.set(v, (counts.get(v) || 0) + 1);
-    const next = s.mode === "active" && s.next?.find((t) => t.ids.includes(id));
+    const next =
+      s.mode === "active" && s.next?.find((t) => t.ids.includes(id) && !t.left?.includes(id));
     const shared = (t: Seat) =>
       t.ids.flatMap((pid) =>
         (t.cards?.[pid] || []).flatMap((c, index) =>
@@ -510,6 +560,18 @@ export async function encounters(
             project: t.project || [],
             writer: s.people.find((p) => p.id === t.writer)?.name,
             writing: t.writer === id,
+            version: t.version || 0,
+            ...(admin ? { comment: t.comment } : {}),
+            purpose: t.ids.flatMap((pid) => {
+              const p = s.people.find((x) => x.id === pid)!;
+              const peer = s.people.find(
+                (x) =>
+                  x.id !== pid && t.ids.includes(x.id) && overlap(words(p.need), words(x.offer)),
+              );
+              return peer
+                ? [peer.name + " ile " + p.name + " şu konuyu konuşabilir: " + p.need]
+                : [];
+            })[0],
             approved: t.accepted?.includes(id),
             approvedCount: t.accepted?.length || 0,
           }
@@ -533,7 +595,8 @@ export async function encounters(
                 participantId: pid,
               }
             : {}),
-          arrived: t.arrived.includes(pid),
+          left: t.left?.includes(pid),
+          arrived: t.arrived.includes(pid) && !t.left?.includes(pid),
           seconds: t.arrivalSeconds?.[pid],
         };
       }),

@@ -115,7 +115,8 @@ export async function preview({ sandbox, registry, ctx, network, handlers, origi
       for (let revision = 3; revision < (five ? 6 : 4); revision++)
         await run(null, "guided", {
           revision,
-          challenge: "Şehre yeni taşınan birinin ilk arkadaşını bulmasını nasıl kolaylaştırırız?",
+          challenge:
+            "Bu gece tanışan insanların bir hafta içinde birlikte bir şey üretmesini nasıl sağlarız?",
         });
       const round = five ? 3 : 1;
       for (const p of people.slice(1)) {
@@ -155,7 +156,11 @@ export async function preview({ sandbox, registry, ctx, network, handlers, origi
         for (const [n, team] of groups) {
           if (n === my) continue;
           const idea = [
-            ["Kıyı", "Pazar yürüyüşü", "Her pazar aynı iskelede buluşup ikili yürüyüşler yapalım."],
+            [
+              "Kıyı",
+              "Bir haftada bir fanzin",
+              "Herkes İzmir’den bir kare ve bir cümle getirsin. Pazar günü birlikte bir fanzin basalım.",
+            ],
             [
               "Mutfak",
               "Bir tabak fazla",
@@ -167,16 +172,17 @@ export async function preview({ sandbox, registry, ctx, network, handlers, origi
               "Yeni gelenleri mahallesini gezdirecek bir gönüllüyle buluşturalım.",
             ],
           ][i++];
+          await run(team[0], "claim", { round, version: 0 });
           for (const [index, text] of [
             ...idea.slice(0, 2),
-            "Yeni bir şehirde ilk adımı atmak zor.",
+            "Tanıştıktan sonra birlikte üretmeye başlamak zor.",
             idea[2],
             "Ortak bir uğraş sohbet başlatmayı kolaylaştırır.",
-            "Şehre yeni gelenler",
+            "Etkinlikte tanışanlar",
             "Mahallede beş kişiyle bir deneme yapalım.",
           ].entries())
             await run(team[0], "project", { round, index, text });
-          for (const a of team.slice(1)) await run(a, "acceptProject", { round });
+          await run(team[0], "publish", { round });
           if (i === 3) break;
         }
         await run(null, "openVote", { revision: admin.revision });

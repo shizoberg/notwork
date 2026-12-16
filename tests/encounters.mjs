@@ -161,6 +161,24 @@ try {
     await call2(users[0], "card", { round: 1, index: 0, text: "önce gel" }, 400);
     await call2(users[0], "arrive", { round: 1 });
     await call2(users[0], "card", { round: 1, index: 0, text: "KİŞİSEL" });
+    const original = (await call2(users[0], "read")).table;
+    const first = original.members.map((m) => users.find((u) => u.name === m.name));
+    await call2(users[0], "note", { round: 1, kind: "Not", text: "old-room" });
+    for (const u of first)
+      assert(!(await call2(u, "rematch", { round: 1, seatNumber: original.number })).table);
+    const other = users.find((u) => !first.includes(u));
+    const changed = await call2(other, "rematch", {
+      round: 1,
+      seatNumber: (await call2(other, "read")).table.number,
+    });
+    assert.equal(changed.table.members.length, 3);
+    assert.equal(changed.notes.length, 0);
+    await call2(
+      first[0],
+      "note",
+      { round: 1, seatNumber: original.number, kind: "Not", text: "stale" },
+      400,
+    );
     await act("guided");
     const r3 = await act("guided");
     assert.equal(r3.tables.length, 15);
@@ -170,20 +188,26 @@ try {
     const send = (u, op, args = {}, status = 200) => call2(u, op, { round: 3, ...args }, status);
     await send(team[0], "note", { kind: "Not", text: "buluşma" });
     assert.equal((await send(outsider, "read")).notes.length, 0);
-    for (const u of team) {
+    for (const u of team.slice(0, 3)) {
       await send(u, "arrive");
       await send(u, "project", { index: 0, text: "erken" }, 400);
       for (let index = 0; index < 4; index++)
         await send(u, "card", { index, text: index === 3 ? "paylaş" : "ÖZEL", share: index === 3 });
     }
+    await send(team[1], "claim", { version: 0 });
+    await send(team[0], "claim", { version: 0 }, 400);
+    await send(team[0], "claim", { version: 1 });
     for (let index = 0; index < 7; index++) {
       await send(team[0], "project", { index, text: "fikir " + index });
       await send(team[1], "project", { index: index + 1, text: "diğer" }, 400);
     }
     assert.equal((await call2(null, "read")).creations.length, 0);
-    for (const u of team.slice(1)) await send(u, "acceptProject");
+    await send(team[1], "publish", {}, 400);
+    await send(team[0], "publish");
+    await act("comment", { round: 3, number: 1, text: "admin-only" });
+    assert(!JSON.stringify(await send(outsider, "read")).includes("admin-only"));
     const poll = await act("openVote");
-    assert.equal(poll.creations[0].shared.length, 4);
+    assert.equal(poll.creations[0].shared.length, 3);
     assert(!JSON.stringify(poll).includes("ÖZEL"));
     const vote = { voteRound: 3, number: 1, scores: [4, 5, 3] };
     await send(team[0], "vote", vote, 400);
