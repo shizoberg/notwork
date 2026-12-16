@@ -32,7 +32,7 @@ export default async (request: Request, _context: Context) => {
 
   try {
     const input = (await request.json()) as {
-      id?: string; displayName?: string;
+      id?: string; displayName?: string; discussion?: string;
       password?: string;
       action?: string;
       event?: string;
@@ -49,10 +49,14 @@ export default async (request: Request, _context: Context) => {
           const table=Object.values(s.tables).find(t=>t.id===input.id&&t.phase!=="finished");
           const name=input.displayName?.trim();
           if(!table||!name||name.length>40)throw Error("Masayı ve adını kontrol et.");
+          if(input.discussion!==undefined){
+            if(typeof input.discussion!=="string"||input.discussion.length>240)throw Error("Masa konusu en fazla 240 karakter olabilir.");
+            table.discussion=input.discussion.trim();
+          }
           table.displayName=name;
           return s;
         });
-        return Response.json(Object.values(state.tables).filter(t=>t.phase!=="finished").map(({id,code,title,displayName})=>({id,code,title,displayName})),{headers:{"cache-control":"no-store"}});
+        return Response.json(Object.values(state.tables).filter(t=>t.phase!=="finished").map(({id,code,title,displayName,discussion})=>({id,code,title,displayName,discussion})),{headers:{"cache-control":"no-store"}});
       });
     }
     if (!validPassword(input.password)) return new Response("Yetkisiz erişim", { status: 401 });

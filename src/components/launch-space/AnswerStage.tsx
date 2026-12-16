@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, Cloud, ChartBar, LayoutGrid, Maximize } from "lucide-react";
-import { layout } from "./WordcloudStage";
+import { ArrowLeft, Maximize } from "lucide-react";
 import "./answers.css";
 
 const colors = ["#9be5ff", "#d4baff", "#ffcb82", "#94edd1", "#ffabc5"];
@@ -16,8 +15,7 @@ export function AnswerStage({
   };
   close: () => void;
 }) {
-  const [selected, select] = useState(""),
-    [view, change] = useState(0);
+  const [selected, select] = useState("");
   const answers = data.answers.filter((a) => a.visible);
   const questions = [...new Set([...data.questions, ...answers.map((a) => a.question)])];
   const q = questions.includes(selected) ? selected : questions[0];
@@ -28,10 +26,6 @@ export function AnswerStage({
     counts.set(t, (counts.get(t) || 0) + 1);
   });
   const sorted = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "tr"));
-  const placed = useMemo(
-    () => layout(sorted.map(([text, count]) => ({ text, count, variants: [] }))),
-    [data.answers, q],
-  );
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -81,50 +75,8 @@ export function AnswerStage({
       <p>
         {rows.length} cevap · {counts.size} farklı yanıt
       </p>
-      <nav>
-        {["Bulut", "Grafik", "Kartlar"].map((v, i) => {
-          const Icon = [Cloud, ChartBar, LayoutGrid][i];
-          return (
-            <button key={v} aria-pressed={view === i} onClick={() => change(i)}>
-              <Icon size={17} />
-              {v}
-            </button>
-          );
-        })}
-      </nav>
-      <section key={q + view}>
-        {!rows.length ? (
-          <p>İlk cevap onaylandığında burada görünecek.</p>
-        ) : view === 0 ? (
-          <>
-            <svg viewBox="0 0 1200 620" aria-label="Cevap sıklığı">
-              {placed.map((w, i) => (
-                <text
-                  key={w.text}
-                  x={w.x}
-                  y={w.y}
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  fontSize={w.size}
-                  fontWeight="650"
-                  textLength={Math.min(w.width - 15, w.text.length * w.size * 0.54)}
-                  lengthAdjust="spacingAndGlyphs"
-                  fill={colors[i % 5]}
-                >
-                  <title>{w.count} cevap</title>
-                  {w.text}
-                </text>
-              ))}
-            </svg>
-            <div className="ans-top">
-              {sorted.slice(0, 3).map(([t, n], i) => (
-                <span key={t} style={{ color: colors[i] }}>
-                  {t} × {n}
-                </span>
-              ))}
-            </div>
-          </>
-        ) : view === 1 ? (
+      <section key={q}>
+        {!rows.length ? <p>Henüz onaylanan cevap yok.</p> : (
           sorted.map(([t, n], i) => (
             <article key={t}>
               <div>
@@ -139,14 +91,6 @@ export function AnswerStage({
               </div>
             </article>
           ))
-        ) : (
-          <div className="ans-grid">
-            {rows.map((a, i) => (
-              <blockquote key={i} style={{ borderColor: colors[i % 5] }}>
-                {a.text}
-              </blockquote>
-            ))}
-          </div>
         )}
       </section>
     </div>,

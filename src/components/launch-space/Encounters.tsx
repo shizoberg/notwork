@@ -31,6 +31,8 @@ type Data = {
   now: number;
   me?: { need: string; offer: string; interest: string };
   table?: Seat;
+  contexts?:string[];
+  nextTable?:Pick<Seat,"number"|"name"|"topic">;
   count: number;
   tables: Seat[];
   names: string[];
@@ -120,7 +122,7 @@ export function Pool({ hub, demo }: Props & { demo: boolean }) {
           <button onClick={() => hub.run("remove", { answerId: a.id })}>Sil</button>
         </article>
       ))}
-      <button onClick={() => show(true)}>Cevap havuzunu aç · {all.length}</button>
+      <button onClick={() => show(true)}>Grafikleri gör · {all.length}</button>
       {opened && <AnswerStage data={{ ...d, demo }} close={() => show(false)} />}
       {all
         .filter((a) => a.mine)
@@ -286,7 +288,8 @@ export function Round({ hub }: Props) {
             {t.name}
           </h2>
           <Clock data={d} />
-          <h3>{t.topic}</h3>
+          <div className="five-topic"><small>Bu masada konuşulacaklar</small><h3>{t.topic}</h3></div>
+          {d.nextTable && <div className="five-topic upcoming"><small>Sonraki masan · planlanan</small><h3>{d.nextTable.name}</h3><p>{d.nextTable.topic}</p></div>}
           {t.members.map((m, i) => (
             <p key={i}>
               {m.arrived ? "✓" : "○"} {m.name}
@@ -345,10 +348,10 @@ export function Organizer({ request }: { request: Requester }) {
   const hub = useEncounters(request, "admin"),
     d = hub.data;
   const [rows, update] = useState<
-      { id: string; displayName?: string; title: string; code: string }[]
+      { id: string; displayName?: string; discussion?:string; title: string; code: string }[]
     >([]),
     [message, notify] = useState("");
-  async function refresh(id?: string, displayName?: string) {
+  async function refresh(id?: string, displayName?: string, discussion?:string) {
     try {
       const r = await fetch("/api/admin/event-products/five", {
         method: "POST",
@@ -357,7 +360,7 @@ export function Organizer({ request }: { request: Requester }) {
           event: "19-aralik-2026",
           action: id ? "renameTable" : "tableNames",
           id,
-          displayName,
+          displayName, discussion,
         }),
       });
       if (!r.ok) throw Error(await r.text());
@@ -399,7 +402,7 @@ export function Organizer({ request }: { request: Requester }) {
             key={t.id}
             onSubmit={(e) => {
               e.preventDefault();
-              void refresh(t.id, String(new FormData(e.currentTarget).get("name")));
+              const fields=new FormData(e.currentTarget); void refresh(t.id,String(fields.get("name")),String(fields.get("discussion")));
             }}
           >
             <label>
@@ -412,7 +415,8 @@ export function Organizer({ request }: { request: Requester }) {
                 defaultValue={t.displayName}
               />
             </label>
-            <button>Adı kaydet</button>
+            <label>Konuşma konusu<textarea name="discussion" maxLength={240} defaultValue={t.discussion||""} rows={2}/></label>
+            <button>Masayı kaydet</button>
           </form>
         ))}
         {message}
@@ -431,7 +435,7 @@ export function Organizer({ request }: { request: Requester }) {
         {d.round > 0 && (
           <label>
             <input type="checkbox" checked={anchor} onChange={(e) => toggle(e.target.checked)} />{" "}
-            Yeni turda her masada iki kişiyi sabit tut
+            Yeni turda her masada iki kişiyi sabit tut (önizlemedeki dağılım değişir)
           </label>
         )}
         <div className="enc-row">
@@ -484,7 +488,7 @@ export function Organizer({ request }: { request: Requester }) {
                 .split("\n")
                 .map((t) => t.trim())
                 .filter(Boolean);
-          if (await hub.run("settings", { names: lines("names"), questions: lines("questions") }))
+          if (await hub.run("settings", { names: lines("names"), contexts:lines("names").map((_,i)=>String(form.get("topic"+i)??"")), questions: lines("questions") }))
             notify("Ayarlar kaydedildi.");
         }}
       >
@@ -492,6 +496,9 @@ export function Organizer({ request }: { request: Requester }) {
           Five · Her satıra bir buluşma noktası
           <textarea rows={6} name="names" required defaultValue={d.names.join("\n")} />
         </label>
+        <details><summary>Masa konuları · {d.names.length}</summary>
+        <p>Konular masa numarasına bağlıdır. Yeni masa eklediğinde önce adını kaydet. Boş bırakırsan katılımcının ihtiyacı gösterilir.</p>
+        {d.names.map((name,i)=><label key={i}>{i+1} · {name}<textarea rows={2} maxLength={240} name={"topic"+i} defaultValue={d.contexts?.[i]||""} placeholder="Bu masada ne konuşulacak?" /></label>)}</details>
         <label>
           Match · Her satıra bir soru kartı
           <textarea rows={5} name="questions" required defaultValue={d.questions.join("\n")} />

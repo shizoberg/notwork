@@ -490,7 +490,9 @@ export function FiveTables({ entry }: {
                 </DialogContent>
               </Dialog>
               {table.meetingPoint && <p className="tool-eyebrow">Buluşma noktası · {table.meetingPoint}</p>}
+              {table.displayName && <strong>{table.displayName}</strong>}
               <h2>{table.topics[table.round] || table.title}</h2>
+              {table.discussion && <p style={{overflowWrap:"anywhere"}}>{table.discussion}</p>}
               {table.aiAnalysis && (
                 <div className="ntw-ai-analysis" role="note">
                   <span>

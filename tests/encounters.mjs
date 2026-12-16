@@ -44,6 +44,15 @@ try {
       t.members.filter((m) => first.tables[i].members.some((p) => p.name === m.name)).length >= 2,
     );
   await call(users[0], "arrive", { round: 1 }, 400);
+  const contexts=second.names.map(n=>n+" için konu");
+  await call(null,"settings",{revision:3,names:second.names,questions:second.questions,contexts});
+  const plan=(await call(users[0],"read")).nextTable;
+  assert.equal(plan.topic,contexts[plan.number-1]);
+  assert.equal(plan.members,undefined);
+  await call(null,"start",{revision:4});
+  const actual=(await call(users[0],"read")).table;
+  assert.equal(actual.number,plan.number);
+  assert.equal(actual.topic,plan.topic);
   const event = "19-aralik-2026";
   async function api(fn, body) {
     const handler = (await sandbox.load(fn)).default;

@@ -771,7 +771,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                 </LaunchSpaceArea>
               </section>
             ) : tab === "five" ? (
-              <section className="ls-enter"><button className="ls-secondary" onClick={() => setTab("home")}>My Space’e dön</button>{hub.data?.mode==="manual"?<FiveTables entry={{ selection, accessToken: token, path: experience.path }} />:<Round key={hub.data?.round} hub={hub}/>}</section>
+              <section className="ls-enter">{hub.data?.mode==="manual"?<FiveTables entry={{ selection, accessToken: token, path: experience.path }} />:<Round key={hub.data?.round} hub={hub}/>}</section>
             ) : tab === "match" ? (
               <section className="ls-enter">
                 {!group ? (
@@ -1067,7 +1067,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
         ) : null}
       </main>
       {ready && registration && !contextError && !signInLink && (
-        <nav className="ls-nav" style={{ gridTemplateColumns: `repeat(${2 + flow.apps.length + (experience.event === "19-aralik-2026" ? 1 : 0)}, minmax(0, 1fr))` }} aria-label="Etkinlik uygulamaları">
+        <nav className="ls-nav" style={{ gridTemplateColumns: `repeat(${experience.event === "19-aralik-2026" ? 2 + orderedApps.filter(a=>a==="match").length : 2 + flow.apps.length}, minmax(0, 1fr))` }} aria-label="Etkinlik uygulamaları">
           {(
             [
               { id: "home", label: "My Space", icon: UserRound },
@@ -1079,13 +1079,14 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
               ...(experience.event === "19-aralik-2026" ? [{ id: "five" as const, label: "Five", icon: Layers }] : []),
               { id: "route", label: "Rota", icon: RouteIcon },
             ] as const
-          ).map(({ id, label, icon: Icon }) => (
+          ).filter(a=>experience.event!=="19-aralik-2026" || (a.id!=="route" && a.id!=="poll")).map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               data-app={id}
               aria-current={tab === id ? "page" : undefined}
               onClick={() => {
                 setError("");
+                if (id === "home") window.scrollTo(0,0);
                 if (id === "home" || id === "route") setRouteRequest(value => value + 1);
                 if (id === "poll") openVotes();
                 else setTab(id);
@@ -1093,7 +1094,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
             >
               <Icon size={20} />
               <span>{label}</span>
-              {id === "route" && routeUnread > 0 && <span className="ls-unread ls-nav-unread" aria-label={`${routeUnread} okunmamış mesaj`}>{routeUnread > 99 ? "99+" : routeUnread}</span>}
+              {(id === "route" || (id === "home" && experience.event==="19-aralik-2026")) && routeUnread > 0 && <span className="ls-unread ls-nav-unread" aria-label={`${routeUnread} okunmamış mesaj`}>{routeUnread > 99 ? "99+" : routeUnread}</span>}
             </button>
           ))}
         </nav>

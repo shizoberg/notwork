@@ -67,7 +67,8 @@ export async function preview({ sandbox, registry, ctx, network, handlers, origi
         offer: "Tasarım deneyimi",
         interest: "Ürün geliştirme",
       });
-    await run(null, "start", { revision: 1 });
+    await run(null,"settings",{revision:1,names:d.names,questions:d.questions,contexts:["İlk 10 müşteriye nasıl ulaşırız?","Ekip içinde güven kurmak","Bir fikri prototipe dönüştürmek","İlk yatırımcı görüşmesi","Toplulukta aidiyet","İçerik üretiminde yapay zekâ","Yeni bir şehre açılmak","Yaratıcı ekiplerde liderlik","Fiyatlandırmayı test etmek","Tasarımda erişilebilirlik","İş ortağı seçmek","İlk kullanıcı görüşmesi"]});
+    await run(null, "start", { revision: 2 });
     const topics = [
       "yapay zekâ|sürdürülebilirlik|oyun|tasarım|sağlık|enerji|mimari|müzik|eğitim|robotik|uzay|Yerel üreticileri aynı platformda buluşturmak",
       "ekip|yatırım|mentorluk|iletişim|yazılım|satış|ihracat|pazarlama|finans|tasarım|ürün|İlk müşterilerime ulaşmak istiyorum",

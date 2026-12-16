@@ -18,7 +18,7 @@ export type TableOutcome = {
   at: number;
 };
 export type ProblemTable = {
-  displayName?: string;
+  displayName?: string; discussion?: string;
   messages?: { id: string; personId: string; name: string; text: string; at: number }[];
   outcomes?: Record<string, TableOutcome>;
   id: string;

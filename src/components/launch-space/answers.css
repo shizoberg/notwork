@@ -74,6 +74,7 @@
 .answer-stage article div:first-child {
   display: flex;
   justify-content: space-between;
+  overflow-wrap:anywhere;
   gap: 16px;
   font-size: clamp(16px, 1.6vw, 26px);
 }

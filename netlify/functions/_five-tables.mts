@@ -248,7 +248,7 @@ export async function fiveTables(
     .flatMap((p) => {
       const table = Object.values(state.tables).find((t) => t.problemId === p.id && t.phase !== "finished");
       if (!requirePhoto && !table) return [];
-      return [{ id: p.id, title: table?.displayName ? table.displayName+" · "+p.title : p.title, description: p.description,
+      return [{ id: p.id, title: table?.displayName ? table.displayName+" · "+p.title : p.title, description: table?.discussion || p.description,
         meetingPoint: table?.meetingPoint, joinable: table?.phase === "waiting" }];
     });
   return {

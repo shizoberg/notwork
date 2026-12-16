@@ -24,6 +24,7 @@ function initial() {
   return {
     revision: 0,
     mode: "manual",
+    contexts: [] as string[], next: [] as Seat[],
     names: Array.from({ length: 12 }, (_, i) => "Masa " + String(i + 1).padStart(2, "0")),
     questions: [
       "Son zamanlarda seni en çok heyecanlandıran fikir ne?",
@@ -152,6 +153,10 @@ export async function encounters(
           questions = list(input.questions, 20, 150);
         if (names.length < (last?.tables.length || 0))
           throw new InputError("Atanmış masayı silemezsin.");
+        if(input.contexts !== undefined){
+          if(!Array.isArray(input.contexts)||input.contexts.length!==names.length||input.contexts.some(v=>typeof v!=="string"||v.length>240)) throw new InputError("Her masa için en fazla 240 karakter yaz.");
+          s.contexts=input.contexts.map(v=>v.trim());
+        } else s.contexts=(s.contexts||[]).slice(0,names.length);
         s.names = names;
         s.questions = questions;
       } else if (op === "collect") {
@@ -160,7 +165,7 @@ export async function encounters(
         s.mode = "manual";
       } else if (op === "start") {
         if (s.mode === "manual") throw new InputError("Önce katılımı aç.");
-        s.rounds.push({ started: Date.now(), tables: distribute(s, input.anchor === true) });
+        s.rounds.push({ started: Date.now(), tables: s.mode==="active" && s.next?.length && !input.anchor ? s.next : distribute(s, input.anchor === true) });
         s.mode = "active";
       } else if (op === "balance" && last && s.mode === "active") {
         if (Date.now() - last.started < 90000) throw new InputError("90 saniye dolmadı.");
@@ -173,6 +178,8 @@ export async function encounters(
       } else if (op === "hide") {
         s.answers = s.answers.filter((a) => a.id !== input.answerId);
       } else throw new InputError("İşlem geçersiz.");
+      if(s.mode!=="active") s.next=[];
+      else if(op==="start"||op==="balance"||(op==="settings"&&!s.next?.length)) s.next=distribute(s);
       s.revision++;
     } else if (op === "join" && s.mode === "collect") {
       const row = {
@@ -248,9 +255,10 @@ export async function encounters(
         : await atomicState(store, key, initial, mutate);
     const last = s.rounds.at(-1),
       table = last?.tables.find((t) => t.ids.includes(id));
+    const next = s.mode==="active" && s.next?.find(t=>t.ids.includes(id));
     const summary = (t: Seat) => ({
       number: t.number,
-      topic: t.topic,
+      topic: s.contexts?.[t.number-1] || t.topic,
       name: s.names[t.number - 1],
       solution: t.solution,
       members: t.ids.map((pid) => ({
@@ -283,10 +291,10 @@ export async function encounters(
         })),
       ...(admin
         ? {
-            names: s.names,
+            names: s.names, contexts:s.contexts||[],
             tables: last?.tables.map(summary) || [],
           }
-        : { me: s.people.find((p) => p.id === id), table: table && summary(table) }),
+        : { nextTable:next?{number:next.number,name:s.names[next.number-1],topic:s.contexts?.[next.number-1]||next.topic}:undefined, me: s.people.find((p) => p.id === id), table: table && summary(table) }),
     };
     return Response.json(data, { headers: { "cache-control": "private,no-store" } });
   } catch (e) {

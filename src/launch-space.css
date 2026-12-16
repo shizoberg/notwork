@@ -2335,3 +2335,11 @@ body:has(.ls-route-demo-page) a[href*="whatsapp"] {display:none}
 .enc .enc-cloud span:nth-child(3n+2){color:#9fd8fa}.enc .enc-cloud span:nth-child(3n){color:#c8b5ef}
 .enc [role=alert]{color:#ffada5}
 .enc .enc-row button[aria-label]{flex:1;padding:6px 2px;min-width:28px;font-size:20px;color:#ffda80;background:#252931}
+.enc .five-topic {padding:14px 16px;border-radius:16px;background:#203344;border:1px solid #36536c;margin:12px 0;overflow-wrap:anywhere}
+.enc .five-topic.upcoming {background:#29213b;border-color:#554173}
+.enc .five-topic small {color:#9ddcff}
+.enc .upcoming small {color:#d7baff}
+.enc .five-topic h3,.enc .five-topic p {margin:5px 0 0}
+.meet-places {display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.launch-space .meet-places button {background:#182e29;color:#aff0d4;border:1px solid #335548;border-radius:24px;padding:9px 12px;font-size:13px}
+.launch-space .ls-route-screen .ls-route-back {width:fit-content;min-height:40px;padding:8px 12px;font-size:14px}

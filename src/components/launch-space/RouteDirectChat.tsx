@@ -48,7 +48,7 @@ export function RouteDirectChat({ event, datasetId, token, person, onBack, demo 
     finally { setBusy(false); }
   }
   return <section className="ls-direct-chat">
-    <button className="ls-secondary ls-route-back" onClick={onBack}><ArrowLeft size={16} /> Rotaya dön</button>
+    <button className="ls-secondary ls-route-back" onClick={onBack}><ArrowLeft size={16} /> Sohbeti kapat</button>
     {demo && <small className="ls-route-demo">Örnek sohbet · gerçek mesaj gönderilmez</small>}
     {event && token ? <LaunchAvatar event={event} datasetId={datasetId} token={token} id={person.id} name={person.name} /> : demo && <img className="ls-direct-photo" src={person.photoUrl || "/brand/route-demo-ece.jpg"} alt={person.name} />}
     <h2>{person.name}</h2><p>İkinize özel sohbet · nerede buluşacağınızı paylaşın.</p>
@@ -57,6 +57,7 @@ export function RouteDirectChat({ event, datasetId, token, person, onBack, demo 
       {messages.map(row => <div key={row.id} className={row.from === selfId ? "ls-direct-bubble is-own" : "ls-direct-bubble"}><p>{row.text}</p><time>{new Date(row.at).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}</time></div>)}
     </div>
     {error && <p role="alert">{error}</p>}
+    <div className="meet-places">{["Girişte","Sahnenin yanında","Fuayede"].map(place=><button key={place} disabled={busy} type="button" onClick={()=>{setText(old=>[old.trim(),place+" buluşalım mı?"].filter(Boolean).join(" ").slice(0,1000));setRequestId(undefined)}}>{place}</button>)}</div>
     <form onSubmit={e => { e.preventDefault(); void send(); }}><label className="sr-only" htmlFor="route-message">Mesajın</label><textarea disabled={busy} id="route-message" maxLength={1000} rows={2} placeholder="Nerede buluşalım?" value={text} onChange={e => { setText(e.target.value); setRequestId(undefined); }} /><button className="ls-primary" disabled={busy || !text.trim()} aria-label="Mesajı gönder"><Send size={20} /></button></form>
   </section>;
 }
