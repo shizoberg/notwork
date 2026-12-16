@@ -2548,3 +2548,6 @@ body:has(.ls-route-demo-page) a[href*="whatsapp"] {display:none}
 .enc.guide .scribe,.enc.guide .my-ideas{background:#211c2b;border:1px solid #514261;border-radius:20px;padding:16px}
 .enc.guide .team-result{display:grid;gap:12px;background:#13252b}
 .enc.guide .my-ideas summary{cursor:pointer;font-weight:600}
+.enc.guide aside.five-theme{gap:8px;padding:16px;background:linear-gradient(120deg,#2d2342,#1c1926);overflow-wrap:anywhere}
+.enc.guide .five-theme h2{margin:0;color:#faf6ff;font-size:clamp(20px,5vw,26px);line-height:1.14;letter-spacing:-.025em}
+.enc.guide .five-theme span{color:#c4bbd5;font-size:13px;line-height:1.4}

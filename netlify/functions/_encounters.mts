@@ -44,6 +44,7 @@ type Answer = {
 function initial() {
   return {
     guided: 0,
+    theme: "",
     challenge: "",
     ideal: 4,
     points: [] as Point[],
@@ -232,7 +233,10 @@ export async function encounters(
           !(s.mode === "collect" || (s.mode === "active" && s.guided > 0 && s.guided < 3))
         )
           throw new InputError("Önce katılımı aç veya mevcut turu tamamla.");
-        if (s.mode === "collect") s.challenge = line(input.challenge, 200);
+        if (s.mode === "collect") {
+          s.challenge = line(input.challenge, 200);
+          s.theme = input.theme ? line(input.theme, 80) : "";
+        }
         s.guided = (s.guided || 0) + 1;
         s.workshopRound = 1;
         const tables = distribute({ ...s, ideal: s.guided === 3 ? s.ideal : 3 });
@@ -606,6 +610,7 @@ export async function encounters(
     });
     const data = {
       guided: s.guided || 0,
+      theme: s.theme,
       challenge: s.challenge,
       demo: prefix.includes("/demo/"),
       workshopRound: s.workshopRound || 0,

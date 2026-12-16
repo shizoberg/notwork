@@ -91,6 +91,7 @@ type Seat = {
 };
 type Data = {
   guided: number;
+  theme?: string;
   challenge: string;
   points: { name: string; info: string; capacity: number; active: boolean }[];
   ideal: number;
@@ -634,20 +635,34 @@ export function Organizer({ request }: { request: Requester }) {
           onSubmit={(e) => {
             e.preventDefault();
             if (!d.guided || confirm("Gruplar değişecek. Yeni tur başlasın mı?"))
-              void hub.run("guided", { challenge: new FormData(e.currentTarget).get("challenge") });
+              void hub.run("guided", {
+                theme: new FormData(e.currentTarget).get("theme"),
+                challenge: new FormData(e.currentTarget).get("challenge"),
+              });
           }}
         >
           <h3>Rehberli akış · Match süresiz · Five 15 dk</h3>
           {!d.guided && (
-            <label>
-              Five ortak sorusu
-              <textarea
-                name="challenge"
-                maxLength={200}
-                required
-                defaultValue="Bu gece tanışan insanların bir hafta içinde birlikte bir şey üretmesini nasıl sağlarız?"
-              />
-            </label>
+            <>
+              <label>
+                Five ana konusu
+                <input
+                  name="theme"
+                  required
+                  maxLength={80}
+                  defaultValue="Tanışmadan birlikte üretmeye"
+                />
+              </label>
+              <label>
+                Five ortak sorusu
+                <textarea
+                  name="challenge"
+                  maxLength={200}
+                  required
+                  defaultValue="Bu gece tanışan insanların bir hafta içinde birlikte bir şey üretmesini nasıl sağlarız?"
+                />
+              </label>
+            </>
           )}
           <button disabled={hub.busy}>
             {["Match · Keşfet", "Match · Bağ kur", "Five · Birlikte üret"][d.guided]} turunu başlat
@@ -1154,6 +1169,19 @@ function Guided({ hub, faces }: Props & { faces?: Faces }) {
         </strong>
         {five && <Clock data={d} />}
       </div>
+      {five && (
+        <aside className="five-theme">
+          <small>TÜM MASALARIN ORTAK KONUSU</small>
+          <h2>
+            {d.theme ||
+              (d.challenge.startsWith("Bu gece tanışan")
+                ? "Tanışmadan birlikte üretmeye"
+                : "Birlikte çözüm üretme")}
+          </h2>
+          <p>{d.challenge}</p>
+          <span>Her masa bu soruya kendi çözümünü geliştirecek.</span>
+        </aside>
+      )}
       <TeamPanel t={t} five={five} faces={faces} phase={d.guided} />
       <GroupChat hub={hub} />
       {!t.here && (
@@ -1163,12 +1191,6 @@ function Guided({ hub, faces }: Props & { faces?: Faces }) {
       )}
       {t.here && (
         <>
-          {five && (
-            <aside>
-              <small>HER GRUBA AYNI SORU</small>
-              <p>{d.challenge}</p>
-            </aside>
-          )}
           {five && !t.solution && (
             <article className="scribe">
               <strong>
