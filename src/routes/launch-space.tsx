@@ -53,15 +53,8 @@ function readDeviceStorage(key: string) {
 const keySuffix = (datasetId?: string) =>
   datasetId && datasetId !== "legacy-demo" ? `:${datasetId}` : "";
 type Tab = "home" | "match" | "poll" | "five" | "route";
-export function NodeMark() {
-  return (
-    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <circle cx="24" cy="24" r="21" />
-      <circle cx="24" cy="24" r="14" />
-      <circle cx="24" cy="24" r="7" />
-    </svg>
-  );
-}
+import { NodeMark, MatchWaiting } from "@/components/launch-space/MatchWaiting";
+export { NodeMark };
 export function LaunchSpace() {
   const experience = useExperience();
   const novemberEventSlug = experience.event;
@@ -780,25 +773,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
             ) : tab === "match" ? (
               <section className="ls-enter">
                 {hub.data?.guided ? <Round faces={{event:novemberEventSlug,datasetId:dataset?.id,token}} key={hub.data.round} hub={hub}/> : !group ? (
-                  <div className="ls-center">
-                    <div className="ls-orbit ls-search">
-                      <NodeMark />
-                    </div>
-                    <h1>
-                      Yeni bağlantın
-                      <br />
-                      birazdan burada.
-                    </h1>
-                    <p className="ls-muted" role="status">
-                      {waiting || "Sana uygun bağlantıları arıyoruz…"}
-                    </p>
-                    <button
-                      className="ls-secondary"
-                      onClick={() => void loadMatch().catch((e) => setError(e.message))}
-                    >
-                      Tekrar kontrol et
-                    </button>
-                  </div>
+                  <MatchWaiting message={waiting || "Sana uygun bağlantıları arıyoruz…"} refresh={() => void loadMatch().catch((e) => setError(e.message))} />
                 ) : (
                   <>
                     <section className="ls-panel ls-match-group" aria-label="Eşleşme grubun">

@@ -193,6 +193,57 @@ function distribute(s: State, anchor = false) {
   }
   return tables;
 }
+type RoundState = State["rounds"][number];
+function waitingPeople(s: State, last: RoundState) {
+  const active = new Set(last.tables.flatMap((t) => t.ids.filter((id) => !t.left?.includes(id))));
+  return s.people.filter((p) => !active.has(p.id));
+}
+function fillWaiting(s: State, last: RoundState) {
+  const pool = waitingPeople(s, last);
+  while (pool.length >= 3) {
+    let best: number[] | undefined,
+      score = -Infinity;
+    const a = pool[0];
+    for (let j = 1; j < pool.length - 1; j++)
+      for (let k = j + 1; k < pool.length; k++) {
+        const b = pool[j],
+          c = pool[k];
+        if (last.tables.some((t) => [a, b, c].every((p) => t.ids.includes(p.id)))) continue;
+        const rank = [
+          [a, b],
+          [a, c],
+          [b, c],
+        ].reduce(
+          (v, [p, q]) =>
+            v +
+            5 * (overlap(words(p.need), words(q.offer)) + overlap(words(q.need), words(p.offer))) +
+            2 * overlap(words(p.interest), words(q.interest)) -
+            (last.tables.some((t) => t.ids.includes(p.id) && t.ids.includes(q.id)) ? 12 : 0),
+          0,
+        );
+        if (rank > score) {
+          score = rank;
+          best = [0, j, k];
+        }
+      }
+    if (!best) return;
+    const group = best.map((i) => pool[i]);
+    const [next] = distribute({ ...s, ideal: 3, points: [], people: group });
+    const load = (p: Point) =>
+      last.tables
+        .filter((t) => t.point?.name === p.name)
+        .reduce((n, t) => n + t.ids.length - (t.left?.length || 0), 0);
+    const points = s.points
+      .filter((p) => p.active && (!p.capacity || load(p) + 3 <= p.capacity))
+      .sort((a, b) => load(a) - load(b));
+    if (s.points.length && !points.length) return;
+    next.point = points[0];
+    next.number = last.tables.length + 1;
+    next.task = 1;
+    last.tables.push(next);
+    for (const i of best.reverse()) pool.splice(i, 1);
+  }
+}
 function line(v: unknown, max = 150) {
   if (typeof v !== "string" || !v.trim() || v.trim().length > max)
     throw new InputError("Metni kontrol et.");
@@ -335,7 +386,16 @@ export async function encounters(
       else if (op === "start" || op === "balance" || (op === "settings" && !s.next?.length))
         s.next = distribute(s);
       s.revision++;
-    } else if (op === "join" && s.mode === "collect") {
+    } else if (
+      op === "join" &&
+      (s.mode === "collect" ||
+        (s.mode === "active" &&
+          last &&
+          s.guided > 0 &&
+          s.guided < 3 &&
+          input.round === s.rounds.length &&
+          !s.people.some((p) => p.id === id)))
+    ) {
       const row = {
         id,
         name: actor.name,
@@ -349,6 +409,7 @@ export async function encounters(
       const old = s.people.find((p) => p.id === id);
       if (old) Object.assign(old, row);
       else s.people.push(row);
+      if (last && s.mode === "active") fillWaiting(s, last);
     } else if (op === "withdraw" && s.mode === "collect") {
       s.people = s.people.filter((p) => p.id !== id);
     } else if (op === "vote" && s.poll === "open") {
@@ -406,41 +467,7 @@ export async function encounters(
         throw new InputError("Grup değişti.");
       if (op === "rematch" && s.guided > 0 && s.guided < 3 && input.seatNumber === seat.number) {
         (seat.left ??= []).push(id);
-        const waiting = last.tables.flatMap((t) =>
-          (t.left || []).filter(
-            (pid) =>
-              !last.tables.some((other) => other.ids.includes(pid) && !other.left?.includes(pid)),
-          ),
-        );
-        const pool = [...new Set(waiting)];
-        const trio = pool.slice(0, 3);
-        if (
-          trio.length === 3 &&
-          last.tables.some((t) => trio.every((pid) => t.ids.includes(pid)))
-        ) {
-          const fresh = pool
-            .slice(3)
-            .find(
-              (pid) =>
-                !last.tables.some((t) =>
-                  [...trio.slice(0, 2), pid].every((k) => t.ids.includes(k)),
-                ),
-            );
-          if (fresh) trio[2] = fresh;
-          else trio.pop();
-        }
-        if (trio.length === 3) {
-          const [next] = distribute({
-            ...s,
-            ideal: 3,
-            points: [],
-            people: s.people.filter((p) => trio.includes(p.id)),
-          });
-          next.number = last.tables.length + 1;
-          next.point = seat.point;
-          next.task = 1;
-          last.tables.push(next);
-        }
+        fillWaiting(s, last);
         return s;
       }
       if (op !== "arrive" && !seat.arrived.includes(id))
@@ -609,6 +636,7 @@ export async function encounters(
       ratings: admin ? Object.values(t.ratings) : [],
     });
     const data = {
+      waitingCount: last && s.guided > 0 && s.guided < 3 ? waitingPeople(s, last).length : 0,
       guided: s.guided || 0,
       theme: s.theme,
       challenge: s.challenge,

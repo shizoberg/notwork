@@ -179,9 +179,25 @@ try {
       { round: 1, seatNumber: original.number, kind: "Not", text: "stale" },
       400,
     );
+    assert.equal(changed.waitingCount, 1);
+    const late = async (i) =>
+      call2({ id: "late" + i, name: "Yeni " + i }, "join", {
+        round: 1,
+        need: "su",
+        offer: "tasarım",
+        interest: "ürün",
+      });
+    assert.equal((await late(1)).waitingCount, 2);
+    const ready = await late(2);
+    assert.equal(ready.waitingCount, 0);
+    assert.equal(ready.table.members.length, 3);
+    assert.equal(
+      (await call2({ id: "late1", name: "Yeni 1" }, "read")).table.number,
+      ready.table.number,
+    );
     await act("guided");
     const r3 = await act("guided");
-    assert.equal(r3.tables.length, 15);
+    assert.equal(r3.tables.length, 16);
     await call2(null, "guided", { revision: rev }, 400);
     const team = r3.tables[0].members.map((m) => users.find((u) => u.name === m.name));
     const outsider = users.find((u) => !team.includes(u));
@@ -216,6 +232,7 @@ try {
     const result = await act("closeVote");
     assert.equal(result.creations[0].average, 14);
     assert.equal(result.creations[0].votes, 1);
+
     console.log("PASS guided: 60 people, three rounds, private notes, approval, author, votes");
   }
   const event = "19-aralik-2026";

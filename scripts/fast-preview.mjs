@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 export async function preview({ sandbox, registry, ctx, network, handlers, origin }) {
   const event = "19-aralik-2026",
     ev = await registry.getEvent(event);
@@ -23,6 +24,13 @@ export async function preview({ sandbox, registry, ctx, network, handlers, origi
   };
   const people = [];
   const fields = ["tasarım", "yazılım", "pazarlama", "girişimcilik", "içerik"];
+  const portraits = ["deniz", "ece", "mert"].map(
+    (name) =>
+      "data:image/jpeg;base64," +
+      readFileSync(
+        new URL("../public/brand/route-demo-" + name + ".jpg", import.meta.url),
+      ).toString("base64"),
+  );
   for (let i = 0; i < 60; i++) {
     const topic = fields[i % 5],
       needs = fields[(i + 1) % 5];
@@ -41,6 +49,11 @@ export async function preview({ sandbox, registry, ctx, network, handlers, origi
         eventConsent: true,
       }),
     );
+    if (process.argv.includes("--guided") && i < 3)
+      await call("launchProfilePhoto", {
+        accessToken: people[i].accessToken,
+        photoDataUrl: portraits[i],
+      });
   }
   await ctx.runWithEventRequestContext(event, "matchlab", () =>
     network.startMatchLaunch(network.getEventNetworkStore()),

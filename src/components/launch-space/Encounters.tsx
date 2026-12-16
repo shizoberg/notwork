@@ -1,3 +1,4 @@
+import { MatchWaiting } from "./MatchWaiting";
 import { LaunchAvatar } from "./LaunchAvatar";
 import { createPortal } from "react-dom";
 import { AnswerStage } from "./AnswerStage";
@@ -90,6 +91,7 @@ type Seat = {
   here: boolean;
 };
 type Data = {
+  waitingCount: number;
   guided: number;
   theme?: string;
   challenge: string;
@@ -1136,14 +1138,43 @@ function Guided({ hub, faces }: Props & { faces?: Faces }) {
         )
         ?.scrollIntoView({ block: "start", behavior: "instant" });
   }, [d.round, t?.here, t?.cards.length, t?.project.length]);
-  if (!t)
+  if (!t && d.guided < 3 && d.me)
     return (
-      <section className="enc">
-        {d.me && d.guided < 3
-          ? "Yeni grubun aranıyor. Farklı bir üçlü hazır olduğunda burada göreceksin."
-          : "Bu tur için etkinlik ekibine ulaş."}
+      <>
+        <MatchWaiting
+          busy={hub.busy}
+          refresh={() => void hub.run()}
+          message={`Havuzda ${d.waitingCount ?? 1} kişi var. Yeni bir üçlü oluştuğunda grubun otomatik olarak burada görünecek.`}
+        />
+        <Notice hub={hub} />
+      </>
+    );
+  if (!t && d.guided < 3)
+    return (
+      <section className="enc guide">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void hub.run("join", Object.fromEntries(new FormData(e.currentTarget)));
+          }}
+        >
+          <h2>Match’e katıl</h2>
+          {[
+            ["need", "Ne arıyorsun?"],
+            ["offer", "Nasıl destek olabilirsin?"],
+            ["interest", "Neye ilgi duyuyorsun?"],
+          ].map(([name, q]) => (
+            <label key={name}>
+              {q}
+              <input required name={name} maxLength={150} />
+            </label>
+          ))}
+          <button disabled={hub.busy}>Grubumu bul</button>
+        </form>
+        <Notice hub={hub} />
       </section>
     );
+  if (!t) return <section className="enc">Bu tur için etkinlik ekibine ulaş.</section>;
   const five = d.guided === 3;
   const questions = five
     ? personal
