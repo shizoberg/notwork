@@ -656,6 +656,7 @@ function buildReason(current: EventNetworkRegistration, members: EventNetworkReg
   const otherTags = members
     .filter((member) => member.participant.id !== current.participant.id)
     .flatMap((member) => member.offers)
+    .filter((tag, i, tags) => tag && tags.indexOf(tag) === i)
     .slice(0, 4);
   const tags = otherTags.length ? otherTags.join(", ") : "tamamlayıcı konular";
   return `${current.needTag || "ihtiyacın"} konusu için ${tags} başlıklarında destek alabileceğin bir grup.`;

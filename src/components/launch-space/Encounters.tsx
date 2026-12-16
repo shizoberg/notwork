@@ -216,21 +216,24 @@ export function Cards({
     [text, write] = useState(""),
     [to, pick] = useState(""),
     [ok, done] = useState(false);
+  const drafts = useRef(new Map<string, string>());
   const d = hub.data;
   if (!d) return null;
   const q = d.questions[index] || d.questions[0],
     people = group.members.filter((m) => !m.isCurrentUser);
   return (
-    <details className="enc">
+    <details className="enc meet-cards">
       <summary>Tanışma kartları · {d.questions.length} soru</summary>
-      <p>Birini seç, soruyu ona sor ve cevabını yaz. Onaylarsa My Space’te isimsiz görünür.</p>
+      <p>Arkadaşını seç ve karttaki soruyu sor. Yazdığın cevap onun onayıyla anonim paylaşılır.</p>
       <select
         aria-label="Kime soruyorsun?"
+        disabled={hub.busy}
         value={to}
         onChange={(e) => {
+          drafts.current.set(to + ":" + q, text);
           pick(e.target.value);
           done(false);
-          write("");
+          write(drafts.current.get(e.target.value + ":" + q) || "");
         }}
       >
         <option value="">Grup arkadaşını seç</option>
@@ -247,6 +250,7 @@ export function Cards({
         <h3>{q}</h3>
         <textarea
           aria-label="Arkadaşının cevabı"
+          disabled={!to || hub.busy}
           maxLength={220}
           placeholder="Cevabı buraya yaz"
           value={text}
@@ -269,13 +273,16 @@ export function Cards({
           </button>
           {d.questions.length > 1 && (
             <button
+              disabled={hub.busy}
               onClick={() => {
-                next((index + 1) % d.questions.length);
-                write("");
+                drafts.current.set(to + ":" + q, text);
+                const j = (index + 1) % d.questions.length;
+                next(j);
+                write(drafts.current.get(to + ":" + d.questions[j]) || "");
                 done(false);
               }}
             >
-              Sonraki →
+              Sonraki kart →
             </button>
           )}
         </div>
@@ -310,7 +317,7 @@ function Clock({ data: d }: { data: Data }) {
                 ? "Birlikte üretin"
                 : remain
                   ? "Sonucu kaydedin"
-                  : "Süre doldu · cevabınızı kaydedebilirsiniz"}
+                  : "Süre doldu · sonucu kaydedin"}
         </span>
         <progress max={300} value={300 - remain} />
       </div>
@@ -343,7 +350,7 @@ export function Round({ hub }: Props) {
   return (
     <section className="enc lilac">
       <h2>
-        <Users /> Five · {d.count} kişi
+        <Users /> Five <small>{d.count} katılımcı</small>
       </h2>
       {d.mode === "collect" ? (
         <form
@@ -378,17 +385,19 @@ export function Round({ hub }: Props) {
       ) : t ? (
         <article key={d.round}>
           <small>
-            Tur {d.workshopRound ? d.workshopRound + "/2" : d.round} · Grup {t.number}
+            Tur {d.workshopRound ? d.workshopRound + "/2" : d.round} · Grup{" "}
+            {String(t.number).padStart(2, "0")} · {t.members.length} kişi
           </small>
           <h2>
             <MapPin />
             {t.name}
           </h2>
-          <Clock data={d} />
+
           <div className="five-topic">
             <small>Buluşma notu</small>
             <h3>{t.topic}</h3>
           </div>
+          <Clock data={d} />
           <div className="five-members">
             {t.members.map((m, i) => (
               <span key={i}>
@@ -441,7 +450,7 @@ export function Round({ hub }: Props) {
                     <small>
                       Masadan bir kişinin kaydetmesi yeterli. Cevabınız sahnede paylaşılabilir.
                     </small>
-                    <button disabled={hub.busy}>Grup adına onayla ve sahneye gönder</button>
+                    <button disabled={hub.busy}>Onayla ve sahneye gönder</button>
                     <button
                       type="button"
                       disabled={hub.busy}
@@ -499,7 +508,7 @@ export function Round({ hub }: Props) {
           )}
           {d.nextTable && (
             <div className="five-topic upcoming">
-              <small>Sonraki masan · planlanan</small>
+              <small>Sonraki tur · Grup {d.nextTable.number}</small>
               <h3>{d.nextTable.name}</h3>
               <p>{d.nextTable.topic}</p>
             </div>
@@ -821,6 +830,7 @@ function Room({ hub }: Props) {
           maxLength={300}
           placeholder="Grubuna yaz…"
           aria-label="Grubuna yaz"
+          disabled={hub.busy}
         />
         <button disabled={hub.busy}>Gönder</button>
       </form>
@@ -837,6 +847,9 @@ function FinalPoll({ hub, stage = false }: Props & { stage?: boolean }) {
       <p>
         {d.poll === "open" ? "Oylama açık" : d.poll ? "Oylama bitti" : "Ön izleme"} · {total} oy
       </p>
+      {!stage && d.poll === "open" && (
+        <small>Başka bir grubun fikrine oy ver. Seçimini değiştirebilirsin.</small>
+      )}
       <div className="five-wall">
         {[...d.creations]
           .sort((a, b) => (stage || d.poll === "closed" ? b.votes - a.votes : 0))
@@ -844,19 +857,23 @@ function FinalPoll({ hub, stage = false }: Props & { stage?: boolean }) {
             const key = c.round + "-" + c.number,
               selected = d.choice === key;
             return (
-              <div key={key}>
+              <div key={key} data-choice={selected}>
                 <small>
                   Tur {c.round} · Grup {c.number} · {tasks[c.task][0]}
                 </small>
                 <p style={{ whiteSpace: "pre-line" }}>{c.solution}</p>
-                <progress aria-label="Oy oranı" value={c.votes} max={total || 1} />{" "}
-                <b>{c.votes} oy</b>
+                <div className="vote-meter">
+                  <progress aria-label="Oy oranı" value={c.votes} max={total || 1} />
+                  <b>
+                    {c.votes} oy · %{Math.round((c.votes * 100) / (total || 1))}
+                  </b>
+                </div>
                 {!stage && d.poll === "open" && (
                   <button
                     disabled={hub.busy || selected || c.mine}
                     onClick={() => hub.run("vote", { voteRound: c.round, number: c.number })}
                   >
-                    {c.mine ? "Senin grubun" : selected ? "✓ Oyun" : "Oy ver"}
+                    {c.mine ? "Senin grubun" : selected ? "✓ Oy verdin" : "Oy ver"}
                   </button>
                 )}
               </div>

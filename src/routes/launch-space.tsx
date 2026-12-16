@@ -521,7 +521,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
   }
   useEffect(() => { setSelfieStatus(""); setSelfie(""); }, [group?.id]);
   return (
-    <div className={`launch-space ${!registration ? "ls-entry-active" : ""}`}>
+    <div data-experience={registration ? tab : undefined} className={`launch-space ${!registration ? "ls-entry-active" : ""}`}>
       {introVisible && <div className="ls-welcome-portal" aria-hidden="true"><div className="ls-welcome-mark"><NodeMark /><strong>nodes</strong><small>by notwork</small></div></div>}
       <header className="ls-header">
         <a href={experience.path} className="ls-brand">
@@ -799,7 +799,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                     <section className="ls-panel ls-match-group" aria-label="Eşleşme grubun">
                     <div className="ls-match-heading">
                       <div>
-                        <p className="ls-caption">SENİN GRUBUN</p>
+                        <p className="ls-caption">MATCH · GRUBUN</p>
                         <h1>{group.groupName}</h1>
                       </div>
                       <button className="ls-secondary" onClick={() => setExpanded(true)}>
@@ -816,7 +816,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                           </strong>
                           <small className="ls-member-code">{m.publicCode}</small>
                           {m.jobTitle && <small className="ls-member-title" data-profile-field="title">{m.jobTitle}</small>}
-                          {m.intro && <details className="ls-member-intro" data-profile-field="intro"><summary aria-label={`${m.name} tanıtımını aç`}>{m.intro}</summary><p>{m.intro}</p></details>}
+                          {m.intro && <details className="ls-member-intro" data-profile-field="intro"><summary aria-label={`${m.name} tanıtımını aç`}>Tanıtım</summary><p>{m.intro}</p></details>}
                           {m.isPhotoOwner ? (
                             <span className="ls-photo-badge">
                               <Camera size={12} />
@@ -827,7 +827,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                       ))}
                     </div>
                     <div className="ls-match-purpose">
-                      <h2>Grup amacı</h2>
+                      <h2>Neden eşleştiniz?</h2>
                       <p className="ls-muted">{group.aiAnalysis || group.reason}</p>
                     </div>
                     </section>

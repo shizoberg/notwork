@@ -2364,3 +2364,65 @@ body:has(.ls-route-demo-page) a[href*="whatsapp"] {display:none}
 .enc .five-final .five-wall{display:grid;grid-template-columns:1fr;gap:12px}
 .enc .five-final .five-wall>div{padding:16px;background:#18232c;border-radius:16px;overflow-wrap:anywhere}
 .five-final button{display:block;margin-top:10px;width:100%}
+
+/* Participant workspaces */
+.launch-space:is([data-experience=match],[data-experience=five]) {
+  .ls-header {padding:12px 20px;min-height:0}
+  .ls-brand img {width:54px!important}
+  .ls-program-ticker {margin:0 0 14px}
+  .ls-main {padding-top:6px;padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+  .ls-enter {scroll-padding-bottom:110px}
+  :is(input,textarea,select,button,summary) {scroll-margin-block:70px 116px}
+  .ls-match-group {padding:14px}
+  .ls-match-heading button {font-size:12px;min-height:44px;padding:8px 12px}
+  .ls-match-heading h1 {font-size:26px;overflow-wrap:anywhere}
+  .ls-members>div {padding:10px 4px;gap:6px;min-width:0}
+  .ls-members strong {font-size:13px;line-height:1.35;min-height:2.7em;overflow-wrap:anywhere}
+  .ls-member-title {font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+  .ls-member-intro[data-profile-field] {background:none;padding:0}
+  .ls-member-intro summary {font-size:12px;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+  .ls-member-intro[open] summary {color:white}
+  .ls-match-purpose p {color:#c8dfeb;line-height:1.5}
+  .meet-cards summary {min-height:44px;display:flex;align-items:center;justify-content:space-between;padding:0}
+  .meet-cards summary::after {content:'+';font-size:22px}
+  .meet-cards[open] summary::after {content:'−'}
+  .meet-cards {padding:8px 16px}
+  .meet-cards article {padding:0;background:none;border:0}
+  .meet-cards .enc-row button {flex:1;padding-inline:6px;font-size:13px}
+  .enc textarea {min-height:84px;height:6em}
+  .enc.lilac {background:none;padding:0;border:0;margin-top:8px}
+  .enc.lilac>h2 {display:flex;gap:4px;align-items:center;color:#ddc7ff}
+  .enc.lilac>h2 small {margin-left:auto;font-size:13px;font-weight:400;letter-spacing:0}
+  .enc.lilac>article {padding:0;border:0;background:none}
+  .enc.lilac>article>h2 {font-size:26px;margin-bottom:0}
+  .enc.lilac>article>.five-topic:first-of-type {padding:0;background:none;border:0;margin:0 0 15px}
+  .enc.lilac>article>.five-topic:first-of-type small {display:none}
+  .enc.lilac>article>.five-topic:first-of-type h3 {color:#bdcad9;font-size:15px;font-weight:400}
+  .five-time b {font-size:26px}
+  .five-time {gap:6px 14px}
+  .five-brief .five-topic {margin-bottom:0;background:#17132177;border:0}
+  .five-room form {display:grid;grid-template-columns:1fr auto;gap:8px;padding:0;border:0;background:none}
+  .five-room form :is(input,select,button) {margin:0}
+  .five-room form input {grid-row:2;grid-column:1/-1}
+  .five-room form button {grid-row:3;grid-column:1/-1}
+  .five-room form select {grid-column:1/-1}
+  .five-room [role=log] small {font-size:12px}
+  .enc.lilac>article>form button,.enc.lilac>article>button {width:100%}
+  .enc .five-wall>div {padding:16px;background:#191b23;border:1px solid #373947}
+  .five-wall>div[data-choice=true] {border-color:#bb95f7;background:#292137}
+  .enc .five-wall p {font-size:17px;color:#f5f3fa;margin:8px 0}
+  .five-final .five-wall button {width:100%;margin-bottom:0}
+  .five-wall button:disabled {opacity:1;background:#ffffff0d;color:#e0cffb}
+}
+.five-final .vote-meter {display:flex;align-items:center;gap:12px;color:#cbb3ff;font-size:13px}
+.five-final .vote-meter progress,.five-time progress {appearance:none;flex:1;min-width:0;height:7px;border:0;border-radius:9px;overflow:hidden;background:#ffffff18}
+:is(.five-final .vote-meter,.five-time) progress::-webkit-progress-bar {background:transparent}
+:is(.five-final .vote-meter,.five-time) progress::-webkit-progress-value {background:currentColor;border-radius:9px}
+.five-time progress {color:#8adbc0}
+.five-final .vote-meter progress {color:#cbb3ff}
+.five-stage .vote-meter {font-size:22px}
+.launch-space[data-experience=match] .ls-photo-badge{max-width:100%;padding:5px 3px;gap:3px;font-size:10px}
+.launch-space[data-experience=match] .ls-members>div:has(.ls-member-intro[open]){border-color:#9bc8dc}
+.launch-space[data-experience=match] .ls-member-intro p{font-size:13px}
+.launch-space[data-experience=match] .ls-chat input{min-width:0;flex:1}
+@media(max-width:359px){.launch-space[data-experience=match] .ls-photo-badge svg{display:none}}
