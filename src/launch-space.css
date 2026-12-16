@@ -2551,3 +2551,27 @@ body:has(.ls-route-demo-page) a[href*="whatsapp"] {display:none}
 .enc.guide aside.five-theme{gap:8px;padding:16px;background:linear-gradient(120deg,#2d2342,#1c1926);overflow-wrap:anywhere}
 .enc.guide .five-theme h2{margin:0;color:#faf6ff;font-size:clamp(20px,5vw,26px);line-height:1.14;letter-spacing:-.025em}
 .enc.guide .five-theme span{color:#c4bbd5;font-size:13px;line-height:1.4}
+
+.enc.guide > button.match-next {
+  display: grid;
+  grid-template-columns: 24px 1fr 24px;
+  align-items: center;
+  justify-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 18px;
+  border: 1px solid #bdeafd;
+  border-radius: 18px;
+  background: linear-gradient(110deg,#b2e8ff,#87c6fc);
+  color: #0b2439;
+  font-size: 16px;
+  font-weight: 650;
+  scroll-margin-bottom: 110px;
+}
+.enc.guide > button.match-next:active { filter: brightness(.9); }
+.enc.guide[data-five="false"] > button.found-team {
+  background: #17252f;
+  border: 1px solid #416174;
+  color: #bdeafd;
+  border-radius: 16px;
+}

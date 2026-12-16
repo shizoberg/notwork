@@ -3,7 +3,7 @@ import { LaunchAvatar } from "./LaunchAvatar";
 import { createPortal } from "react-dom";
 import { AnswerStage } from "./AnswerStage";
 import { useEffect, useRef, useState } from "react";
-import { MessagesSquare, Users, MapPin, ArrowUp, ChevronDown } from "lucide-react";
+import { MessagesSquare, Users, MapPin, ArrowUp, ChevronDown, Shuffle, ArrowRight } from "lucide-react";
 type Requester = (a: string, b: Record<string, unknown>) => Promise<any>;
 type Answer = {
   id: string;
@@ -1336,13 +1336,16 @@ function Guided({ hub, faces }: Props & { faces?: Faces }) {
       )}
       {!five && (
         <button
+          className="match-next"
           disabled={hub.busy}
           onClick={() => {
             if (confirm("Bu gruptan ayrılıp yeni bir eşleşme beklemek istiyor musun?"))
               void hub.run("rematch");
           }}
         >
-          Yeni grup bul
+          <Shuffle size={20} aria-hidden="true" />
+          Yeni gruba geç
+          <ArrowRight size={20} aria-hidden="true" />
         </button>
       )}
       <Notice hub={hub} />
