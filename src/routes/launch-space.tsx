@@ -92,6 +92,11 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
     [token, setToken] = useState("");
   const hub=useEncounters(network,experience.event==="19-aralik-2026"&&dataset?.id&&token?dataset.id+token:"");
   const [tab, setTab] = useState<Tab>("home");
+  useEffect(() => {
+    if (hub.data?.guided && (tab === "match" || tab === "five")) {
+      setTab(hub.data.guided === 3 ? "five" : "match");
+    }
+  }, [hub.data?.guided, tab]);
   const openedPreview=useRef(false)
   useEffect(()=>{
     if(!registration || mode!=="demo" || openedPreview.current || experience.event!=="19-aralik-2026")return
@@ -331,7 +336,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
     );
   }
   useEffect(() => {
-    if ((tab !== "match" && tab !== "home") || !token) return;
+    if (hub.data?.guided || (tab !== "match" && tab !== "home") || !token) return;
     let pending = false;
     let active = true;
     const refresh = async () => {
@@ -351,9 +356,9 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
       active = false;
       clearInterval(timer);
     };
-  }, [tab, token, dataset?.id]);
+  }, [tab, token, dataset?.id, hub.data?.guided]);
   useEffect(() => {
-    if (!group || tab !== "match") {
+    if (hub.data?.guided || !group || tab !== "match") {
       setMessages([]);
       return;
     }
@@ -374,7 +379,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
       current = false;
       clearInterval(timer);
     };
-  }, [tab, group?.id, token]);
+  }, [tab, group?.id, token, hub.data?.guided]);
   useEffect(() => {
     if (!token) return;
     let active = true;
@@ -774,7 +779,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
               <section className="ls-enter">{hub.data?.mode==="manual"?<FiveTables entry={{ selection, accessToken: token, path: experience.path }} />:<Round key={hub.data?.round} hub={hub}/>}</section>
             ) : tab === "match" ? (
               <section className="ls-enter">
-                {!group ? (
+                {hub.data?.guided ? <Round key={hub.data.round} hub={hub}/> : !group ? (
                   <div className="ls-center">
                     <div className="ls-orbit ls-search">
                       <NodeMark />

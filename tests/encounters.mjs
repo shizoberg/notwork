@@ -144,6 +144,56 @@ try {
     await call(outsider, "vote", vote, 400);
     console.log("PASS 67 participants, group notes, points, poll");
   }
+  {
+    let rev = 0;
+    const act = async (op, params = {}) => call2(null, op, { revision: rev++, ...params });
+    async function call2(a, op, params = {}, status = 200) {
+      const res = await encounters(store, "guided-test", { op, ...params }, a);
+      const raw = await res.text();
+      assert.equal(res.status, status, raw.slice(0, 120));
+      if (res.ok) return JSON.parse(raw);
+    }
+    await act("collect");
+    for (const u of users)
+      await call2(u, "join", { offer: "tasarım", interest: "su", need: "iletişim" });
+    const r1 = await act("guided", { challenge: "Mahallede nasıl tanışabiliriz?" });
+    assert.equal(r1.tables.length, 20);
+    await call2(users[0], "card", { round: 1, index: 0, text: "önce gel" }, 400);
+    await call2(users[0], "arrive", { round: 1 });
+    await call2(users[0], "card", { round: 1, index: 0, text: "KİŞİSEL" });
+    await act("guided");
+    const r3 = await act("guided");
+    assert.equal(r3.tables.length, 15);
+    await call2(null, "guided", { revision: rev }, 400);
+    const team = r3.tables[0].members.map((m) => users.find((u) => u.name === m.name));
+    const outsider = users.find((u) => !team.includes(u));
+    const send = (u, op, args = {}, status = 200) => call2(u, op, { round: 3, ...args }, status);
+    await send(team[0], "note", { kind: "Not", text: "buluşma" });
+    assert.equal((await send(outsider, "read")).notes.length, 0);
+    for (const u of team) {
+      await send(u, "arrive");
+      await send(u, "project", { index: 0, text: "erken" }, 400);
+      for (let index = 0; index < 4; index++)
+        await send(u, "card", { index, text: index === 3 ? "paylaş" : "ÖZEL", share: index === 3 });
+    }
+    for (let index = 0; index < 7; index++) {
+      await send(team[0], "project", { index, text: "fikir " + index });
+      await send(team[1], "project", { index: index + 1, text: "diğer" }, 400);
+    }
+    assert.equal((await call2(null, "read")).creations.length, 0);
+    for (const u of team.slice(1)) await send(u, "acceptProject");
+    const poll = await act("openVote");
+    assert.equal(poll.creations[0].shared.length, 4);
+    assert(!JSON.stringify(poll).includes("ÖZEL"));
+    const vote = { voteRound: 3, number: 1, scores: [4, 5, 3] };
+    await send(team[0], "vote", vote, 400);
+    assert.equal((await send(outsider, "vote", vote)).creations[0].average, undefined);
+    await send(outsider, "vote", { ...vote, scores: [5, 5, 4] });
+    const result = await act("closeVote");
+    assert.equal(result.creations[0].average, 14);
+    assert.equal(result.creations[0].votes, 1);
+    console.log("PASS guided: 60 people, three rounds, private notes, approval, author, votes");
+  }
   const event = "19-aralik-2026";
   async function api(fn, body) {
     const handler = (await sandbox.load(fn)).default;

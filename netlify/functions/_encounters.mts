@@ -5,6 +5,11 @@ type Person = { id: string; name: string; need: string; offer: string; interest:
 type Point = { name: string; info: string; capacity: number; active: boolean };
 type Note = { name: string; kind: string; text: string; at: number };
 type Seat = {
+  cards?: Record<string, { text: string; share: boolean }[]>;
+  project?: string[];
+  writer?: string;
+  accepted?: string[];
+  scores?: Record<string, number[]>;
   point?: Point;
   task?: number;
   roles?: number[];
@@ -28,6 +33,8 @@ type Answer = {
 };
 function initial() {
   return {
+    guided: 0,
+    challenge: "",
     ideal: 4,
     points: [] as Point[],
     poll: "",
@@ -203,7 +210,20 @@ export async function encounters(
     if (admin) {
       if (input.revision !== s.revision)
         throw new InputError("Panel değişti. Yenile ve tekrar dene.");
-      if (op === "points") {
+      if (op === "guided") {
+        if (
+          s.poll ||
+          !(s.mode === "collect" || (s.mode === "active" && s.guided > 0 && s.guided < 3))
+        )
+          throw new InputError("Önce katılımı aç veya mevcut turu tamamla.");
+        if (s.mode === "collect") s.challenge = line(input.challenge, 200);
+        s.guided = (s.guided || 0) + 1;
+        s.workshopRound = 1;
+        const tables = distribute({ ...s, ideal: s.guided === 3 ? s.ideal : 3 });
+        for (const t of tables) t.task = 1;
+        s.rounds.push({ started: Date.now(), tables });
+        s.mode = "active";
+      } else if (op === "points") {
         if (
           s.mode === "active" ||
           ![4, 5, 6].includes(input.ideal) ||
@@ -253,16 +273,19 @@ export async function encounters(
         s.names = names;
         s.questions = questions;
       } else if (op === "collect") {
+        s.guided = 0;
         s.workshopRound = 0;
         s.mode = "collect";
         s.first = s.rounds.length;
         s.poll = "";
         s.votes = {};
       } else if (op === "manual") {
+        s.guided = 0;
         s.workshopRound = 0;
         s.mode = "manual";
       } else if (op === "start") {
-        if (s.poll) throw new InputError("Final başladı. Yeni oturum için katılımı aç.");
+        if (s.poll || s.guided)
+          throw new InputError("Rehberli tur veya final aktif. Yeni oturum için katılımı aç.");
         if (s.mode === "manual") throw new InputError("Önce katılımı aç.");
         if (s.workshopRound === 2)
           throw new InputError("İki tur tamamlandı. Yeni oturum için katılımı aç.");
@@ -288,7 +311,7 @@ export async function encounters(
       } else if (op === "hide") {
         s.answers = s.answers.filter((a) => a.id !== input.answerId);
       } else throw new InputError("İşlem geçersiz.");
-      if (s.mode !== "active" || s.workshopRound === 2) s.next = [];
+      if (s.guided || s.mode !== "active" || s.workshopRound === 2) s.next = [];
       else if (op === "start" || op === "balance" || (op === "settings" && !s.next?.length))
         s.next = distribute(s);
       s.revision++;
@@ -315,7 +338,16 @@ export async function encounters(
         choice.ids.includes(id)
       )
         throw new InputError("Başka bir grubun sonucunu seç.");
-      s.votes[id] = input.voteRound + "-" + input.number;
+      if (s.guided) {
+        if (
+          input.voteRound !== s.rounds.length ||
+          !Array.isArray(input.scores) ||
+          input.scores.length !== 3 ||
+          !input.scores.every((v: number) => Number.isInteger(v) && v >= 1 && v <= 5)
+        )
+          throw new InputError("Üç ölçütü de puanla.");
+        (choice.scores ??= {})[id] = input.scores;
+      } else s.votes[id] = input.voteRound + "-" + input.number;
     } else if (op === "answer") {
       const g = actor.group;
       if (
@@ -354,6 +386,32 @@ export async function encounters(
           seat.arrived.push(id);
           (seat.arrivalSeconds ??= {})[id] = Math.floor((Date.now() - last.started) / 1000);
         }
+      } else if (s.guided) {
+        if (s.poll || seat.solution) throw new InputError("Grup cevabı kapandı.");
+        const cards = (seat.cards ??= {}),
+          mine = (cards[id] ??= []);
+        const count = s.guided === 3 ? 4 : 2 * (seat.ids.length - 1);
+        if (op === "card" && input.index === mine.length && mine.length < count) {
+          mine.push({ text: line(input.text, 240), share: s.guided === 3 && input.share === true });
+        } else if (s.guided === 3 && seat.ids.every((pid) => cards[pid]?.length === 4)) {
+          const project = (seat.project ??= []);
+          if (
+            op === "project" &&
+            (!seat.writer || seat.writer === id) &&
+            project.length < 7 &&
+            input.index === project.length
+          ) {
+            project.push(line(input.text, project.length < 2 ? 55 : 240));
+            seat.writer = id;
+            seat.accepted = [id];
+          } else if (op === "release" && seat.writer === id && project.length < 7) {
+            delete seat.writer;
+          } else if (op === "acceptProject" && project.length === 7) {
+            const accepted = (seat.accepted ??= []);
+            if (!accepted.includes(id)) accepted.push(id);
+            if (seat.ids.every((pid) => accepted.includes(pid))) seat.solution = project[1];
+          } else throw new InputError("Kart değişti. Grubunla tekrar kontrol et.");
+        } else throw new InputError("Önce herkes kendi kartlarını tamamlamalı.");
       } else if (
         op === "swap" &&
         seat.task != null &&
@@ -396,7 +454,10 @@ export async function encounters(
       table = last?.tables.find((t) => t.ids.includes(id));
     const room = prefix + "/five-chat/" + s.rounds.length + "-" + table?.number + ".json";
     const allowed =
-      !admin && s.mode === "active" && table?.task != null && table.arrived.includes(id);
+      !admin &&
+      s.mode === "active" &&
+      table?.task != null &&
+      (s.guided > 0 || table.arrived.includes(id));
     let notes: Note[] = [];
     const empty = (): Note[] => [];
     if (op === "note") {
@@ -421,7 +482,25 @@ export async function encounters(
     const counts = new Map<string, number>();
     for (const v of Object.values(s.votes || {})) counts.set(v, (counts.get(v) || 0) + 1);
     const next = s.mode === "active" && s.next?.find((t) => t.ids.includes(id));
+    const shared = (t: Seat) =>
+      t.ids.flatMap((pid) =>
+        (t.cards?.[pid] || []).flatMap((c, index) =>
+          c.share ? [{ name: s.people.find((p) => p.id === pid)?.name, text: c.text, index }] : [],
+        ),
+      );
     const summary = (t: Seat) => ({
+      ...(s.guided
+        ? {
+            mine: t.ids.indexOf(id),
+            cards: t.cards?.[id] || [],
+            progress: t.ids.map((pid) => t.cards?.[pid]?.length || 0),
+            project: t.project || [],
+            writer: s.people.find((p) => p.id === t.writer)?.name,
+            writing: t.writer === id,
+            approved: t.accepted?.includes(id),
+            approvedCount: t.accepted?.length || 0,
+          }
+        : {}),
       task: t.task,
       swaps: t.swaps,
       role: t.roles?.[t.ids.indexOf(id)],
@@ -439,6 +518,8 @@ export async function encounters(
       ratings: admin ? Object.values(t.ratings) : [],
     });
     const data = {
+      guided: s.guided || 0,
+      challenge: s.challenge,
       demo: prefix.includes("/demo/"),
       workshopRound: s.workshopRound || 0,
       revision: s.revision,
@@ -470,12 +551,30 @@ export async function encounters(
                 : r.tables
                     .filter((t) => t.task != null && t.solution)
                     .map((t) => ({
+                      ...(s.guided
+                        ? {
+                            project: t.project,
+                            shared: shared(t),
+                            scores: t.scores?.[id],
+                            average:
+                              s.poll === "closed"
+                                ? Object.values(t.scores || {})
+                                    .flat()
+                                    .reduce((a, b) => a + b, 0) /
+                                  (Object.keys(t.scores || {}).length || 1)
+                                : undefined,
+                          }
+                        : {}),
                       round: i + 1,
                       number: t.number,
                       task: t.task,
                       solution: t.solution,
                       mine: t.ids.includes(id),
-                      votes: counts.get(i + 1 + "-" + t.number) || 0,
+                      votes: s.guided
+                        ? s.poll === "closed"
+                          ? Object.keys(t.scores || {}).length
+                          : 0
+                        : counts.get(i + 1 + "-" + t.number) || 0,
                     })),
             )
           : [],

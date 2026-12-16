@@ -2426,3 +2426,66 @@ body:has(.ls-route-demo-page) a[href*="whatsapp"] {display:none}
 .launch-space[data-experience=match] .ls-member-intro p{font-size:13px}
 .launch-space[data-experience=match] .ls-chat input{min-width:0;flex:1}
 @media(max-width:359px){.launch-space[data-experience=match] .ls-photo-badge svg{display:none}}
+
+.guide {display:grid;gap:14px;overflow-wrap:anywhere;min-width:0;color:#eef5fa}
+.guide :is(article,aside,form) {display:grid;gap:12px;padding:16px;background:#172129;border:1px solid #334552;border-radius:20px;min-width:0}
+.guide aside{background:#242039;border-color:#504660}
+.guide .guide-head,.guide .guide-team{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.guide .guide-head{justify-content:space-between;font-variant-numeric:tabular-nums;color:#a9dcf6}
+.guide .guide-team span,.guide .guide-team button{background:#263948;color:#d3efff;border-radius:14px;padding:8px 12px;font-size:14px;width:auto}
+.guide .guide-team button[aria-pressed=true]{background:#b3e2ff;color:#102131}
+.guide :is(h2,p){margin:0}
+.guide small{color:#aad2e5}
+.guide summary{cursor:pointer;padding:10px 0;color:#bfe5fb}
+.guide progress{width:100%;accent-color:#9cdaf9;height:6px}
+.guide form label{display:grid;gap:10px;font-size:18px}
+.guide form .share,.guide fieldset label{display:flex;align-items:center;font-size:14px}
+.guide fieldset{display:flex;justify-content:space-between;border:0;min-width:0;padding:0}
+.guide fieldset label{flex-direction:column;padding:6px}
+.guide form input:is([type=checkbox],[type=radio]){width:20px;height:20px;flex:none}
+.guide form textarea{min-height:88px;font-size:16px}
+.five-stage .guide{max-width:1050px;margin:auto;font-size:clamp(20px,2vw,32px)}
+
+/* Guided sessions keep the current action above the event dock. */
+.enc.guide {background:none;border:0;padding:0;margin:8px 0 0;gap:12px;scroll-margin-top:12px;padding-bottom:calc(106px + env(safe-area-inset-bottom))}
+.enc .guide :is(form,article,details,small,label,textarea,h2,b),.enc.guide :is(form,article,details,small,label,textarea,h2,b){margin:0}
+.enc.guide .guide-head{padding:0 4px;min-height:36px}
+.enc.guide .guide-head b{border-radius:14px;background:#223541;padding:5px 12px}
+.enc.guide[data-five=true]{--accent:#e2c9ff}
+.enc.guide[data-five=true] .guide-head b{background:#382c4c;color:#efdfff}
+.enc.guide[data-five=true] .guide-head strong{color:var(--accent)}
+.enc.guide>article:has(>details:only-child){background:none;border:none;padding:0}
+.enc.guide article>details{padding:0 12px;background:#15232c;border-color:#314955}
+.enc.guide summary{font-size:14px;line-height:22px;padding:11px 0}
+.enc.guide aside{gap:5px;padding:12px 15px}
+.enc.guide aside p{color:#f1ebff;font-size:15px;line-height:1.4;margin:0}
+.enc.guide aside small{font-size:11px;letter-spacing:.09em;color:#cbb3f6}
+.enc.guide>form{background:#171c23;gap:14px;padding:18px}
+.enc.guide>form label:not(.share){font-size:21px;line-height:1.28;letter-spacing:-.025em;font-weight:600;color:white}
+.enc.guide>form textarea{font:400 16px/1.4 system-ui;min-height:94px}
+.enc.guide .share{font-size:13px;line-height:1.4}
+.enc.guide progress{appearance:none;border:0;border-radius:8px;overflow:hidden}
+.enc.guide progress::-webkit-progress-bar{background:#353d47}
+.enc.guide progress::-webkit-progress-value{background:var(--accent);transition:width .2s}
+.enc.guide button{margin:0;min-height:46px}
+.enc .guide .guide-team button[aria-pressed=false]{background:#263948;color:#d3efff;font-weight:400}
+.enc .guide .guide-team button[aria-pressed=true]{background:#b3e2ff;color:#102131}
+.guide p small{display:block}
+.guide p small+br{display:none}
+.enc .guide fieldset label{position:relative;display:grid;place-items:center;width:18%;min-height:44px;background:#24303a;border-radius:10px;cursor:pointer}
+.enc .guide fieldset label:has(:checked){background:#b3e2ff;color:#102131;font-weight:bold}
+.enc .guide fieldset label:has(:focus-visible){outline:2px solid white}
+.enc .guide fieldset input[type=radio]{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.enc .guide form:has(fieldset){padding:0;border:0}
+.enc .guide fieldset{padding:6px;gap:4px}
+.enc .guide article p{margin:0}
+.enc .guide .guide-team{max-height:150px;overflow:auto}
+.guide p small {margin:0 0 4px;line-height:1.35}
+.five-stage[data-guided=true] .five-stats{display:none}
+.five-stage[data-guided=true] .guide{max-width:1400px;gap:14px}
+.five-stage[data-guided=true] .guide article{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 30px;padding:24px}
+.five-stage[data-guided=true] .guide article>:is(h2,aside,details,small){grid-column:1/-1}
+.five-stage[data-guided=true] .guide :is(h2,p){margin:0;line-height:1.3}
+.five-stage[data-guided=true] .guide article aside{font-size:.86em;color:#efe4ff}
+.five-stage[data-guided=true] .guide-team button{font-size:clamp(16px,1.25vw,24px);cursor:pointer}
+@media(max-width:680px){.five-stage[data-guided=true] .guide article{grid-template-columns:1fr;padding:14px}}

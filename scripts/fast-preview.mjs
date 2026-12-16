@@ -100,42 +100,104 @@ export async function preview({ sandbox, registry, ctx, network, handlers, origi
           info: ["Perdenin solunda", "Girişin yanında", "Işıkların altında"][i],
         })),
       });
-    await run(null, "start", {
-      revision: process.argv.includes("--workshop") ? 3 : 2,
-      workshop: process.argv.includes("--workshop"),
-    });
-    if (process.argv.includes("--workshop")) {
-      const first = (await run({ id: people[0].participant.id }, "read")).table.number;
+    if (process.argv.includes("--guided")) {
+      const five = process.argv.includes("--produce");
+      for (let revision = 3; revision < (five ? 6 : 4); revision++)
+        await run(null, "guided", {
+          revision,
+          challenge: "Şehre yeni taşınan birinin ilk arkadaşını bulmasını nasıl kolaylaştırırız?",
+        });
+      const round = five ? 3 : 1;
       for (const p of people.slice(1)) {
-        const a = { id: p.participant.id, name: p.profile.firstName };
-        if ((await run(a, "read")).table.number === first) {
-          await run(a, "arrive", { round: 1 });
-          await run(a, "note", {
-            round: 1,
-            kind: "Yapabilirim",
-            text: "İlk prototipi çizebilirim. Kim kullanıcılarla konuşmak ister?",
-          });
-          break;
-        }
+        const a = { id: p.participant.id };
+        await run(a, "arrive", { round });
+        if (five)
+          for (const [index, text] of [
+            "Tasarımcıyım",
+            "Afiş hazırlayabilirim",
+            "İlk adımı atmak zor",
+            "Pazar yürüyüşü düzenleyelim",
+          ].entries())
+            await run(a, "card", { round, index, text, share: index === 3 });
       }
-      const examples = [
-        ["Bir pilot seçin", "Beş görüşme yapın", "Geri bildirim toplayın"],
-        ["Yerel üreticiler için ortak satış ağı"],
-        ["Cuma günü ilk müşteri görüşmesini birlikte hazırlayacağız."],
-        ["Çevirmenler bağlam ve kültür danışmanlığına odaklanacak."],
-        ["Doğa yürüyüşü", "Analog fotoğraf", "Caz"],
-        ["İzmir’de öğrencilere açık bir prototip atölyesi kuracağız."],
-      ];
-      const seen = new Set();
-      for (const p of people) {
-        const actor = { id: p.participant.id },
-          { table } = await run(actor, "read");
-        if (seen.has(table.number)) continue;
-        seen.add(table.number);
-        if (p === people[0]) continue;
-        await run(actor, "arrive", { round: 1 });
-        await run(actor, "solve", { round: 1, swaps: 0, outputs: examples[table.task] });
-        if (seen.size === 7) break;
+      if (five && process.argv.includes("--showcase")) {
+        const admin = await run(null, "read");
+        const my = (await run({ id: people[0].participant.id }, "read")).table.number;
+        const actors = people.map((p) => ({ id: p.participant.id }));
+        const groups = new Map();
+        for (const a of actors) {
+          const n = (await run(a, "read")).table.number;
+          if (!groups.has(n)) groups.set(n, []);
+          groups.get(n).push(a);
+        }
+        let i = 0;
+        for (const [n, team] of groups) {
+          if (n === my) continue;
+          const idea = [
+            ["Kıyı", "Pazar yürüyüşü", "Her pazar aynı iskelede buluşup ikili yürüyüşler yapalım."],
+            [
+              "Mutfak",
+              "Bir tabak fazla",
+              "Mahalle mutfağında herkes bir kişilik fazladan yemek getirsin.",
+            ],
+            [
+              "Atlas",
+              "Birlikte keşfet",
+              "Yeni gelenleri mahallesini gezdirecek bir gönüllüyle buluşturalım.",
+            ],
+          ][i++];
+          for (const [index, text] of [
+            ...idea.slice(0, 2),
+            "Yeni bir şehirde ilk adımı atmak zor.",
+            idea[2],
+            "Ortak bir uğraş sohbet başlatmayı kolaylaştırır.",
+            "Şehre yeni gelenler",
+            "Mahallede beş kişiyle bir deneme yapalım.",
+          ].entries())
+            await run(team[0], "project", { round, index, text });
+          for (const a of team.slice(1)) await run(a, "acceptProject", { round });
+          if (i === 3) break;
+        }
+        await run(null, "openVote", { revision: admin.revision });
+      }
+    } else {
+      await run(null, "start", {
+        revision: process.argv.includes("--workshop") ? 3 : 2,
+        workshop: process.argv.includes("--workshop"),
+      });
+      if (process.argv.includes("--workshop")) {
+        const first = (await run({ id: people[0].participant.id }, "read")).table.number;
+        for (const p of people.slice(1)) {
+          const a = { id: p.participant.id, name: p.profile.firstName };
+          if ((await run(a, "read")).table.number === first) {
+            await run(a, "arrive", { round: 1 });
+            await run(a, "note", {
+              round: 1,
+              kind: "Yapabilirim",
+              text: "İlk prototipi çizebilirim. Kim kullanıcılarla konuşmak ister?",
+            });
+            break;
+          }
+        }
+        const examples = [
+          ["Bir pilot seçin", "Beş görüşme yapın", "Geri bildirim toplayın"],
+          ["Yerel üreticiler için ortak satış ağı"],
+          ["Cuma günü ilk müşteri görüşmesini birlikte hazırlayacağız."],
+          ["Çevirmenler bağlam ve kültür danışmanlığına odaklanacak."],
+          ["Doğa yürüyüşü", "Analog fotoğraf", "Caz"],
+          ["İzmir’de öğrencilere açık bir prototip atölyesi kuracağız."],
+        ];
+        const seen = new Set();
+        for (const p of people) {
+          const actor = { id: p.participant.id },
+            { table } = await run(actor, "read");
+          if (seen.has(table.number)) continue;
+          seen.add(table.number);
+          if (p === people[0]) continue;
+          await run(actor, "arrive", { round: 1 });
+          await run(actor, "solve", { round: 1, swaps: 0, outputs: examples[table.task] });
+          if (seen.size === 7) break;
+        }
       }
     }
     const topics = [
