@@ -1,3 +1,4 @@
+import { LaunchAvatar } from "./LaunchAvatar";
 import { createPortal } from "react-dom";
 import { AnswerStage } from "./AnswerStage";
 import { useEffect, useRef, useState } from "react";
@@ -70,7 +71,15 @@ type Seat = {
   number: number;
   name: string;
   topic: string;
-  members: { name: string; arrived: boolean; seconds?: number }[];
+  members: {
+    participantId?: string;
+    publicCode?: string;
+    jobTitle?: string;
+    intro?: string;
+    name: string;
+    arrived: boolean;
+    seconds?: number;
+  }[];
   solution: string;
   ratings: number[];
   rating?: number;
@@ -368,7 +377,7 @@ function Clock({ data: d }: { data: Data }) {
     </strong>
   );
 }
-export function Round({ hub }: Props) {
+export function Round({ hub, faces }: Props & { faces?: Faces }) {
   const d = hub.data,
     t = d?.table;
   if (!d)
@@ -385,7 +394,7 @@ export function Round({ hub }: Props) {
         <Notice hub={hub} />
       </section>
     );
-  if (d.guided) return <Guided hub={hub} />;
+  if (d.guided) return <Guided hub={hub} faces={faces} />;
   return (
     <section className="enc lilac">
       <h2>
@@ -1063,12 +1072,18 @@ const fields = [
   "Bu fikir kimin için?",
   "Yarın atacağınız ilk adım ne?",
 ];
-function Guided({ hub }: Props) {
+function Guided({ hub, faces }: Props & { faces?: Faces }) {
   const d = hub.data!,
     t = d.table;
   useEffect(() => {
     if (t)
-      document.querySelector(".enc.guide")?.scrollIntoView({ block: "start", behavior: "instant" });
+      document
+        .querySelector(
+          t.here && (t.cards.length || t.project.length)
+            ? ".enc.guide > form, .enc.guide > article"
+            : ".enc.guide",
+        )
+        ?.scrollIntoView({ block: "start", behavior: "instant" });
   }, [d.round, t?.here, t?.cards.length, t?.project.length]);
   if (!t)
     return (
@@ -1097,22 +1112,7 @@ function Guided({ hub }: Props) {
         </strong>
         <Clock data={d} />
       </div>
-      {!t.here && (
-        <article>
-          <small>BULUŞMA NOKTAN · GRUP {t.number}</small>
-          <h2>{t.name}</h2>
-          <p>{t.topic}</p>
-          <div className="guide-team">
-            {t.members.map((m, i) => (
-              <span key={i}>
-                {m.name}
-                {i === t.mine ? " · sen" : ""}
-                {m.arrived ? " ✓" : ""}
-              </span>
-            ))}
-          </div>
-        </article>
-      )}
+      <TeamPanel t={t} five={five} faces={faces} phase={d.guided} />
       <GroupChat hub={hub} />
       {!t.here && (
         <button className="found-team" disabled={hub.busy} onClick={() => hub.run("arrive")}>
@@ -1391,5 +1391,134 @@ function GroupChat({ hub }: Props) {
         </form>
       </div>
     </section>
+  );
+}
+type Faces = { event: string; datasetId?: string; token: string };
+const groupNames =
+  "Panda Tiger Fox Swan Eagle Lion Zebra Dolphin Wolf Falcon Koala Bear Owl Jaguar Turtle Otter Whale Rabbit Lynx Penguin Deer Shark Leopard Raven Sparrow Orca Seal Robin Gecko Bison Crane Hawk Camel Moose".split(
+    " ",
+  );
+function TeamPanel({
+  t,
+  five,
+  faces,
+  phase,
+}: {
+  t: Seat;
+  five: boolean;
+  faces?: Faces;
+  phase: number;
+}) {
+  const modal = useRef<HTMLDialogElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  const [member, select] = useState<number | null>(null);
+  const name =
+    groupNames[(t.number - 1) % groupNames.length] +
+    (t.number > groupNames.length ? " " + Math.ceil(t.number / groupNames.length) : "");
+  const selected = member == null ? null : t.members[member];
+  function face(m: Seat["members"][number]) {
+    return faces && m.participantId ? (
+      <LaunchAvatar {...faces} id={m.participantId} name={m.name} />
+    ) : (
+      <span className="ls-avatar">{m.name.charAt(0)}</span>
+    );
+  }
+  function show(i: number | null) {
+    select(i);
+    modal.current?.showModal();
+  }
+  return (
+    <>
+      <button
+        className="group-compass"
+        onClick={() => panel.current?.scrollIntoView({ block: "start" })}
+      >
+        <MapPin size={16} />
+        <span>{t.name}</span>
+        <strong>
+          {name} · {String(t.number).padStart(2, "0")}
+        </strong>
+      </button>
+      <section ref={panel} className="ls-panel ls-match-group guided-team">
+        <div className="ls-match-heading">
+          <div>
+            <small>
+              {five ? "MASAN" : "GRUBUN"} · {String(t.number).padStart(2, "0")}
+            </small>
+            <h1>{name}</h1>
+          </div>
+          <button className="ls-secondary" onClick={() => show(null)}>
+            Grup adını büyüt
+          </button>
+        </div>
+        <div className="team-place">
+          <MapPin size={20} />
+          <div>
+            <strong>{t.name}</strong>
+            {t.topic && t.topic !== t.name && <small>{t.topic}</small>}
+          </div>
+        </div>
+        <div className="ls-members" data-size={t.members.length}>
+          {t.members.map((m, i) => (
+            <div key={i}>
+              <button onClick={() => show(i)} aria-label={m.name + " profilini aç"}>
+                {face(m)}
+                <strong>
+                  {m.name}
+                  {i === t.mine ? " · sen" : ""}
+                </strong>
+                {m.publicCode && <small className="ls-member-code">{m.publicCode}</small>}
+                {m.jobTitle && <small className="ls-member-title">{m.jobTitle}</small>}
+                <small className="team-status" data-arrived={m.arrived}>
+                  {m.arrived ? "✓ Burada" : "Yolda"}
+                </small>
+              </button>
+            </div>
+          ))}
+        </div>
+        <div className="ls-match-purpose">
+          <h2>{five ? "Masanın amacı" : "Grubun amacı"}</h2>
+          <p>
+            {
+              [
+                "",
+                "Herkesle tanış. Ne yaptıklarını ve iş dışında neleri sevdiklerini sor.",
+                "Birbirinizin ihtiyaçlarını dinleyin ve birlikte atabileceğiniz bir adım bulun.",
+                "Önce kendi önerini yaz. Sonra masadaki fikirleri tek bir projede birleştirin.",
+              ][phase]
+            }
+          </p>
+        </div>
+      </section>
+      <dialog
+        ref={modal}
+        className="team-dialog"
+        onClick={(e) => {
+          if (e.target === modal.current) modal.current.close();
+        }}
+      >
+        <div>
+          {selected ? (
+            <>
+              {face(selected)}
+              <h2>{selected.name}</h2>
+              <small>{[selected.publicCode, selected.jobTitle].filter(Boolean).join(" · ")}</small>
+              <p>{selected.intro}</p>
+            </>
+          ) : (
+            <>
+              <small>
+                {five ? "Masa" : "Grup"} {t.number}
+              </small>
+              <h1>{name}</h1>
+            </>
+          )}
+          <p>
+            {t.name} · {t.topic}
+          </p>
+          <button onClick={() => modal.current?.close()}>Kapat</button>
+        </div>
+      </dialog>
+    </>
   );
 }

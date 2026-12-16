@@ -62,11 +62,21 @@ export async function preview({ sandbox, registry, ctx, network, handlers, origi
     };
     const d = await run(null, "collect", { revision: 0 });
     for (const p of people)
-      await run({ id: p.participant.id, name: p.profile.firstName }, "join", {
-        need: "Proje ortağı",
-        offer: "Tasarım deneyimi",
-        interest: "Ürün geliştirme",
-      });
+      await run(
+        {
+          id: p.participant.id,
+          publicCode: p.participant.publicCode,
+          jobTitle: p.jobTitle,
+          intro: p.intro,
+          name: [p.profile.firstName, p.profile.lastName].join(" ").trim(),
+        },
+        "join",
+        {
+          need: "Proje ortağı",
+          offer: "Tasarım deneyimi",
+          interest: "Ürün geliştirme",
+        },
+      );
     await run(null, "settings", {
       revision: 1,
       names: d.names,

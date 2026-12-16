@@ -1,7 +1,14 @@
 import { atomicState, readAtomicState } from "./_atomic-state.mjs";
 import { randomUUID } from "node:crypto";
 class InputError extends Error {}
-type Person = { id: string; name: string; need: string; offer: string; interest: string };
+type PublicCard = { publicCode?: string; jobTitle?: string; intro?: string };
+type Person = PublicCard & {
+  id: string;
+  name: string;
+  need: string;
+  offer: string;
+  interest: string;
+};
 type Point = { name: string; info: string; capacity: number; active: boolean };
 type Note = { author?: string; name: string; kind: string; text: string; at: number };
 type Seat = {
@@ -198,7 +205,9 @@ export async function encounters(
   store: any,
   prefix: string,
   input: any,
-  actor: { id: string; name: string; group?: { id: string; participantIds: string[] } } | null,
+  actor:
+    | (PublicCard & { id: string; name: string; group?: { id: string; participantIds: string[] } })
+    | null,
 ) {
   const key = prefix + "/encounters-v1.json",
     id = actor?.id || "",
@@ -319,6 +328,9 @@ export async function encounters(
       const row = {
         id,
         name: actor.name,
+        publicCode: actor.publicCode,
+        jobTitle: actor.jobTitle,
+        intro: actor.intro,
         need: line(input.need),
         offer: line(input.offer),
         interest: line(input.interest),
@@ -509,11 +521,22 @@ export async function encounters(
       topic: t.point?.info || (t.point ? "" : s.contexts?.[t.number - 1]) || t.topic,
       name: t.point?.name || s.names[(t.number - 1) % s.names.length],
       solution: t.solution,
-      members: t.ids.map((pid) => ({
-        name: s.people.find((p) => p.id === pid)?.name,
-        arrived: t.arrived.includes(pid),
-        seconds: t.arrivalSeconds?.[pid],
-      })),
+      members: t.ids.map((pid) => {
+        const person = s.people.find((p) => p.id === pid);
+        return {
+          name: person?.name || "Katılımcı",
+          ...(s.guided && !admin
+            ? {
+                publicCode: person?.publicCode,
+                jobTitle: person?.jobTitle,
+                intro: person?.intro,
+                participantId: pid,
+              }
+            : {}),
+          arrived: t.arrived.includes(pid),
+          seconds: t.arrivalSeconds?.[pid],
+        };
+      }),
       rating: t.ratings[id],
       here: t.arrived.includes(id),
       ratings: admin ? Object.values(t.ratings) : [],

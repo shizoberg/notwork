@@ -776,10 +776,10 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                 </LaunchSpaceArea>
               </section>
             ) : tab === "five" ? (
-              <section className="ls-enter">{hub.data?.mode==="manual"?<FiveTables entry={{ selection, accessToken: token, path: experience.path }} />:<Round key={hub.data?.round} hub={hub}/>}</section>
+              <section className="ls-enter">{hub.data?.mode==="manual"?<FiveTables entry={{ selection, accessToken: token, path: experience.path }} />:<Round faces={{event:novemberEventSlug,datasetId:dataset?.id,token}} key={hub.data?.round} hub={hub}/>}</section>
             ) : tab === "match" ? (
               <section className="ls-enter">
-                {hub.data?.guided ? <Round key={hub.data.round} hub={hub}/> : !group ? (
+                {hub.data?.guided ? <Round faces={{event:novemberEventSlug,datasetId:dataset?.id,token}} key={hub.data.round} hub={hub}/> : !group ? (
                   <div className="ls-center">
                     <div className="ls-orbit ls-search">
                       <NodeMark />
