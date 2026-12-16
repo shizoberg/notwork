@@ -120,6 +120,17 @@ export async function preview({ sandbox, registry, ctx, network, handlers, origi
           ].entries())
             await run(a, "card", { round, index, text, share: index === 3 });
       }
+      const demoSeat = (await run({ id: people[0].participant.id }, "read")).table;
+      for (const p of people.slice(1)) {
+        const a = { id: p.participant.id, name: p.profile.firstName };
+        if ((await run(a, "read")).table.number !== demoSeat.number) continue;
+        await run(a, "note", {
+          round,
+          kind: "Not",
+          text: five ? "İlk fikri ben not alabilirim." : "Sahnenin solundayım, mavi gömlekliyim 👋",
+        });
+        break;
+      }
       if (five && process.argv.includes("--showcase")) {
         const admin = await run(null, "read");
         const my = (await run({ id: people[0].participant.id }, "read")).table.number;

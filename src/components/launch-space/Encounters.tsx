@@ -1,7 +1,7 @@
 import { createPortal } from "react-dom";
 import { AnswerStage } from "./AnswerStage";
 import { useEffect, useRef, useState } from "react";
-import { MessagesSquare, Users, MapPin } from "lucide-react";
+import { MessagesSquare, Users, MapPin, ArrowUp, ChevronDown } from "lucide-react";
 type Requester = (a: string, b: Record<string, unknown>) => Promise<any>;
 type Answer = {
   id: string;
@@ -83,7 +83,7 @@ type Data = {
   ideal: number;
   poll: string;
   choice?: string;
-  notes: { name: string; kind: string; text: string; at: number }[];
+  notes: { mine?: boolean; name: string; kind: string; text: string; at: number }[];
   workshopRound: number;
   groups: number;
   creations: {
@@ -1097,36 +1097,28 @@ function Guided({ hub }: Props) {
         </strong>
         <Clock data={d} />
       </div>
-      <article>
-        {!t.here && (
-          <>
-            {" "}
-            <small>BULUŞMA NOKTAN · GRUP {t.number}</small>
-            <h2>{t.name}</h2>
-            <p>{t.topic}</p>
-            <div className="guide-team">
-              {t.members.map((m, i) => (
-                <span key={i}>
-                  {m.name}
-                  {i === t.mine ? " · sen" : ""}
-                  {m.arrived ? " ✓" : ""}
-                </span>
-              ))}
-            </div>
-          </>
-        )}
-        <details>
-          <summary>
-            {t.here ? t.name + " · Grup " + t.number + " · " : ""}Sohbet ({d.notes.length})
-          </summary>
-          <Room hub={hub} />
-        </details>
-        {!t.here && (
-          <button disabled={hub.busy} onClick={() => hub.run("arrive")}>
-            Grubumu buldum
-          </button>
-        )}
-      </article>
+      {!t.here && (
+        <article>
+          <small>BULUŞMA NOKTAN · GRUP {t.number}</small>
+          <h2>{t.name}</h2>
+          <p>{t.topic}</p>
+          <div className="guide-team">
+            {t.members.map((m, i) => (
+              <span key={i}>
+                {m.name}
+                {i === t.mine ? " · sen" : ""}
+                {m.arrived ? " ✓" : ""}
+              </span>
+            ))}
+          </div>
+        </article>
+      )}
+      <GroupChat hub={hub} />
+      {!t.here && (
+        <button className="found-team" disabled={hub.busy} onClick={() => hub.run("arrive")}>
+          Grubumu buldum
+        </button>
+      )}
       {t.here && (
         <>
           {five && (
@@ -1339,6 +1331,65 @@ function Showcase({ hub, stage }: Props & { stage: boolean }) {
           ))
         )}
       </article>
+    </section>
+  );
+}
+
+function GroupChat({ hub }: Props) {
+  const d = hub.data!,
+    t = d.table!;
+  const [open, toggle] = useState(true);
+  const [draft, write] = useState("");
+  const log = useRef<HTMLDivElement>(null);
+  const last = d.notes.at(-1)?.at;
+  useEffect(() => {
+    if (open && log.current) log.current.scrollTop = log.current.scrollHeight;
+  }, [open, last]);
+  return (
+    <section className="team-chat">
+      <button className="chat-title" aria-expanded={open} onClick={() => toggle(!open)}>
+        <MessagesSquare size={20} />
+        <span>
+          {d.guided === 3 ? "Masa" : "Grup"} sohbeti
+          <small>
+            {t.name} · Grup {t.number} · {t.members.length} kişi
+          </small>
+        </span>
+        <ChevronDown size={18} />
+      </button>
+      <div hidden={!open}>
+        <div ref={log} role="log" aria-label="Grup mesajları">
+          {!d.notes.length && <p>İlk mesajı sen yaz. Nerede buluşuyorsunuz?</p>}
+          {d.notes.map((m, i) => (
+            <div className="chat-line" data-own={!!m.mine} key={m.at + "-" + i}>
+              <small>
+                {m.mine ? "Sen" : m.name} ·{" "}
+                {new Date(m.at).toLocaleTimeString("tr", { hour: "2-digit", minute: "2-digit" })}
+              </small>
+              {m.text}
+            </div>
+          ))}
+        </div>
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (draft.trim() && (await hub.run("note", { text: draft.trim(), kind: "Not" })))
+              write("");
+          }}
+        >
+          <input
+            aria-label="Grubuna mesaj yaz"
+            placeholder={t.here ? "Grubuna yaz…" : "Nerede buluşalım?"}
+            value={draft}
+            disabled={hub.busy}
+            onChange={(e) => write(e.target.value)}
+            maxLength={300}
+          />
+          <button type="submit" disabled={hub.busy || !draft.trim()} aria-label="Mesaj gönder">
+            <ArrowUp size={19} />
+          </button>
+        </form>
+      </div>
     </section>
   );
 }

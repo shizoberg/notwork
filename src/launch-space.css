@@ -2489,3 +2489,24 @@ body:has(.ls-route-demo-page) a[href*="whatsapp"] {display:none}
 .five-stage[data-guided=true] .guide article aside{font-size:.86em;color:#efe4ff}
 .five-stage[data-guided=true] .guide-team button{font-size:clamp(16px,1.25vw,24px);cursor:pointer}
 @media(max-width:680px){.five-stage[data-guided=true] .guide article{grid-template-columns:1fr;padding:14px}}
+
+.enc.guide .team-chat{border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);background:color-mix(in srgb,var(--accent) 7%,#10141b);border-radius:20px;padding:12px;min-width:0}
+.enc.guide .team-chat .chat-title{display:flex;align-items:center;text-align:left;gap:12px;width:100%;background:none;border:0;padding:0 4px;color:var(--accent);font-size:16px}
+.team-chat .chat-title span{flex:1;min-width:0}
+.enc.guide .chat-title small{font-size:12px;font-weight:400;color:#b2bfce;margin-top:3px}
+.chat-title[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.team-chat [role=log]{display:flex;flex-direction:column;gap:8px;margin:10px 0;max-height:clamp(94px,18dvh,182px);overflow:auto;overscroll-behavior:contain}
+.team-chat .chat-line{align-self:flex-start;background:#303b47;border-radius:15px 15px 15px 4px;max-width:88%;padding:8px 12px;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.team-chat .chat-line[data-own=true]{align-self:flex-end;background:var(--accent);color:#121921;border-radius:15px 15px 4px 15px}
+.enc.guide .team-chat .chat-line small{font-size:11px;margin-bottom:2px;color:inherit;opacity:.82}
+.enc.guide .team-chat form{display:flex;align-items:center;padding:3px 4px 3px 13px;border-radius:24px;background:#101419;gap:4px}
+.enc.guide .team-chat form input{flex:1;border:0;margin:0;padding:4px;min-width:0;background:none}
+.enc.guide .team-chat form button{display:grid;place-items:center;border-radius:50%;min-height:40px;width:40px;padding:0}
+.enc.guide .found-team{width:100%;background:var(--accent);color:#101419}
+@media(max-width:600px){
+  .enc.guide[data-five=true]{gap:9px}
+  .enc.guide[data-five=true]>form{padding:14px;gap:10px}
+  .enc.guide[data-five=true]>form textarea{min-height:76px}
+  .enc.guide[data-five=true] aside{padding:10px 14px}
+  .enc.guide[data-five=true] .team-chat [role=log]{max-height:124px}
+}

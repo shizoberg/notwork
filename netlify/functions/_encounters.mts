@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 class InputError extends Error {}
 type Person = { id: string; name: string; need: string; offer: string; interest: string };
 type Point = { name: string; info: string; capacity: number; active: boolean };
-type Note = { name: string; kind: string; text: string; at: number };
+type Note = { author?: string; name: string; kind: string; text: string; at: number };
 type Seat = {
   cards?: Record<string, { text: string; share: boolean }[]>;
   project?: string[];
@@ -468,6 +468,7 @@ export async function encounters(
       )
         throw new InputError("Güncel grubunu kontrol et.");
       const note = {
+        author: id,
         name: actor!.name,
         kind: input.kind,
         text: line(input.text, 300),
@@ -539,7 +540,7 @@ export async function encounters(
           mine: a.to === id,
           sent: a.from === id,
         })),
-      notes,
+      notes: notes.map(({ author, ...note }) => ({ ...note, mine: author === id })),
       poll: s.poll || "",
       choice: s.votes?.[id],
       ideal: s.ideal || 4,
