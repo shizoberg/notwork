@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { AnswerStage } from "./AnswerStage";
 import { useEffect, useRef, useState } from "react";
 import { MessagesSquare, Users, MapPin } from "lucide-react";
@@ -10,7 +11,54 @@ type Answer = {
   mine: boolean;
   sent: boolean;
 };
+const tasks = [
+  [
+    "problem solving",
+    "Hangi sorunu birlikte çözebiliriz?",
+    "Herkes bir sorun anlatsın. Birini seçin ve üç farklı çözüm bulun.",
+    "Çözüm önerisi",
+  ],
+  [
+    "build together",
+    "Birlikte bir girişim kursanız ne yapardınız?",
+    "En iyi yaptığınız işleri paylaşın. Bu yetenekleri tek bir iş fikrinde birleştirin.",
+    "Ortak iş fikriniz",
+  ],
+  [
+    "opportunity",
+    "Birbirinize nasıl destek olabilirsiniz?",
+    "Herkes bir ihtiyacını söylesin. Kimin ne zaman hangi adımı atacağını belirleyin.",
+    "Somut bir yardımlaşma",
+  ],
+  [
+    "perspective",
+    "Yapay zekâ beş yılda en çok hangi mesleği değiştirecek?",
+    "Sırayla görüşlerinizi paylaşın. Tek bir meslek ve bir gerekçe seçin.",
+    "Ortak görüşünüz",
+  ],
+  [
+    "discovery",
+    "İş dışında sizi ne birleştiriyor?",
+    "Hobilerinizden, alışkanlıklarınızdan ve sevdiğiniz yerlerden konuşun. Üç ortak nokta bulun.",
+    "Ortak nokta",
+  ],
+  [
+    "challenge",
+    "10.000 TL ve 30 günle İzmir’de ne başlatırdınız?",
+    "Kime ulaşacağınızı, ilk adımınızı ve bütçeyi nasıl kullanacağınızı belirleyin.",
+    "Proje planınız",
+  ],
+];
+const roles = [
+  ["Başlatıcı", "İlk örneği sen ver ve sözü yanındakine bırak."],
+  ["Birleştirici", "Fikirlerin ortak noktasını bul ve gruba öner."],
+  ["Kolaylaştırıcı", "Henüz konuşmayanlara söz ver ve süreyi hatırlat."],
+  ["Yazıcı", "Ortak cevabı özetle ve masanın onayıyla kaydet."],
+];
 type Seat = {
+  task?: number;
+  role?: number;
+  swaps?: number;
   number: number;
   name: string;
   topic: string;
@@ -21,6 +69,9 @@ type Seat = {
   here: boolean;
 };
 type Data = {
+  workshopRound: number;
+  groups: number;
+  creations: { round: number; number: number; task: number; solution: string }[];
   demo?: boolean;
   revision: number;
   mode: string;
@@ -31,8 +82,8 @@ type Data = {
   now: number;
   me?: { need: string; offer: string; interest: string };
   table?: Seat;
-  contexts?:string[];
-  nextTable?:Pick<Seat,"number"|"name"|"topic">;
+  contexts?: string[];
+  nextTable?: Pick<Seat, "number" | "name" | "topic">;
   count: number;
   tables: Seat[];
   names: string[];
@@ -80,9 +131,12 @@ export function useEncounters(request: Requester, scope: string) {
     lock(false);
     if (!scope) return;
     void run();
-    const timer = setInterval(() => {
-      if (!document.hidden) void run();
-    }, 12000);
+    const timer = setInterval(
+      () => {
+        if (!document.hidden) void run();
+      },
+      scope === "admin" ? 4000 : 12000,
+    );
     return () => {
       seq.current++;
       clearInterval(timer);
@@ -226,6 +280,28 @@ function Clock({ data: d }: { data: Data }) {
   }, []);
   const elapsed = Math.max(0, Math.floor((now + offset.current - d.started) / 1000)),
     left = Math.max(0, (elapsed < 90 ? 90 : 810) - elapsed);
+  if (d.workshopRound) {
+    const remain = Math.max(0, 300 - elapsed);
+    return (
+      <div className="five-time">
+        <b>
+          {String(Math.floor(remain / 60)).padStart(2, "0")}:{String(remain % 60).padStart(2, "0")}
+        </b>
+        <span>
+          {elapsed < 30
+            ? "Görevi keşfedin"
+            : elapsed < 90
+              ? "Herkes konuşsun"
+              : elapsed < 270
+                ? "Birlikte üretin"
+                : remain
+                  ? "Sonucu kaydedin"
+                  : "Süre doldu · cevabınızı kaydedebilirsiniz"}
+        </span>
+        <progress max={300} value={300 - remain} />
+      </div>
+    );
+  }
   return (
     <strong>
       {elapsed < 90 ? "Masana geç" : left ? "Çözüm süresi" : "Süre doldu"} · {Math.floor(left / 60)}
@@ -281,60 +357,130 @@ export function Round({ hub }: Props) {
       ) : t ? (
         <article key={d.round}>
           <small>
-            Tur {d.round} · Masa {t.number}
+            Tur {d.workshopRound ? d.workshopRound + "/2" : d.round} · Masa {t.number}
           </small>
           <h2>
             <MapPin />
             {t.name}
           </h2>
           <Clock data={d} />
-          <div className="five-topic"><small>Bu masada konuşulacaklar</small><h3>{t.topic}</h3></div>
-          {d.nextTable && <div className="five-topic upcoming"><small>Sonraki masan · planlanan</small><h3>{d.nextTable.name}</h3><p>{d.nextTable.topic}</p></div>}
-          {t.members.map((m, i) => (
-            <p key={i}>
-              {m.arrived ? "✓" : "○"} {m.name}
-            </p>
-          ))}
+          <div className="five-topic">
+            <small>Bu masada konuşulacaklar</small>
+            <h3>{t.topic}</h3>
+          </div>
+          <div className="five-members">
+            {t.members.map((m, i) => (
+              <span key={i}>
+                {m.arrived ? "✓ " : ""}
+                {m.name}
+              </span>
+            ))}
+          </div>
+          {t.task != null && (
+            <section className="five-brief">
+              <small>{tasks[t.task][0]}</small>
+              <h2>{tasks[t.task][1]}</h2>
+              <p>{tasks[t.task][2]}</p>
+              <div className="five-topic">
+                <small>Senin rolün · {roles[t.role!][0]}</small>
+                <p>{roles[t.role!][1]}</p>
+              </div>
+            </section>
+          )}
           {!t.here ? (
             <button disabled={hub.busy} onClick={() => hub.run("arrive")}>
               Masadayım
             </button>
           ) : (
             <>
-              {t.solution ? (
-                <p>Çözüm · {t.solution}</p>
-              ) : (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    void hub.run("solve", {
-                      solution: new FormData(e.currentTarget).get("solution"),
-                    });
-                  }}
-                >
-                  <textarea
-                    name="solution"
-                    required
-                    maxLength={300}
-                    placeholder="Birlikte bulduğunuz çözüm"
-                  />
-                  <button disabled={hub.busy}>Çözümü kaydet</button>
-                </form>
-              )}
-              <p>Bu masa sana ne kadar faydalı oldu?</p>
-              <div className="enc-row">
-                {[1, 2, 3, 4, 5].map((rating) => (
-                  <button
-                    key={rating}
-                    aria-label={rating + " yıldız"}
-                    disabled={hub.busy}
-                    onClick={() => hub.run("rate", { rating })}
+              {t.task != null ? (
+                t.solution ? (
+                  <div className="five-topic">
+                    <small>Birlikte ürettiniz</small>
+                    <p style={{ whiteSpace: "pre-line" }}>{t.solution}</p>
+                  </div>
+                ) : (
+                  <form
+                    key={t.swaps}
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void hub.run("solve", {
+                        swaps: t.swaps,
+                        outputs: new FormData(e.currentTarget).getAll("output"),
+                      });
+                    }}
                   >
-                    {rating <= (t.rating || 0) ? "★" : "☆"}
-                  </button>
-                ))}
-              </div>
+                    {Array.from({ length: [0, 4].includes(t.task) ? 3 : 1 }, (_, i) => (
+                      <label key={i}>
+                        {tasks[t.task!][3]} {[0, 4].includes(t.task!) ? i + 1 : ""}
+                        <textarea name="output" required maxLength={180} rows={2} />
+                      </label>
+                    ))}
+                    <small>
+                      Masadan bir kişinin kaydetmesi yeterli. Cevabınız sahnede paylaşılabilir.
+                    </small>
+                    <button disabled={hub.busy}>Görevi tamamla</button>
+                    <button
+                      type="button"
+                      disabled={hub.busy}
+                      onClick={() => {
+                        if (
+                          confirm(
+                            "Tüm masanın görevi değişecek. Taslaklar silinecek. Devam edilsin mi?",
+                          )
+                        )
+                          void hub.run("swap", { swaps: t.swaps });
+                      }}
+                    >
+                      Başka bir görev dene
+                    </button>
+                  </form>
+                )
+              ) : (
+                <>
+                  {t.solution ? (
+                    <p>Çözüm · {t.solution}</p>
+                  ) : (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        void hub.run("solve", {
+                          solution: new FormData(e.currentTarget).get("solution"),
+                        });
+                      }}
+                    >
+                      <textarea
+                        name="solution"
+                        required
+                        maxLength={300}
+                        placeholder="Birlikte bulduğunuz çözüm"
+                      />
+                      <button disabled={hub.busy}>Çözümü kaydet</button>
+                    </form>
+                  )}
+                  <p>Bu masa sana ne kadar faydalı oldu?</p>
+                  <div className="enc-row">
+                    {[1, 2, 3, 4, 5].map((rating) => (
+                      <button
+                        key={rating}
+                        aria-label={rating + " yıldız"}
+                        disabled={hub.busy}
+                        onClick={() => hub.run("rate", { rating })}
+                      >
+                        {rating <= (t.rating || 0) ? "★" : "☆"}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
             </>
+          )}
+          {d.nextTable && (
+            <div className="five-topic upcoming">
+              <small>Sonraki masan · planlanan</small>
+              <h3>{d.nextTable.name}</h3>
+              <p>{d.nextTable.topic}</p>
+            </div>
           )}
         </article>
       ) : (
@@ -348,10 +494,10 @@ export function Organizer({ request }: { request: Requester }) {
   const hub = useEncounters(request, "admin"),
     d = hub.data;
   const [rows, update] = useState<
-      { id: string; displayName?: string; discussion?:string; title: string; code: string }[]
+      { id: string; displayName?: string; discussion?: string; title: string; code: string }[]
     >([]),
     [message, notify] = useState("");
-  async function refresh(id?: string, displayName?: string, discussion?:string) {
+  async function refresh(id?: string, displayName?: string, discussion?: string) {
     try {
       const r = await fetch("/api/admin/event-products/five", {
         method: "POST",
@@ -360,7 +506,8 @@ export function Organizer({ request }: { request: Requester }) {
           event: "19-aralik-2026",
           action: id ? "renameTable" : "tableNames",
           id,
-          displayName, discussion,
+          displayName,
+          discussion,
         }),
       });
       if (!r.ok) throw Error(await r.text());
@@ -375,6 +522,8 @@ export function Organizer({ request }: { request: Requester }) {
   }, []);
 
   const [opened, show] = useState(false);
+  const [workshop, enable] = useState(false),
+    [stage, project] = useState(false);
   const [anchor, toggle] = useState(false);
   if (!d)
     return (
@@ -394,6 +543,42 @@ export function Organizer({ request }: { request: Requester }) {
       <button onClick={() => show(true)}>Cevap havuzunu sahneye yansıt</button>
       {opened && <AnswerStage data={d} close={() => show(false)} />}
       <h2>Five · Masa yönetimi</h2>
+      <button onClick={() => project(true)}>Üretimleri sahneye yansıt</button>
+      {stage &&
+        createPortal(
+          <section className="answer-stage five-stage">
+            <header>
+              <button onClick={() => project(false)}>Kapat</button>
+              <strong>five. {d.demo ? "· DEMO" : ""}</strong>
+            </header>
+            <h1>Bu gece birlikte ürettik</h1>
+            <div className="five-stats">
+              {[
+                [d.count, "Katılımcı"],
+                [d.groups, "Masa oturumu"],
+                [d.creations.length, "Tamamlanan görev"],
+                [d.creations.filter((c) => [1, 5].includes(c.task)).length, "İş fikri ve proje"],
+              ].map(([v, k]) => (
+                <div key={k}>
+                  <b>{v}</b>
+                  {k}
+                </div>
+              ))}
+            </div>
+            {!d.creations.length && <p>İlk ortak cevap bekleniyor.</p>}
+            <div className="five-wall">
+              {d.creations.map((c) => (
+                <div key={c.round + "-" + c.number}>
+                  <small>
+                    Tur {c.round} · Masa {c.number} · {tasks[c.task][0]}
+                  </small>
+                  <p>{c.solution}</p>
+                </div>
+              ))}
+            </div>
+          </section>,
+          document.body,
+        )}
       <details>
         <summary>Serbest masalar · {rows.length}</summary>
         <button onClick={() => refresh()}>Listeyi yenile</button>
@@ -402,7 +587,8 @@ export function Organizer({ request }: { request: Requester }) {
             key={t.id}
             onSubmit={(e) => {
               e.preventDefault();
-              const fields=new FormData(e.currentTarget); void refresh(t.id,String(fields.get("name")),String(fields.get("discussion")));
+              const fields = new FormData(e.currentTarget);
+              void refresh(t.id, String(fields.get("name")), String(fields.get("discussion")));
             }}
           >
             <label>
@@ -415,7 +601,15 @@ export function Organizer({ request }: { request: Requester }) {
                 defaultValue={t.displayName}
               />
             </label>
-            <label>Konuşma konusu<textarea name="discussion" maxLength={240} defaultValue={t.discussion||""} rows={2}/></label>
+            <label>
+              Konuşma konusu
+              <textarea
+                name="discussion"
+                maxLength={240}
+                defaultValue={t.discussion || ""}
+                rows={2}
+              />
+            </label>
             <button>Masayı kaydet</button>
           </form>
         ))}
@@ -424,37 +618,58 @@ export function Organizer({ request }: { request: Requester }) {
       <article>
         <small>
           {{ manual: "Serbest masalar", collect: "Katılım açık", active: "Tur aktif" }[d.mode]} ·{" "}
-          {d.count}/{d.names.length * 5} kişi
+          {d.count}/
+          {d.names.length * (d.workshopRound || (d.mode === "collect" && workshop) ? 4 : 5)} kişi
         </small>
-        <p>
-          Katılımı açınca Five’da üç soru görünür. Masaları atadığında 90 saniyelik yerleşme ve 12
-          dakikalık çözüm süresi başlar. Yeni tur tüm kayıtlıları, yeniden dağıtma yalnızca masaya
-          gelenleri kullanır.
-        </p>
+        {d.mode === "collect" && (
+          <label>
+            <input type="checkbox" checked={workshop} onChange={(e) => enable(e.target.checked)} />{" "}
+            Görev kartlarıyla başlat
+          </label>
+        )}
+        {d.workshopRound || (d.mode === "collect" && workshop) ? (
+          <p>
+            En fazla 4 kişi · 2 tur × 5 dakika. Her turu sen başlatırsın. Süre bitince sonuçlar
+            kaydedilebilir.
+          </p>
+        ) : (
+          <p>
+            Katılımı açınca Five’da üç soru görünür. Masaları atadığında 90 saniyelik yerleşme ve 12
+            dakikalık çözüm süresi başlar. Yeni tur tüm kayıtlıları, yeniden dağıtma yalnızca masaya
+            gelenleri kullanır.
+          </p>
+        )}
         {d.mode === "active" && <Clock key={d.round} data={d} />}
-        {d.round > 0 && (
+        {!d.workshopRound && d.round > 0 && (
           <label>
             <input type="checkbox" checked={anchor} onChange={(e) => toggle(e.target.checked)} />{" "}
             Yeni turda her masada iki kişiyi sabit tut (önizlemedeki dağılım değişir)
           </label>
         )}
         <div className="enc-row">
-          {ops.map(([op, label]) => (
-            <button
-              key={op}
-              disabled={
-                hub.busy ||
-                op === d.mode ||
-                (op === "balance" && (d.mode !== "active" || d.now - d.started < 90000)) ||
-                (op === "start" && (d.mode === "manual" || d.count < 2))
-              }
-              onClick={() => {
-                if (confirm(label + "?")) void hub.run(op, { anchor });
-              }}
-            >
-              {label}
-            </button>
-          ))}
+          {ops
+            .filter(
+              ([op]) =>
+                !(d.workshopRound && op === "balance") &&
+                !(d.workshopRound === 2 && op === "start"),
+            )
+            .map(([op, label]) => (
+              <button
+                key={op}
+                disabled={
+                  hub.busy ||
+                  op === d.mode ||
+                  (op === "balance" && (d.mode !== "active" || d.now - d.started < 90000)) ||
+                  (op === "start" && (d.mode === "manual" || d.count < 2))
+                }
+                onClick={() => {
+                  if (confirm(label + "?"))
+                    void hub.run(op, { anchor: !d.workshopRound && anchor, workshop });
+                }}
+              >
+                {label}
+              </button>
+            ))}
         </div>
         <Notice hub={hub} />
         {d.tables.length > 0 && (
@@ -470,6 +685,7 @@ export function Organizer({ request }: { request: Requester }) {
               {t.number} · {t.name} — {t.members.filter((m) => m.arrived).length}/{t.members.length}
             </summary>
             <b>{t.topic}</b>
+            {t.task != null && <p>{tasks[t.task][1]}</p>}
             {t.members.map((m, i) => (
               <p key={i}>
                 {m.arrived ? "✓" : "○"} {m.name} {m.seconds != null && m.seconds + " sn"}
@@ -488,7 +704,13 @@ export function Organizer({ request }: { request: Requester }) {
                 .split("\n")
                 .map((t) => t.trim())
                 .filter(Boolean);
-          if (await hub.run("settings", { names: lines("names"), contexts:lines("names").map((_,i)=>String(form.get("topic"+i)??"")), questions: lines("questions") }))
+          if (
+            await hub.run("settings", {
+              names: lines("names"),
+              contexts: lines("names").map((_, i) => String(form.get("topic" + i) ?? "")),
+              questions: lines("questions"),
+            })
+          )
             notify("Ayarlar kaydedildi.");
         }}
       >
@@ -496,9 +718,25 @@ export function Organizer({ request }: { request: Requester }) {
           Five · Her satıra bir buluşma noktası
           <textarea rows={6} name="names" required defaultValue={d.names.join("\n")} />
         </label>
-        <details><summary>Masa konuları · {d.names.length}</summary>
-        <p>Konular masa numarasına bağlıdır. Yeni masa eklediğinde önce adını kaydet. Boş bırakırsan katılımcının ihtiyacı gösterilir.</p>
-        {d.names.map((name,i)=><label key={i}>{i+1} · {name}<textarea rows={2} maxLength={240} name={"topic"+i} defaultValue={d.contexts?.[i]||""} placeholder="Bu masada ne konuşulacak?" /></label>)}</details>
+        <details>
+          <summary>Masa konuları · {d.names.length}</summary>
+          <p>
+            Konular masa numarasına bağlıdır. Yeni masa eklediğinde önce adını kaydet. Boş
+            bırakırsan katılımcının ihtiyacı gösterilir.
+          </p>
+          {d.names.map((name, i) => (
+            <label key={i}>
+              {i + 1} · {name}
+              <textarea
+                rows={2}
+                maxLength={240}
+                name={"topic" + i}
+                defaultValue={d.contexts?.[i] || ""}
+                placeholder="Bu masada ne konuşulacak?"
+              />
+            </label>
+          ))}
+        </details>
         <label>
           Match · Her satıra bir soru kartı
           <textarea rows={5} name="questions" required defaultValue={d.questions.join("\n")} />

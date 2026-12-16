@@ -44,15 +44,52 @@ try {
       t.members.filter((m) => first.tables[i].members.some((p) => p.name === m.name)).length >= 2,
     );
   await call(users[0], "arrive", { round: 1 }, 400);
-  const contexts=second.names.map(n=>n+" için konu");
-  await call(null,"settings",{revision:3,names:second.names,questions:second.questions,contexts});
-  const plan=(await call(users[0],"read")).nextTable;
-  assert.equal(plan.topic,contexts[plan.number-1]);
-  assert.equal(plan.members,undefined);
-  await call(null,"start",{revision:4});
-  const actual=(await call(users[0],"read")).table;
-  assert.equal(actual.number,plan.number);
-  assert.equal(actual.topic,plan.topic);
+  const contexts = second.names.map((n) => n + " için konu");
+  await call(null, "settings", {
+    revision: 3,
+    names: second.names,
+    questions: second.questions,
+    contexts,
+  });
+  const plan = (await call(users[0], "read")).nextTable;
+  assert.equal(plan.topic, contexts[plan.number - 1]);
+  assert.equal(plan.members, undefined);
+  await call(null, "start", { revision: 4 });
+  const actual = (await call(users[0], "read")).table;
+  assert.equal(actual.number, plan.number);
+  assert.equal(actual.topic, plan.topic);
+  await call(null, "collect", { revision: 5 });
+  const w = await call(null, "start", { revision: 6, workshop: true });
+  assert.equal(w.tables.length, 15);
+  assert.equal(new Set(w.tables.map((t) => t.task)).size, 6);
+  const readAll = () => Promise.all(users.map((u) => call(u, "read")));
+  const all = await readAll();
+  for (const t of w.tables) {
+    const group = all.filter((a) => a.table.number === t.number);
+    assert.equal(group.length, 4);
+    assert.equal(new Set(group.map((a) => a.table.role)).size, 4);
+  }
+  const u = users[0],
+    round = w.round;
+  await call(u, "arrive", { round });
+  const changed = await call(u, "swap", { round, swaps: 0 });
+  await call(u, "swap", { round, swaps: 0 }, 400);
+  const outputs = [0, 4].includes(changed.table.task) ? ["a", "b", "c"] : ["a"];
+  await call(u, "solve", { round, outputs, swaps: 0 }, 400);
+  await call(u, "solve", { round, outputs, swaps: 1 });
+  await call(u, "solve", { round, outputs, swaps: 1 }, 400);
+  const end = await call(null, "start", { revision: 7 });
+  assert.equal(end.creations.length, 1);
+  assert.equal(end.workshopRound, 2);
+  const final = await readAll();
+  final.forEach((a, i) => {
+    assert.equal(a.table.number, all[i].nextTable.number);
+    assert.equal(a.nextTable, undefined);
+  });
+  await call(null, "start", { revision: 8 }, 400);
+  console.log(
+    "PASS Five workshop: 60 participants, 15 tables, 6 tasks, roles, swaps, stage, two rounds",
+  );
   const event = "19-aralik-2026";
   async function api(fn, body) {
     const handler = (await sandbox.load(fn)).default;

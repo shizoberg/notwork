@@ -21,7 +21,7 @@ if (!["127.0.0.1", "localhost"].includes(new URL(upstream).hostname))
 const origin = `http://127.0.0.1:${port}`;
 const persistDir = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../.local/launch-space",
+  process.argv.includes("--workshop")?"../.local/five-workshop":"../.local/launch-space",
 );
 const sandbox = await functionSandbox({ adminPassword: password, persistDir });
 const registry = await sandbox.load("_event-registry-store");

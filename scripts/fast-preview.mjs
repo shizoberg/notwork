@@ -67,8 +67,50 @@ export async function preview({ sandbox, registry, ctx, network, handlers, origi
         offer: "Tasarım deneyimi",
         interest: "Ürün geliştirme",
       });
-    await run(null,"settings",{revision:1,names:d.names,questions:d.questions,contexts:["İlk 10 müşteriye nasıl ulaşırız?","Ekip içinde güven kurmak","Bir fikri prototipe dönüştürmek","İlk yatırımcı görüşmesi","Toplulukta aidiyet","İçerik üretiminde yapay zekâ","Yeni bir şehre açılmak","Yaratıcı ekiplerde liderlik","Fiyatlandırmayı test etmek","Tasarımda erişilebilirlik","İş ortağı seçmek","İlk kullanıcı görüşmesi"]});
-    await run(null, "start", { revision: 2 });
+    await run(null, "settings", {
+      revision: 1,
+      names: d.names,
+      questions: d.questions,
+      contexts: [
+        "İlk 10 müşteriye nasıl ulaşırız?",
+        "Ekip içinde güven kurmak",
+        "Bir fikri prototipe dönüştürmek",
+        "İlk yatırımcı görüşmesi",
+        "Toplulukta aidiyet",
+        "İçerik üretiminde yapay zekâ",
+        "Yeni bir şehre açılmak",
+        "Yaratıcı ekiplerde liderlik",
+        "Fiyatlandırmayı test etmek",
+        "Tasarımda erişilebilirlik",
+        "İş ortağı seçmek",
+        "İlk kullanıcı görüşmesi",
+        "Yerel üretim",
+        "Sosyal etki",
+        "Ortak çalışma",
+      ],
+    });
+    await run(null, "start", { revision: 2, workshop: process.argv.includes("--workshop") });
+    if (process.argv.includes("--workshop")) {
+      const examples = [
+        ["Bir pilot seçin", "Beş görüşme yapın", "Geri bildirim toplayın"],
+        ["Yerel üreticiler için ortak satış ağı"],
+        ["Cuma günü ilk müşteri görüşmesini birlikte hazırlayacağız."],
+        ["Çevirmenler bağlam ve kültür danışmanlığına odaklanacak."],
+        ["Doğa yürüyüşü", "Analog fotoğraf", "Caz"],
+        ["İzmir’de öğrencilere açık bir prototip atölyesi kuracağız."],
+      ];
+      const seen = new Set();
+      for (const p of people) {
+        const actor = { id: p.participant.id },
+          { table } = await run(actor, "read");
+        if (seen.has(table.number)) continue;
+        seen.add(table.number);
+        if (p === people[0]) continue;
+        await run(actor, "arrive", { round: 1 });
+        await run(actor, "solve", { round: 1, swaps: 0, outputs: examples[table.task] });
+        if (seen.size === 7) break;
+      }
+    }
     const topics = [
       "yapay zekâ|sürdürülebilirlik|oyun|tasarım|sağlık|enerji|mimari|müzik|eğitim|robotik|uzay|Yerel üreticileri aynı platformda buluşturmak",
       "ekip|yatırım|mentorluk|iletişim|yazılım|satış|ihracat|pazarlama|finans|tasarım|ürün|İlk müşterilerime ulaşmak istiyorum",

@@ -3,6 +3,9 @@ import { randomUUID } from "node:crypto";
 class InputError extends Error {}
 type Person = { id: string; name: string; need: string; offer: string; interest: string };
 type Seat = {
+  task?: number;
+  roles?: number[];
+  swaps?: number;
   arrivalSeconds?: Record<string, number>;
   number: number;
   ids: string[];
@@ -23,9 +26,11 @@ type Answer = {
 function initial() {
   return {
     revision: 0,
+    workshopRound: 0,
     mode: "manual",
-    contexts: [] as string[], next: [] as Seat[],
-    names: Array.from({ length: 12 }, (_, i) => "Masa " + String(i + 1).padStart(2, "0")),
+    contexts: [] as string[],
+    next: [] as Seat[],
+    names: Array.from({ length: 15 }, (_, i) => "Masa " + String(i + 1).padStart(2, "0")),
     questions: [
       "Son zamanlarda seni en çok heyecanlandıran fikir ne?",
       "Bu yıl hangi konuda destek arıyorsun?",
@@ -49,11 +54,12 @@ const words = (s: string) =>
       .map((w) => w.slice(0, 5)),
   );
 function distribute(s: State, anchor = false) {
+  const capacity = s.workshopRound ? 4 : 5;
   const pool = s.people.slice(),
     tables: Seat[] = [];
-  if (pool.length < 2 || pool.length > s.names.length * 5)
+  if (pool.length < 2 || pool.length > s.names.length * capacity)
     throw new InputError("En az 2 kişi gerekli. Kapasite için gerekirse masa ekle.");
-  const n = Math.ceil(pool.length / 5);
+  const n = Math.ceil(pool.length / capacity);
   const previousTables = s.rounds.at(-1)?.tables || [];
   const fixed = Array.from({ length: n }, (_, i) =>
     anchor
@@ -109,7 +115,30 @@ function distribute(s: State, anchor = false) {
       });
       group.push(pool.splice(best, 1)[0]);
     }
+    const old = group.map((p) => previousTables.find((t) => t.ids.includes(p.id)));
+    const tags = [
+      /problem|çöz|sorun|müşteri/,
+      /fikir|ürün|girişim|tasarım/,
+      /destek|işbirliği|ortak|mentor/,
+      /yapay|teknoloji|yazılım/,
+      /sosyal|hobi|sanat|topluluk/,
+      /proje|izmir|bütçe/,
+    ];
+    const scores = tags.map(
+      (tag, j) =>
+        group.filter((p) =>
+          tag.test([p.need, p.offer, p.interest].join(" ").toLocaleLowerCase("tr")),
+        ).length -
+        old.filter((t) => t?.task === j).length * 3 -
+        tables.filter((t) => t.task === j).length * 2,
+    );
+    const task = scores.indexOf(Math.max(...scores));
+    const choices = [0, 1, 2, 3].map((k) => group.map((_, j) => (j + k + i + s.rounds.length) % 4));
+    const repeats = (r: number[]) =>
+      r.filter((v, j) => old[j]?.roles?.[old[j]!.ids.indexOf(group[j].id)] === v).length;
+    const roles = choices.sort((a, b) => repeats(a) - repeats(b))[0];
     tables.push({
+      ...(s.workshopRound ? { task, roles, swaps: 0 } : {}),
       number: i + 1,
       topic: seed.need,
       ids: group.map((p) => p.id),
@@ -153,21 +182,39 @@ export async function encounters(
           questions = list(input.questions, 20, 150);
         if (names.length < (last?.tables.length || 0))
           throw new InputError("Atanmış masayı silemezsin.");
-        if(input.contexts !== undefined){
-          if(!Array.isArray(input.contexts)||input.contexts.length!==names.length||input.contexts.some(v=>typeof v!=="string"||v.length>240)) throw new InputError("Her masa için en fazla 240 karakter yaz.");
-          s.contexts=input.contexts.map(v=>v.trim());
-        } else s.contexts=(s.contexts||[]).slice(0,names.length);
+        if (input.contexts !== undefined) {
+          if (
+            !Array.isArray(input.contexts) ||
+            input.contexts.length !== names.length ||
+            input.contexts.some((v) => typeof v !== "string" || v.length > 240)
+          )
+            throw new InputError("Her masa için en fazla 240 karakter yaz.");
+          s.contexts = input.contexts.map((v) => v.trim());
+        } else s.contexts = (s.contexts || []).slice(0, names.length);
         s.names = names;
         s.questions = questions;
       } else if (op === "collect") {
+        s.workshopRound = 0;
         s.mode = "collect";
       } else if (op === "manual") {
+        s.workshopRound = 0;
         s.mode = "manual";
       } else if (op === "start") {
         if (s.mode === "manual") throw new InputError("Önce katılımı aç.");
-        s.rounds.push({ started: Date.now(), tables: s.mode==="active" && s.next?.length && !input.anchor ? s.next : distribute(s, input.anchor === true) });
+        if (s.workshopRound === 2)
+          throw new InputError("İki tur tamamlandı. Yeni oturum için katılımı aç.");
+        if (s.workshopRound === 1) s.workshopRound = 2;
+        else if (input.workshop === true && s.mode === "collect") s.workshopRound = 1;
+        s.rounds.push({
+          started: Date.now(),
+          tables:
+            s.mode === "active" && s.next?.length && !input.anchor
+              ? s.next
+              : distribute(s, input.anchor === true),
+        });
         s.mode = "active";
       } else if (op === "balance" && last && s.mode === "active") {
+        if (s.workshopRound) throw new InputError("Görev sırasında masalar sabit.");
         if (Date.now() - last.started < 90000) throw new InputError("90 saniye dolmadı.");
         const present = last.tables.flatMap((t) => t.arrived);
         if (present.length < 2) throw new InputError("En az iki katılımcı masaya ulaşmalı.");
@@ -178,8 +225,9 @@ export async function encounters(
       } else if (op === "hide") {
         s.answers = s.answers.filter((a) => a.id !== input.answerId);
       } else throw new InputError("İşlem geçersiz.");
-      if(s.mode!=="active") s.next=[];
-      else if(op==="start"||op==="balance"||(op==="settings"&&!s.next?.length)) s.next=distribute(s);
+      if (s.mode !== "active" || s.workshopRound === 2) s.next = [];
+      else if (op === "start" || op === "balance" || (op === "settings" && !s.next?.length))
+        s.next = distribute(s);
       s.revision++;
     } else if (op === "join" && s.mode === "collect") {
       const row = {
@@ -232,12 +280,28 @@ export async function encounters(
           seat.arrived.push(id);
           (seat.arrivalSeconds ??= {})[id] = Math.floor((Date.now() - last.started) / 1000);
         }
+      } else if (
+        op === "swap" &&
+        seat.task != null &&
+        !seat.solution &&
+        input.swaps === seat.swaps
+      ) {
+        seat.task = (seat.task + 1) % 6;
+        seat.swaps = (seat.swaps || 0) + 1;
       } else if (op === "solve") {
-        {
-          if (seat.solution) throw new InputError("Çözüm zaten kaydedildi.");
+        if (seat.solution) throw new InputError("Ortak cevap zaten kaydedildi.");
+        if (seat.task != null) {
+          if (input.swaps !== seat.swaps)
+            throw new InputError("Görev değişti. Yeni kartı kontrol et.");
+          const count = [0, 4].includes(seat.task) ? 3 : 1;
+          if (!Array.isArray(input.outputs) || input.outputs.length !== count)
+            throw new InputError("Tüm alanları doldurun.");
+          seat.solution = input.outputs.map((v) => line(v, 180)).join("\n");
+        } else {
           seat.solution = line(input.solution, 300);
         }
       } else if (
+        seat.task == null &&
         op === "rate" &&
         Number.isInteger(input.rating) &&
         input.rating >= 1 &&
@@ -255,10 +319,13 @@ export async function encounters(
         : await atomicState(store, key, initial, mutate);
     const last = s.rounds.at(-1),
       table = last?.tables.find((t) => t.ids.includes(id));
-    const next = s.mode==="active" && s.next?.find(t=>t.ids.includes(id));
+    const next = s.mode === "active" && s.next?.find((t) => t.ids.includes(id));
     const summary = (t: Seat) => ({
+      task: t.task,
+      swaps: t.swaps,
+      role: t.roles?.[t.ids.indexOf(id)],
       number: t.number,
-      topic: s.contexts?.[t.number-1] || t.topic,
+      topic: s.contexts?.[t.number - 1] || t.topic,
       name: s.names[t.number - 1],
       solution: t.solution,
       members: t.ids.map((pid) => ({
@@ -272,6 +339,7 @@ export async function encounters(
     });
     const data = {
       demo: prefix.includes("/demo/"),
+      workshopRound: s.workshopRound || 0,
       revision: s.revision,
       mode: s.mode,
       round: s.rounds.length,
@@ -291,10 +359,32 @@ export async function encounters(
         })),
       ...(admin
         ? {
-            names: s.names, contexts:s.contexts||[],
+            creations: s.rounds.flatMap((r, i) =>
+              r.tables
+                .filter((t) => t.task != null && t.solution)
+                .map((t) => ({
+                  round: i + 1,
+                  number: t.number,
+                  task: t.task,
+                  solution: t.solution,
+                })),
+            ),
+            groups: s.rounds.reduce((n, r) => n + r.tables.filter((t) => t.task != null).length, 0),
+            names: s.names,
+            contexts: s.contexts || [],
             tables: last?.tables.map(summary) || [],
           }
-        : { nextTable:next?{number:next.number,name:s.names[next.number-1],topic:s.contexts?.[next.number-1]||next.topic}:undefined, me: s.people.find((p) => p.id === id), table: table && summary(table) }),
+        : {
+            nextTable: next
+              ? {
+                  number: next.number,
+                  name: s.names[next.number - 1],
+                  topic: s.contexts?.[next.number - 1] || next.topic,
+                }
+              : undefined,
+            me: s.people.find((p) => p.id === id),
+            table: table && summary(table),
+          }),
     };
     return Response.json(data, { headers: { "cache-control": "private,no-store" } });
   } catch (e) {

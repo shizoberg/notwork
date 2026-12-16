@@ -2343,3 +2343,16 @@ body:has(.ls-route-demo-page) a[href*="whatsapp"] {display:none}
 .meet-places {display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .launch-space .meet-places button {background:#182e29;color:#aff0d4;border:1px solid #335548;border-radius:24px;padding:9px 12px;font-size:13px}
 .launch-space .ls-route-screen .ls-route-back {width:fit-content;min-height:40px;padding:8px 12px;font-size:14px}
+.five-time {display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:center;color:#c2eadb;font-size:14px}
+.five-time b {font:600 32px/1 system-ui;font-variant-numeric:tabular-nums}
+.five-time progress {grid-column:1/-1;width:100%;height:6px;accent-color:#85eac9}
+.enc .five-brief {margin:16px 0;padding:18px;border-radius:22px;background:linear-gradient(135deg,#372550,#201e2f);border:1px solid #644d83}
+.enc .five-brief small {color:#dbc0ff;letter-spacing:.05em}
+.enc .five-brief h2 {font-size:clamp(21px,4vw,30px);line-height:1.15;margin:12px 0}
+.five-stats,.five-wall {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin:24px auto;max-width:1420px}
+.five-stats b {display:block;color:#b8a4ff;font-size:clamp(38px,6vw,96px)}
+.five-wall>div {padding:24px;text-align:left;border-radius:24px;background:#ffffff0d;border:1px solid #ffffff1c}
+.five-stage .five-wall p {white-space:pre-line;font-size:clamp(19px,2vw,32px);color:white}
+.five-members {display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.five-members span {padding:5px 9px;background:#ffffff0d;color:#ced7df;border-radius:20px;font-size:13px}
+.enc .five-brief .five-topic {margin-bottom:0}
