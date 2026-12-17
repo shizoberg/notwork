@@ -2078,26 +2078,39 @@ export async function requestLaunchSignIn(store: ReturnType<typeof getEventNetwo
     if(state.count>=300)return false;state.count++;return true;
   });
   if(!allowed)throw Error("Çok fazla deneme. Biraz sonra tekrar dene.");
-  const recent = await atomicState(store, `${getNetworkPrefix()}/sign-in-email/${hashToken(normalized)}.json`, () => ({at:0}), state => {
-    if(Date.now()-state.at<60000)return false;state.at=Date.now();return true;
+  const limitKey = `${getNetworkPrefix()}/sign-in-email/${hashToken(normalized)}.json`;
+  const requestedAt = Date.now();
+  const recent = await atomicState(store, limitKey, () => ({at:0}), state => {
+    if (requestedAt - state.at < 60000) return false;
+    state.at = requestedAt;
+    return true;
   });
-  if(!recent)return;
-  let index = await store.get(`${getNetworkPrefix()}/guest-email-index/${hashToken(normalized)}.json`, {type:"json",consistency:"strong"}) as {id:string}|null;
-  if(!index){
-    const rows=await listRegistrations(store);
-    for(const candidate of rows){
-      const contact=await store.get(`${getNetworkPrefix()}/guest-contacts/${candidate.participant.id}.json`,{type:"json",consistency:"strong"}) as {email?:string}|null;
-      if(normalizeEmail(contact?.email||candidate.profile.email)===normalized){index={id:candidate.participant.id};await store.setJSON(`${getNetworkPrefix()}/guest-email-index/${hashToken(normalized)}.json`,index);break;}
+  if (!recent) return;
+  try {
+    let index = await store.get(`${getNetworkPrefix()}/guest-email-index/${hashToken(normalized)}.json`, {type:"json",consistency:"strong"}) as {id:string}|null;
+    if(!index){
+      const rows=await listRegistrations(store);
+      for(const candidate of rows){
+        const contact=await store.get(`${getNetworkPrefix()}/guest-contacts/${candidate.participant.id}.json`,{type:"json",consistency:"strong"}) as {email?:string}|null;
+        if(normalizeEmail(contact?.email||candidate.profile.email)===normalized){index={id:candidate.participant.id};await store.setJSON(`${getNetworkPrefix()}/guest-email-index/${hashToken(normalized)}.json`,index);break;}
+      }
     }
+    const row = index ? await store.get(participantKey(index.id),{type:"json",consistency:"strong"}) as EventNetworkRegistration|null : null;
+    if(!row || row.participant.status!=="registered")return;
+    const contact = await store.get(`${getNetworkPrefix()}/guest-contacts/${row.participant.id}.json`, {type:"json",consistency:"strong"}) as {email?:string}|null;
+    if (normalizeEmail(contact?.email || row.profile.email) !== normalized) return;
+    const recovery = await createLaunchRecovery(store,row.participant.id);
+    const path = getNetworkEventSlug()==="22-kasim-2026" ? recovery.path.replace("/launch-space", "/notwork-etkinlik") : recovery.path;
+    const url = "https://notwork.me"+path;
+    const {sendGmailOnce}=await import("./_gmail.mjs");
+    const result=await sendGmailOnce("event-login:"+randomUUID(),{to:[normalized],subject:"notwork · etkinliğe geri dön",text:`Mevcut profilin ve eşleşmenle devam et: ${url}\nBağlantı 15 dakika geçerli ve tek kullanımlıktır. İsteği sen yapmadıysan yok say.`,html:`<p>Mevcut profilin ve eşleşmenle devam et.</p><p><a href="${url}">Etkinliğe geri dön</a></p><p>15 dakika geçerli · tek kullanımlık. İsteği sen yapmadıysan yok say.</p>`},{transactional:true});
+    if(result.status!=="accepted")throw Error("Giriş e-postası gönderilemedi. Etkinlik ekibinden girişini kurtarmasını iste.");
+  } catch (error) {
+    await atomicState(store, limitKey, () => ({at:0}), state => {
+      if (state.at === requestedAt) state.at = 0;
+    });
+    throw error;
   }
-  const row = index ? await store.get(participantKey(index.id),{type:"json",consistency:"strong"}) as EventNetworkRegistration|null : null;
-  if(!row || row.participant.status!=="registered")return;
-  const recovery = await createLaunchRecovery(store,row.participant.id);
-  const path = getNetworkEventSlug()==="22-kasim-2026" ? recovery.path.replace("/launch-space", "/notwork-etkinlik") : recovery.path;
-  const url = "https://notwork.me"+path;
-  const {sendGmailOnce}=await import("./_gmail.mjs");
-  const result=await sendGmailOnce("event-login:"+randomUUID(),{to:[normalized],subject:"notwork · etkinliğe geri dön",text:`Mevcut profilin ve eşleşmenle devam et: ${url}\nBağlantı 15 dakika geçerli ve tek kullanımlıktır. İsteği sen yapmadıysan yok say.`,html:`<p>Mevcut profilin ve eşleşmenle devam et.</p><p><a href="${url}">Etkinliğe geri dön</a></p><p>15 dakika geçerli · tek kullanımlık. İsteği sen yapmadıysan yok say.</p>`},{transactional:true});
-  if(result.status!=="accepted")throw Error("Giriş e-postası gönderilemedi. Etkinlik ekibinden girişini kurtarmasını iste.");
 }
 
 export async function syncEventNetworkingMembers(store: ReturnType<typeof getEventNetworkStore>) {

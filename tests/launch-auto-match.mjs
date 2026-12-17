@@ -78,6 +78,11 @@ try {
   const staleCookie = await call({action:'launchDeviceResume',accessToken:people[0].accessToken,email:'edited@example.org'}, {cookie:`launch_device=${people[1].accessToken}`});
   assert.equal(staleCookie.participant.id,people[0].participant.id);
   await assert.rejects(call({action:'launchDeviceResume',email:'edited@example.org'}));
+  // The isolated sandbox has no connected Gmail mailbox.
+  const emailSignIn = {action:'launchSignIn',email:'edited@example.org'};
+  await assert.rejects(call(emailSignIn));
+  await assert.rejects(call(emailSignIn), 'A failed delivery must not turn a retry into a false success');
+
   await assert.rejects(call({action:'launchDeviceResume',accessToken:people[0].accessToken,email:'wrong@example.org'}));
   assert.equal((await match(restored)).group.id,before.group.id);
   const admin = (await sandbox.load('event-network-admin')).default;

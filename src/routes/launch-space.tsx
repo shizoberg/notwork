@@ -306,7 +306,12 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
       setComplete(true);
       setTimeout(() => setComplete(false), 1800);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Kayıt tamamlanamadı");
+      if (e instanceof Error && "status" in e && e.status === 409) {
+        setDeviceResume(true);
+        setError("Bu e-postayla zaten kaydın var. Mevcut kaydınla devam etmek için oturumu aç.");
+      } else {
+        setError(e instanceof Error ? e.message : "Kayıt tamamlanamadı");
+      }
     } finally {
       setBusy(false);
     }
@@ -421,7 +426,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
         ...rest,
       }),
     });
-    if (!r.ok) throw Error(await r.text());
+    if (!r.ok) throw Object.assign(new Error(await r.text()), { status: r.status });
     return r.json();
   }
   function clearSignInLink() {
