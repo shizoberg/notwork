@@ -302,7 +302,22 @@ export async function encounters(
           }),
     );
   }
+  function checkDeadline(s: State) {
+    const last = s.rounds.at(-1);
+    if (
+      !s.poll &&
+      s.mode === "active" &&
+      s.guided === 3 &&
+      s.cafe &&
+      last &&
+      Date.now() >= last.started + 900000 &&
+      last.tables.some((t) => t.solution)
+    )
+      s.poll = "open";
+    return s;
+  }
   const mutate = (s: State) => {
+    checkDeadline(s);
     const last = s.rounds.at(-1),
       seat = last?.tables.find((t) => t.ids.includes(id) && !t.left?.includes(id));
     if (admin) {
@@ -615,7 +630,7 @@ export async function encounters(
     }
     const s =
       op === "read" || op === "note" || op === "getPicture"
-        ? await readAtomicState(store, key, initial)
+        ? checkDeadline(await readAtomicState(store, key, initial))
         : await atomicState(store, key, initial, mutate);
     const last = s.rounds.at(-1),
       table = last?.tables.find((t) => t.ids.includes(id) && !t.left?.includes(id));
@@ -684,7 +699,13 @@ export async function encounters(
             writer: s.people.find((p) => p.id === t.writer)?.name,
             writing: t.writer === id,
             version: t.version || 0,
-            ...(admin ? { comment: t.comment, voteCount: Object.keys(t.scores || {}).length } : {}),
+            ...(admin
+              ? {
+                  comment: t.comment,
+                  voteCount: Object.keys(t.scores || {}).length,
+                  scoreRows: Object.values(t.scores || {}),
+                }
+              : {}),
             purpose: t.ids.flatMap((pid) => {
               const p = s.people.find((x) => x.id === pid)!;
               const peer = s.people.find(

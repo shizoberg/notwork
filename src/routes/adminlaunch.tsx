@@ -202,7 +202,7 @@ export function LaunchAdminPanel() {
                   ["flow", "Kayıt ve akış", SlidersHorizontal],
                   ["match", "Match", Network],
                   ["poll", experience.notwork ? "Wordcloud" : "Anket", BarChart3],
-                  ...(novemberEventSlug==="19-aralik-2026"?[["encounters","Five ve sorular",Network] as const]:[]),
+                  ...(novemberEventSlug==="19-aralik-2026"?[["encounters","Five · Kafe puanları",BarChart3] as const]:[]),
                   ["report", "Eşleşme raporu", BarChart3],
                   ["database", "Veri setleri", Database],
                   ["announcement", "Duyuru", Megaphone],

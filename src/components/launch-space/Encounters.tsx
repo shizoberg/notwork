@@ -73,6 +73,7 @@ type Seat = {
   progress: number[];
   pitch?: string;
   voteCount?: number;
+  scoreRows?: number[][];
   cafe?: boolean;
   pictures?: Record<string, string>;
   project: string[];
@@ -225,11 +226,11 @@ export function Pool({ hub, demo }: Props & { demo: boolean }) {
   if (d.guided)
     return (
       <section className="enc gold">
-        <h2>Anket · Grup fikirleri</h2>
+        <h2>Anket · {d.guided === 3 ? "En iyi kafe" : "Grup fikirleri"}</h2>
         {d.poll ? (
           <FinalPoll hub={hub} />
         ) : (
-          <p>Five sonrası onaylanan fikirler burada oylamaya açılacak.</p>
+          <p>15 dakika sonunda sahneye gönderilen kafeleri burada puanlayabilirsin.</p>
         )}
         <Notice hub={hub} />
       </section>
@@ -679,6 +680,7 @@ export function Organizer({ request }: { request: Requester }) {
   );
   return (
     <section className="enc lilac">
+      {d.tables.some((t) => t.cafe) && <CafeScores data={d} />}
       <button onClick={() => show(true)}>Cevap havuzunu sahneye yansıt</button>
       {opened && <AnswerStage data={d} close={() => show(false)} />}
       <h2>Five · Masa yönetimi</h2>
@@ -798,6 +800,7 @@ export function Organizer({ request }: { request: Requester }) {
               ))}
             </div>
             {!d.creations.length && <p>İlk ortak cevap bekleniyor.</p>}
+            {d.poll === "closed" && d.tables.some((t) => t.cafe) && <CafeScores data={d} />}
             <FinalPoll hub={hub} stage />
           </section>,
           document.body,
@@ -1562,6 +1565,73 @@ function Project({ values, cafe }: { values: string[]; cafe?: boolean }) {
     </div>
   );
 }
+function CafeScores({ data }: { data: Data }) {
+  const labels = ["Yaratıcılık", "Mekân konsepti", "İmza ürünü"];
+  const entries = data.tables
+    .filter((t) => t.cafe)
+    .map((t) => {
+      const rows = t.scoreRows || [];
+      const means = labels.map(
+        (_, i) => rows.reduce((sum, row) => sum + row[i], 0) / (rows.length || 1),
+      );
+      return { t, rows, means, total: means.reduce((a, b) => a + b, 0) };
+    })
+    .sort((a, b) => b.total - a.total || a.t.number - b.t.number);
+  return (
+    <section className="cafe-scores">
+      <small>
+        {data.poll === "closed"
+          ? "Final sonuçları"
+          : data.poll === "open"
+            ? "Canlı oylama"
+            : "Hazırlık · 15 dk"}
+      </small>
+      <h2>Kafe puanları</h2>
+      <p>
+        {entries.filter((e) => e.t.solution).length} / {entries.length} teslim ·{" "}
+        {entries.reduce((a, b) => a + b.rows.length, 0)} değerlendirme
+      </p>
+      <div className="score-key">
+        {labels.map((label) => (
+          <span key={label}>{label}</span>
+        ))}
+      </div>
+      {entries.map(({ t, rows, means, total }) => (
+        <details key={t.number}>
+          <summary>
+            <span>
+              <strong>{t.solution || t.project[1] || "Grup " + t.number}</strong>
+              <small>
+                {t.project[0] || "Grup " + t.number} · {t.name} ·{" "}
+                {t.solution ? rows.length + " oy" : "Taslak"}
+              </small>
+            </span>
+            <b>{rows.length ? total.toFixed(2) + " / 15" : "—"}</b>
+            <span className="score-track">
+              {means.map((v, i) => (
+                <i key={i} style={{ width: (100 * v) / 15 + "%" }} />
+              ))}
+            </span>
+          </summary>
+          {labels.map((label, i) => (
+            <div key={label}>
+              <span>{label}</span>
+              <b>{rows.length ? means[i].toFixed(2) : "—"} / 5</b>
+            </div>
+          ))}
+          {rows.map((row, i) => (
+            <div key={i}>
+              <span>Oy {i + 1}</span>
+              <b>
+                {row.join(" · ")} = {row.reduce((a, b) => a + b, 0)}
+              </b>
+            </div>
+          ))}
+        </details>
+      ))}
+    </section>
+  );
+}
 function Showcase({ hub, stage }: Props & { stage: boolean }) {
   const d = hub.data!,
     closed = d.poll === "closed";
@@ -1600,6 +1670,12 @@ function Showcase({ hub, stage }: Props & { stage: boolean }) {
           <h2>{closed ? "Gecenin fikirleri" : "Ortak soru"}</h2>
           <p>{d.challenge}</p>
         </>
+      )}
+      {!stage && c.cafe && !closed && (
+        <p>
+          {list.filter((v) => v.scores).length} / {list.filter((v) => !v.mine).length} kafe
+          puanladın · Kendi grubun hariç her kafeye oy verebilirsin.
+        </p>
       )}
       <div className="guide-team">
         {list.map((v) => (

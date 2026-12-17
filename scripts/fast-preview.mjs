@@ -167,12 +167,18 @@ export async function preview({ sandbox, registry, ctx, network, handlers, origi
         }
         let i = 0;
         for (const [n, team] of groups) {
-          if (n === my) continue;
+          if (n === my && !process.argv.includes("--cafe-results")) continue;
+          if (n === my) await run(actors[0], "arrive", { round });
           const idea = [
             ["Kıyı", "Tuz", "Denize bakan bir okuma kafesi", "Deniz tuzlu latte"],
             ["Mutfak", "Nar", "Mahalle fırını ve ortak masa", "Narlı çörek"],
             ["Atlas", "Rota", "Seyahat kitapları ve haritalar", "Kakuleli kahve"],
-          ][i++];
+          ][i++] || [
+            "Ekip " + n,
+            ["Limon", "Mola", "Ada", "Avlu", "Duru", "Pera", "Kum", "Nisan", "Koru"][i - 4],
+            "Sessiz bir bahçede birlikte çalışma ve kahve molası",
+            "Portakallı soğuk kahve",
+          ];
           await run(team[0], "claim", { round, version: 0 });
           for (const [index, text] of idea.entries())
             await run(team[0], "project", { round, index, text });
@@ -186,15 +192,37 @@ export async function preview({ sandbox, registry, ctx, network, handlers, origi
           });
           await run(team[0], "publish", {
             round,
-            pitch: [
-              "Her fincanda bir sayfa.",
-              "Mahallenin ortak sofrası.",
-              "Bir kahve, yeni bir rota.",
-            ][i - 1],
+            pitch:
+              ["Her fincanda bir sayfa.", "Mahallenin ortak sofrası.", "Bir kahve, yeni bir rota."][
+                i - 1
+              ] || "Şehrin içinde sakin bir mola.",
           });
-          if (i === 3) break;
+          if (i === 3 && !process.argv.includes("--cafe-results")) break;
         }
-        await run(null, "openVote", { revision: admin.revision });
+        if (process.argv.includes("--cafe-results")) {
+          const { atomicState } = await sandbox.load("_atomic-state");
+          await atomicState(
+            store,
+            db.keyPrefix + "/encounters-v1.json",
+            () => null,
+            (s) => {
+              s.rounds.at(-1).started -= 901000;
+              return s;
+            },
+          );
+          const results = await run(null, "read");
+          if (results.poll !== "open") throw Error("Oylama açılmadı");
+          for (const [j, entry] of results.creations.entries()) {
+            for (const [k, actor] of actors.slice(1, 14).entries()) {
+              if (groups.get(entry.number).includes(actor)) continue;
+              await run(actor, "vote", {
+                voteRound: round,
+                number: entry.number,
+                scores: [5 - (j % 4), 3 + ((k + j) % 3), 5 - ((k + j) % 2)],
+              });
+            }
+          }
+        } else await run(null, "openVote", { revision: admin.revision });
       }
     } else {
       await run(null, "start", {

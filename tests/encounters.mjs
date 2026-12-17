@@ -192,7 +192,21 @@ try {
     assert.equal((await call2(null, "read")).tables[0].pitch, "Kıyıda bir kahve");
     await act("comment", { round: 3, number: 1, text: "admin-only" });
     assert(!JSON.stringify(await send(outsider, "read")).includes("admin-only"));
-    const poll = await act("openVote");
+    const now = Date.now;
+    let poll;
+    try {
+      Date.now = () => r3.started + 899999;
+      assert.equal((await send(outsider, "read")).poll, "");
+      Date.now = () => r3.started + 900000;
+      poll = await send(outsider, "read");
+      assert.equal(poll.poll, "open");
+      assert.equal(poll.creations.length, 1);
+      assert(!JSON.stringify(poll).includes("scoreRows"));
+      await send(outsider, "vote", { voteRound: 3, number: 1, scores: [3, 3, 3] });
+    } finally {
+      Date.now = now;
+    }
+
     assert.equal((await send(outsider, "getPicture", { pictureId })).image, image);
     assert(!JSON.stringify(poll).includes("ÖZEL"));
     const vote = { voteRound: 3, number: 1, scores: [4, 5, 3] };
