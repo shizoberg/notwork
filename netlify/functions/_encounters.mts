@@ -20,6 +20,7 @@ type Seat = {
   prompts?: Record<string, string[]>;
   writer?: string;
   version?: number;
+  pitch?: string;
   comment?: string;
   left?: string[];
   accepted?: string[];
@@ -555,6 +556,8 @@ export async function encounters(
             op === "publish" &&
             project.length === (seat.cafe ? 4 : 7)
           ) {
+            if (seat.cafe && typeof input.pitch === "string" && input.pitch.trim())
+              seat.pitch = line(input.pitch, 180);
             seat.solution = project[1];
           } else throw new InputError("Not tutucu veya kart değişti. Masayı kontrol et.");
         } else throw new InputError("Kart değişti.");
@@ -673,6 +676,7 @@ export async function encounters(
             cards: t.cards?.[id] || [],
             progress: t.ids.map((pid) => t.cards?.[pid]?.length || 0),
             cafe: t.cafe,
+            pitch: t.pitch,
             pictures: t.pictures,
             duties: t.ids.map((pid) => t.duties?.[pid] || ""),
             prompts: s.guided < 3 && !admin ? t.prompts?.[id] || prompts(s, t, id) : [],
@@ -680,7 +684,7 @@ export async function encounters(
             writer: s.people.find((p) => p.id === t.writer)?.name,
             writing: t.writer === id,
             version: t.version || 0,
-            ...(admin ? { comment: t.comment } : {}),
+            ...(admin ? { comment: t.comment, voteCount: Object.keys(t.scores || {}).length } : {}),
             purpose: t.ids.flatMap((pid) => {
               const p = s.people.find((x) => x.id === pid)!;
               const peer = s.people.find(
@@ -762,6 +766,7 @@ export async function encounters(
                       ...(s.guided
                         ? {
                             cafe: t.cafe,
+                            pitch: t.pitch,
                             pictures: t.pictures,
                             project: t.project,
                             shared: shared(t),

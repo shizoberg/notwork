@@ -2584,3 +2584,11 @@ body:has(.ls-route-demo-page) a[href*="whatsapp"] {display:none}
 .cafe-team p {display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere}
 .cafe-team p b {color:#dfc6ff;text-align:right}
 .cafe-team form {display:grid;gap:8px}
+.cafe-pages{display:flex;align-items:center;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.guide .cafe-pages button{width:auto;min-height:44px;padding:8px 14px;font-size:clamp(14px,1.2vw,22px)}
+.cafe-slide .cafe-gallery{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(28%,180px),1fr))}
+.cafe-slide .cafe-gallery:empty{display:none}
+.five-stage .cafe-slide .cafe-gallery img{height:32vh;aspect-ratio:auto;object-fit:contain}
+.five-stage .guide:has(.cafe-pages) .guide-team{display:flex;overflow-x:auto;flex-wrap:nowrap;max-width:100%;min-width:0}
+.five-stage .guide:has(.cafe-pages) .guide-team button{flex:none}
+.cafe-slide :is(p,aside,h2){overflow-wrap:anywhere}

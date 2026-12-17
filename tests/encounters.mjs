@@ -188,7 +188,8 @@ try {
     assert.equal((await send(team[1], "getPicture", { pictureId })).image, image);
     await send(team[1], "duty", { text: "Barista" });
     assert.equal((await call2(null, "read")).tables[0].duties[1], "Barista");
-    await send(team[0], "publish");
+    await send(team[0], "publish", { pitch: "Kıyıda bir kahve" });
+    assert.equal((await call2(null, "read")).tables[0].pitch, "Kıyıda bir kahve");
     await act("comment", { round: 3, number: 1, text: "admin-only" });
     assert(!JSON.stringify(await send(outsider, "read")).includes("admin-only"));
     const poll = await act("openVote");
@@ -199,6 +200,8 @@ try {
     assert.equal((await send(outsider, "vote", vote)).creations[0].average, undefined);
     await send(outsider, "vote", { ...vote, scores: [5, 5, 4] });
     const result = await act("closeVote");
+    assert.equal(result.creations[0].pitch, "Kıyıda bir kahve");
+    assert.equal(result.tables[0].voteCount, 1);
     assert.equal(result.creations[0].average, 14);
     assert.equal(result.creations[0].votes, 1);
 
@@ -290,6 +293,7 @@ try {
     assert.equal((await send(outsider, "vote", vote)).creations[0].average, undefined);
     await send(outsider, "vote", { ...vote, scores: [5, 5, 4] });
     const result = await act("closeVote");
+    assert.equal(result.tables[0].voteCount, 1);
     assert.equal(result.creations[0].average, 14);
     assert.equal(result.creations[0].votes, 1);
 

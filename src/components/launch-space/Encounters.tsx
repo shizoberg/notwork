@@ -71,6 +71,8 @@ type Seat = {
   mine: number;
   cards: { text: string; share: boolean }[];
   progress: number[];
+  pitch?: string;
+  voteCount?: number;
   cafe?: boolean;
   pictures?: Record<string, string>;
   project: string[];
@@ -115,6 +117,8 @@ type Data = {
   workshopRound: number;
   groups: number;
   creations: {
+    pitch?: string;
+    voteCount?: number;
     cafe?: boolean;
     pictures?: Record<string, string>;
     project: string[];
@@ -377,7 +381,7 @@ function Clock({ data: d }: { data: Data }) {
   const elapsed = Math.max(0, Math.floor((now + offset.current - d.started) / 1000)),
     left = Math.max(0, (elapsed < 90 ? 90 : 810) - elapsed);
   if (d.guided) {
-    const secs = Math.max(0, 600 - elapsed);
+    const secs = Math.max(0, 900 - elapsed);
     return (
       <b>
         {secs
@@ -657,6 +661,22 @@ export function Organizer({ request }: { request: Requester }) {
     ["balance", "Gelenleri yeniden dağıt"],
     ["manual", "Serbest masalara dön"],
   ];
+  const voteControl = d.poll !== "closed" && d.creations.length > 0 && !!d.workshopRound && (
+    <button
+      disabled={hub.busy}
+      onClick={() => {
+        if (d.poll === "open") void hub.run("closeVote");
+        else if (
+          confirm(
+            `${d.tables.filter((t) => !t.solution).length} grup henüz teslim etmedi. Yeni sonuç gönderimi duracak. Final oylaması açılsın mı?`,
+          )
+        )
+          void hub.run("openVote");
+      }}
+    >
+      {d.poll === "open" ? "Oylamayı kapat" : "Final oylamasını aç"}
+    </button>
+  );
   return (
     <section className="enc lilac">
       <button onClick={() => show(true)}>Cevap havuzunu sahneye yansıt</button>
@@ -676,7 +696,7 @@ export function Organizer({ request }: { request: Requester }) {
               });
           }}
         >
-          <h3>Rehberli akış · Match süresiz · Five 10 dk</h3>
+          <h3>Rehberli akış · Match süresiz · Five 15 dk</h3>
           {!d.guided && (
             <>
               <label>
@@ -701,16 +721,29 @@ export function Organizer({ request }: { request: Requester }) {
       )}
       {d.guided === 3 && (
         <article>
-          <h3>Anket · Grup fikirleri</h3>
+          <h3>
+            {d.tables.some((t) => t.cafe) ? "Five · Kafe sunumları" : "Anket · Grup fikirleri"}
+          </h3>
+          <p>
+            {d.tables.filter((t) => t.solution).length} / {d.tables.length} grup hazır
+          </p>
           {d.tables.map((t) => (
             <details key={t.number}>
               <summary>
-                {t.number} · {t.project[0] || t.name} · {t.solution || "Taslak"}
+                {t.number} · {t.project[0] || t.name} · {t.solution || "Taslak"}{" "}
+                {t.cafe &&
+                  " · " +
+                    Object.keys(t.pictures || {}).length +
+                    " görsel · " +
+                    (t.voteCount || 0) +
+                    " oy"}
               </summary>
               <Project cafe={t.cafe} values={t.project} />
               {t.cafe && (
                 <>
                   <Gallery hub={hub} item={t} />
+                  {t.pitch && <p>“{t.pitch}”</p>}
+                  {t.writer && <p>Not tutucu · {t.writer}</p>}
                   {t.members.map((m, i) => (
                     <p key={i}>
                       {m.name} · {t.duties[i]}
@@ -740,24 +773,14 @@ export function Organizer({ request }: { request: Requester }) {
           ))}
         </article>
       )}
-      {d.poll !== "closed" && d.creations.length > 0 && !!d.workshopRound && (
-        <button
-          disabled={hub.busy}
-          onClick={() => {
-            if (d.poll === "open") void hub.run("closeVote");
-            else if (confirm("Yeni sonuç gönderimi duracak. Final oylaması açılsın mı?"))
-              void hub.run("openVote");
-          }}
-        >
-          {d.poll === "open" ? "Oylamayı kapat" : "Final oylamasını aç"}
-        </button>
-      )}
+      {voteControl}
       <button onClick={() => project(true)}>Üretimleri sahneye yansıt</button>
       {stage &&
         createPortal(
           <section className="answer-stage five-stage" data-guided={!!d.guided}>
             <header>
               <button onClick={() => project(false)}>Kapat</button>
+              {voteControl}
               <strong>five. {d.demo ? "· DEMO" : ""}</strong>
             </header>
             {!d.guided && <h1>Bu gece birlikte ürettik</h1>}
@@ -1467,11 +1490,28 @@ function Guided({ hub, faces }: Props & { faces?: Faces }) {
           {t.project.length > 0 && (
             <article className="team-result">
               <strong>Ortak fikrimiz</strong>
+              {t.pitch && <p>“{t.pitch}”</p>}
               <Project cafe={t.cafe} values={t.project} />
               {t.writing && t.project.length === labels.length && !t.solution && (
-                <button disabled={hub.busy} onClick={() => hub.run("publish")}>
-                  Sahneye gönder
-                </button>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void hub.run("publish", { pitch: new FormData(e.currentTarget).get("pitch") });
+                  }}
+                >
+                  {t.cafe && (
+                    <label>
+                      Sahne mesajınız · isteğe bağlı
+                      <textarea
+                        name="pitch"
+                        maxLength={180}
+                        placeholder="Kafenizi tek cümlede anlatın"
+                      />
+                      <small>Mesaj ve eklediğiniz görseller herkesle paylaşılır.</small>
+                    </label>
+                  )}
+                  <button disabled={hub.busy}>Sahneye gönder</button>
+                </form>
               )}
             </article>
           )}
@@ -1531,24 +1571,60 @@ function Showcase({ hub, stage }: Props & { stage: boolean }) {
   );
   const c = list.find((v) => v.number === active) || list[0];
   if (!c) return null;
+  const position = list.indexOf(c);
+  const winners = closed ? list.filter((v) => v.votes && v.average === list[0].average) : [];
+  const move = (step: number) => pick(list[(position + step + list.length) % list.length].number);
   return (
     <section className="guide">
-      <h2>{closed ? "Gecenin fikirleri" : "Ortak soru"}</h2>
-      <p>{d.challenge}</p>
+      {c.cafe ? (
+        <>
+          <h2>
+            {closed
+              ? winners.length
+                ? "En iyi kafe · " + winners.map((v) => v.solution).join(" / ")
+                : "Oylama bitti · Oy yok"
+              : d.poll === "open"
+                ? "En iyi kafeyi seç"
+                : "Kafe sunumları"}
+          </h2>
+          <div className="cafe-pages">
+            <button onClick={() => move(-1)}>← Önceki</button>
+            <span>
+              {position + 1} / {list.length}
+            </span>
+            <button onClick={() => move(1)}>Sonraki →</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <h2>{closed ? "Gecenin fikirleri" : "Ortak soru"}</h2>
+          <p>{d.challenge}</p>
+        </>
+      )}
       <div className="guide-team">
         {list.map((v) => (
           <button key={v.number} aria-pressed={v === c} onClick={() => pick(v.number)}>
-            {v.project[0]}{" "}
+            {v.cafe ? v.solution : v.project[0]}{" "}
             {closed ? (v.votes ? v.average?.toFixed(1) + "/15" : "Oy yok") : v.scores ? "✓" : ""}
           </button>
         ))}
       </div>
-      <article key={c.number}>
+      <article key={c.number} className={c.cafe ? "cafe-slide" : ""}>
         <small>
           GRUP {c.number} · {c.project[0]}
         </small>
         <h2>{c.solution}</h2>
-        {c.cafe && <Gallery hub={hub} item={c} />}
+        {c.cafe && (
+          <>
+            {c.pitch && <aside>“{c.pitch}”</aside>}
+            <Gallery hub={hub} item={c} />
+            {closed && (
+              <small>
+                {c.votes} oy · {c.votes ? c.average?.toFixed(2) + " / 15" : "Puan yok"}
+              </small>
+            )}
+          </>
+        )}
         {c.project.slice(2).map((v, i) => (
           <p key={i}>
             <small>{(c.cafe ? cafeFields : fields)[i + 2]}</small>
@@ -1572,7 +1648,9 @@ function Showcase({ hub, stage }: Props & { stage: boolean }) {
         )}
         {stage ? (
           <aside>
-            🎤 Neden bu konuyu seçtiniz? Bu fikri hayata geçirmek için ilk ne yapardınız?
+            {c.cafe
+              ? "🎤 İlk kez gelen birine ne ikram edersiniz?"
+              : "🎤 Neden bu konuyu seçtiniz? Bu fikri hayata geçirmek için ilk ne yapardınız?"}
           </aside>
         ) : (
           d.poll === "open" &&
@@ -1589,7 +1667,10 @@ function Showcase({ hub, stage }: Props & { stage: boolean }) {
                 });
               }}
             >
-              {["Yaratıcılık", "Uygulanabilirlik", "Etki"].map((k, i) => (
+              {(c.cafe
+                ? ["Yaratıcılık", "Mekân konsepti", "İmza ürünü"]
+                : ["Yaratıcılık", "Uygulanabilirlik", "Etki"]
+              ).map((k, i) => (
                 <fieldset key={k}>
                   <legend>{k}</legend>
                   {[1, 2, 3, 4, 5].map((v) => (

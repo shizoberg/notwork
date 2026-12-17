@@ -176,7 +176,22 @@ export async function preview({ sandbox, registry, ctx, network, handlers, origi
           await run(team[0], "claim", { round, version: 0 });
           for (const [index, text] of idea.entries())
             await run(team[0], "project", { round, index, text });
-          await run(team[0], "publish", { round });
+          await run(team[0], "picture", {
+            round,
+            seatNumber: n,
+            slot: "space",
+            image:
+              "data:image/jpeg;base64," +
+              readFileSync("public/nodes-app/assets/community-cover.jpg").toString("base64"),
+          });
+          await run(team[0], "publish", {
+            round,
+            pitch: [
+              "Her fincanda bir sayfa.",
+              "Mahallenin ortak sofrası.",
+              "Bir kahve, yeni bir rota.",
+            ][i - 1],
+          });
           if (i === 3) break;
         }
         await run(null, "openVote", { revision: admin.revision });
