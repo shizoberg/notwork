@@ -213,11 +213,13 @@ try {
     await send(team[0], "vote", vote, 400);
     assert.equal((await send(outsider, "vote", vote)).creations[0].average, undefined);
     await send(outsider, "vote", { ...vote, scores: [5, 5, 4] });
+    const otherVoters = users.filter((u) => u !== outsider && !team.includes(u));
+    await Promise.all(otherVoters.map((u) => send(u, "vote", { ...vote, scores: [5, 5, 4] })));
     const result = await act("closeVote");
     assert.equal(result.creations[0].pitch, "Kıyıda bir kahve");
-    assert.equal(result.tables[0].voteCount, 1);
+    assert.equal(result.tables[0].voteCount, 1 + otherVoters.length);
     assert.equal(result.creations[0].average, 14);
-    assert.equal(result.creations[0].votes, 1);
+    assert.equal(result.creations[0].votes, 1 + otherVoters.length);
 
     console.log("PASS cafe roles, image permissions, stage, vote and distinct Match prompts");
   }

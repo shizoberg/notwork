@@ -158,10 +158,12 @@ export function useEncounters(request: Requester, scope: string) {
   const quick = useRef(false);
   quick.current = !!data?.guided || !!data?.poll || (!!data?.table?.here && !!data.workshopRound);
   const seq = useRef(0),
-    saving = useRef(false);
+    saving = useRef(false),
+    reading = useRef<number | undefined>(undefined);
   async function run(op = "read", extra: Record<string, unknown> = {}) {
-    if (!scope || saving.current) return false;
+    if (!scope || saving.current || (op === "read" && reading.current !== undefined)) return false;
     const k = ++seq.current;
+    if (op === "read") reading.current = k;
     if (op !== "read") {
       saving.current = true;
       lock(true);
@@ -182,6 +184,7 @@ export function useEncounters(request: Requester, scope: string) {
       if (k === seq.current) err(e instanceof Error ? e.message : "Bağlantıyı kontrol et");
       return false;
     } finally {
+      if (reading.current === k) reading.current = undefined;
       if (k === seq.current) {
         saving.current = false;
         lock(false);
@@ -192,6 +195,7 @@ export function useEncounters(request: Requester, scope: string) {
     set(undefined);
     err("");
     saving.current = false;
+    reading.current = undefined;
     lock(false);
     if (!scope) return;
     void run();
