@@ -148,6 +148,66 @@ try {
     let rev = 0;
     const act = async (op, params = {}) => call2(null, op, { revision: rev++, ...params });
     async function call2(a, op, params = {}, status = 200) {
+      const res = await encounters(store, "cafe-test", { op, ...params }, a);
+      const raw = await res.text();
+      assert.equal(res.status, status, raw.slice(0, 120));
+      if (res.ok) return JSON.parse(raw);
+    }
+    await act("collect");
+    for (const u of users)
+      await call2(u, "join", { offer: "tasarım", interest: "su", need: "iletişim" });
+    const r1 = await act("guided", { cafe: true, challenge: "Kafe?" });
+    assert.equal(r1.tables.length, 20);
+    const trio = r1.tables[0].members.map((m) => users.find((u) => u.name === m.name));
+    const responses = await Promise.all(trio.map((u) => call2(u, "read")));
+    assert.equal(new Set(responses.flatMap((r) => r.table.prompts)).size, 12);
+    await act("guided");
+    const r3 = await act("guided");
+    const team = r3.tables[0].members.map((m) => users.find((u) => u.name === m.name));
+    const outsider = users.find((u) => !team.includes(u));
+    const send = (u, op, args = {}, status = 200) => call2(u, op, { round: 3, ...args }, status);
+    for (const u of team.slice(0, 3)) {
+      await send(u, "arrive");
+      await send(u, "project", { index: 0, text: "erken" }, 400);
+    }
+    await send(team[1], "claim", { version: 0 });
+    await send(team[0], "claim", { version: 0 }, 400);
+    await send(team[0], "claim", { version: 1 });
+    for (let index = 0; index < 4; index++) {
+      await send(team[0], "project", { index, text: "fikir " + index });
+      await send(team[1], "project", { index: index + 1, text: "diğer" }, 400);
+    }
+    assert.equal((await call2(null, "read")).creations.length, 0);
+    await send(team[1], "publish", {}, 400);
+    const image = "data:image/jpeg;base64,/9j/AA==";
+    const photo = { seatNumber: 1, image, slot: "logo" };
+    await send(team[1], "picture", photo, 400);
+    const saved = await send(team[0], "picture", photo);
+    const pictureId = saved.table.pictures.logo;
+    await send(outsider, "getPicture", { pictureId }, 400);
+    assert.equal((await send(team[1], "getPicture", { pictureId })).image, image);
+    await send(team[1], "duty", { text: "Barista" });
+    assert.equal((await call2(null, "read")).tables[0].duties[1], "Barista");
+    await send(team[0], "publish");
+    await act("comment", { round: 3, number: 1, text: "admin-only" });
+    assert(!JSON.stringify(await send(outsider, "read")).includes("admin-only"));
+    const poll = await act("openVote");
+    assert.equal((await send(outsider, "getPicture", { pictureId })).image, image);
+    assert(!JSON.stringify(poll).includes("ÖZEL"));
+    const vote = { voteRound: 3, number: 1, scores: [4, 5, 3] };
+    await send(team[0], "vote", vote, 400);
+    assert.equal((await send(outsider, "vote", vote)).creations[0].average, undefined);
+    await send(outsider, "vote", { ...vote, scores: [5, 5, 4] });
+    const result = await act("closeVote");
+    assert.equal(result.creations[0].average, 14);
+    assert.equal(result.creations[0].votes, 1);
+
+    console.log("PASS cafe roles, image permissions, stage, vote and distinct Match prompts");
+  }
+  {
+    let rev = 0;
+    const act = async (op, params = {}) => call2(null, op, { revision: rev++, ...params });
+    async function call2(a, op, params = {}, status = 200) {
       const res = await encounters(store, "guided-test", { op, ...params }, a);
       const raw = await res.text();
       assert.equal(res.status, status, raw.slice(0, 120));

@@ -14,6 +14,10 @@ type Note = { author?: string; name: string; kind: string; text: string; at: num
 type Seat = {
   cards?: Record<string, { text: string; share: boolean }[]>;
   project?: string[];
+  cafe?: boolean;
+  pictures?: Record<string, string>;
+  duties?: Record<string, string>;
+  prompts?: Record<string, string[]>;
   writer?: string;
   version?: number;
   comment?: string;
@@ -45,6 +49,7 @@ function initial() {
   return {
     guided: 0,
     theme: "",
+    cafe: false,
     challenge: "",
     ideal: 4,
     points: [] as Point[],
@@ -268,6 +273,34 @@ export async function encounters(
     id = actor?.id || "",
     op = input.op || "read";
   const admin = !actor;
+  const pictureId = randomUUID();
+  function prompts(s: State, t: Seat, pid: string) {
+    const pool = [
+      ...new Set([
+        ...s.questions,
+        "İş dışında neye meraklısın?",
+        "Son öğrendiğin şey ne?",
+        "Birlikte ne deneyebiliriz?",
+        "En çok hangi konuda destek arıyorsun?",
+        "Hangi becerini paylaşabilirsin?",
+        "Seni şaşırtan bir deneyim neydi?",
+        "Bu yıl hangi fikri hayata geçirmek istiyorsun?",
+        "Hangi projene bir ortak arıyorsun?",
+        "İlk müşterini nasıl buldun?",
+        "Kiminle tanışmak isterdin?",
+        "Yarın neye başlamak isterdin?",
+      ]),
+    ];
+    const offset = (s.guided - 1) * 5 + (t.number - 1) * 3;
+    return t.ids.flatMap((other, i) =>
+      other === pid
+        ? []
+        : [0, 1].map((k) => {
+            const slot = t.ids.indexOf(pid) * 2 + (i > t.ids.indexOf(pid) ? i - 1 : i);
+            return pool[(offset + slot + k * 6) % pool.length];
+          }),
+    );
+  }
   const mutate = (s: State) => {
     const last = s.rounds.at(-1),
       seat = last?.tables.find((t) => t.ids.includes(id) && !t.left?.includes(id));
@@ -285,13 +318,17 @@ export async function encounters(
         )
           throw new InputError("Önce katılımı aç veya mevcut turu tamamla.");
         if (s.mode === "collect") {
+          s.cafe = input.cafe === true;
           s.challenge = line(input.challenge, 200);
           s.theme = input.theme ? line(input.theme, 80) : "";
         }
         s.guided = (s.guided || 0) + 1;
         s.workshopRound = 1;
         const tables = distribute({ ...s, ideal: s.guided === 3 ? s.ideal : 3 });
-        for (const t of tables) t.task = 1;
+        for (const t of tables) {
+          t.task = 1;
+          t.cafe = s.guided === 3 && s.cafe;
+        }
         s.rounds.push({ started: Date.now(), tables });
         s.mode = "active";
       } else if (op === "points") {
@@ -481,6 +518,20 @@ export async function encounters(
         if (s.poll || seat.solution) throw new InputError("Grup cevabı kapandı.");
         const cards = (seat.cards ??= {}),
           mine = (cards[id] ??= []);
+        if (seat.cafe && op === "duty") {
+          (seat.duties ??= {})[id] = line(input.text, 55);
+          return s;
+        }
+        if (
+          seat.cafe &&
+          op === "picture" &&
+          seat.writer === id &&
+          ["logo", "space", "product"].includes(input.slot)
+        ) {
+          (seat.pictures ??= {})[input.slot] = pictureId;
+          return s;
+        }
+        if (s.guided < 3) (seat.prompts ??= {})[id] ??= prompts(s, seat, id);
         const count = s.guided === 3 ? 4 : 2 * (seat.ids.length - 1);
         if (op === "card" && input.index === mine.length && mine.length < count) {
           mine.push({ text: line(input.text, 240), share: s.guided === 3 && input.share === true });
@@ -495,11 +546,15 @@ export async function encounters(
           } else if (
             seat.writer === id &&
             op === "project" &&
-            project.length < 7 &&
+            project.length < (seat.cafe ? 4 : 7) &&
             input.index === project.length
           ) {
             project.push(line(input.text, project.length < 2 ? 55 : 240));
-          } else if (seat.writer === id && op === "publish" && project.length === 7) {
+          } else if (
+            seat.writer === id &&
+            op === "publish" &&
+            project.length === (seat.cafe ? 4 : 7)
+          ) {
             seat.solution = project[1];
           } else throw new InputError("Not tutucu veya kart değişti. Masayı kontrol et.");
         } else throw new InputError("Kart değişti.");
@@ -537,12 +592,41 @@ export async function encounters(
     return s;
   };
   try {
+    if (op === "picture") {
+      const state = await readAtomicState(store, key, initial);
+      const target = state.rounds
+        .at(-1)
+        ?.tables.find((t) => t.writer === id && t.number === input.seatNumber);
+      if (
+        !actor ||
+        !target?.cafe ||
+        target.solution ||
+        state.poll ||
+        state.rounds.length !== input.round ||
+        typeof input.image !== "string" ||
+        input.image.length > 180000 ||
+        !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(input.image)
+      )
+        throw new InputError("Görseli veya not tutucu yetkisini kontrol et.");
+      await store.set(prefix + "/cafe/" + pictureId, input.image);
+    }
     const s =
-      op === "read" || op === "note"
+      op === "read" || op === "note" || op === "getPicture"
         ? await readAtomicState(store, key, initial)
         : await atomicState(store, key, initial, mutate);
     const last = s.rounds.at(-1),
       table = last?.tables.find((t) => t.ids.includes(id) && !t.left?.includes(id));
+    if (op === "getPicture") {
+      const target = last?.tables.find((t) =>
+        Object.values(t.pictures || {}).includes(input.pictureId),
+      );
+      if (!target || !(admin || target === table || (s.poll && target.solution)))
+        throw new InputError("Görsel erişimi kapalı.");
+      return Response.json(
+        { image: await store.get(prefix + "/cafe/" + input.pictureId, { consistency: "strong" }) },
+        { headers: { "cache-control": "private,no-store" } },
+      );
+    }
     const room = prefix + "/five-chat/" + s.rounds.length + "-" + table?.number + ".json";
     const allowed =
       !admin &&
@@ -588,6 +672,10 @@ export async function encounters(
             mine: t.ids.indexOf(id),
             cards: t.cards?.[id] || [],
             progress: t.ids.map((pid) => t.cards?.[pid]?.length || 0),
+            cafe: t.cafe,
+            pictures: t.pictures,
+            duties: t.ids.map((pid) => t.duties?.[pid] || ""),
+            prompts: s.guided < 3 && !admin ? t.prompts?.[id] || prompts(s, t, id) : [],
             project: t.project || [],
             writer: s.people.find((p) => p.id === t.writer)?.name,
             writing: t.writer === id,
@@ -673,6 +761,8 @@ export async function encounters(
                     .map((t) => ({
                       ...(s.guided
                         ? {
+                            cafe: t.cafe,
+                            pictures: t.pictures,
                             project: t.project,
                             shared: shared(t),
                             scores: t.scores?.[id],

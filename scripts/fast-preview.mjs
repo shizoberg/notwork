@@ -31,7 +31,12 @@ export async function preview({ sandbox, registry, ctx, network, handlers, origi
         new URL("../public/brand/route-demo-" + name + ".jpg", import.meta.url),
       ).toString("base64"),
   );
-  for (let i = 0; i < 60; i++) {
+  const surnames =
+    "Kaya Yıldız Aydın Şen Akın Demir Yılmaz Çelik Koç Arslan Aslan Kurt Öz Güneş Deniz Eren Polat".split(
+      " ",
+    );
+  const participantCount = process.argv.includes("--large-match") ? 198 : 60;
+  for (let i = 0; i < participantCount; i++) {
     const topic = fields[i % 5],
       needs = fields[(i + 1) % 5];
     people.push(
@@ -39,7 +44,7 @@ export async function preview({ sandbox, registry, ctx, network, handlers, origi
         firstName:
           "Deniz Ada Ege Melis Can İpek Aslı Cem Defne Ali Mert Ela".split(" ")[i % 12] +
           " " +
-          "Kaya Yıldız Aydın Şen Akın".split(" ")[Math.floor(i / 12)],
+          surnames[Math.floor(i / 12)],
         email: "fast" + i + "@example.org",
         jobTitle: topic + " uzmanı",
         intro: topic + " alanında ekiplerle yeni ürünler geliştiriyorum.",
@@ -59,7 +64,8 @@ export async function preview({ sandbox, registry, ctx, network, handlers, origi
     network.startMatchLaunch(network.getEventNetworkStore()),
   );
   await ctx.runWithEventRequestContext(event, "matchlab", async () => {
-    for (let i = 0; i < 12; i++) await network.processMatchLaunch(network.getEventNetworkStore());
+    for (let i = 0; i < Math.ceil(participantCount / 5); i++)
+      await network.processMatchLaunch(network.getEventNetworkStore());
   });
   const match = await call("match", { accessToken: people[0].accessToken });
   console.log("match", !!match.group);
@@ -119,7 +125,7 @@ export async function preview({ sandbox, registry, ctx, network, handlers, origi
         points: ["Sahne önü", "Fuaye", "Bahçe"].map((name, i) => ({
           name,
           active: true,
-          capacity: 25,
+          capacity: Math.max(25, Math.ceil(participantCount / 3)),
           info: ["Perdenin solunda", "Girişin yanında", "Işıkların altında"][i],
         })),
       });
@@ -128,21 +134,15 @@ export async function preview({ sandbox, registry, ctx, network, handlers, origi
       for (let revision = 3; revision < (five ? 6 : 4); revision++)
         await run(null, "guided", {
           revision,
-          challenge:
-            "Bu gece tanışan insanların bir hafta içinde birlikte bir şey üretmesini nasıl sağlarız?",
+          cafe: true,
+          theme: "Kendi kafeni tasarla",
+          challenge: "İnsanlar sizin kafenize neden gelir ve hangi özel ürün için geri döner?",
         });
       const round = five ? 3 : 1;
       for (const p of people.slice(1)) {
         const a = { id: p.participant.id };
         await run(a, "arrive", { round });
-        if (five)
-          for (const [index, text] of [
-            "Tasarımcıyım",
-            "Afiş hazırlayabilirim",
-            "İlk adımı atmak zor",
-            "Pazar yürüyüşü düzenleyelim",
-          ].entries())
-            await run(a, "card", { round, index, text, share: index === 3 });
+        if (five) await run(a, "duty", { round, text: p.profile.firstName + " · ekip üyesi" });
       }
       const demoSeat = (await run({ id: people[0].participant.id }, "read")).table;
       for (const p of people.slice(1)) {
@@ -169,31 +169,12 @@ export async function preview({ sandbox, registry, ctx, network, handlers, origi
         for (const [n, team] of groups) {
           if (n === my) continue;
           const idea = [
-            [
-              "Kıyı",
-              "Bir haftada bir fanzin",
-              "Herkes İzmir’den bir kare ve bir cümle getirsin. Pazar günü birlikte bir fanzin basalım.",
-            ],
-            [
-              "Mutfak",
-              "Bir tabak fazla",
-              "Mahalle mutfağında herkes bir kişilik fazladan yemek getirsin.",
-            ],
-            [
-              "Atlas",
-              "Birlikte keşfet",
-              "Yeni gelenleri mahallesini gezdirecek bir gönüllüyle buluşturalım.",
-            ],
+            ["Kıyı", "Tuz", "Denize bakan bir okuma kafesi", "Deniz tuzlu latte"],
+            ["Mutfak", "Nar", "Mahalle fırını ve ortak masa", "Narlı çörek"],
+            ["Atlas", "Rota", "Seyahat kitapları ve haritalar", "Kakuleli kahve"],
           ][i++];
           await run(team[0], "claim", { round, version: 0 });
-          for (const [index, text] of [
-            ...idea.slice(0, 2),
-            "Tanıştıktan sonra birlikte üretmeye başlamak zor.",
-            idea[2],
-            "Ortak bir uğraş sohbet başlatmayı kolaylaştırır.",
-            "Etkinlikte tanışanlar",
-            "Mahallede beş kişiyle bir deneme yapalım.",
-          ].entries())
+          for (const [index, text] of idea.entries())
             await run(team[0], "project", { round, index, text });
           await run(team[0], "publish", { round });
           if (i === 3) break;
@@ -251,7 +232,7 @@ export async function preview({ sandbox, registry, ctx, network, handlers, origi
       if (!group) continue;
       const to = group.participantIds.find((x) => x !== id);
       for (const [j, question] of d.questions.entries()) {
-        const text = topics[j].split("|")[Math.floor(12 * (i / 60) ** 2)];
+        const text = topics[j].split("|")[Math.floor(12 * (i / participantCount) ** 2)];
         const out = await run({ id, group }, "answer", { question, groupId: group.id, to, text });
         await run({ id: to }, "approve", {
           answerId: out.answers.find((a) => a.sent && !a.visible).id,

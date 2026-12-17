@@ -3,7 +3,15 @@ import { LaunchAvatar } from "./LaunchAvatar";
 import { createPortal } from "react-dom";
 import { AnswerStage } from "./AnswerStage";
 import { useEffect, useRef, useState } from "react";
-import { MessagesSquare, Users, MapPin, ArrowUp, ChevronDown, Shuffle, ArrowRight } from "lucide-react";
+import {
+  MessagesSquare,
+  Users,
+  MapPin,
+  ArrowUp,
+  ChevronDown,
+  Shuffle,
+  ArrowRight,
+} from "lucide-react";
 type Requester = (a: string, b: Record<string, unknown>) => Promise<any>;
 type Answer = {
   id: string;
@@ -58,9 +66,13 @@ const roles = [
   ["Yazıcı", "Ortak cevabı özetle ve masanın onayıyla kaydet."],
 ];
 type Seat = {
+  duties: string[];
+  prompts: string[];
   mine: number;
   cards: { text: string; share: boolean }[];
   progress: number[];
+  cafe?: boolean;
+  pictures?: Record<string, string>;
   project: string[];
   version: number;
   purpose?: string;
@@ -103,6 +115,8 @@ type Data = {
   workshopRound: number;
   groups: number;
   creations: {
+    cafe?: boolean;
+    pictures?: Record<string, string>;
     project: string[];
     shared: { name: string; text: string; index: number }[];
     scores?: number[];
@@ -186,7 +200,13 @@ export function useEncounters(request: Requester, scope: string) {
       clearInterval(timer);
     };
   }, [scope]);
-  return { data, run, error, busy };
+  return {
+    data,
+    run,
+    error,
+    busy,
+    picture: (pictureId: string) => ref.current("encounters", { op: "getPicture", pictureId }),
+  };
 }
 type Props = { hub: ReturnType<typeof useEncounters> };
 function Notice({ hub }: Props) {
@@ -262,8 +282,19 @@ export function Cards({
   const drafts = useRef(new Map<string, string>());
   const d = hub.data;
   if (!d) return null;
-  const q = d.questions[index] || d.questions[0],
-    people = group.members.filter((m) => !m.isCurrentUser);
+  const people = group.members.filter((m) => !m.isCurrentUser);
+  const mine = Math.max(
+    0,
+    group.members.findIndex((m) => m.isCurrentUser),
+  );
+  const questionAt = (step: number, peer: string) => {
+    const slot = Math.max(
+      0,
+      people.findIndex((m) => m.participantId === peer),
+    );
+    return d.questions[(mine * people.length + slot + step) % d.questions.length];
+  };
+  const q = questionAt(index, to);
   return (
     <details className="enc meet-cards">
       <summary>Tanışma kartları · {d.questions.length} soru</summary>
@@ -276,7 +307,7 @@ export function Cards({
           drafts.current.set(to + ":" + q, text);
           pick(e.target.value);
           done(false);
-          write(drafts.current.get(e.target.value + ":" + q) || "");
+          write(drafts.current.get(e.target.value + ":" + questionAt(index, e.target.value)) || "");
         }}
       >
         <option value="">Grup arkadaşını seç</option>
@@ -308,6 +339,7 @@ export function Cards({
             onClick={async () => {
               if (await hub.run("answer", { groupId: group.id, to, question: q, text })) {
                 done(true);
+                drafts.current.delete(to + ":" + q);
                 write("");
               }
             }}
@@ -321,7 +353,7 @@ export function Cards({
                 drafts.current.set(to + ":" + q, text);
                 const j = (index + 1) % d.questions.length;
                 next(j);
-                write(drafts.current.get(to + ":" + d.questions[j]) || "");
+                write(drafts.current.get(to + ":" + questionAt(j, to)) || "");
                 done(false);
               }}
             >
@@ -345,7 +377,7 @@ function Clock({ data: d }: { data: Data }) {
   const elapsed = Math.max(0, Math.floor((now + offset.current - d.started) / 1000)),
     left = Math.max(0, (elapsed < 90 ? 90 : 810) - elapsed);
   if (d.guided) {
-    const secs = Math.max(0, 900 - elapsed);
+    const secs = Math.max(0, 600 - elapsed);
     return (
       <b>
         {secs
@@ -638,22 +670,18 @@ export function Organizer({ request }: { request: Requester }) {
             e.preventDefault();
             if (!d.guided || confirm("Gruplar değişecek. Yeni tur başlasın mı?"))
               void hub.run("guided", {
+                cafe: true,
                 theme: new FormData(e.currentTarget).get("theme"),
                 challenge: new FormData(e.currentTarget).get("challenge"),
               });
           }}
         >
-          <h3>Rehberli akış · Match süresiz · Five 15 dk</h3>
+          <h3>Rehberli akış · Match süresiz · Five 10 dk</h3>
           {!d.guided && (
             <>
               <label>
                 Five ana konusu
-                <input
-                  name="theme"
-                  required
-                  maxLength={80}
-                  defaultValue="Tanışmadan birlikte üretmeye"
-                />
+                <input name="theme" required maxLength={80} defaultValue="Kendi kafeni tasarla" />
               </label>
               <label>
                 Five ortak sorusu
@@ -661,7 +689,7 @@ export function Organizer({ request }: { request: Requester }) {
                   name="challenge"
                   maxLength={200}
                   required
-                  defaultValue="Bu gece tanışan insanların bir hafta içinde birlikte bir şey üretmesini nasıl sağlarız?"
+                  defaultValue="İnsanlar sizin kafenize neden gelir ve hangi özel ürün için geri döner?"
                 />
               </label>
             </>
@@ -679,7 +707,17 @@ export function Organizer({ request }: { request: Requester }) {
               <summary>
                 {t.number} · {t.project[0] || t.name} · {t.solution || "Taslak"}
               </summary>
-              <Project values={t.project} />
+              <Project cafe={t.cafe} values={t.project} />
+              {t.cafe && (
+                <>
+                  <Gallery hub={hub} item={t} />
+                  {t.members.map((m, i) => (
+                    <p key={i}>
+                      {m.name} · {t.duties[i]}
+                    </p>
+                  ))}
+                </>
+              )}
               {t.solution && (
                 <form
                   onSubmit={(e) => {
@@ -1110,6 +1148,100 @@ function Locations({ hub }: Props) {
     </details>
   );
 }
+const cafeFields = [
+  "Ekibinizin adı",
+  "Kafenizin adı",
+  "Kafenin konsepti ve görünümü",
+  "İmza ürününüz ve onu özel kılan şey",
+];
+const slots = { logo: "Logo", space: "Mekân", product: "Özel ürün" };
+function Picture({ hub, id, label }: Props & { id: string; label: string }) {
+  const [src, set] = useState("");
+  useEffect(() => {
+    let active = true;
+    hub
+      .picture(id)
+      .then((r) => {
+        if (active) set(r.image);
+      })
+      .catch(() => {
+        if (active) set("error");
+      });
+    return () => {
+      active = false;
+    };
+  }, [id]);
+  return src === "error" ? (
+    <span>Görsel yüklenemedi</span>
+  ) : src ? (
+    <img src={src} alt={label} />
+  ) : (
+    <span>Yükleniyor…</span>
+  );
+}
+function Gallery({
+  hub,
+  item,
+  edit = false,
+}: Props & { item: { pictures?: Record<string, string> }; edit?: boolean }) {
+  const [status, show] = useState("");
+  async function upload(file: File, slot: string) {
+    show("Hazırlanıyor…");
+    try {
+      const image = await createImageBitmap(file);
+      const canvas = document.createElement("canvas");
+      const ratio = Math.min(1, 800 / Math.max(image.width, image.height));
+      canvas.width = Math.max(1, Math.round(image.width * ratio));
+      canvas.height = Math.max(1, Math.round(image.height * ratio));
+      const ctx = canvas.getContext("2d")!;
+      ctx.fillStyle = "white";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      image.close();
+      let data = canvas.toDataURL("image/jpeg", 0.82);
+      for (let q = 0.7; data.length > 180000 && q > 0.1; q -= 0.12)
+        data = canvas.toDataURL("image/jpeg", q);
+      show(
+        (await hub.run("picture", { slot, image: data }))
+          ? ""
+          : "Yükleme tamamlanamadı. Tekrar dene.",
+      );
+    } catch {
+      show("Görsel açılamadı. JPEG veya PNG dene.");
+    }
+  }
+  return (
+    <>
+      <div className="cafe-gallery">
+        {Object.entries(slots).map(([slot, label]) => {
+          const id = item.pictures?.[slot];
+          return id || edit ? (
+            <label key={slot}>
+              {id && <Picture key={id} id={id} label={label} hub={hub} />}
+              {label}
+              {edit && (
+                <>
+                  <b>{id ? "Değiştir" : "+ Ekle"}</b>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={hub.busy || status === "Hazırlanıyor…"}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) void upload(file, slot);
+                      e.target.value = "";
+                    }}
+                  />
+                </>
+              )}
+            </label>
+          ) : null;
+        })}
+      </div>
+      {status && <p role="status">{status}</p>}
+    </>
+  );
+}
 const personal = [
   "Bu sorundan en çok kim etkileniyor?",
   "Sence asıl engel ne?",
@@ -1176,22 +1308,19 @@ function Guided({ hub, faces }: Props & { faces?: Faces }) {
     );
   if (!t) return <section className="enc">Bu tur için etkinlik ekibine ulaş.</section>;
   const five = d.guided === 3;
+  const labels = t.cafe ? cafeFields : fields;
   const questions = five
-    ? personal
-    : t.members.flatMap((m, i) =>
-        i === t.mine
-          ? []
-          : (d.guided === 1
-              ? ["Ne iş yapıyorsun?", d.questions[0] || "İş dışında neye meraklısın?"]
-              : [
-                  d.questions[1] || "Şu sıralar neye ihtiyaç duyuyorsun?",
-                  d.questions[2] || "Birlikte ne yapabiliriz?",
-                ]
-            ).map((q) => m.name + " · " + q),
-      );
+    ? t.cafe
+      ? []
+      : personal
+    : t.members
+        .filter((_, i) => i !== t.mine)
+        .flatMap((m, i) =>
+          (t.prompts || []).slice(i * 2, i * 2 + 2).map((q) => m.name + " · " + q),
+        );
   const own = t.cards.length < questions.length && !t.solution;
   const idx = own ? t.cards.length : t.project.length,
-    prompts = own ? questions : fields;
+    prompts = own ? questions : labels;
   return (
     <section className="enc guide" data-five={five}>
       <div className="guide-head">
@@ -1222,14 +1351,41 @@ function Guided({ hub, faces }: Props & { faces?: Faces }) {
       )}
       {t.here && (
         <>
+          {t.cafe && (
+            <article className="cafe-team">
+              <strong>Ekibin rolleri</strong>
+              {t.members.map((m, i) => (
+                <p key={i}>
+                  {m.name}
+                  <b>{t.duties[i] || "Rol seçiyor"}</b>
+                </p>
+              ))}
+              {!t.solution && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void hub.run("duty", { text: new FormData(e.currentTarget).get("role") });
+                  }}
+                >
+                  <input
+                    name="role"
+                    aria-label="Masadaki rolün"
+                    defaultValue={t.duties[t.mine]}
+                    required
+                    maxLength={55}
+                    placeholder="Örn. barista, tasarımcı"
+                  />
+                  <button disabled={hub.busy}>Rolümü kaydet</button>
+                </form>
+              )}
+            </article>
+          )}
           {five && !t.solution && (
             <article className="scribe">
               <strong>
                 {t.writer ? "Not tutucu · " + t.writer : "Masada bir not tutucu seçin"}
               </strong>
-              <p>
-                Herkes kendi önerisini yazsın. Not tutucu ortak fikri kaydedip sahneye gönderir.
-              </p>
+              <p>Rolleri birlikte paylaşın. Bir kişi ortak fikri kaydedip sahneye göndersin.</p>
               <button
                 disabled={hub.busy}
                 onClick={() => {
@@ -1245,7 +1401,7 @@ function Guided({ hub, faces }: Props & { faces?: Faces }) {
               </button>
             </article>
           )}
-          {own || (five && idx < 7 && t.writing) ? (
+          {own || (five && idx < labels.length && t.writing) ? (
             <form
               key={String(own) + idx}
               onSubmit={(e) => {
@@ -1307,11 +1463,12 @@ function Guided({ hub, faces }: Props & { faces?: Faces }) {
                       : "Masadan biri not tutmayı üstlensin."}
             </article>
           )}
+          {t.cafe && <Gallery hub={hub} item={t} edit={t.writing && !t.solution} />}
           {t.project.length > 0 && (
             <article className="team-result">
               <strong>Ortak fikrimiz</strong>
-              <Project values={t.project} />
-              {t.writing && t.project.length === 7 && !t.solution && (
+              <Project cafe={t.cafe} values={t.project} />
+              {t.writing && t.project.length === labels.length && !t.solution && (
                 <button disabled={hub.busy} onClick={() => hub.run("publish")}>
                   Sahneye gönder
                 </button>
@@ -1352,12 +1509,12 @@ function Guided({ hub, faces }: Props & { faces?: Faces }) {
     </section>
   );
 }
-function Project({ values }: { values: string[] }) {
+function Project({ values, cafe }: { values: string[]; cafe?: boolean }) {
   return (
     <div className="idea-fields">
       {values.map((v, i) => (
         <p key={i}>
-          <small>{fields[i]}</small>
+          <small>{(cafe ? cafeFields : fields)[i]}</small>
 
           {v}
         </p>
@@ -1391,9 +1548,10 @@ function Showcase({ hub, stage }: Props & { stage: boolean }) {
           GRUP {c.number} · {c.project[0]}
         </small>
         <h2>{c.solution}</h2>
+        {c.cafe && <Gallery hub={hub} item={c} />}
         {c.project.slice(2).map((v, i) => (
           <p key={i}>
-            <small>{fields[i + 2]}</small>
+            <small>{(c.cafe ? cafeFields : fields)[i + 2]}</small>
 
             {v}
           </p>
@@ -1610,7 +1768,7 @@ function TeamPanel({
                   "Herkesle tanış. Ne yaptıklarını ve iş dışında neleri sevdiklerini sor.",
                 t.purpose ||
                   "Birbirinizin ihtiyaçlarını dinleyin ve birlikte atabileceğiniz bir adım bulun.",
-                "Önce kendi önerini yaz. Sonra masadaki fikirleri tek bir projede birleştirin.",
+                "Rollerinizi seçin ve ortak fikrinizi birlikte geliştirin.",
               ][phase]
             }
           </p>
