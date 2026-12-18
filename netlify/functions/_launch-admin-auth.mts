@@ -4,7 +4,7 @@ import { getEvent } from "./_event-registry-store.mjs";
 const slug = "14-kasim-2026";
 export const launchCookie = "launch_admin_session";
 export function launchCookieFor(eventSlug: string) {
-  return ["12-aralik-2026-de", "14-aralik-2026"].includes(eventSlug)
+  return ["12-aralik-2026-de", "14-aralik-2026", "19-aralik-2026", "19-aralik-ankara-2026"].includes(eventSlug)
     ? `${launchCookie}_${eventSlug}`
     : launchCookie;
 }
@@ -16,9 +16,22 @@ function equal(a: string, b: string) {
 const decemberOrganizers: Record<string, { username: string; passwordHash: string }> = {
   "14-aralik-2026": { username: "notwork-ankara", passwordHash: "c184836071447ba7bfcda3053c2407fa6540a65f37257b836f9bc94786823d1e" },
   "12-aralik-2026-de": { username: "notwork-munih", passwordHash: "fe3d2ac34294ea38b7ed8ede5a1526a733d9fe9a80a8fcdf654f49c0501a9d75" },
+  "19-aralik-2026": { username: "notwork-izmir-19", passwordHash: "8acef3a4242ba018e763db43b71b2e77fe4a2421a70a63eba536c01e38ad3d37" },
+  "19-aralik-ankara-2026": { username: "notwork-ankara-19", passwordHash: "8acef3a4242ba018e763db43b71b2e77fe4a2421a70a63eba536c01e38ad3d37" },
 };
-export function launchCredentials(username: unknown, password: unknown, eventSlug = slug) {
-  const organizer = decemberOrganizers[eventSlug];
+// Events where the shared notwork organizer account also works next to the event's own account.
+const sharedFallbackEvents = ["19-aralik-2026", "19-aralik-ankara-2026"];
+export function launchCredentials(username: unknown, password: unknown, eventSlug = slug): boolean {
+  if (sharedFallbackEvents.includes(eventSlug) && decemberOrganizers[eventSlug]) {
+    const own = decemberOrganizers[eventSlug];
+    if (typeof username === "string" && typeof password === "string" && equal(username, own.username)
+      && equal(createHash("sha256").update(password).digest("hex"), own.passwordHash)) return true;
+    return sharedCredentials(username, password, eventSlug);
+  }
+  return sharedCredentials(username, password, eventSlug);
+}
+function sharedCredentials(username: unknown, password: unknown, eventSlug: string) {
+  const organizer = sharedFallbackEvents.includes(eventSlug) ? undefined : decemberOrganizers[eventSlug];
   const expected = organizer?.passwordHash ?? (eventSlug !== slug && isExperienceEvent(eventSlug) ? (process.env.NOTWORK_ADMIN_PASSWORD_HASH || "c230b2d9efd531e535f5a65ebb6cb54158e3f60fdd4213b0be5e62becc3653ce") : process.env.LAUNCH_ADMIN_PASSWORD_HASH || "");
   const account = organizer?.username ?? (eventSlug !== slug && isExperienceEvent(eventSlug) ? (process.env.NOTWORK_ADMIN_USERNAME || "notwork") : process.env.LAUNCH_ADMIN_USERNAME || "");
   return (
