@@ -1,5 +1,5 @@
 import {Organizer} from "@/components/launch-space/Encounters";
-import { decemberExperiences, isMembersOnlyEvent } from "@/lib/experience-events";
+import { decemberExperiences, isMatchRouteOnlyEvent } from "@/lib/experience-events";
 
 import { useExperience } from "@/lib/event-experience";
 import { ExperienceWordcloudAdmin } from "@/components/launch-space/ExperienceWordcloud";
@@ -201,7 +201,7 @@ export function LaunchAdminPanel() {
                   ["event", "Genel bakış", CalendarDays],
                   ["flow", "Kayıt ve akış", SlidersHorizontal],
                   ["match", "Match", Network],
-                  ...(isMembersOnlyEvent(experience.event) ? [] : [["poll", experience.notwork ? "Wordcloud" : "Anket", BarChart3] as const]),
+                  ...(isMatchRouteOnlyEvent(experience.event) ? [] : [["poll", experience.notwork ? "Wordcloud" : "Anket", BarChart3] as const]),
                   ...(novemberEventSlug==="19-aralik-2026"?[["encounters","Five · Kafe puanları",BarChart3] as const]:[]),
                   ["report", "Eşleşme raporu", BarChart3],
                   ["database", "Veri setleri", Database],

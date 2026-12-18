@@ -161,6 +161,8 @@ function isNovember22Ticket(event: StoredAnalyticsEvent) {
 }
 
 function isDecember19Ticket(event: StoredAnalyticsEvent) {
+ // The 19 December Ankara copy has its own pages; keep its traffic out of the İzmir ticket stats.
+ if ([event.path, event.target].some(value => value.includes("/19-aralik-ankara")) || event.label.includes("Ankara")) return false;
  return event.path.includes("/19-aralik") || event.target.includes("/19-aralik") || event.label.includes("19 Aralık") || event.target.includes("hizli-networking-etkinligi-32802");
 }
 function isDecember10Ticket(event: StoredAnalyticsEvent) {

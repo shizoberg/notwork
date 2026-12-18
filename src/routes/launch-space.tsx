@@ -1,7 +1,7 @@
 import {useEncounters,Pool,Cards,Round} from "@/components/launch-space/Encounters";
 import { FiveTables } from "@/components/FiveTables";
 import { useExperience } from "@/lib/event-experience";
-import { isMembersOnlyEvent } from "@/lib/experience-events";
+import { isMatchRouteOnlyEvent } from "@/lib/experience-events";
 import { ExperienceWordcloud } from "@/components/launch-space/ExperienceWordcloud";
 import { MatchRating } from "@/components/launch-space/MatchRating";
 import { LaunchAvatar } from "@/components/launch-space/LaunchAvatar";
@@ -58,8 +58,7 @@ import { NodeMark, MatchWaiting } from "@/components/launch-space/MatchWaiting";
 export { NodeMark };
 export function LaunchSpace() {
   const experience = useExperience();
-  const membersOnly = isMembersOnlyEvent(experience.event);
-  const [memberSignedIn, setMemberSignedIn] = useState(false);
+  const matchRouteOnly = isMatchRouteOnlyEvent(experience.event);
   const novemberEventSlug = experience.event;
   const eventSelection = {event: novemberEventSlug};
   const legacyTokenKey = getEventNetworkTokenStorageKey(eventSelection);
@@ -114,7 +113,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
   }, [token, dataset?.id]);
 
   const orderedApps = (experience.event === "19-aralik-2026" ? [...flow.apps].sort((a, b) => Number(b === "poll") - Number(a === "poll")) : flow.apps)
-    .filter(app => !(membersOnly && app === "poll"));
+    .filter(app => !(matchRouteOnly && app === "poll"));
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [signInNotice, setSignInNotice] = useState("");
@@ -210,8 +209,6 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
             if (profile && alive.current) {
               const [firstName, ...last] = profile.name.split(" ");
               setName([firstName, ...last].join(" "));
-              if (profile.email) setEmail(profile.email);
-              setMemberSignedIn(true);
               setAvatar(profile.photoUrl || "");
               try {
                 const r = await resumeEventNetwork(currentSelection);
@@ -637,7 +634,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
             <LaunchEventHeader flow={flow} />
             <form className="ls-form ls-panel ls-entry-form" onSubmit={(event) => {
               event.preventDefault();
-              if (busy || (membersOnly && !memberSignedIn)) return;
+              if (busy) return;
               if (registrationStep < 4) setRegistrationStep(registrationStep + 1);
               else if (consent) void submit();
             }}>
@@ -647,21 +644,15 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
               <h1>{registrationStep === 0 ? "Hoş geldin" : registrationQuestion?.title || "Tanışmaya hazırsın"}</h1>
               {registrationStep === 0 && <>
                 <p className="ls-muted">{flow.welcomeText}</p>
-                {membersOnly && !memberSignedIn ? <div className="ls-panel" role="status">
-                  <p><strong>Bu etkinlik yalnızca notwork üyelerine açık.</strong> Devam etmek için notwork hesabınla giriş yap, sonra bu sayfaya dön.</p>
-                  <a className="ls-primary" style={{ color: "#0d0e10", textDecoration: "none" }} href="/profil">notwork hesabımla giriş yap</a>
-                </div> : <>
                 <button type="button" className="ls-secondary" onClick={() => setDeviceResume(true)}>Kaydım var</button>
                 <label>Adın ve soyadın
-                  <input required maxLength={100} autoComplete="name" value={name} readOnly={membersOnly}
+                  <input required maxLength={100} autoComplete="name" value={name}
                     onChange={(event) => setName(event.target.value)} />
                 </label>
                 <label>E-posta
-                  <input required type="email" maxLength={120} autoComplete="email" value={email} readOnly={membersOnly}
+                  <input required type="email" maxLength={120} autoComplete="email" value={email}
                     onChange={(event) => setEmail(event.target.value)} />
                 </label>
-                {membersOnly && <p className="ls-caption">Ad ve e-posta notwork üyeliğinden geliyor.</p>}
-                </>}
               </>}
               {registrationQuestion && <>
                 {registrationStep === 1 && <>
@@ -707,9 +698,9 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                   <span>İsteğe bağlı · katkı ve ihtiyaç yanıtlarım OpenAI ile tanışma önerilerinde kullanılabilir.</span>
                 </label>
               </>}
-              {!(membersOnly && !memberSignedIn) && <button className="ls-primary" disabled={busy || (registrationStep === 4 && !consent)}>
+              <button className="ls-primary" disabled={busy || (registrationStep === 4 && !consent)}>
                 {busy ? "Kaydediliyor…" : registrationStep === 4 ? flow.registerLabel : flow.nextLabel} <ArrowRight size={18} />
-              </button>}
+              </button>
               {mode === "demo" && <p className="ls-caption">Demo · yalnızca örnek bilgiler kullan.</p>}
             </form>
           </section>

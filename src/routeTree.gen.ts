@@ -14,8 +14,6 @@ import { Route as StartupRouteImport } from './routes/startup'
 import { Route as SponsorRouteImport } from './routes/sponsor'
 import { Route as ProfilRouteImport } from './routes/profil'
 import { Route as NtwRouteImport } from './routes/ntw'
-import { Route as NotworkUyelerAdminRouteImport } from './routes/notwork-uyeler-admin'
-import { Route as NotworkUyelerRouteImport } from './routes/notwork-uyeler'
 import { Route as NotworkSahneRouteImport } from './routes/notwork-sahne'
 import { Route as NotworkNedirRouteImport } from './routes/notwork-nedir'
 import { Route as NotworkMunihRouteImport } from './routes/notwork-munih'
@@ -58,6 +56,8 @@ import { Route as R21agustosRouteImport } from './routes/21agustos'
 import { Route as R19AralikSahneRouteImport } from './routes/19-aralik-sahne'
 import { Route as R19AralikRotaDemoRouteImport } from './routes/19-aralik-rota-demo'
 import { Route as R19AralikEventRouteImport } from './routes/19-aralik-event'
+import { Route as R19AralikAnkaraAdminRouteImport } from './routes/19-aralik-ankara-admin'
+import { Route as R19AralikAnkaraRouteImport } from './routes/19-aralik-ankara'
 import { Route as R19AralikRouteImport } from './routes/19-aralik'
 import { Route as R17EylulRouteImport } from './routes/17-eylul'
 import { Route as R14temmuznetworkingRouteImport } from './routes/14temmuznetworking'
@@ -143,16 +143,6 @@ const ProfilRoute = ProfilRouteImport.update({
 const NtwRoute = NtwRouteImport.update({
   id: '/ntw',
   path: '/ntw',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NotworkUyelerAdminRoute = NotworkUyelerAdminRouteImport.update({
-  id: '/notwork-uyeler-admin',
-  path: '/notwork-uyeler-admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NotworkUyelerRoute = NotworkUyelerRouteImport.update({
-  id: '/notwork-uyeler',
-  path: '/notwork-uyeler',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotworkSahneRoute = NotworkSahneRouteImport.update({
@@ -363,6 +353,16 @@ const R19AralikRotaDemoRoute = R19AralikRotaDemoRouteImport.update({
 const R19AralikEventRoute = R19AralikEventRouteImport.update({
   id: '/19-aralik-event',
   path: '/19-aralik-event',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const R19AralikAnkaraAdminRoute = R19AralikAnkaraAdminRouteImport.update({
+  id: '/19-aralik-ankara-admin',
+  path: '/19-aralik-ankara-admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const R19AralikAnkaraRoute = R19AralikAnkaraRouteImport.update({
+  id: '/19-aralik-ankara',
+  path: '/19-aralik-ankara',
   getParentRoute: () => rootRouteImport,
 } as any)
 const R19AralikRoute = R19AralikRouteImport.update({
@@ -685,6 +685,8 @@ export interface FileRoutesByFullPath {
   '/14temmuznetworking': typeof R14temmuznetworkingRoute
   '/17-eylul': typeof R17EylulRoute
   '/19-aralik': typeof R19AralikRoute
+  '/19-aralik-ankara': typeof R19AralikAnkaraRoute
+  '/19-aralik-ankara-admin': typeof R19AralikAnkaraAdminRoute
   '/19-aralik-event': typeof R19AralikEventRoute
   '/19-aralik-rota-demo': typeof R19AralikRotaDemoRoute
   '/19-aralik-sahne': typeof R19AralikSahneRoute
@@ -727,8 +729,6 @@ export interface FileRoutesByFullPath {
   '/notwork-munih': typeof NotworkMunihRoute
   '/notwork-nedir': typeof NotworkNedirRoute
   '/notwork-sahne': typeof NotworkSahneRoute
-  '/notwork-uyeler': typeof NotworkUyelerRoute
-  '/notwork-uyeler-admin': typeof NotworkUyelerAdminRoute
   '/ntw': typeof NtwRoute
   '/profil': typeof ProfilRoute
   '/sponsor': typeof SponsorRoute
@@ -797,6 +797,8 @@ export interface FileRoutesByTo {
   '/14temmuznetworking': typeof R14temmuznetworkingRoute
   '/17-eylul': typeof R17EylulRoute
   '/19-aralik': typeof R19AralikRoute
+  '/19-aralik-ankara': typeof R19AralikAnkaraRoute
+  '/19-aralik-ankara-admin': typeof R19AralikAnkaraAdminRoute
   '/19-aralik-event': typeof R19AralikEventRoute
   '/19-aralik-rota-demo': typeof R19AralikRotaDemoRoute
   '/19-aralik-sahne': typeof R19AralikSahneRoute
@@ -837,8 +839,6 @@ export interface FileRoutesByTo {
   '/notwork-munih': typeof NotworkMunihRoute
   '/notwork-nedir': typeof NotworkNedirRoute
   '/notwork-sahne': typeof NotworkSahneRoute
-  '/notwork-uyeler': typeof NotworkUyelerRoute
-  '/notwork-uyeler-admin': typeof NotworkUyelerAdminRoute
   '/ntw': typeof NtwRoute
   '/profil': typeof ProfilRoute
   '/sponsor': typeof SponsorRoute
@@ -908,6 +908,8 @@ export interface FileRoutesById {
   '/14temmuznetworking': typeof R14temmuznetworkingRoute
   '/17-eylul': typeof R17EylulRoute
   '/19-aralik': typeof R19AralikRoute
+  '/19-aralik-ankara': typeof R19AralikAnkaraRoute
+  '/19-aralik-ankara-admin': typeof R19AralikAnkaraAdminRoute
   '/19-aralik-event': typeof R19AralikEventRoute
   '/19-aralik-rota-demo': typeof R19AralikRotaDemoRoute
   '/19-aralik-sahne': typeof R19AralikSahneRoute
@@ -950,8 +952,6 @@ export interface FileRoutesById {
   '/notwork-munih': typeof NotworkMunihRoute
   '/notwork-nedir': typeof NotworkNedirRoute
   '/notwork-sahne': typeof NotworkSahneRoute
-  '/notwork-uyeler': typeof NotworkUyelerRoute
-  '/notwork-uyeler-admin': typeof NotworkUyelerAdminRoute
   '/ntw': typeof NtwRoute
   '/profil': typeof ProfilRoute
   '/sponsor': typeof SponsorRoute
@@ -1022,6 +1022,8 @@ export interface FileRouteTypes {
     | '/14temmuznetworking'
     | '/17-eylul'
     | '/19-aralik'
+    | '/19-aralik-ankara'
+    | '/19-aralik-ankara-admin'
     | '/19-aralik-event'
     | '/19-aralik-rota-demo'
     | '/19-aralik-sahne'
@@ -1064,8 +1066,6 @@ export interface FileRouteTypes {
     | '/notwork-munih'
     | '/notwork-nedir'
     | '/notwork-sahne'
-    | '/notwork-uyeler'
-    | '/notwork-uyeler-admin'
     | '/ntw'
     | '/profil'
     | '/sponsor'
@@ -1134,6 +1134,8 @@ export interface FileRouteTypes {
     | '/14temmuznetworking'
     | '/17-eylul'
     | '/19-aralik'
+    | '/19-aralik-ankara'
+    | '/19-aralik-ankara-admin'
     | '/19-aralik-event'
     | '/19-aralik-rota-demo'
     | '/19-aralik-sahne'
@@ -1174,8 +1176,6 @@ export interface FileRouteTypes {
     | '/notwork-munih'
     | '/notwork-nedir'
     | '/notwork-sahne'
-    | '/notwork-uyeler'
-    | '/notwork-uyeler-admin'
     | '/ntw'
     | '/profil'
     | '/sponsor'
@@ -1244,6 +1244,8 @@ export interface FileRouteTypes {
     | '/14temmuznetworking'
     | '/17-eylul'
     | '/19-aralik'
+    | '/19-aralik-ankara'
+    | '/19-aralik-ankara-admin'
     | '/19-aralik-event'
     | '/19-aralik-rota-demo'
     | '/19-aralik-sahne'
@@ -1286,8 +1288,6 @@ export interface FileRouteTypes {
     | '/notwork-munih'
     | '/notwork-nedir'
     | '/notwork-sahne'
-    | '/notwork-uyeler'
-    | '/notwork-uyeler-admin'
     | '/ntw'
     | '/profil'
     | '/sponsor'
@@ -1357,6 +1357,8 @@ export interface RootRouteChildren {
   R14temmuznetworkingRoute: typeof R14temmuznetworkingRoute
   R17EylulRoute: typeof R17EylulRoute
   R19AralikRoute: typeof R19AralikRoute
+  R19AralikAnkaraRoute: typeof R19AralikAnkaraRoute
+  R19AralikAnkaraAdminRoute: typeof R19AralikAnkaraAdminRoute
   R19AralikEventRoute: typeof R19AralikEventRoute
   R19AralikRotaDemoRoute: typeof R19AralikRotaDemoRoute
   R19AralikSahneRoute: typeof R19AralikSahneRoute
@@ -1399,8 +1401,6 @@ export interface RootRouteChildren {
   NotworkMunihRoute: typeof NotworkMunihRoute
   NotworkNedirRoute: typeof NotworkNedirRoute
   NotworkSahneRoute: typeof NotworkSahneRoute
-  NotworkUyelerRoute: typeof NotworkUyelerRoute
-  NotworkUyelerAdminRoute: typeof NotworkUyelerAdminRoute
   NtwRoute: typeof NtwRoute
   ProfilRoute: typeof ProfilRoute
   SponsorRoute: typeof SponsorRoute
@@ -1449,20 +1449,6 @@ declare module '@tanstack/react-router' {
       path: '/ntw'
       fullPath: '/ntw'
       preLoaderRoute: typeof NtwRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/notwork-uyeler-admin': {
-      id: '/notwork-uyeler-admin'
-      path: '/notwork-uyeler-admin'
-      fullPath: '/notwork-uyeler-admin'
-      preLoaderRoute: typeof NotworkUyelerAdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/notwork-uyeler': {
-      id: '/notwork-uyeler'
-      path: '/notwork-uyeler'
-      fullPath: '/notwork-uyeler'
-      preLoaderRoute: typeof NotworkUyelerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notwork-sahne': {
@@ -1757,6 +1743,20 @@ declare module '@tanstack/react-router' {
       path: '/19-aralik-event'
       fullPath: '/19-aralik-event'
       preLoaderRoute: typeof R19AralikEventRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/19-aralik-ankara-admin': {
+      id: '/19-aralik-ankara-admin'
+      path: '/19-aralik-ankara-admin'
+      fullPath: '/19-aralik-ankara-admin'
+      preLoaderRoute: typeof R19AralikAnkaraAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/19-aralik-ankara': {
+      id: '/19-aralik-ankara'
+      path: '/19-aralik-ankara'
+      fullPath: '/19-aralik-ankara'
+      preLoaderRoute: typeof R19AralikAnkaraRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/19-aralik': {
@@ -2303,6 +2303,8 @@ const rootRouteChildren: RootRouteChildren = {
   R14temmuznetworkingRoute: R14temmuznetworkingRoute,
   R17EylulRoute: R17EylulRoute,
   R19AralikRoute: R19AralikRoute,
+  R19AralikAnkaraRoute: R19AralikAnkaraRoute,
+  R19AralikAnkaraAdminRoute: R19AralikAnkaraAdminRoute,
   R19AralikEventRoute: R19AralikEventRoute,
   R19AralikRotaDemoRoute: R19AralikRotaDemoRoute,
   R19AralikSahneRoute: R19AralikSahneRoute,
@@ -2345,8 +2347,6 @@ const rootRouteChildren: RootRouteChildren = {
   NotworkMunihRoute: NotworkMunihRoute,
   NotworkNedirRoute: NotworkNedirRoute,
   NotworkSahneRoute: NotworkSahneRoute,
-  NotworkUyelerRoute: NotworkUyelerRoute,
-  NotworkUyelerAdminRoute: NotworkUyelerAdminRoute,
   NtwRoute: NtwRoute,
   ProfilRoute: ProfilRoute,
   SponsorRoute: SponsorRoute,
