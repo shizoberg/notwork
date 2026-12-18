@@ -35,8 +35,8 @@ export const decemberExperiences = [
     ],
   },
   {
-    event: "19-aralik-ankara-2026", path: "/19-aralik-ankara", admin: "/19-aralik-ankara-admin",
-    stage: "/19-aralik-ankara-sahne", notwork: true, title: "notwork Ankara · 19 Aralık", date: "19 Aralık",
+    event: "19-aralik-ankara-2026", path: "/ankara-19-notwork", admin: "/ankara-19-notwork-admin",
+    stage: "/ankara-19-notwork-sahne", notwork: true, title: "notwork Ankara · 19 Aralık", date: "19 Aralık",
     cover: "/community/8.jpg",
     schedule: [
       { time: "", label: "Match · tanışma ve networking" },
