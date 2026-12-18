@@ -36,7 +36,7 @@ export const decemberExperiences = [
   },
   {
     event: "19-aralik-ankara-2026", path: "/ankara-19-notwork", admin: "/ankara-19-notwork-admin",
-    stage: "/ankara-19-notwork-sahne", notwork: true, title: "notwork Ankara · 19 Aralık", date: "19 Aralık",
+    stage: "/ankara-19-notwork-sahne", results: "/ankara-19-notwork-sonuclar", notwork: true, title: "notwork Ankara · 19 Aralık", date: "19 Aralık",
     cover: "/community/8.jpg",
     schedule: [
       { time: "", label: "Wordcloud · beklentiler ve kimler burada" },
