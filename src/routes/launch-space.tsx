@@ -1,6 +1,7 @@
 import {useEncounters,Pool,Cards,Round} from "@/components/launch-space/Encounters";
 import { FiveTables } from "@/components/FiveTables";
 import { useExperience } from "@/lib/event-experience";
+import { isMatchRouteOnlyEvent } from "@/lib/experience-events";
 import { ExperienceWordcloud } from "@/components/launch-space/ExperienceWordcloud";
 import { MatchRating } from "@/components/launch-space/MatchRating";
 import { LaunchAvatar } from "@/components/launch-space/LaunchAvatar";
@@ -57,6 +58,7 @@ import { NodeMark, MatchWaiting } from "@/components/launch-space/MatchWaiting";
 export { NodeMark };
 export function LaunchSpace() {
   const experience = useExperience();
+  const matchRouteOnly = isMatchRouteOnlyEvent(experience.event);
   const novemberEventSlug = experience.event;
   const eventSelection = {event: novemberEventSlug};
   const legacyTokenKey = getEventNetworkTokenStorageKey(eventSelection);
@@ -110,7 +112,8 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
     return () => { active = false; clearInterval(timer); };
   }, [token, dataset?.id]);
 
-  const orderedApps = experience.event === "19-aralik-2026" ? [...flow.apps].sort((a, b) => Number(b === "poll") - Number(a === "poll")) : flow.apps;
+  const orderedApps = (experience.event === "19-aralik-2026" ? [...flow.apps].sort((a, b) => Number(b === "poll") - Number(a === "poll")) : flow.apps)
+    .filter(app => !(matchRouteOnly && app === "poll"));
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [signInNotice, setSignInNotice] = useState("");
@@ -1052,7 +1055,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
         ) : null}
       </main>
       {ready && registration && !contextError && !signInLink && (
-        <nav className="ls-nav" style={{ gridTemplateColumns: `repeat(${experience.event === "19-aralik-2026" ? 2 + orderedApps.filter(a=>a==="match").length : 2 + flow.apps.length}, minmax(0, 1fr))` }} aria-label="Etkinlik uygulamaları">
+        <nav className="ls-nav" style={{ gridTemplateColumns: `repeat(${experience.event === "19-aralik-2026" ? 2 + orderedApps.filter(a=>a==="match").length : 2 + orderedApps.length}, minmax(0, 1fr))` }} aria-label="Etkinlik uygulamaları">
           {(
             [
               { id: "home", label: "My Space", icon: UserRound },

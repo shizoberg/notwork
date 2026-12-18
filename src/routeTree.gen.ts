@@ -45,6 +45,8 @@ import { Route as CreativeRouteImport } from './routes/creative'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as CerezPolitikasiRouteImport } from './routes/cerez-politikasi'
 import { Route as AnketRouteImport } from './routes/anket'
+import { Route as Ankara19NotworkAdminRouteImport } from './routes/ankara-19-notwork-admin'
+import { Route as Ankara19NotworkRouteImport } from './routes/ankara-19-notwork'
 import { Route as AdminnotworkRouteImport } from './routes/adminnotwork'
 import { Route as AdminlaunchRouteImport } from './routes/adminlaunch'
 import { Route as AdminalaunchRouteImport } from './routes/adminalaunch'
@@ -296,6 +298,16 @@ const CerezPolitikasiRoute = CerezPolitikasiRouteImport.update({
 const AnketRoute = AnketRouteImport.update({
   id: '/anket',
   path: '/anket',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Ankara19NotworkAdminRoute = Ankara19NotworkAdminRouteImport.update({
+  id: '/ankara-19-notwork-admin',
+  path: '/ankara-19-notwork-admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Ankara19NotworkRoute = Ankara19NotworkRouteImport.update({
+  id: '/ankara-19-notwork',
+  path: '/ankara-19-notwork',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminnotworkRoute = AdminnotworkRouteImport.update({
@@ -684,6 +696,8 @@ export interface FileRoutesByFullPath {
   '/adminalaunch': typeof AdminalaunchRoute
   '/adminlaunch': typeof AdminlaunchRoute
   '/adminnotwork': typeof AdminnotworkRoute
+  '/ankara-19-notwork': typeof Ankara19NotworkRoute
+  '/ankara-19-notwork-admin': typeof Ankara19NotworkAdminRoute
   '/anket': typeof AnketRoute
   '/cerez-politikasi': typeof CerezPolitikasiRoute
   '/community': typeof CommunityRoute
@@ -794,6 +808,8 @@ export interface FileRoutesByTo {
   '/adminalaunch': typeof AdminalaunchRoute
   '/adminlaunch': typeof AdminlaunchRoute
   '/adminnotwork': typeof AdminnotworkRoute
+  '/ankara-19-notwork': typeof Ankara19NotworkRoute
+  '/ankara-19-notwork-admin': typeof Ankara19NotworkAdminRoute
   '/anket': typeof AnketRoute
   '/cerez-politikasi': typeof CerezPolitikasiRoute
   '/community': typeof CommunityRoute
@@ -903,6 +919,8 @@ export interface FileRoutesById {
   '/adminalaunch': typeof AdminalaunchRoute
   '/adminlaunch': typeof AdminlaunchRoute
   '/adminnotwork': typeof AdminnotworkRoute
+  '/ankara-19-notwork': typeof Ankara19NotworkRoute
+  '/ankara-19-notwork-admin': typeof Ankara19NotworkAdminRoute
   '/anket': typeof AnketRoute
   '/cerez-politikasi': typeof CerezPolitikasiRoute
   '/community': typeof CommunityRoute
@@ -1015,6 +1033,8 @@ export interface FileRouteTypes {
     | '/adminalaunch'
     | '/adminlaunch'
     | '/adminnotwork'
+    | '/ankara-19-notwork'
+    | '/ankara-19-notwork-admin'
     | '/anket'
     | '/cerez-politikasi'
     | '/community'
@@ -1125,6 +1145,8 @@ export interface FileRouteTypes {
     | '/adminalaunch'
     | '/adminlaunch'
     | '/adminnotwork'
+    | '/ankara-19-notwork'
+    | '/ankara-19-notwork-admin'
     | '/anket'
     | '/cerez-politikasi'
     | '/community'
@@ -1233,6 +1255,8 @@ export interface FileRouteTypes {
     | '/adminalaunch'
     | '/adminlaunch'
     | '/adminnotwork'
+    | '/ankara-19-notwork'
+    | '/ankara-19-notwork-admin'
     | '/anket'
     | '/cerez-politikasi'
     | '/community'
@@ -1344,6 +1368,8 @@ export interface RootRouteChildren {
   AdminalaunchRoute: typeof AdminalaunchRoute
   AdminlaunchRoute: typeof AdminlaunchRoute
   AdminnotworkRoute: typeof AdminnotworkRoute
+  Ankara19NotworkRoute: typeof Ankara19NotworkRoute
+  Ankara19NotworkAdminRoute: typeof Ankara19NotworkAdminRoute
   AnketRoute: typeof AnketRoute
   CerezPolitikasiRoute: typeof CerezPolitikasiRoute
   CommunityRoute: typeof CommunityRoute
@@ -1640,6 +1666,20 @@ declare module '@tanstack/react-router' {
       path: '/anket'
       fullPath: '/anket'
       preLoaderRoute: typeof AnketRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ankara-19-notwork-admin': {
+      id: '/ankara-19-notwork-admin'
+      path: '/ankara-19-notwork-admin'
+      fullPath: '/ankara-19-notwork-admin'
+      preLoaderRoute: typeof Ankara19NotworkAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ankara-19-notwork': {
+      id: '/ankara-19-notwork'
+      path: '/ankara-19-notwork'
+      fullPath: '/ankara-19-notwork'
+      preLoaderRoute: typeof Ankara19NotworkRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/adminnotwork': {
@@ -2274,6 +2314,8 @@ const rootRouteChildren: RootRouteChildren = {
   AdminalaunchRoute: AdminalaunchRoute,
   AdminlaunchRoute: AdminlaunchRoute,
   AdminnotworkRoute: AdminnotworkRoute,
+  Ankara19NotworkRoute: Ankara19NotworkRoute,
+  Ankara19NotworkAdminRoute: Ankara19NotworkAdminRoute,
   AnketRoute: AnketRoute,
   CerezPolitikasiRoute: CerezPolitikasiRoute,
   CommunityRoute: CommunityRoute,
