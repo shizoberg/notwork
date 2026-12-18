@@ -14,6 +14,8 @@ import { Route as StartupRouteImport } from './routes/startup'
 import { Route as SponsorRouteImport } from './routes/sponsor'
 import { Route as ProfilRouteImport } from './routes/profil'
 import { Route as NtwRouteImport } from './routes/ntw'
+import { Route as NotworkUyelerAdminRouteImport } from './routes/notwork-uyeler-admin'
+import { Route as NotworkUyelerRouteImport } from './routes/notwork-uyeler'
 import { Route as NotworkSahneRouteImport } from './routes/notwork-sahne'
 import { Route as NotworkNedirRouteImport } from './routes/notwork-nedir'
 import { Route as NotworkMunihRouteImport } from './routes/notwork-munih'
@@ -141,6 +143,16 @@ const ProfilRoute = ProfilRouteImport.update({
 const NtwRoute = NtwRouteImport.update({
   id: '/ntw',
   path: '/ntw',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotworkUyelerAdminRoute = NotworkUyelerAdminRouteImport.update({
+  id: '/notwork-uyeler-admin',
+  path: '/notwork-uyeler-admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotworkUyelerRoute = NotworkUyelerRouteImport.update({
+  id: '/notwork-uyeler',
+  path: '/notwork-uyeler',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotworkSahneRoute = NotworkSahneRouteImport.update({
@@ -715,6 +727,8 @@ export interface FileRoutesByFullPath {
   '/notwork-munih': typeof NotworkMunihRoute
   '/notwork-nedir': typeof NotworkNedirRoute
   '/notwork-sahne': typeof NotworkSahneRoute
+  '/notwork-uyeler': typeof NotworkUyelerRoute
+  '/notwork-uyeler-admin': typeof NotworkUyelerAdminRoute
   '/ntw': typeof NtwRoute
   '/profil': typeof ProfilRoute
   '/sponsor': typeof SponsorRoute
@@ -823,6 +837,8 @@ export interface FileRoutesByTo {
   '/notwork-munih': typeof NotworkMunihRoute
   '/notwork-nedir': typeof NotworkNedirRoute
   '/notwork-sahne': typeof NotworkSahneRoute
+  '/notwork-uyeler': typeof NotworkUyelerRoute
+  '/notwork-uyeler-admin': typeof NotworkUyelerAdminRoute
   '/ntw': typeof NtwRoute
   '/profil': typeof ProfilRoute
   '/sponsor': typeof SponsorRoute
@@ -934,6 +950,8 @@ export interface FileRoutesById {
   '/notwork-munih': typeof NotworkMunihRoute
   '/notwork-nedir': typeof NotworkNedirRoute
   '/notwork-sahne': typeof NotworkSahneRoute
+  '/notwork-uyeler': typeof NotworkUyelerRoute
+  '/notwork-uyeler-admin': typeof NotworkUyelerAdminRoute
   '/ntw': typeof NtwRoute
   '/profil': typeof ProfilRoute
   '/sponsor': typeof SponsorRoute
@@ -1046,6 +1064,8 @@ export interface FileRouteTypes {
     | '/notwork-munih'
     | '/notwork-nedir'
     | '/notwork-sahne'
+    | '/notwork-uyeler'
+    | '/notwork-uyeler-admin'
     | '/ntw'
     | '/profil'
     | '/sponsor'
@@ -1154,6 +1174,8 @@ export interface FileRouteTypes {
     | '/notwork-munih'
     | '/notwork-nedir'
     | '/notwork-sahne'
+    | '/notwork-uyeler'
+    | '/notwork-uyeler-admin'
     | '/ntw'
     | '/profil'
     | '/sponsor'
@@ -1264,6 +1286,8 @@ export interface FileRouteTypes {
     | '/notwork-munih'
     | '/notwork-nedir'
     | '/notwork-sahne'
+    | '/notwork-uyeler'
+    | '/notwork-uyeler-admin'
     | '/ntw'
     | '/profil'
     | '/sponsor'
@@ -1375,6 +1399,8 @@ export interface RootRouteChildren {
   NotworkMunihRoute: typeof NotworkMunihRoute
   NotworkNedirRoute: typeof NotworkNedirRoute
   NotworkSahneRoute: typeof NotworkSahneRoute
+  NotworkUyelerRoute: typeof NotworkUyelerRoute
+  NotworkUyelerAdminRoute: typeof NotworkUyelerAdminRoute
   NtwRoute: typeof NtwRoute
   ProfilRoute: typeof ProfilRoute
   SponsorRoute: typeof SponsorRoute
@@ -1423,6 +1449,20 @@ declare module '@tanstack/react-router' {
       path: '/ntw'
       fullPath: '/ntw'
       preLoaderRoute: typeof NtwRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notwork-uyeler-admin': {
+      id: '/notwork-uyeler-admin'
+      path: '/notwork-uyeler-admin'
+      fullPath: '/notwork-uyeler-admin'
+      preLoaderRoute: typeof NotworkUyelerAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notwork-uyeler': {
+      id: '/notwork-uyeler'
+      path: '/notwork-uyeler'
+      fullPath: '/notwork-uyeler'
+      preLoaderRoute: typeof NotworkUyelerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notwork-sahne': {
@@ -2305,6 +2345,8 @@ const rootRouteChildren: RootRouteChildren = {
   NotworkMunihRoute: NotworkMunihRoute,
   NotworkNedirRoute: NotworkNedirRoute,
   NotworkSahneRoute: NotworkSahneRoute,
+  NotworkUyelerRoute: NotworkUyelerRoute,
+  NotworkUyelerAdminRoute: NotworkUyelerAdminRoute,
   NtwRoute: NtwRoute,
   ProfilRoute: ProfilRoute,
   SponsorRoute: SponsorRoute,

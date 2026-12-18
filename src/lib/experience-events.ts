@@ -34,4 +34,18 @@ export const decemberExperiences = [
       { time: "", label: "Five · problem masaları" },
     ],
   },
+  {
+    event: "notwork-uyeler-2026", path: "/notwork-uyeler", admin: "/notwork-uyeler-admin",
+    stage: "/notwork-uyeler-sahne", notwork: true, title: "notwork üyeler", date: "19 Aralık",
+    cover: "/community/8.jpg",
+    schedule: [
+      { time: "", label: "Match · tanışma ve networking" },
+      { time: "", label: "Rota · birebir bağlantılar" },
+    ],
+  },
 ];
+
+// Only signed-in notwork members can enter these events; they offer Match and Rota only.
+export const membersOnlyEvents = ["notwork-uyeler-2026"];
+export const isMembersOnlyEvent = (slug: string) => membersOnlyEvents.includes(slug);
+export const experienceBySlug = (slug: string) => decemberExperiences.find(item => item.event === slug)!;

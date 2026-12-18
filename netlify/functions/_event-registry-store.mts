@@ -588,6 +588,31 @@ async function ensureIzmirDecemberEvent() {
   }
 }
 
+async function ensureMembersDecemberEvent() {
+  const store = getEventRegistryStore();
+  if (!await store.get(slugKey("notwork-uyeler-2026"), { consistency: "strong" })) {
+    const now = new Date().toISOString();
+    const event: NotworkEvent = {
+      schemaVersion: 1, id: "evt_notwork_uyeler_2026",
+      ...normalizeEventDraft({
+        slug: "notwork-uyeler-2026", title: "notwork üyeler", shortTitle: "Üyeler · 19 Aralık",
+        startsAt: "2026-12-19T20:30:00+03:00", endsAt: "2026-12-19T23:30:00+03:00",
+        timezone: "Europe/Istanbul", status: "scheduled",
+        location: { name: "Sosyal Sahne · Folkart Time", city: "İzmir", address: "", mapUrl: "" },
+        entry: { isOpen: true, isPrimary: false, requireRegistration: true },
+        products: {
+          five: { enabled: false, visible: false, state: "disabled", dataMode: "live", label: "Notwork Five" },
+          matchlab: { enabled: true, visible: true, state: "ready", dataMode: "live", label: "notwork match" },
+          wordcloud: { enabled: false, visible: false, state: "disabled", dataMode: "live", label: "Wordcloud" },
+        },
+      }),
+      revision: 1, createdAt: now, updatedAt: now,
+    };
+    await store.setJSON(eventKey(event.id), event, { onlyIfNew: true });
+    await store.setJSON(slugKey(event.slug), { eventId: event.id }, { onlyIfNew: true });
+  }
+}
+
 export async function getEvent(identifier: string) {
   await ensureEventRegistrySeeded();
   const store = getEventRegistryStore();
@@ -596,6 +621,7 @@ export async function getEvent(identifier: string) {
   if (["14-aralik-2026", "evt_14_aralik_2026"].includes(cleanIdentifier)) await ensureAnkaraEvent();
 
   if (["19-aralik-2026", "evt_19_aralik_2026"].includes(cleanIdentifier)) await ensureIzmirDecemberEvent();
+  if (["notwork-uyeler-2026", "evt_notwork_uyeler_2026"].includes(cleanIdentifier)) await ensureMembersDecemberEvent();
 
   if ([selectEvent.slug, "evt_12_aralik_2026_select"].includes(cleanIdentifier)) await ensureSelectEvent();
 

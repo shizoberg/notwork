@@ -3,6 +3,7 @@ import { encounters } from "./_encounters.mjs";
 import { rankNetworkRoute } from "../../src/lib/network-route.ts";
 import { selectEvent } from "../../src/lib/select-event.js";
 import { isExperienceEvent } from "./_event-experience.mjs";
+import { isMembersOnlyEvent } from "../../src/lib/experience-events.ts";
 import type { Config, Context } from "@netlify/functions";
 import { readFile } from "node:fs/promises";
 import {
@@ -124,8 +125,9 @@ export default async (request: Request, _context: Context) => {
 
       const store = getEventNetworkStore();
       // Matching/chat authenticate with the event token; only registration/resume need the profile cookie.
+      const membersOnly = isMembersOnlyEvent(database.eventSlug);
       const memberSession =
-        action === "register" || action === "resume"
+        action === "register" || action === "resume" || (membersOnly && action === "launchGuest")
           ? await getMemberProfileBySession(readMemberSessionCookie(request))
           : null;
 
@@ -188,6 +190,14 @@ export default async (request: Request, _context: Context) => {
           await saveLaunchGroupSelfie(store, input);
           return json({ ok: true });
         }
+        // Members-only events: identity comes from the signed-in notwork profile, never from the form.
+        if (membersOnly && !memberSession)
+          return new Response("Bu etkinlik yalnızca notwork üyelerine açık. Önce notwork hesabınla giriş yap.", { status: 401 });
+        if (memberSession && membersOnly) {
+          input.firstName = memberSession.profile.name;
+          input.email = memberSession.profile.email;
+          if (!clean(input.jobTitle, 120)) input.jobTitle = memberSession.profile.headline;
+        }
         const name = clean(input.firstName, 100);
         if (selectEntry && !clean(input.intro, 500))
           return new Response("Kendini kısaca tanıt.", { status: 400 });
@@ -213,6 +223,7 @@ export default async (request: Request, _context: Context) => {
           needTag: "networking",
           attendedEvent: database.eventSlug,
           eventConsent: true,
+          ...(membersOnly && memberSession ? { memberUsername: memberSession.profile.username } : {}),
         }, { allowSingleName: true });
         if (contactEmail) {
           await store.setJSON(`${database.keyPrefix}/guest-contacts/${registration.participant.id}.json`, { email: contactEmail });
@@ -233,6 +244,8 @@ export default async (request: Request, _context: Context) => {
       }
 
       if (action === "register") {
+        if (membersOnly && !memberSession)
+          return new Response("Bu etkinlik yalnızca notwork üyelerine açık.", { status: 401 });
         if (
           memberSession &&
           clean(input.email, 120).toLocaleLowerCase("tr-TR") !== memberSession.profile.email
