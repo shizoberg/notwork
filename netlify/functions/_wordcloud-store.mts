@@ -190,6 +190,11 @@ const decemberWordcloudQuestions: Record<string, Record<string, [string, string]
     q2: ["Önümüzdeki bir yılda neyi başarmak istersin?", "Örn: staj bulmak, bir proje başlatmak."],
     q3: ["Bu etkinlikte kiminle tanışmak sana iyi gelir?", "Örn: bir mentor, ekip arkadaşı ya da tasarımcı."],
   },
+  "19-aralik-2026": {
+    q1: ["Bugün burada nasıl bağlantılar arıyorsun?", "Bir kelime veya kısa bir ifade yaz. Örn: yatırımcı, ekip arkadaşı, mentor, müşteri."],
+    q2: ["Senin title'ın nedir?", "Unvanını kısaca yaz. Örn: ürün tasarımcısı, yazılım geliştirici, kurucu."],
+    q3: null,
+  },
   "19-aralik-ankara-2026": {
     q1: ["Bu etkinlikten beklentilerin neler?", "Bir kelime veya kısa bir ifade yaz. Örn: yeni bağlantılar, ilham, iş birliği."],
     q2: ["Burada kimler var? Unvanını ve çalışma alanını yazar mısın?", "Örn: ürün tasarımcısı, yazılım geliştirici, girişimci."],
@@ -212,7 +217,10 @@ function applyEventQuestionDefault(question: WordcloudQuestion): WordcloudQuesti
 export async function ensureSeeded(store = getWordcloudStore()) {
   const seededKey = getSeededKey();
   const seeded = await store.get(seededKey, { consistency: "strong" });
-  if (seeded) return;
+  if (seeded) {
+    await applyQuestionDefaultsToSeededDataset(store);
+    return;
+  }
 
   const seed = seedData as SeedData;
   const context = getWordcloudContext();
@@ -231,6 +239,22 @@ export async function ensureSeeded(store = getWordcloudStore()) {
     seed.questions.map((question) => store.setJSON(questionKey(question.id), applyEventQuestionDefault(question))),
   );
   await store.set(seededKey, new Date().toISOString());
+}
+
+// Datasets seeded before an event's questions were configured keep the generic seed questions.
+// Rewrite those once, only while they are still untouched seed questions; admin edits always win.
+async function applyQuestionDefaultsToSeededDataset(store: ReturnType<typeof getWordcloudStore>) {
+  const slug = getWordcloudContext()?.event.slug;
+  if (slug !== "19-aralik-2026") return;
+  const marker = `${getWordcloudPrefix()}/question-defaults-${slug}-v1.json`;
+  if (await store.get(marker, { consistency: "strong" })) return;
+  for (const id of Object.keys(decemberWordcloudQuestions[slug])) {
+    const stored = await store.get(questionKey(id), { type: "json", consistency: "strong" }) as WordcloudQuestion | null;
+    if (!stored) continue;
+    const next = applyEventQuestionDefault(stored);
+    if (next !== stored) await store.setJSON(questionKey(id), next);
+  }
+  await store.setJSON(marker, { at: new Date().toISOString() });
 }
 
 export async function resetDemoWordcloudDataset(store = getWordcloudStore()) {
