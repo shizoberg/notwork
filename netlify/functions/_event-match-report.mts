@@ -40,7 +40,9 @@ export async function eventMatchReport(store: Store, datasetId?: string, photoKe
     const snapshot = snapshots.find(s => s.data.groupId === g.id)?.data;
     const members = (g.participantIds || []).map((id: string) => {
       const score = feedback.find(f => f.key === `${prefix}/match-feedback/${g.id}/${id}.json`)?.data;
-      const old = snapshot?.members?.find((m: any) => m.participantId === id);
+      const found = snapshot?.members?.find((m: any) => m.participantId === id);
+      // Older snapshots stored "undefined undefined" as the name; fall back to the participant record.
+      const old = found && (!found.name || /\bundefined\b/.test(found.name)) ? (({ name: _bad, ...rest }) => rest)(found) : found;
       return { ...(people.get(id) || { id, name: id }), ...(old || {}), rating: score?.rating ?? null, ratedAt: score?.recordedAt ?? null };
     });
     return { id: g.id, name: g.groupName || g.id, round: g.round, generatedAt: g.generatedAt, completedAt: g.completedAt || null,

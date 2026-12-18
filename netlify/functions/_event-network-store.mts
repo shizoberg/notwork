@@ -1637,7 +1637,7 @@ async function matchRegistration(
     try {
       await store.setJSON(`${getNetworkPrefix()}/match-profile-snapshots/${groupId}.json`, {
         schemaVersion: 1, scope: getNetworkPrefix(), groupId, recordedAt: generatedAt,
-        members: groupRegistrations.map(r => ({ participantId: r.participant.id, name: `${r.participant.firstName} ${r.participant.lastName}`.trim(), jobTitle: r.jobTitle || "", intro: r.intro, offers: r.offers, offersDetail: r.offersDetail, needs: r.needs })),
+        members: groupRegistrations.map(r => ({ participantId: r.participant.id, name: [r.profile?.firstName ?? r.participant.firstName, r.profile?.lastName ?? r.participant.lastName].filter(Boolean).join(" ").trim(), jobTitle: r.jobTitle || "", intro: r.intro, offers: r.offers, offersDetail: r.offersDetail, needs: r.needs })),
       }, { onlyIfNew: true });
       await store.setJSON(`${getNetworkPrefix()}/match-history/${groupId}.json`, storedMatch, {
         onlyIfNew: true,

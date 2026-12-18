@@ -160,8 +160,8 @@ function RootComponent() {
   const hideWhatsAppChannel = pathname === "/de/live" || isEventExperiencePath(pathname);
   const publicPage = !pathname.startsWith("/admin");
   const eventApp = isEventAppPath(pathname);
-  const standaloneExperience = decemberExperiences.some(({ path, admin, stage }) =>
-    [path, admin, stage].includes(pathname.replace(/\/$/, "")),
+  const standaloneExperience = decemberExperiences.some(({ path, admin, stage, results }) =>
+    [path, admin, stage, results].includes(pathname.replace(/\/$/, "")),
   );
   const demo =
     standaloneExperience ||
