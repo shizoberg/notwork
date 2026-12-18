@@ -2,6 +2,7 @@ import {useEncounters,Pool,Cards,Round} from "@/components/launch-space/Encounte
 import { FiveTables } from "@/components/FiveTables";
 import { useExperience } from "@/lib/event-experience";
 import { isMatchRouteOnlyEvent } from "@/lib/experience-events";
+import { CommunityInvite } from "@/components/launch-space/CommunityInvite";
 import { ExperienceWordcloud } from "@/components/launch-space/ExperienceWordcloud";
 import { MatchRating } from "@/components/launch-space/MatchRating";
 import { LaunchAvatar } from "@/components/launch-space/LaunchAvatar";
@@ -528,6 +529,10 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
   useEffect(() => { setSelfieStatus(""); setSelfie(""); }, [group?.id]);
   return (
     <div data-experience={registration ? tab : undefined} className={`launch-space ${!registration ? "ls-entry-active" : ""}`}>
+      {experience.event === "19-aralik-ankara-2026" && (
+        <CommunityInvite storageKey="notwork-ankara-whatsapp-invite" city="Ankara"
+          url="https://chat.whatsapp.com/CT7X148PDrXLOvcU6BDgVD" />
+      )}
       {introVisible && <div className="ls-welcome-portal" aria-hidden="true"><div className="ls-welcome-mark"><NodeMark /><strong>nodes</strong><small>by notwork</small></div></div>}
       <header className="ls-header">
         <a href={experience.path} className="ls-brand">
