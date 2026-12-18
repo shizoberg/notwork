@@ -45,6 +45,7 @@ import { Route as CreativeRouteImport } from './routes/creative'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as CerezPolitikasiRouteImport } from './routes/cerez-politikasi'
 import { Route as AnketRouteImport } from './routes/anket'
+import { Route as Ankara19NotworkSahneRouteImport } from './routes/ankara-19-notwork-sahne'
 import { Route as Ankara19NotworkAdminRouteImport } from './routes/ankara-19-notwork-admin'
 import { Route as Ankara19NotworkRouteImport } from './routes/ankara-19-notwork'
 import { Route as AdminnotworkRouteImport } from './routes/adminnotwork'
@@ -298,6 +299,11 @@ const CerezPolitikasiRoute = CerezPolitikasiRouteImport.update({
 const AnketRoute = AnketRouteImport.update({
   id: '/anket',
   path: '/anket',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Ankara19NotworkSahneRoute = Ankara19NotworkSahneRouteImport.update({
+  id: '/ankara-19-notwork-sahne',
+  path: '/ankara-19-notwork-sahne',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Ankara19NotworkAdminRoute = Ankara19NotworkAdminRouteImport.update({
@@ -698,6 +704,7 @@ export interface FileRoutesByFullPath {
   '/adminnotwork': typeof AdminnotworkRoute
   '/ankara-19-notwork': typeof Ankara19NotworkRoute
   '/ankara-19-notwork-admin': typeof Ankara19NotworkAdminRoute
+  '/ankara-19-notwork-sahne': typeof Ankara19NotworkSahneRoute
   '/anket': typeof AnketRoute
   '/cerez-politikasi': typeof CerezPolitikasiRoute
   '/community': typeof CommunityRoute
@@ -810,6 +817,7 @@ export interface FileRoutesByTo {
   '/adminnotwork': typeof AdminnotworkRoute
   '/ankara-19-notwork': typeof Ankara19NotworkRoute
   '/ankara-19-notwork-admin': typeof Ankara19NotworkAdminRoute
+  '/ankara-19-notwork-sahne': typeof Ankara19NotworkSahneRoute
   '/anket': typeof AnketRoute
   '/cerez-politikasi': typeof CerezPolitikasiRoute
   '/community': typeof CommunityRoute
@@ -921,6 +929,7 @@ export interface FileRoutesById {
   '/adminnotwork': typeof AdminnotworkRoute
   '/ankara-19-notwork': typeof Ankara19NotworkRoute
   '/ankara-19-notwork-admin': typeof Ankara19NotworkAdminRoute
+  '/ankara-19-notwork-sahne': typeof Ankara19NotworkSahneRoute
   '/anket': typeof AnketRoute
   '/cerez-politikasi': typeof CerezPolitikasiRoute
   '/community': typeof CommunityRoute
@@ -1035,6 +1044,7 @@ export interface FileRouteTypes {
     | '/adminnotwork'
     | '/ankara-19-notwork'
     | '/ankara-19-notwork-admin'
+    | '/ankara-19-notwork-sahne'
     | '/anket'
     | '/cerez-politikasi'
     | '/community'
@@ -1147,6 +1157,7 @@ export interface FileRouteTypes {
     | '/adminnotwork'
     | '/ankara-19-notwork'
     | '/ankara-19-notwork-admin'
+    | '/ankara-19-notwork-sahne'
     | '/anket'
     | '/cerez-politikasi'
     | '/community'
@@ -1257,6 +1268,7 @@ export interface FileRouteTypes {
     | '/adminnotwork'
     | '/ankara-19-notwork'
     | '/ankara-19-notwork-admin'
+    | '/ankara-19-notwork-sahne'
     | '/anket'
     | '/cerez-politikasi'
     | '/community'
@@ -1370,6 +1382,7 @@ export interface RootRouteChildren {
   AdminnotworkRoute: typeof AdminnotworkRoute
   Ankara19NotworkRoute: typeof Ankara19NotworkRoute
   Ankara19NotworkAdminRoute: typeof Ankara19NotworkAdminRoute
+  Ankara19NotworkSahneRoute: typeof Ankara19NotworkSahneRoute
   AnketRoute: typeof AnketRoute
   CerezPolitikasiRoute: typeof CerezPolitikasiRoute
   CommunityRoute: typeof CommunityRoute
@@ -1666,6 +1679,13 @@ declare module '@tanstack/react-router' {
       path: '/anket'
       fullPath: '/anket'
       preLoaderRoute: typeof AnketRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ankara-19-notwork-sahne': {
+      id: '/ankara-19-notwork-sahne'
+      path: '/ankara-19-notwork-sahne'
+      fullPath: '/ankara-19-notwork-sahne'
+      preLoaderRoute: typeof Ankara19NotworkSahneRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ankara-19-notwork-admin': {
@@ -2316,6 +2336,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminnotworkRoute: AdminnotworkRoute,
   Ankara19NotworkRoute: Ankara19NotworkRoute,
   Ankara19NotworkAdminRoute: Ankara19NotworkAdminRoute,
+  Ankara19NotworkSahneRoute: Ankara19NotworkSahneRoute,
   AnketRoute: AnketRoute,
   CerezPolitikasiRoute: CerezPolitikasiRoute,
   CommunityRoute: CommunityRoute,

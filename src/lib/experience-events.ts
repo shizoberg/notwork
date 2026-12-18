@@ -39,6 +39,7 @@ export const decemberExperiences = [
     stage: "/ankara-19-notwork-sahne", notwork: true, title: "notwork Ankara · 19 Aralık", date: "19 Aralık",
     cover: "/community/8.jpg",
     schedule: [
+      { time: "", label: "Wordcloud · beklentiler ve kimler burada" },
       { time: "", label: "Match · tanışma ve networking" },
       { time: "", label: "Rota · birebir bağlantılar" },
     ],
@@ -46,6 +47,6 @@ export const decemberExperiences = [
 ];
 
 // Events that offer only Match and Rota (no Wordcloud, no Five). Anyone registers on the spot.
-export const matchRouteOnlyEvents = ["19-aralik-ankara-2026"];
+export const matchRouteOnlyEvents: string[] = [];
 export const isMatchRouteOnlyEvent = (slug: string) => matchRouteOnlyEvents.includes(slug);
 export const experienceBySlug = (slug: string) => decemberExperiences.find(item => item.event === slug)!;

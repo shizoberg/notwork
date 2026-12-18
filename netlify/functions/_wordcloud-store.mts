@@ -179,7 +179,8 @@ function configKey() {
   return `${getWordcloudPrefix()}/config.json`;
 }
 
-const decemberWordcloudQuestions: Record<string, Record<string, [string, string]>> = {
+// null deactivates a seed question for that event.
+const decemberWordcloudQuestions: Record<string, Record<string, [string, string] | null>> = {
   "12-aralik-2026-de": {
     q2: ["Kendini nasıl tanımlarsın?", "Cevaplarla bu etkinlikte kimlerin olduğunu birlikte keşfedeceğiz. Örneğin öğrenci, girişimci veya tasarımcı yazabilirsin."],
     q3: ["Önümüzdeki bir yılda neyi başarmak istersin?", "Örn: yeni bir işe başlamak."],
@@ -189,12 +190,18 @@ const decemberWordcloudQuestions: Record<string, Record<string, [string, string]
     q2: ["Önümüzdeki bir yılda neyi başarmak istersin?", "Örn: staj bulmak, bir proje başlatmak."],
     q3: ["Bu etkinlikte kiminle tanışmak sana iyi gelir?", "Örn: bir mentor, ekip arkadaşı ya da tasarımcı."],
   },
+  "19-aralik-ankara-2026": {
+    q1: ["Bu etkinlikten beklentilerin neler?", "Bir kelime veya kısa bir ifade yaz. Örn: yeni bağlantılar, ilham, iş birliği."],
+    q2: ["Burada kimler var? Unvanını ve çalışma alanını yazar mısın?", "Örn: ürün tasarımcısı, yazılım geliştirici, girişimci."],
+    q3: null,
+  },
 };
 
 function applyEventQuestionDefault(question: WordcloudQuestion): WordcloudQuestion {
   const slug = getWordcloudContext()?.event.slug;
-  const replacement = slug && decemberWordcloudQuestions[slug]?.[question.id];
+  const replacement = slug ? decemberWordcloudQuestions[slug]?.[question.id] : undefined;
   const original = (seedData as SeedData).questions.find(({ id }) => id === question.id);
+  if (replacement === null && question.title === original?.title) return { ...question, isActive: false };
   if (!replacement || question.title !== original?.title || question.updatedAt !== original.updatedAt) {
     return question;
   }

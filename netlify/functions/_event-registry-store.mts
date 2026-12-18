@@ -603,13 +603,26 @@ async function ensureAnkaraDecember19Event() {
         products: {
           five: { enabled: false, visible: false, state: "disabled", dataMode: "live", label: "Notwork Five" },
           matchlab: { enabled: true, visible: true, state: "ready", dataMode: "live", label: "notwork match" },
-          wordcloud: { enabled: false, visible: false, state: "disabled", dataMode: "live", label: "Wordcloud" },
+          wordcloud: { enabled: true, visible: true, state: "ready", dataMode: "live", label: "Wordcloud" },
         },
       }),
       revision: 1, createdAt: now, updatedAt: now,
     };
     await store.setJSON(eventKey(event.id), event, { onlyIfNew: true });
     await store.setJSON(slugKey(event.slug), { eventId: event.id }, { onlyIfNew: true });
+  }
+  // One-time switch: the first live seed had Wordcloud off. Turn it on once; later admin choices win.
+  const marker = "migrations/19-aralik-ankara-wordcloud-on.json";
+  if (!await store.get(marker, { consistency: "strong" })) {
+    const stored = await store.get(eventKey("evt_19_aralik_ankara_2026"), { type: "json", consistency: "strong" }) as NotworkEvent | null;
+    if (stored && !stored.products.wordcloud.enabled) {
+      await store.setJSON(eventKey(stored.id), {
+        ...stored,
+        products: { ...stored.products, wordcloud: { ...stored.products.wordcloud, enabled: true, visible: true, state: "ready" } },
+        revision: stored.revision + 1, updatedAt: new Date().toISOString(),
+      });
+    }
+    await store.setJSON(marker, { at: new Date().toISOString() });
   }
 }
 

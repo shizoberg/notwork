@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { functionSandbox } from "./helpers/function-sandbox.mjs";
-// 19 December Ankara copy: anyone registers on the spot, Match and Rota work,
-// Five/Wordcloud stay off, and data never leaks into the 19-aralik-2026 İzmir event.
+// 19 December Ankara copy: anyone registers on the spot, Wordcloud, Match and Rota work,
+// Five stays off, and data never leaks into the 19-aralik-2026 İzmir event.
 const sandbox = await functionSandbox({ adminPassword: "local-test" });
 const handler = (await sandbox.load("event-network")).default;
 const registry = await sandbox.load("_event-registry-store");
@@ -16,7 +16,7 @@ const seeded = await registry.getEvent(event);
 assert.equal(seeded.id, "evt_19_aralik_ankara_2026");
 assert.equal(seeded.location.city, "Ankara");
 assert.equal(seeded.products.five.enabled, false);
-assert.equal(seeded.products.wordcloud.enabled, false);
+assert.equal(seeded.products.wordcloud.enabled, true);
 assert.equal(seeded.products.matchlab.enabled, true);
 
 const entered = [];
