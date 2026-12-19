@@ -2643,3 +2643,4 @@ body:has(.ls-route-demo-page) a[href*="whatsapp"] {display:none}
 .ls-games-forehead[data-tone=c2]{background:linear-gradient(135deg,#3b1f5c,#5c1f4a)}
 .ls-games-forehead[data-tone=c3]{background:linear-gradient(135deg,#5c3b12,#3b1f5c)}
 .ls-games-forehead[data-tone=c4]{background:linear-gradient(135deg,#251a45,#0f2b36)}
+.ls-relogin{width:100%;margin-top:12px;font-size:13px;opacity:.8}
