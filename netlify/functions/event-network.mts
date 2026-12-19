@@ -16,6 +16,7 @@ import {
   editLaunchProfile,
   completeLaunchSignIn,
   requestLaunchSignIn,
+  launchEmailSignIn,
   normalizeEmail,
   hashToken,
   launchIntroductionReason,
@@ -163,6 +164,13 @@ export default async (request: Request, _context: Context) => {
         return new Response("Bu cihazdaki oturum bulunamadı. Kayıt olduğun tarayıcıyı kullan veya etkinlik ekibinden mevcut kaydını geri açmasını iste. Yeniden kayıt oluşturma.", { status: 401 });
       }
 
+      if (action === "launchEmailSignIn") {
+        if (!isExperienceEvent(database.eventSlug)) return new Response("Geçersiz etkinlik", { status: 403 });
+        const registration = await launchEmailSignIn(store, clean(input.email, 120), _context.ip || "unknown");
+        return registration
+          ? json(registration, { headers: { "Set-Cookie": deviceCookie(registration.accessToken) } })
+          : new Response("Bu e-postayla bu etkinlikte kayıt bulunamadı. Kayıt olurken yazdığın e-postayı kontrol et veya yeni kayıt oluştur.", { status: 404 });
+      }
       if (action === "launchSignIn" || action === "launchSignInComplete") {
         if (!isExperienceEvent(database.eventSlug)) return new Response("Geçersiz etkinlik", { status: 403 });
         if (action === "launchSignIn") {
