@@ -1334,6 +1334,8 @@ const fields = [
   "Yarın atacağınız ilk adım ne?",
 ];
 function Guided({ hub, faces }: Props & { faces?: Faces }) {
+  // Hooks stay above every early return below.
+  const [sendPromptClosed, closeSendPrompt] = useState(false);
   const d = hub.data!,
     t = d.table;
   useEffect(() => {
@@ -1558,6 +1560,17 @@ function Guided({ hub, faces }: Props & { faces?: Faces }) {
             </article>
           )}
           {t.cafe && <Gallery hub={hub} item={t} edit={t.writing && !t.solution} />}
+          {t.cafe && t.writing && !t.solution && Object.keys(t.pictures || {}).length > 0 && !sendPromptClosed && (
+            <div className="ls-person-overlay" role="dialog" aria-modal="true" aria-label="Kafeyi sahneye gönder">
+              <section className="ls-profile-sheet">
+                <small>FIVE · NOT TUTUCU</small>
+                <h2>☕ Kafenizi sahneye gönderin</h2>
+                <p>Görselleriniz yüklendi. Eksik alan olsa da şimdi gönderin; kafeniz sahnede ve oylamada görünsün.</p>
+                <button className="ls-primary ls-dialog-action" disabled={hub.busy} onClick={() => { closeSendPrompt(true); void hub.run("publish", {}); }}>Kafeyi sahneye gönder</button>
+                <button className="ls-secondary ls-dialog-action" onClick={() => closeSendPrompt(true)}>Önce alanları tamamlayayım</button>
+              </section>
+            </div>
+          )}
           {t.cafe && t.writing && !t.solution && t.project.length < labels.length && Object.keys(t.pictures || {}).length > 0 && (
             <form
               className="cafe-quick-send"
