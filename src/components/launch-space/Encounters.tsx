@@ -387,7 +387,7 @@ function Clock({ data: d }: { data: Data }) {
   const elapsed = Math.max(0, Math.floor((now + offset.current - d.started) / 1000)),
     left = Math.max(0, (elapsed < 90 ? 90 : 810) - elapsed);
   if (d.guided) {
-    const secs = Math.max(0, 900 - elapsed);
+    const secs = Math.max(0, 1200 - elapsed);
     return (
       <b>
         {secs
@@ -450,10 +450,11 @@ export function Round({ hub, faces }: Props & { faces?: Faces }) {
       <h2>
         <Users /> Five <small>{d.count} katılımcı</small>
       </h2>
-      {d.mode === "collect" && d.me && d.auto ? (
+      {d.mode === "collect" && d.me ? (
         <p role="status">
-          Five’a katıldın. {d.count} / {d.auto.threshold} kişi · {d.auto.threshold} kişiye ulaşınca takımlar
-          otomatik kurulacak ve takımın burada görünecek.
+          {d.auto
+            ? `Five’a katıldın. ${d.count} / ${d.auto.threshold} kişi · ${d.auto.threshold} kişiye ulaşınca takımlar otomatik kurulacak ve takımın burada görünecek.`
+            : `Five’a katıldın. ${d.count} kişi hazır · Organizatör masaları oluşturduğunda grubun ve buluşma noktan burada görünecek.`}
         </p>
       ) : d.mode === "collect" ? (
         <form
@@ -695,7 +696,7 @@ export function Organizer({ request }: { request: Requester }) {
       {opened && <AnswerStage data={d} close={() => show(false)} />}
       <h2>Five · Masa yönetimi</h2>
       <Locations hub={hub} key={d.revision} />
-      {(d.mode === "collect" || (d.guided > 0 && d.guided < 3)) && (
+      {(d.mode === "collect" || (d.mode === "manual" && !d.guided) || (d.guided > 0 && d.guided < 3)) && (
         <form
           key={d.guided}
           onSubmit={(e) => {
@@ -708,7 +709,7 @@ export function Organizer({ request }: { request: Requester }) {
               });
           }}
         >
-          <h3>Rehberli akış · Match süresiz · Five 15 dk</h3>
+          <h3>Five · Masaları oluştur · 20 dk</h3>
           {!d.guided && (
             <>
               <label>
@@ -726,9 +727,25 @@ export function Organizer({ request }: { request: Requester }) {
               </label>
             </>
           )}
-          <button disabled={hub.busy}>
-            {["Match · Keşfet", "Match · Bağ kur", "Five · Birlikte üret"][d.guided]} turunu başlat
-          </button>
+          {d.guided > 0 && (
+            <button disabled={hub.busy}>
+              {["Match · Keşfet", "Match · Bağ kur", "Five · Birlikte üret"][d.guided]} turunu başlat
+            </button>
+          )}
+          {!d.guided && (
+            <button
+              type="button"
+              className="ls-primary"
+              disabled={hub.busy || d.count < 3}
+              onClick={(e) => {
+                const form = new FormData(e.currentTarget.form!);
+                if (confirm(`${d.count} kişi gruplara atanacak. Masalar oluşturulsun mu?`))
+                  void hub.run("launch", { theme: form.get("theme"), challenge: form.get("challenge") });
+              }}
+            >
+              Masaları oluştur · {d.count} kişi Five’da
+            </button>
+          )}
           {!d.guided && (
             <button
               type="button"
@@ -1382,9 +1399,12 @@ function Guided({ hub, faces }: Props & { faces?: Faces }) {
   if (!t) return <section className="enc">Bu tur için etkinlik ekibine ulaş.</section>;
   const five = d.guided === 3;
   const labels = t.cafe ? cafeFields : fields;
+  // Cafe teams first ask each teammate one get-to-know question (like Match), then build the cafe.
   const questions = five
     ? t.cafe
-      ? []
+      ? t.members
+          .filter((_, i) => i !== t.mine)
+          .map((m, i) => m.name + " · " + ((t.prompts || [])[i * 2] || "Kendini kısaca tanıtır mısın?"))
       : personal
     : t.members
         .filter((_, i) => i !== t.mine)
@@ -1631,7 +1651,7 @@ function CafeScores({ data }: { data: Data }) {
           ? "Final sonuçları"
           : data.poll === "open"
             ? "Canlı oylama"
-            : "Hazırlık · 15 dk"}
+            : "Hazırlık · 20 dk"}
       </small>
       <h2>Kafe puanları</h2>
       <p>

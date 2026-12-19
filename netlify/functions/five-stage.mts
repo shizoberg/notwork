@@ -1,6 +1,6 @@
 import type { Config } from "@netlify/functions";
 import { createHash } from "node:crypto";
-import { fiveStage } from "./_encounters.mjs";
+import { encounters, fiveStage } from "./_encounters.mjs";
 import { getEventNetworkDatasetInfo, getEventNetworkStore } from "./_event-network-store.mjs";
 import { runWithEventRequestContext } from "./_event-product-context.mjs";
 
@@ -8,10 +8,24 @@ import { runWithEventRequestContext } from "./_event-product-context.mjs";
 const stageEvents = ["19-aralik-2026"];
 // Results link for the organizer (?sonuc=<key>): shows scores without opening the admin panel. Only the hash is stored.
 const revealHash = "cd5da0fa58c31ddde253c44d9b5cc99d48b00a352b5e378cef3a5ebf543d0314";
+// Organizer launch link (POST, ?baslat=<key>): creates the tables without the admin panel.
+const launchHash = "a79f8bddfc36ba9a4cc4aaa16dc2a50d452a163ec4add215531139623edd9111";
+const canLaunch = (key: string) => !!key && createHash("sha256").update(key).digest("hex") === launchHash;
 const canReveal = (key: string) => !!key && createHash("sha256").update(key).digest("hex") === revealHash;
 const cache = new Map<string, { expiresAt: number; value: Promise<unknown> }>();
 
 export default async (request: Request) => {
+  if (request.method === "POST") {
+    const url = new URL(request.url);
+    const event = url.searchParams.get("event") || "";
+    if (!stageEvents.includes(event) || !canLaunch(url.searchParams.get("baslat") || "")) return new Response("Yetkisiz", { status: 401 });
+    return runWithEventRequestContext(event, "matchlab", async () => {
+      const { keyPrefix } = getEventNetworkDatasetInfo();
+      const store = getEventNetworkStore();
+      const current = await (await encounters(store, keyPrefix, { op: "read" }, null)).json();
+      return encounters(store, keyPrefix, { op: "launch", revision: current.revision }, null);
+    }, { allowHidden: true });
+  }
   if (request.method !== "GET") return new Response("Method not allowed", { status: 405 });
   const url = new URL(request.url);
   const event = url.searchParams.get("event") || "";
