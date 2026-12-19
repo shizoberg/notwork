@@ -33,6 +33,8 @@ function FiveStage() {
   const [data, setData] = useState<Stage>();
   const [error, setError] = useState("");
   const [slide, setSlide] = useState(0);
+  // Presenter: one team at a time, full-size photos, arrow keys to move.
+  const [show, setShow] = useState<number | null>(null);
   useEffect(() => {
     let alive = true;
     let pending = false;
@@ -67,6 +69,17 @@ function FiveStage() {
   const pill = { wait: "Five başlamak üzere", build: "Takımlar üretiyor", open: "Oylama açık", closed: data?.poll === "closed" ? "Sonuçlar" : "Canlı sonuçlar · oylama sürüyor" }[state];
   const tied = (c: Creation) => c.average != null && ranked.filter((x) => x.average === c.average).length > 1;
   const current = creations[slide % Math.max(1, creations.length)];
+  const shown = show == null || !creations.length ? null : creations[((show % creations.length) + creations.length) % creations.length];
+  useEffect(() => {
+    if (show == null) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight" || e.key === " ") setShow((n) => (n ?? 0) + 1);
+      else if (e.key === "ArrowLeft") setShow((n) => (n ?? 0) - 1);
+      else if (e.key === "Escape") setShow(null);
+    };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  }, [show]);
   const progress = data?.teams ? Math.round((data.submitted / data.teams) * 100) : 0;
   return (
     <main className="fs">
@@ -74,7 +87,41 @@ function FiveStage() {
         <img src="/brand/notwork-logo.png" alt="notwork" />
         <span className="fs-live"><i />Canlı · five.</span>
         <span className="fs-pill" data-state={state}>{pill}</span>
+        {creations.length > 0 && (
+          <button type="button" onClick={() => setShow(0)} style={{ marginLeft: 12, padding: "10px 18px", borderRadius: 999, border: 0, background: "#c9b8ff", color: "#151223", fontWeight: 700, cursor: "pointer" }}>
+            ▶ Takımları tek tek göster
+          </button>
+        )}
       </header>
+      {shown && (
+        <div role="dialog" aria-label="Takım sunumu" style={{ position: "fixed", inset: 0, zIndex: 50, background: "#0b0d14", color: "#fff", display: "grid", gridTemplateRows: "auto 1fr auto", padding: "2.5vh 3vw", gap: "2vh" }}>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 18 }}>
+            <span style={{ color: "#a9b3c4", fontSize: "clamp(16px,1.4vw,24px)" }}>Takım {shown.number}{shown.team ? " · " + shown.team : ""}</span>
+            <h2 style={{ margin: 0, fontSize: "clamp(32px,4vw,72px)" }}>{shown.name}</h2>
+            <span style={{ marginLeft: "auto", color: "#a9b3c4", fontSize: 18 }}>{(((show! % creations.length) + creations.length) % creations.length) + 1} / {creations.length}</span>
+            <button type="button" onClick={() => setShow(null)} style={{ background: "none", border: "1px solid #444", color: "#fff", borderRadius: 999, padding: "6px 14px", cursor: "pointer" }}>Kapat ✕</button>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: "1.5vw", minHeight: 0 }}>
+            {(["logo", "space", "product"] as const).map((slot) => (
+              <figure key={slot} style={{ margin: 0, display: "grid", gridTemplateRows: "1fr auto", minHeight: 0, background: "#151924", borderRadius: 18, padding: 12 }}>
+                {shown.pictures[slot] ? (
+                  <img src={img(shown.pictures[slot])} alt={slot} style={{ width: "100%", height: "100%", objectFit: "contain", minHeight: 0 }} />
+                ) : (
+                  <div style={{ display: "grid", placeItems: "center", color: "#6f7a8f" }}>Görsel yok</div>
+                )}
+                <figcaption style={{ textAlign: "center", color: "#a9b3c4", paddingTop: 8, fontSize: 18 }}>{{ logo: "Logo", space: "Mekân", product: "İmza ürün" }[slot]}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            <button type="button" onClick={() => setShow((n) => (n ?? 0) - 1)} style={{ padding: "12px 22px", borderRadius: 999, border: 0, fontSize: 18, cursor: "pointer" }}>← Önceki</button>
+            <p style={{ flex: 1, margin: 0, textAlign: "center", fontSize: "clamp(16px,1.5vw,26px)", color: "#dfe4ee" }}>
+              {shown.pitch ? "“" + shown.pitch + "”" : shown.fields.filter(Boolean).join(" · ")}
+            </p>
+            <button type="button" onClick={() => setShow((n) => (n ?? 0) + 1)} style={{ padding: "12px 22px", borderRadius: 999, border: 0, fontSize: 18, cursor: "pointer", background: "#c9b8ff" }}>Sonraki →</button>
+          </div>
+        </div>
+      )}
       <section className="fs-head">
         <h1>{state === "closed" ? "Gecenin kafeleri" : data?.theme || "Five · Kendi kafeni tasarla"}</h1>
         {data?.challenge && state !== "closed" && <p>{data.challenge}</p>}
@@ -130,7 +177,7 @@ function FiveStage() {
             )}
             <aside className="fs-list">
               {creations.map((c, i) => (
-                <div className="fs-row" key={c.number} data-on={i === slide % creations.length}>
+                <div className="fs-row" key={c.number} data-on={i === slide % creations.length} onClick={() => setShow(i)} style={{ cursor: "pointer" }}>
                   <span className="fs-rank">{c.number}</span>
                   {c.pictures.logo ? <img src={img(c.pictures.logo)} alt="" /> : <span className="fs-ph" />}
                   <div><strong>{c.name}</strong><span>{c.team} · {c.members} kişi</span></div>
