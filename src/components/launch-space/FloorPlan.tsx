@@ -7,15 +7,17 @@ const tables: Spot[] = [
     id: `Masa ${n}`,
     label: String(n),
     x: 82 + (i % 3) * 68,
-    y: 74 + Math.floor(i / 3) * 62,
+    y: 40 + Math.floor(i / 3) * 66,
     w: 50,
     h: 30,
   })),
 ];
+// Entrance is on the right wall next to table 1; overflow teams meet just inside it.
 const doorSpots: Spot[] = [
-  { id: "Girişte kapıda sağ taraf", label: "Kapı sağ", x: 300, y: 24, w: 70, h: 24 },
-  { id: "Girişte kapıda sol taraf", label: "Kapı sol", x: 150, y: 24, w: 70, h: 24 },
+  { id: "Girişte kapıda sağ taraf", label: "Kapı sağ", x: 300, y: 62, w: 74, h: 26 },
+  { id: "Girişte kapıda sol taraf", label: "Kapı sol", x: 300, y: 176, w: 74, h: 26 },
 ];
+const barSpot: Spot = { id: "Bar önü", label: "Bar · 6 kişi", x: 16, y: 56, w: 44, h: 160 };
 
 export function FloorPlan({ highlight = "", compact = false }: { highlight?: string; compact?: boolean }) {
   const mine = (id: string) => highlight.trim().toLocaleLowerCase("tr") === id.toLocaleLowerCase("tr");
@@ -30,24 +32,23 @@ export function FloorPlan({ highlight = "", compact = false }: { highlight?: str
     <figure className="ls-floorplan" style={{ margin: 0 }}>
       <svg viewBox="0 0 400 300" role="img" aria-label="Masaların konumları" style={{ width: "100%", height: "auto", display: "block" }}>
         <rect x="8" y="8" width="384" height="284" rx="14" fill="#14171f" stroke="#3b4352" />
-        {/* Glass front and entrance */}
-        <line x1="8" y1="10" x2="392" y2="10" stroke="#e15bd2" strokeWidth="3" opacity=".7" />
-        <rect x="232" y="4" width="56" height="10" fill="#14171f" />
-        <text x="260" y="40" textAnchor="middle" fontSize="10" fill="#9bb5c2">GİRİŞ</text>
-        <path d="M252 14 L260 26 L268 14" fill="none" stroke="#9bb5c2" strokeWidth="1.5" />
-        {/* Bar with the Sosyal Sahne column */}
-        <rect x="16" y="56" width="44" height="160" rx="8" fill="#2b2433" stroke="#6b5b7a" />
-        <text x="38" y="140" textAnchor="middle" fontSize="11" fill="#d7c9e6" transform="rotate(-90 38 140)">BAR · Sosyal Sahne</text>
-        {/* Stage with red carpet and screen */}
-        <rect x="286" y="182" width="98" height="98" rx="8" fill="#4a1a1f" stroke="#c2414f" />
-        <rect x="376" y="186" width="6" height="90" fill="#e8eef2" />
-        <text x="335" y="236" textAnchor="middle" fontSize="12" fontWeight={700} fill="#ffd1d6">SAHNE</text>
+        {/* Entrance on the right wall, next to table 1 */}
+        <line x1="394" y1="96" x2="394" y2="170" stroke="#7ef0b4" strokeWidth="6" />
+        <text x="388" y="110" textAnchor="middle" fontSize="9" fontWeight={700} fill="#7ef0b4" transform="rotate(90 388 110)">GİRİŞ</text>
+        {/* Bar with the Sosyal Sahne column: also a 6-person meeting point */}
+        <rect x={barSpot.x} y={barSpot.y} width={barSpot.w} height={barSpot.h} rx="8"
+          fill={mine(barSpot.id) ? "#c9a7ff" : "#2b2433"} stroke={mine(barSpot.id) ? "#fff" : "#6b5b7a"} strokeWidth={mine(barSpot.id) ? 3 : 1.2} />
+        <text x="38" y="136" textAnchor="middle" fontSize="11" fontWeight={700} fill={mine(barSpot.id) ? "#0d0e10" : "#d7c9e6"} transform="rotate(-90 38 136)">BAR · Sosyal Sahne · 6 kişi</text>
+        {/* Stage: bottom centre, below tables 9 and 10 */}
+        <rect x="140" y="250" width="140" height="38" rx="8" fill="#4a1a1f" stroke="#c2414f" />
+        <rect x="146" y="284" width="128" height="4" fill="#e8eef2" />
+        <text x="210" y="274" textAnchor="middle" fontSize="12" fontWeight={700} fill="#ffd1d6">SAHNE</text>
         {tables.map((t) => spot(t))}
         {doorSpots.map((d) => spot(d, true))}
       </svg>
       {!compact && (
         <figcaption className="ls-caption" style={{ marginTop: 6 }}>
-          Masalar 1–10 · Sığmayan gruplar: girişte kapının sağ ve sol tarafı.
+          Masalar 1–10 · Bar önü (6 kişi) · Sığmayan gruplar: girişte kapının sağ ve sol tarafı.
         </figcaption>
       )}
     </figure>
