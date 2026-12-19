@@ -792,6 +792,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                     {experience.event === "19-aralik-2026" && <button data-app="five" onClick={() => setTab("five")}><span className="ls-app-icon ls-lilac"><Layers /></span><h2>Five</h2><p>{hub.data?.mode==="collect"?"Üç soruyu yanıtla, turdaki yerini al.":hub.data?.mode==="active"?"Masanı ve tur süresini gör.":"Kendi masanı oluştur veya bir masaya katıl."}</p><ArrowRight /></button>}
                   </div>
                   {experience.event==="19-aralik-2026"&&<Pool hub={hub} demo={mode==="demo"}/>}
+                  {experience.notwork && <Games players={hub.data?.table?.members?.map(m => m.name) ?? group?.members?.map(m => m.name) ?? []} />}
                 </LaunchSpaceArea>
               </section>
             ) : tab === "five" ? (

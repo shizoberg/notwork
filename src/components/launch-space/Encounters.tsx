@@ -1204,13 +1204,22 @@ const cafeFields = [
   "İmza ürününüz ve onu özel kılan şey",
 ];
 const slots = { logo: "Logo", space: "Mekân", product: "Özel ürün" };
+// Pictures never change for an id: keep each one once per phone.
+const pictureCache = new Map<string, string>();
 function Picture({ hub, id, label }: Props & { id: string; label: string }) {
-  const [src, set] = useState("");
+  // Once voting starts, submitted pictures come from the public, CDN-cached image URL
+  // instead of a full Five state read per picture per phone.
+  const shared = !!hub.data?.poll && location.pathname.startsWith("/19-aralik-event");
+  const [src, set] = useState(() =>
+    shared ? `/api/event-products/five-stage?event=19-aralik-2026&picture=${id}` : pictureCache.get(id) || "",
+  );
   useEffect(() => {
+    if (shared || pictureCache.has(id)) return;
     let active = true;
     hub
       .picture(id)
       .then((r) => {
+        if (r.image) pictureCache.set(id, r.image);
         if (active) set(r.image);
       })
       .catch(() => {
@@ -1223,7 +1232,7 @@ function Picture({ hub, id, label }: Props & { id: string; label: string }) {
   return src === "error" ? (
     <span>Görsel yüklenemedi</span>
   ) : src ? (
-    <img src={src} alt={label} />
+    <img src={src} alt={label} loading="lazy" decoding="async" onError={() => set("error")} />
   ) : (
     <span>Yükleniyor…</span>
   );
@@ -1721,14 +1730,14 @@ function Showcase({ hub, stage }: Props & { stage: boolean }) {
             : `${list.length - remaining} / ${list.length} kafe oylandı · Puanla, sıradaki kafe kendiliğinden açılır.`}
         </p>
       )}
-      <div className="guide-team">
+      {!voting && <div className="guide-team">
         {list.map((v) => (
           <button key={v.number} aria-pressed={v === c} onClick={() => pick(v.number)}>
             {v.cafe ? v.solution : v.project[0]}{" "}
             {closed ? (v.votes ? v.average?.toFixed(1) + "/15" : "Oy yok") : v.scores ? "✓" : ""}
           </button>
         ))}
-      </div>
+      </div>}
       <article
         key={c.number}
         className={c.cafe ? "cafe-slide" : ""}

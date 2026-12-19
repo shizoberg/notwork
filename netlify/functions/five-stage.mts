@@ -27,7 +27,12 @@ export default async (request: Request) => {
         if (typeof image !== "string") return new Response("Görsel yok", { status: 404 });
         const [, base64] = image.split(",");
         return new Response(Buffer.from(base64 || "", "base64"), {
-          headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=3600" },
+          // A picture id never changes content: let browsers and Netlify's CDN keep it.
+          headers: {
+            "content-type": "image/jpeg",
+            "cache-control": "public, max-age=31536000, immutable",
+            "netlify-cdn-cache-control": "public, max-age=31536000, immutable",
+          },
         });
       }
       // Every screen polls every few seconds: share one state read per instance for 2.5 s.
