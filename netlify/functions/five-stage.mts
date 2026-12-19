@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { encounters, fiveStage } from "./_encounters.mjs";
 import { getEventNetworkDatasetInfo, getEventNetworkStore } from "./_event-network-store.mjs";
 import { runWithEventRequestContext } from "./_event-product-context.mjs";
+import { readAtomicState } from "./_atomic-state.mjs";
 
 // Public, read-only Five results for the venue screen (İzmir 19 December only).
 const stageEvents = ["19-aralik-2026"];
@@ -46,6 +47,22 @@ export default async (request: Request) => {
             noteTaker: !!t.writer, submitted: !!t.solution,
           })),
         });
+      }
+      if (url.searchParams.get("islem") === "metinler") {
+        // Organizer export of what people wrote about each other, with every name and id removed.
+        const five = (await readAtomicState(store, keyPrefix + "/encounters-v1.json", () => ({ rounds: [] }))) as {
+          rounds?: { tables?: { cards?: Record<string, { text: string }[]>; ids?: string[] }[] }[];
+        };
+        const cards: string[] = [];
+        for (const r of five.rounds || []) for (const t of r.tables || []) for (const list of Object.values(t.cards || {})) for (const c of list) if (c?.text) cards.push(c.text);
+        const { getDatabase } = await import("@netlify/database");
+        const { rows } = await getDatabase().pool.query(
+          "SELECT state FROM ntw_atomic_state WHERE key LIKE $1",
+          [keyPrefix.replace(/[\\%_]/g, "\\$&") + "/threads/%"],
+        );
+        const messages: string[] = [];
+        for (const row of rows as { state: { messages?: { text: string }[] } }[]) for (const m of row.state?.messages || []) if (m?.text) messages.push(m.text);
+        return Response.json({ cards, threads: rows.length, messages }, { headers: { "cache-control": "no-store, private" } });
       }
       if (url.searchParams.get("islem") === "ekran")
         return encounters(store, keyPrefix, { op: "focus", focus: url.searchParams.get("hedef") || "", revision: (await read()).revision }, null);
