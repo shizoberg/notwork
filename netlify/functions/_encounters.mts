@@ -450,6 +450,13 @@ export async function encounters(
         } else s.contexts = (s.contexts || []).slice(0, names.length);
         s.names = names;
         s.questions = questions;
+      } else if (op === "sendDrafts") {
+        // Organizer: send every cafe team that uploaded photos but has not submitted yet.
+        for (const t of last?.tables || []) {
+          if (t.task == null || t.solution || !Object.keys(t.pictures || {}).length) continue;
+          t.solution = t.project?.[1] || t.project?.[0] || "Takım " + t.number;
+        }
+        checkDeadline(s);
       } else if (op === "relocate") {
         // Move one team to another meeting point during the round (e.g. an overflow team to the bar).
         const target = last?.tables.find((t) => t.number === input.number);

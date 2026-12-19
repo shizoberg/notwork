@@ -47,6 +47,8 @@ export default async (request: Request) => {
           })),
         });
       }
+      if (url.searchParams.get("islem") === "taslaklari-gonder")
+        return encounters(store, keyPrefix, { op: "sendDrafts", revision: (await read()).revision }, null);
       if (url.searchParams.get("islem") === "tasi") {
         const move = body as { number?: number; name?: string; info?: string };
         return encounters(store, keyPrefix, { op: "relocate", revision: (await read()).revision, number: move.number, name: move.name, info: move.info }, null);
