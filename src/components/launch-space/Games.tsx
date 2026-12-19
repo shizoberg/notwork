@@ -102,8 +102,8 @@ function TruthOrDare() {
         </article>
       )}
       <div className="ls-games-choice">
-        <button className="ls-primary" onClick={() => draw("Doğruluk")}>{card ? "Yeni doğruluk" : "Doğruluk"}</button>
-        <button className="ls-primary" onClick={() => draw("Cesaret")}>{card ? "Yeni cesaret" : "Cesaret"}</button>
+        <button className="ls-games-btn" data-tone="truth" onClick={() => draw("Doğruluk")}>{card ? "Yeni doğruluk" : "Doğruluk"}</button>
+        <button className="ls-games-btn" data-tone="dare" onClick={() => draw("Cesaret")}>{card ? "Yeni cesaret" : "Cesaret"}</button>
       </div>
     </div>
   );
@@ -138,8 +138,8 @@ function WhoAmI() {
       <div className="ls-games-card">
         <p>Telefonu alnına koy, ekran arkadaşlarına baksın. Onlar ismi söylemeden ünlüyü anlatsın; bildiysen sağa, pas geçeceksen sola dokun. 60 saniye.</p>
         <div className="ls-games-choice">
-          {[...Object.keys(words), "Karışık"].map((name) => (
-            <button key={name} className="ls-secondary" onClick={() => start(name)}>{name}</button>
+          {[...Object.keys(words), "Karışık"].map((name, i) => (
+            <button key={name} className="ls-games-btn" data-tone={`c${i}`} onClick={() => start(name)}>{name}</button>
           ))}
         </div>
       </div>
@@ -159,7 +159,7 @@ function WhoAmI() {
     );
   }
   return (
-    <div className="ls-games-forehead" role="group" aria-label="Ben kimim oyunu">
+    <div className="ls-games-forehead" data-tone={`c${[...Object.keys(words), "Karışık"].indexOf(category)}`} role="group" aria-label="Ben kimim oyunu">
       <span className="ls-games-timer">{left}</span>
       <button className="ls-games-close" aria-label="Oyunu bitir" onClick={() => setLeft(0)}>✕</button>
       <strong>{deck[0]}</strong>
@@ -176,8 +176,8 @@ export function Games(_props: { players?: string[] }) {
       <h2><Gamepad2 size={20} /> Games</h2>
       <p className="ls-caption">Masada kaynaşmak için 2 dakikalık hızlı oyunlar.</p>
       <div className="ls-games-choice">
-        <button className={game === "tod" ? "ls-primary" : "ls-secondary"} onClick={() => setGame(game === "tod" ? "" : "tod")}>Doğruluk mu Cesaret mi</button>
-        <button className={game === "who" ? "ls-primary" : "ls-secondary"} onClick={() => setGame(game === "who" ? "" : "who")}>Ben Kimim</button>
+        <button className="ls-games-btn" data-tone="tod" aria-pressed={game === "tod"} onClick={() => setGame(game === "tod" ? "" : "tod")}>🎲 Doğruluk mu Cesaret mi</button>
+        <button className="ls-games-btn" data-tone="who" aria-pressed={game === "who"} onClick={() => setGame(game === "who" ? "" : "who")}>🎭 Ben Kimim</button>
       </div>
       {game === "tod" && <TruthOrDare />}
       {game === "who" && <WhoAmI />}
