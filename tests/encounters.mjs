@@ -197,9 +197,9 @@ try {
     const now = Date.now;
     let poll;
     try {
-      Date.now = () => r3.started + 899999;
+      Date.now = () => r3.started + 1199999;
       assert.equal((await send(outsider, "read")).poll, "");
-      Date.now = () => r3.started + 900000;
+      Date.now = () => r3.started + 1200000;
       poll = await send(outsider, "read");
       assert.equal(poll.poll, "open");
       assert.equal(poll.creations.length, 1);

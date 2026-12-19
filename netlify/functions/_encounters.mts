@@ -372,7 +372,7 @@ export async function encounters(
       s.guided === 3 &&
       s.cafe &&
       last &&
-      Date.now() >= Math.max(last.started + 900000, ...last.tables.map((t) => (t.formedAt || 0) + 600000)) &&
+      Date.now() >= Math.max(last.started + 1200000, ...last.tables.map((t) => (t.formedAt || 0) + 600000)) &&
       last.tables.some((t) => t.solution)
     )
       s.poll = "open";
@@ -459,6 +459,18 @@ export async function encounters(
         } else s.contexts = (s.contexts || []).slice(0, names.length);
         s.names = names;
         s.questions = questions;
+      } else if (op === "launch") {
+        // "Masaları oluştur": everyone who joined is placed in a cafe team right now.
+        if (s.mode === "active" || s.poll) throw new InputError("Five zaten başladı.");
+        if (s.people.length < 3) throw new InputError("Masa oluşturmak için en az 3 katılımcı gerekli.");
+        s.first = s.rounds.length;
+        s.poll = "";
+        s.votes = {};
+        startFive(
+          s,
+          input.theme ? line(input.theme, 80) : s.auto?.theme || "Kendi kafeni tasarla",
+          input.challenge ? line(input.challenge, 200) : s.auto?.challenge || "İnsanlar sizin kafenize neden gelir ve hangi özel ürün için geri döner?",
+        );
       } else if (op === "auto") {
         if (s.mode === "active" || s.poll)
           throw new InputError("Five zaten başladı. Yeni oturum için katılımı aç.");
@@ -519,6 +531,8 @@ export async function encounters(
     } else if (
       op === "join" &&
       (s.mode === "collect" ||
+        // Before the organizer creates the tables, people who open the app join the Five pool.
+        (s.mode === "manual" && !s.rounds.length) ||
         (s.mode === "active" &&
           last &&
           s.guided > 0 &&
@@ -633,8 +647,9 @@ export async function encounters(
           (seat.pictures ??= {})[input.slot] = pictureId;
           return s;
         }
-        if (s.guided < 3) (seat.prompts ??= {})[id] ??= prompts(s, seat, id);
-        const count = s.guided === 3 ? 4 : 2 * (seat.ids.length - 1);
+        // Cafe teams start like Match: one get-to-know question about each teammate, then the project.
+        if (s.guided < 3 || seat.cafe) (seat.prompts ??= {})[id] ??= prompts(s, seat, id);
+        const count = s.guided === 3 ? (seat.cafe ? seat.ids.length - 1 : 4) : 2 * (seat.ids.length - 1);
         if (op === "card" && input.index === mine.length && mine.length < count) {
           mine.push({ text: line(input.text, 240), share: s.guided === 3 && input.share === true });
         } else if (s.guided === 3) {
@@ -781,7 +796,7 @@ export async function encounters(
             pitch: t.pitch,
             pictures: t.pictures,
             duties: t.ids.map((pid) => t.duties?.[pid] || ""),
-            prompts: s.guided < 3 && !admin ? t.prompts?.[id] || prompts(s, t, id) : [],
+            prompts: (s.guided < 3 || t.cafe) && !admin ? t.prompts?.[id] || prompts(s, t, id) : [],
             project: t.project || [],
             writer: s.people.find((p) => p.id === t.writer)?.name,
             writing: t.writer === id,

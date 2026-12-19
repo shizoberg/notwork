@@ -93,7 +93,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
   useEffect(() => {
     const d = hub.data;
     if (!d || d.me || hub.busy) return;
-    const open = d.mode === "collect" || (d.mode === "active" && d.guided === 3 && !d.poll);
+    const open = d.mode === "collect" || (d.mode === "manual" && !d.round) || (d.mode === "active" && d.guided === 3 && !d.poll);
     const key = `${d.round}-${d.mode}-${d.guided}`;
     if (!open || autoJoin.current === key) return;
     autoJoin.current = key;
@@ -824,7 +824,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                 </LaunchSpaceArea>
               </section>
             ) : tab === "five" ? (
-              <section className="ls-enter">{hub.data?.mode==="manual"?<FiveTables entry={{ selection, accessToken: token, path: experience.path }} />:<Round faces={{event:novemberEventSlug,datasetId:dataset?.id,token}} key={hub.data?.round} hub={hub}/>}<Games players={hub.data?.table?.members?.map(m => m.name) ?? []} /></section>
+              <section className="ls-enter">{hub.data?.mode==="manual" && !hub.data?.guided ? <section className="ls-panel" role="status"><h2>Five</h2><p>Five’a katıldın. Organizatör masaları oluşturduğunda grubun, buluşma noktan ve görevin burada görünecek.</p><p className="ls-caption">{hub.data?.count ? `Şu an ${hub.data.count} kişi Five’da.` : ""}</p></section> : <Round faces={{event:novemberEventSlug,datasetId:dataset?.id,token}} key={hub.data?.round} hub={hub}/>}<Games players={hub.data?.table?.members?.map(m => m.name) ?? []} /></section>
             ) : tab === "match" ? (
               <section className="ls-enter">
                 {hub.data?.guided ? <Round faces={{event:novemberEventSlug,datasetId:dataset?.id,token}} key={hub.data.round} hub={hub}/> : !group ? (
