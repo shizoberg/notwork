@@ -2,7 +2,8 @@
 // The participant's own meeting point is highlighted.
 type Spot = { id: string; label: string; x: number; y: number; w: number; h: number };
 const tables: Spot[] = [
-  { id: "Masa 1", label: "1", x: 292, y: 118, w: 84, h: 34 },
+  // Big table in the bottom-right corner: two groups can share it if needed.
+  { id: "Masa 1", label: "1", x: 292, y: 222, w: 92, h: 58 },
   ...[2, 3, 4, 5, 6, 7, 8, 9, 10].map((n, i) => ({
     id: `Masa ${n}`,
     label: String(n),
@@ -13,9 +14,10 @@ const tables: Spot[] = [
   })),
 ];
 // Entrance is on the right wall next to table 1; overflow teams meet just inside it.
+// Door meeting points are outside, beyond the entrance on the right wall.
 const doorSpots: Spot[] = [
-  { id: "Girişte kapıda sağ taraf", label: "Kapı sağ", x: 300, y: 62, w: 74, h: 26 },
-  { id: "Girişte kapıda sol taraf", label: "Kapı sol", x: 300, y: 176, w: 74, h: 26 },
+  { id: "Girişte kapıda sağ taraf", label: "Kapı sağ · dışarı", x: 404, y: 60, w: 90, h: 28 },
+  { id: "Girişte kapıda sol taraf", label: "Kapı sol · dışarı", x: 404, y: 176, w: 90, h: 28 },
 ];
 const barSpot: Spot = { id: "Bar önü", label: "Bar · 6 kişi", x: 16, y: 56, w: 44, h: 160 };
 
@@ -30,7 +32,7 @@ export function FloorPlan({ highlight = "", compact = false }: { highlight?: str
   );
   return (
     <figure className="ls-floorplan" style={{ margin: 0 }}>
-      <svg viewBox="0 0 400 300" role="img" aria-label="Masaların konumları" style={{ width: "100%", height: "auto", display: "block" }}>
+      <svg viewBox="0 0 500 300" role="img" aria-label="Masaların konumları" style={{ width: "100%", height: "auto", display: "block" }}>
         <rect x="8" y="8" width="384" height="284" rx="14" fill="#14171f" stroke="#3b4352" />
         {/* Entrance on the right wall, next to table 1 */}
         <line x1="394" y1="96" x2="394" y2="170" stroke="#7ef0b4" strokeWidth="6" />
@@ -43,12 +45,15 @@ export function FloorPlan({ highlight = "", compact = false }: { highlight?: str
         <rect x="140" y="250" width="140" height="38" rx="8" fill="#4a1a1f" stroke="#c2414f" />
         <rect x="146" y="284" width="128" height="4" fill="#e8eef2" />
         <text x="210" y="274" textAnchor="middle" fontSize="12" fontWeight={700} fill="#ffd1d6">SAHNE</text>
+        {/* Outside area beyond the entrance */}
+        <rect x="398" y="40" width="100" height="184" rx="10" fill="none" stroke="#3b4352" strokeDasharray="4 4" />
+        <text x="448" y="34" textAnchor="middle" fontSize="9" fill="#9bb5c2">DIŞ ALAN</text>
         {tables.map((t) => spot(t))}
         {doorSpots.map((d) => spot(d, true))}
       </svg>
       {!compact && (
         <figcaption className="ls-caption" style={{ marginTop: 6 }}>
-          Masalar 1–10 · Bar önü (6 kişi) · Sığmayan gruplar: girişte kapının sağ ve sol tarafı.
+          Masalar 1–10 · Masa 1 büyük masa (2 grup sığar) · Bar önü (6 kişi) · Kapı sağ ve sol: girişten çıkınca dış alanda.
         </figcaption>
       )}
     </figure>
