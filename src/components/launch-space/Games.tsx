@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Gamepad2 } from "lucide-react";
 
 // Quick table games for groups that just met. Everything runs on the phone; nothing is sent to the server.
@@ -45,7 +45,7 @@ const truths = [
   "Bir gününü tamamen boş geçirsen nasıl geçirirdin?",
 ];
 const dares = [
-  "Sağındaki kişiyi 10 saniyede taklit et.",
+  "Masadan birini 10 saniyede taklit et, kim olduğunu tahmin etsinler.",
   "Masadaki herkese birer içten iltifat et.",
   "Telefonundaki son fotoğrafı göster ve hikâyesini anlat.",
   "En sevdiğin şarkının nakaratını mırıldan, masa tahmin etsin.",
@@ -62,7 +62,7 @@ const dares = [
   "Bir sonraki tura kadar herkese 'efendim' diye hitap et.",
   "Gözlerin kapalıyken masadakilerin oturma sırasını söyle.",
   "En sevdiğin yemeğin tarifini spiker gibi anlat.",
-  "Sol tarafındakiyle beşlik çak ve ona bir dilek tut.",
+  "Masadan biriyle beşlik çak ve ona bir dilek tut.",
   "Telefonundaki en eski emojiyi göster ve neden kullandığını anlat.",
   "Masadan birinin yaptığı bir şeyi 10 saniyede övgüyle anlat.",
   "Kendini bir film fragmanı sesiyle tanıt.",
@@ -83,46 +83,28 @@ const words: Record<string, string[]> = {
 };
 const shuffle = <T,>(items: T[]) => [...items].sort(() => Math.random() - 0.5);
 
-function TruthOrDare({ players }: { players: string[] }) {
-  const [names, setNames] = useState(players);
-  const [draft, setDraft] = useState("");
-  const [turn, setTurn] = useState(0);
+// No names or turns: the table draws a card and asks whoever they like.
+function TruthOrDare() {
   const [card, setCard] = useState<{ kind: "Doğruluk" | "Cesaret"; text: string } | null>(null);
   const decks = useRef({ truth: shuffle(truths), dare: shuffle(dares) });
-  useEffect(() => { if (players.length) setNames(players); }, [players.join("|")]);
-  const player = names.length ? names[turn % names.length] : "";
   const draw = (kind: "Doğruluk" | "Cesaret") => {
     const deck = kind === "Doğruluk" ? "truth" : "dare";
     if (!decks.current[deck].length) decks.current[deck] = shuffle(kind === "Doğruluk" ? truths : dares);
     setCard({ kind, text: decks.current[deck].pop()! });
   };
-  if (names.length < 2)
-    return (
-      <form className="ls-games-card" onSubmit={(e) => { e.preventDefault(); if (draft.trim()) { setNames([...names, draft.trim()]); setDraft(""); } }}>
-        <p>Oyuncuları ekle (en az 2 kişi).</p>
-        <p className="ls-caption">{names.join(" · ") || "Henüz oyuncu yok"}</p>
-        <input value={draft} maxLength={30} placeholder="İsim yaz" onChange={(e) => setDraft(e.target.value)} />
-        <button className="ls-primary">Ekle</button>
-      </form>
-    );
   return (
     <div className="ls-games-card">
-      <small>SIRA</small>
-      <h3>{player}</h3>
-      {card ? (
+      <p className="ls-caption">Kartı çek, masadan istediğin birine sor.</p>
+      {card && (
         <article className="ls-games-prompt" data-kind={card.kind}>
           <small>{card.kind.toLocaleUpperCase("tr-TR")}</small>
           <p>{card.text}</p>
-          <button className="ls-primary" onClick={() => { setCard(null); setTurn((t) => t + 1 + Math.floor(Math.random() * Math.max(1, names.length - 1))); }}>
-            Tamam · sıradaki oyuncu
-          </button>
         </article>
-      ) : (
-        <div className="ls-games-choice">
-          <button className="ls-primary" onClick={() => draw("Doğruluk")}>Doğruluk</button>
-          <button className="ls-primary" onClick={() => draw("Cesaret")}>Cesaret</button>
-        </div>
       )}
+      <div className="ls-games-choice">
+        <button className="ls-primary" onClick={() => draw("Doğruluk")}>{card ? "Yeni doğruluk" : "Doğruluk"}</button>
+        <button className="ls-primary" onClick={() => draw("Cesaret")}>{card ? "Yeni cesaret" : "Cesaret"}</button>
+      </div>
     </div>
   );
 }
@@ -187,9 +169,8 @@ function WhoAmI() {
   );
 }
 
-export function Games({ players = [] }: { players?: string[] }) {
+export function Games(_props: { players?: string[] }) {
   const [game, setGame] = useState<"" | "tod" | "who">("");
-  const stablePlayers = useMemo(() => players.filter(Boolean), [players.join("|")]);
   return (
     <section className="ls-panel ls-games" aria-label="Games">
       <h2><Gamepad2 size={20} /> Games</h2>
@@ -198,7 +179,7 @@ export function Games({ players = [] }: { players?: string[] }) {
         <button className={game === "tod" ? "ls-primary" : "ls-secondary"} onClick={() => setGame(game === "tod" ? "" : "tod")}>Doğruluk mu Cesaret mi</button>
         <button className={game === "who" ? "ls-primary" : "ls-secondary"} onClick={() => setGame(game === "who" ? "" : "who")}>Ben Kimim</button>
       </div>
-      {game === "tod" && <TruthOrDare players={stablePlayers} />}
+      {game === "tod" && <TruthOrDare />}
       {game === "who" && <WhoAmI />}
     </section>
   );

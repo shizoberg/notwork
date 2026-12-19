@@ -341,8 +341,10 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
     setWaiting(
       r.status === "ready"
         ? ""
+        : (r as { waitingReason?: string }).waitingReason === "time"
+          ? `Eşleşmeler ${new Date((r as { startsAt?: string }).startsAt || "").toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" })}’da otomatik başlayacak. Kaydın hazır; o saatte grubun burada görünecek. Bu arada tanışmak istediklerine not bırakabilirsin.`
         : (r as { waitingReason?: string }).waitingReason === "threshold"
-          ? "İlk 20 kişi kaydını tamamladığında eşleşmeler otomatik başlayacak."
+          ? `İlk ${(r as { startThreshold?: number }).startThreshold ?? 20} kişi kaydını tamamladığında eşleşmeler otomatik başlayacak.`
         : (r as { waitingReason?: string }).waitingReason === "matching"
           ? "Eşleşmeler hazırlanıyor. Birazdan grubun burada."
         : (r as { waitingReason?: string }).waitingReason === "admin"
@@ -730,6 +732,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                   openRoute={tab === "route"}
                   onRouteChange={active => setTab(active ? "route" : "home")}
                   routeRequest={routeRequest}
+                  unreadMessages={routeUnread}
                   event={novemberEventSlug}
                   token={token}
                   goal={registration.needs}

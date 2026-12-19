@@ -48,6 +48,7 @@ export function LaunchSpaceArea({
   openRoute = false,
   onRouteChange,
   routeRequest = 0,
+  unreadMessages = 0,
 }: {
   event: string;
   token: string;
@@ -58,6 +59,7 @@ export function LaunchSpaceArea({
   datasetId?: string;
   children?: ReactNode;
   directoryOnly?: boolean;
+  unreadMessages?: number;
   openRoute?: boolean;
   onRouteChange?: (active: boolean) => void;
   routeRequest?: number;
@@ -215,7 +217,7 @@ export function LaunchSpaceArea({
         setInbox(true);
         void request().then(setPeople).catch(() => {});
       }}>
-        <Users size={17} /> Tanışma isteklerim {incoming.length > 0 && <span className="ls-inbox-badge" aria-label={`${incoming.length} yeni tanışma isteği`}><Bell size={15} /><strong>{incoming.length}</strong></span>}
+        <Users size={17} /> Tanışma isteklerim {incoming.length + unreadMessages > 0 && <span className="ls-inbox-badge" aria-label={`${incoming.length} yeni tanışma isteği, ${unreadMessages} okunmamış mesaj`}><Bell size={15} /><strong>{incoming.length + unreadMessages}</strong></span>}
         <ArrowRight size={16} />
       </button>
       <details className="ls-panel ls-area-info">
@@ -407,13 +409,13 @@ export function LaunchSpaceArea({
                   </button>
                 ) : (
                   <form className="ls-form" onSubmit={(event) => { event.preventDefault(); void introduce(selected); }}>
-                    <label>Buluşma yeri
-                      <input maxLength={120} required placeholder="Örn. girişteki karşılama masası" value={meetingPlace} onChange={(event) => setMeetingPlace(event.target.value)} />
+                    <label>Notun
+                      <textarea maxLength={600} rows={5} required placeholder="Kendini kısaca tanıt ve neden tanışmak istediğini yaz. Örn. Ben de tasarımla uğraşıyorum, projen hakkında konuşmak isterim." value={meetingMessage} onChange={(event) => setMeetingMessage(event.target.value)} />
                     </label>
-                    <label>Seni nasıl tanısın?
-                      <textarea maxLength={300} required placeholder="Örn. Üstümde lacivert ceket var, sahnenin sağındayım." value={meetingMessage} onChange={(event) => setMeetingMessage(event.target.value)} />
+                    <label>Buluşma yeri · isteğe bağlı
+                      <input maxLength={120} placeholder="Örn. girişteki karşılama masası, etkinlikte belirleriz" value={meetingPlace} onChange={(event) => setMeetingPlace(event.target.value)} />
                     </label>
-                    <button className="ls-primary ls-dialog-action" disabled={sending || !meetingPlace.trim() || !meetingMessage.trim()}>{sending ? "Kaydediliyor…" : selected.sent ? "Değişiklikleri kaydet" : "İsteği gönder"}</button>
+                    <button className="ls-primary ls-dialog-action" disabled={sending || !meetingMessage.trim()}>{sending ? "Kaydediliyor…" : selected.sent ? "Değişiklikleri kaydet" : "İsteği gönder"}</button>
                     <button type="button" className="ls-secondary ls-dialog-action" onClick={() => setEditing(false)}>Vazgeç</button>
                   </form>
                 )}

@@ -91,7 +91,7 @@ export default async (request: Request, _context: Context) => {
           if (!eventIdentifier) return new Response("Etkinlik gerekli", { status: 400 });
           const matching =
             input.action === "startMatching"
-              ? await startMatchLaunch(store)
+              ? await startMatchLaunch(store, true)
               : await processMatchLaunch(store);
           return Response.json(
             {
