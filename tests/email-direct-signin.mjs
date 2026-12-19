@@ -29,4 +29,16 @@ assert.equal(unknown.status, 404);
 assert.equal((await call({ action: "people", accessToken: ada.data.accessToken })).data.people.length, peopleCount, "no registration created");
 assert.equal((await call({ action: "launchEmailSignIn", email: "gecersiz" })).status, 400);
 assert.equal((await call({ action: "launchEmailSignIn", email: "ada.test@example.org" }, "19-aralik-ankara-2026")).status, 404, "other event: separate registrations");
+// A removed registration: an old phone's session is rejected instead of showing the old profile.
+const ctx = await sandbox.load("_event-product-context"), net = await sandbox.load("_event-network-store");
+await ctx.runWithEventRequestContext("19-aralik-2026", "matchlab", async () => {
+  const store = net.getEventNetworkStore();
+  const key = (await store.list()).blobs.map(b => b.key).find(k => k.endsWith(`/participants/${ada.data.participant.id}.json`));
+  const row = await store.get(key, { type: "json" });
+  await store.setJSON(key, { ...row, participant: { ...row.participant, status: "excluded" } });
+}, { allowHidden: true });
+const stale = await call({ action: "me", accessToken: ada.data.accessToken });
+assert.equal(stale.status, 401, "old phone must sign in again");
+assert.match(stale.data, /Etkinlik oturumu gerekli/);
+assert.equal((await call({ action: "launchEmailSignIn", email: "ada.test@example.org" })).status, 404);
 console.log("PASS direct e-mail sign-in: same registration and fresh session, case-insensitive, unknown e-mail 404, per event");

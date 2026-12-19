@@ -291,6 +291,9 @@ export default async (request: Request, _context: Context) => {
       if (action === "me") {
         const registration = await getRegistrationByToken(store, clean(input.accessToken, 100));
         if (!registration) return new Response("Kayıt bulunamadı", { status: 404 });
+        // A removed registration must not look signed in on an old phone.
+        if (registration.participant.status !== "registered")
+          return new Response("Etkinlik oturumu gerekli", { status: 401 });
         return json(registration, isExperienceEvent(database.eventSlug) ? { headers: {
           "Set-Cookie": deviceCookie(clean(input.accessToken, 100)),
         } } : undefined);

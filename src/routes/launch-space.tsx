@@ -215,7 +215,8 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
             setRegistration(r);
             setToken(saved);
           } catch (e) {
-            setError("Önceki etkinlik oturumuna ulaşılamadı. Tekrar giriş yapabilirsin.");
+            if (e instanceof Error && sessionLost(e.message)) relogin();
+            else setError("Önceki etkinlik oturumuna ulaşılamadı. Tekrar giriş yapabilirsin.");
           }
         } else {
           try {
@@ -277,6 +278,22 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
     };
   }, [dataset?.id]);
 
+  // A phone can keep a session the server no longer accepts (removed or expired registration).
+  // Drop it and show the e-mail sign-in instead of leaving the person stuck on an old profile.
+  function relogin(message = "Oturumunu yenilememiz gerekiyor. Kayıt olurken yazdığın e-postayla tekrar giriş yap.") {
+    try {
+      localStorage.removeItem(tokenKeyFor(dataset?.id));
+    } catch { /* Storage can be disabled. */ }
+    setToken("");
+    setRegistration(null);
+    setError("");
+    setSignInNotice(message);
+    setDeviceResume(true);
+  }
+  const sessionLost = (message: string) => /Etkinlik oturumu gerekli|Kayıt bulunamadı|Etkinlik kaydını kontrol et/.test(message);
+  useEffect(() => {
+    if (registration && error && sessionLost(error)) relogin();
+  }, [error, registration]);
   function accept(r: EventNetworkRegistration, id = dataset?.id) {
     if (!r.accessToken) throw Error("Oturum anahtarı alınamadı");
     try {
@@ -445,7 +462,11 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
         ...rest,
       }),
     });
-    if (!r.ok) throw Object.assign(new Error(await r.text()), { status: r.status });
+    if (!r.ok) {
+      const message = await r.text();
+      if (token && !/^launch(Guest|EmailSignIn|SignIn|SignInComplete|DeviceResume)$/.test(action) && sessionLost(message)) relogin();
+      throw Object.assign(new Error(message), { status: r.status });
+    }
     return r.json();
   }
   function clearSignInLink() {
@@ -797,6 +818,9 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                   </div>
                   {experience.event==="19-aralik-2026"&&<Pool hub={hub} demo={mode==="demo"}/>}
                   {experience.notwork && <Games players={hub.data?.table?.members?.map(m => m.name) ?? group?.members?.map(m => m.name) ?? []} />}
+                  <button className="ls-secondary ls-relogin" onClick={() => relogin("Kayıt olurken yazdığın e-postayla giriş yap.")}>
+                    Bu sen değil misin? Tekrar giriş yap
+                  </button>
                 </LaunchSpaceArea>
               </section>
             ) : tab === "five" ? (
@@ -1071,6 +1095,11 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
         {error ? (
           <div className="ls-error" role="alert">
             {error}
+            {registration && (
+              <button className="ls-secondary" onClick={() => relogin("Kayıt olurken yazdığın e-postayla tekrar giriş yap.")}>
+                Tekrar giriş yap
+              </button>
+            )}
             <button onClick={() => setError("")} aria-label="Mesajı kapat">
               ×
             </button>
