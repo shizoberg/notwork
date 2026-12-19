@@ -62,7 +62,13 @@ export default async (request: Request) => {
         );
         const messages: string[] = [];
         for (const row of rows as { state: { messages?: { text: string }[] } }[]) for (const m of row.state?.messages || []) if (m?.text) messages.push(m.text);
-        return Response.json({ cards, threads: rows.length, messages }, { headers: { "cache-control": "no-store, private" } });
+        const intro = (await readAtomicState(store, keyPrefix + "/introductions-v1.json", () => ({ requests: {} }))) as {
+          requests?: Record<string, { message?: string; place?: string }>;
+        };
+        const requests = Object.values(intro.requests || {});
+        const notes = requests.map((r) => r.message || "").filter(Boolean);
+        const places = requests.map((r) => r.place || "").filter(Boolean);
+        return Response.json({ cards, threads: rows.length, messages, requests: requests.length, notes, places }, { headers: { "cache-control": "no-store, private" } });
       }
       if (url.searchParams.get("islem") === "ekran")
         return encounters(store, keyPrefix, { op: "focus", focus: url.searchParams.get("hedef") || "", revision: (await read()).revision }, null);
