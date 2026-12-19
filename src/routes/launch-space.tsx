@@ -87,6 +87,17 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
   const [registration, setRegistration] = useState<EventNetworkRegistration | null>(null),
     [token, setToken] = useState("");
   const hub=useEncounters(network,experience.event==="19-aralik-2026"&&dataset?.id&&token?dataset.id+token:"");
+  // Everyone who is registered joins Five automatically; teams form on the server (40 people, then late teams).
+  const autoJoin = useRef("");
+  useEffect(() => {
+    const d = hub.data;
+    if (!d || d.me || hub.busy) return;
+    const open = d.mode === "collect" || (d.mode === "active" && d.guided === 3 && !d.poll);
+    const key = `${d.round}-${d.mode}-${d.guided}`;
+    if (!open || autoJoin.current === key) return;
+    autoJoin.current = key;
+    void hub.run("join", {});
+  }, [hub.data, hub.busy]);
   const [tab, setTab] = useState<Tab>("home");
   useEffect(() => {
     if (hub.data?.guided && (tab === "match" || tab === "five")) {

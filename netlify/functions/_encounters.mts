@@ -71,6 +71,8 @@ function initial() {
     people: [] as Person[],
     answers: [] as Answer[],
     rounds: [] as { started: number; tables: Seat[] }[],
+    // Automatic Five: once `threshold` people joined, project teams form by themselves.
+    auto: null as null | { threshold: number; theme: string; challenge: string },
   };
 }
 type State = ReturnType<typeof initial>;
@@ -86,6 +88,44 @@ const words = (s: string) =>
       .map((w) => w.slice(0, 5)),
   );
 const overlap = (a: Set<string>, b: Set<string>) => Array.from(a).filter((w) => b.has(w)).length;
+// Starts the Five project round (cafe teams with tasks) for everyone who joined.
+function startFive(s: State, theme: string, challenge: string) {
+  s.cafe = true;
+  s.theme = theme;
+  s.challenge = challenge;
+  s.guided = 3;
+  s.workshopRound = 1;
+  const tables = distribute(s);
+  for (const t of tables) {
+    t.task = 1;
+    t.cafe = true;
+  }
+  s.rounds.push({ started: Date.now(), tables });
+  s.mode = "active";
+  s.auto = null;
+}
+// Late arrivals during the project round: every 3+ waiting people become a new team.
+function fillFiveTeams(s: State, last: RoundState) {
+  const pool = waitingPeople(s, last);
+  const ideal = s.ideal || 4;
+  while (pool.length >= 3) {
+    const size = pool.length >= ideal ? ideal : pool.length;
+    const group = pool.splice(0, size);
+    const [next] = distribute({ ...s, workshopRound: 1, ideal: size, points: [], people: group });
+    const load = (p: Point) =>
+      last.tables
+        .filter((t) => t.point?.name === p.name)
+        .reduce((n, t) => n + t.ids.length - (t.left?.length || 0), 0);
+    const points = s.points
+      .filter((p) => p.active && (!p.capacity || load(p) + size <= p.capacity))
+      .sort((a, b) => load(a) - load(b));
+    next.point = points[0];
+    next.number = last.tables.length + 1;
+    next.task = 1;
+    next.cafe = s.cafe;
+    last.tables.push(next);
+  }
+}
 function distribute(s: State, anchor = false) {
   const capacity = s.workshopRound ? 4 : 5;
   const pool = s.people.slice(),
@@ -304,6 +344,17 @@ export async function encounters(
   }
   function checkDeadline(s: State) {
     const last = s.rounds.at(-1);
+    // Every team formed in the project round must submit; absent teams fall back to the 15-minute rule.
+    const present = last?.tables.filter((t) => t.task != null && t.ids.length > (t.left?.length || 0)) || [];
+    if (
+      !s.poll &&
+      s.mode === "active" &&
+      s.guided === 3 &&
+      s.cafe &&
+      present.length > 0 &&
+      present.every((t) => t.solution)
+    )
+      s.poll = "open";
     if (
       !s.poll &&
       s.mode === "active" &&
@@ -396,6 +447,20 @@ export async function encounters(
         } else s.contexts = (s.contexts || []).slice(0, names.length);
         s.names = names;
         s.questions = questions;
+      } else if (op === "auto") {
+        if (s.mode === "active" || s.poll)
+          throw new InputError("Five zaten başladı. Yeni oturum için katılımı aç.");
+        const threshold = Number.isInteger(input.threshold) && input.threshold >= 6 && input.threshold <= 500 ? input.threshold : 40;
+        if (s.mode !== "collect") {
+          s.guided = 0;
+          s.workshopRound = 0;
+          s.mode = "collect";
+          s.first = s.rounds.length;
+          s.poll = "";
+          s.votes = {};
+        }
+        s.auto = { threshold, theme: line(input.theme, 80), challenge: line(input.challenge, 200) };
+        if (s.people.length >= threshold) startFive(s, s.auto.theme, s.auto.challenge);
       } else if (op === "collect") {
         s.guided = 0;
         s.workshopRound = 0;
@@ -445,24 +510,32 @@ export async function encounters(
         (s.mode === "active" &&
           last &&
           s.guided > 0 &&
-          s.guided < 3 &&
+          (s.guided < 3 || (s.cafe && !s.poll)) &&
           input.round === s.rounds.length &&
           !s.people.some((p) => p.id === id)))
     ) {
+      // Automatic join sends no answers: fall back to the event registration.
+      const fallback = (v: unknown) => (typeof v === "string" && v.trim() ? v : actor.intro || actor.jobTitle || "networking");
+      const short = (v: unknown) => line(fallback(v).trim().slice(0, 150));
       const row = {
         id,
         name: actor.name,
         publicCode: actor.publicCode,
         jobTitle: actor.jobTitle,
         intro: actor.intro,
-        need: line(input.need),
-        offer: line(input.offer),
-        interest: line(input.interest),
+        need: short(input.need),
+        offer: short(input.offer),
+        interest: short(input.interest),
       };
       const old = s.people.find((p) => p.id === id);
       if (old) Object.assign(old, row);
       else s.people.push(row);
-      if (last && s.mode === "active") fillWaiting(s, last);
+      if (s.mode === "collect" && s.auto && s.people.length >= s.auto.threshold)
+        startFive(s, s.auto.theme, s.auto.challenge);
+      else if (last && s.mode === "active") {
+        if (s.guided === 3) fillFiveTeams(s, last);
+        else fillWaiting(s, last);
+      }
     } else if (op === "withdraw" && s.mode === "collect") {
       s.people = s.people.filter((p) => p.id !== id);
     } else if (op === "vote" && s.poll === "open") {
@@ -574,6 +647,7 @@ export async function encounters(
             if (seat.cafe && typeof input.pitch === "string" && input.pitch.trim())
               seat.pitch = line(input.pitch, 180);
             seat.solution = project[1];
+            checkDeadline(s); // the last team's submission opens voting right away
           } else throw new InputError("Not tutucu veya kart değişti. Masayı kontrol et.");
         } else throw new InputError("Kart değişti.");
       } else if (
@@ -762,6 +836,7 @@ export async function encounters(
       now: Date.now(),
       questions: s.questions,
       count: s.people.length,
+      auto: s.auto ? { threshold: s.auto.threshold } : null,
       answers: s.answers
         .filter((a) => a.visible || a.to === id || a.from === id)
         .map((a) => ({
@@ -836,6 +911,7 @@ export async function encounters(
                 }
               : undefined,
             me: s.people.find((p) => p.id === id),
+            waitingCount: last && s.mode === "active" ? waitingPeople(s, last).length : undefined,
             table: table && summary(table),
           }),
     };

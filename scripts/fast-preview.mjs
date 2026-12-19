@@ -288,7 +288,7 @@ export async function preview({ sandbox, registry, ctx, network, handlers, origi
     new Request(origin + "/api/event-products/wordcloud?event=" + event + "&action=results"),
     {},
   );
-  const qs = (await wc.json()).questions;
+  const qs = (await wc.json()).questions.filter((q) => q.isActive);
   for (let i = 0; i < 25; i++)
     await call(
       "submit",

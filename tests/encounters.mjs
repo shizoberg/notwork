@@ -170,6 +170,8 @@ try {
       await send(u, "arrive");
       await send(u, "project", { index: 0, text: "erken" }, 400);
     }
+    // Another team is at its table but has not submitted: voting must wait for the 15-minute rule.
+    await send(outsider, "arrive");
     await send(team[1], "claim", { version: 0 });
     await send(team[0], "claim", { version: 0 }, 400);
     await send(team[0], "claim", { version: 1 });

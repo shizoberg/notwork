@@ -107,6 +107,7 @@ type Seat = {
 };
 type Data = {
   waitingCount: number;
+  auto?: { threshold: number } | null;
   guided: number;
   theme?: string;
   challenge: string;
@@ -449,7 +450,12 @@ export function Round({ hub, faces }: Props & { faces?: Faces }) {
       <h2>
         <Users /> Five <small>{d.count} katılımcı</small>
       </h2>
-      {d.mode === "collect" ? (
+      {d.mode === "collect" && d.me && d.auto ? (
+        <p role="status">
+          Five’a katıldın. {d.count} / {d.auto.threshold} kişi · {d.auto.threshold} kişiye ulaşınca takımlar
+          otomatik kurulacak ve takımın burada görünecek.
+        </p>
+      ) : d.mode === "collect" ? (
         <form
           onSubmit={async (e) => {
             e.preventDefault();
@@ -723,6 +729,18 @@ export function Organizer({ request }: { request: Requester }) {
           <button disabled={hub.busy}>
             {["Match · Keşfet", "Match · Bağ kur", "Five · Birlikte üret"][d.guided]} turunu başlat
           </button>
+          {!d.guided && (
+            <button
+              type="button"
+              disabled={hub.busy}
+              onClick={(e) => {
+                const form = new FormData(e.currentTarget.form!);
+                void hub.run("auto", { threshold: 40, theme: form.get("theme"), challenge: form.get("challenge") });
+              }}
+            >
+              {d.auto ? `Otomatik başlatma açık · ${d.count} / ${d.auto.threshold}` : "Five’ı otomatik başlat · 40 kişide takımlar kurulsun"}
+            </button>
+          )}
         </form>
       )}
       {d.guided === 3 && (
@@ -1336,6 +1354,21 @@ function Guided({ hub, faces }: Props & { faces?: Faces }) {
         <Notice hub={hub} />
       </section>
     );
+  if (!t && d.guided === 3 && !d.poll)
+    return (
+      <>
+        <MatchWaiting
+          busy={hub.busy}
+          refresh={() => void hub.run(d.me ? "read" : "join", {})}
+          message={
+            d.me
+              ? `Yeni takım kuruluyor. Havuzda ${d.waitingCount ?? 1} kişi var; 3 kişi olunca takımın burada görünecek.`
+              : "Five’a katılıyorsun…"
+          }
+        />
+        <Notice hub={hub} />
+      </>
+    );
   if (!t) return <section className="enc">Bu tur için etkinlik ekibine ulaş.</section>;
   const five = d.guided === 3;
   const labels = t.cafe ? cafeFields : fields;
@@ -1648,6 +1681,8 @@ function Showcase({ hub, stage }: Props & { stage: boolean }) {
   const position = list.indexOf(c);
   const winners = closed ? list.filter((v) => v.votes && v.average === list[0].average) : [];
   const move = (step: number) => pick(list[(position + step + list.length) % list.length].number);
+  // Swipe left/right on phones to move between projects.
+  const touchX = useRef<number | null>(null);
   return (
     <section className="guide">
       {c.cafe ? (
@@ -1689,7 +1724,18 @@ function Showcase({ hub, stage }: Props & { stage: boolean }) {
           </button>
         ))}
       </div>
-      <article key={c.number} className={c.cafe ? "cafe-slide" : ""}>
+      <article
+        key={c.number}
+        className={c.cafe ? "cafe-slide" : ""}
+        onTouchStart={(e) => { touchX.current = e.touches[0]?.clientX ?? null; }}
+        onTouchEnd={(e) => {
+          const start = touchX.current;
+          touchX.current = null;
+          const end = e.changedTouches[0]?.clientX;
+          if (start == null || end == null || Math.abs(end - start) < 60 || list.length < 2) return;
+          move(end < start ? 1 : -1);
+        }}
+      >
         <small>
           GRUP {c.number} · {c.project[0]}
         </small>
