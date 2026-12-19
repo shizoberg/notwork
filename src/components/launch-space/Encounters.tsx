@@ -1,4 +1,5 @@
 import { MatchWaiting } from "./MatchWaiting";
+import { FloorPlan } from "./FloorPlan";
 import { LaunchAvatar } from "./LaunchAvatar";
 import { createPortal } from "react-dom";
 import { AnswerStage } from "./AnswerStage";
@@ -1988,6 +1989,7 @@ function TeamPanel({
             {t.topic && t.topic !== t.name && <small>{t.topic}</small>}
           </div>
         </div>
+        {five && location.pathname.startsWith("/19-aralik") && <FloorPlan highlight={t.name} compact />}
         <div className="ls-members" data-size={t.members.length}>
           {t.members.map((m, i) => (
             <div key={i}>

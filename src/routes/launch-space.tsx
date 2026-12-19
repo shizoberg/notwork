@@ -115,6 +115,11 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
   },[registration,mode,experience.event])
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);
   const [routeRequest, setRouteRequest] = useState(0);
+  const [rematchCall, setRematchCall] = useState(0);
+  const closeRematchCall = () => {
+    try { localStorage.setItem(`notwork-rematch-seen:${experience.event}`, String(rematchCall)); } catch { /* private mode */ }
+    setRematchCall(0);
+  };
   const [routeUnread, setRouteUnread] = useState(0);
   useEffect(() => {
     if (!token || !dataset?.id) return;
@@ -354,6 +359,12 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
     const r = await getEventNetworkMatch(token, selection);
     if (!alive.current) return;
     setGroup(r.group || null);
+    // The organizer asked everyone to move to a new group: show it once per call.
+    const callAt = (r as { rematchCallAt?: number }).rematchCallAt || 0;
+    if (callAt && r.group) {
+      const seenKey = `notwork-rematch-seen:${experience.event}`;
+      try { if (Number(localStorage.getItem(seenKey) || 0) < callAt) setRematchCall(callAt); } catch { setRematchCall(callAt); }
+    }
     setRegistration(r.registration);
     setWaiting(
       r.status === "ready"
@@ -1091,6 +1102,17 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
               </section>
             )}
           </>
+        )}
+        {rematchCall > 0 && registration && (
+          <div className="ls-person-overlay" role="dialog" aria-modal="true" aria-label="Yeni eşleşme">
+            <section className="ls-profile-sheet">
+              <small>MATCH · YENİ TUR</small>
+              <h2>🔄 Yeni gruba geçme zamanı</h2>
+              <p>Organizatör yeni eşleşmeyi başlattı. Dokun, yeni grubun ve buluşma bilgin hemen gelsin.</p>
+              <button className="ls-primary ls-dialog-action" disabled={busy} onClick={() => { closeRematchCall(); setTab("match"); void rotate(); }}>Yeni gruba geç</button>
+              <button className="ls-secondary ls-dialog-action" onClick={closeRematchCall}>Bu grupta kalayım</button>
+            </section>
+          </div>
         )}
         {error ? (
           <div className="ls-error" role="alert">
