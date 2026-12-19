@@ -799,6 +799,7 @@ export function Organizer({ request }: { request: Requester }) {
       )}
       {voteControl}
       <button onClick={() => project(true)}>Üretimleri sahneye yansıt</button>
+      <a className="ls-secondary" href="/19-aralik-five" target="_blank" rel="noreferrer">Five sonuç ekranı ↗</a>
       {stage &&
         createPortal(
           <section className="answer-stage five-stage" data-guided={!!d.guided}>

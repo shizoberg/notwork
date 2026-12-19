@@ -96,7 +96,8 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
     const key = `${d.round}-${d.mode}-${d.guided}`;
     if (!open || autoJoin.current === key) return;
     autoJoin.current = key;
-    void hub.run("join", {});
+    // A busy or failed join is retried on the next poll instead of leaving the phone outside Five.
+    void hub.run("join", {}).then(ok => { if (!ok) autoJoin.current = ""; }).catch(() => { autoJoin.current = ""; });
   }, [hub.data, hub.busy]);
   const [tab, setTab] = useState<Tab>("home");
   useEffect(() => {
