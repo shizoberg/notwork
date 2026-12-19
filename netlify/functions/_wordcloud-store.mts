@@ -388,6 +388,26 @@ export function buildWordcloudResults(
   };
 }
 
+// Results are identical for every phone and stage screen and polled every few seconds.
+// Share one computation per dataset for a short window inside each function instance.
+const resultsCache = new Map<string, { expiresAt: number; value: Promise<ReturnType<typeof buildWordcloudResults>> }>();
+export function getSharedResults(store = getWordcloudStore(), ttlMs = 2500) {
+  const key = getWordcloudPrefix();
+  const now = Date.now();
+  const hit = resultsCache.get(key);
+  if (hit && hit.expiresAt > now) return hit.value;
+  if (resultsCache.size >= 32) resultsCache.clear();
+  const value = getResults(store).catch((error) => {
+    if (resultsCache.get(key)?.value === value) resultsCache.delete(key);
+    throw error;
+  });
+  resultsCache.set(key, { expiresAt: now + ttlMs, value });
+  return value;
+}
+export function forgetSharedResults() {
+  resultsCache.delete(getWordcloudPrefix());
+}
+
 export async function getResults(store = getWordcloudStore()) {
   const [event, questions, answers] = await Promise.all([
     getEventConfig(store),
