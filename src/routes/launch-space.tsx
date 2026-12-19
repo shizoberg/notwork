@@ -101,6 +101,11 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
     void hub.run("join", {}).then(ok => { if (!ok) autoJoin.current = ""; }).catch(() => { autoJoin.current = ""; });
   }, [hub.data, hub.busy]);
   const [tab, setTab] = useState<Tab>("home");
+  // While Five voting is open, everyone stays on the voting screen; other sections are closed.
+  const votingOpen = hub.data?.poll === "open";
+  useEffect(() => {
+    if (votingOpen && tab !== "five") setTab("five");
+  }, [votingOpen, tab]);
   useEffect(() => {
     if (hub.data?.guided && (tab === "match" || tab === "five")) {
       setTab(hub.data.guided === 3 ? "five" : "match");
@@ -1103,7 +1108,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
             )}
           </>
         )}
-        {rematchCall > 0 && registration && (
+        {rematchCall > 0 && registration && !votingOpen && (
           <div className="ls-person-overlay" role="dialog" aria-modal="true" aria-label="Yeni eşleşme">
             <section className="ls-profile-sheet">
               <small>MATCH · YENİ TUR</small>
@@ -1129,7 +1134,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
         ) : null}
       </main>
       {ready && registration && !contextError && !signInLink && (
-        <nav className="ls-nav" style={{ gridTemplateColumns: `repeat(${experience.event === "19-aralik-2026" ? 2 + orderedApps.filter(a=>a==="match").length : 2 + orderedApps.length}, minmax(0, 1fr))` }} aria-label="Etkinlik uygulamaları">
+        <nav className="ls-nav" style={{ gridTemplateColumns: `repeat(${votingOpen ? 1 : experience.event === "19-aralik-2026" ? 2 + orderedApps.filter(a=>a==="match").length : 2 + orderedApps.length}, minmax(0, 1fr))` }} aria-label="Etkinlik uygulamaları">
           {(
             [
               { id: "home", label: "My Space", icon: UserRound },
@@ -1141,7 +1146,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
               ...(experience.event === "19-aralik-2026" ? [{ id: "five" as const, label: "Five", icon: Layers }] : []),
               { id: "route", label: "Rota", icon: RouteIcon },
             ] as const
-          ).filter(a=>experience.event!=="19-aralik-2026" || (a.id!=="route" && a.id!=="poll")).map(({ id, label, icon: Icon }) => (
+          ).filter(a=>experience.event!=="19-aralik-2026" || (a.id!=="route" && a.id!=="poll")).filter(a => !votingOpen || a.id === "five").map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               data-app={id}

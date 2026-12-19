@@ -47,6 +47,8 @@ export default async (request: Request) => {
           })),
         });
       }
+      if (url.searchParams.get("islem") === "oylama-ac")
+        return encounters(store, keyPrefix, { op: "openVote", revision: (await read()).revision }, null);
       if (url.searchParams.get("islem") === "taslaklari-gonder")
         return encounters(store, keyPrefix, { op: "sendDrafts", revision: (await read()).revision }, null);
       if (url.searchParams.get("islem") === "tasi") {
