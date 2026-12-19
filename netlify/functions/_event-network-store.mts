@@ -2103,6 +2103,29 @@ export async function createLaunchRecovery(store: ReturnType<typeof getEventNetw
   return { path: `${path}#sign-in=${token}` };
 }
 
+// Event-night sign-in: the e-mail a guest registered with opens their existing event registration
+// right away, without waiting for a link. Only for experience events; never creates a registration.
+export async function launchEmailSignIn(store: ReturnType<typeof getEventNetworkStore>, email: string, ip: string) {
+  const normalized = normalizeEmail(clean(email, 120));
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) throw Error("Geçerli e-posta yaz.");
+  // The whole venue may share one Wi-Fi address, so the per-address limit is generous.
+  const allowed = await atomicState(store, `${getNetworkPrefix()}/email-sign-in-limits/${hashToken(ip)}.json`, () => ({ count: 0, until: 0 }), state => {
+    if (Date.now() > state.until) { state.count = 0; state.until = Date.now() + 900000; }
+    if (state.count >= 600) return false;
+    state.count++;
+    return true;
+  });
+  if (!allowed) throw Error("Çok fazla deneme. Biraz sonra tekrar dene.");
+  const index = await store.get(`${getNetworkPrefix()}/guest-email-index/${hashToken(normalized)}.json`, { type: "json", consistency: "strong" }) as { id: string } | null;
+  if (!index) return null;
+  const row = await store.get(participantKey(index.id), { type: "json", consistency: "strong" }) as EventNetworkRegistration | null;
+  if (!row || row.participant.status !== "registered") return null;
+  const contact = await store.get(`${getNetworkPrefix()}/guest-contacts/${row.participant.id}.json`, { type: "json", consistency: "strong" }) as { email?: string } | null;
+  if (normalizeEmail(contact?.email || row.profile.email) !== normalized) return null;
+  const recovery = await createLaunchRecovery(store, row.participant.id);
+  return completeLaunchSignIn(store, recovery.path.split("#sign-in=")[1] || "");
+}
+
 export async function requestLaunchSignIn(store: ReturnType<typeof getEventNetworkStore>, email: string, ip: string) {
   const normalized = normalizeEmail(clean(email, 120));
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) throw Error("Geçerli e-posta yaz.");

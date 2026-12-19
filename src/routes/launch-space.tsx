@@ -462,9 +462,10 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
         try {
           const result = await network("launchDeviceResume", {email:email.trim(),accessToken:token || readDeviceStorage(tokenKeyFor(dataset?.id)) || ""});
           accept(result); return;
-        } catch { /* A new device proves ownership through a one-time email link. */ }
-        await network("launchSignIn", {email:email.trim()});
-        setSignInNotice("Bu e-postayla kaydın varsa giriş bağlantın gönderilir. Gelen kutunu ve spam klasörünü kontrol et. Ulaşmazsa bir dakika sonra tekrar dene veya etkinlik ekibine danış."); return;
+        } catch { /* New device: open the registration directly with the e-mail. */ }
+        const direct = await network("launchEmailSignIn", { email: email.trim() });
+        accept(direct);
+        return;
       }
       const result = signInLink
         ? await network("launchSignInComplete", { accessToken: signInLink })
@@ -624,7 +625,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
             <LaunchEventHeader flow={flow} />
             <form className="ls-form ls-panel ls-entry-form ls-return-form" onSubmit={recoverSession}>
               <h1>Etkinliğe geri dön</h1>
-              <p className="ls-entry-description">Kayıtlı e-postanı yaz. Yeni cihazdaysan tek kullanımlık giriş bağlantısı göndereceğiz.</p>
+              <p className="ls-entry-description">Kayıt olurken yazdığın e-postayı yaz, hemen kaydına dönelim.</p>
               {!signInLink && <label>E-posta
                 <input type="email" required autoComplete="email" placeholder="E-posta adresin" value={email}
                   onChange={(event) => setEmail(event.target.value)} />
