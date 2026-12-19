@@ -11,7 +11,9 @@ type Creation = {
   pictures: Partial<Record<"logo" | "space" | "product", string>>; members: number;
   votes: number | null; average: number | null; criteria: number[] | null;
 };
+type GalleryTeam = { number: number; point: string; team: string; name: string; pictures: Partial<Record<"logo" | "space" | "product", string>>; submitted: boolean };
 type Stage = {
+  gallery?: GalleryTeam[];
   revealed?: boolean;
   mode: string; guided: number; poll: "" | "open" | "closed"; theme: string; challenge: string;
   people: number; auto: { threshold: number } | null; teams: number; submitted: number; totalVotes: number; creations: Creation[];
@@ -22,7 +24,9 @@ export const Route = createFileRoute("/19-aralik-five")({
   component: FiveStage,
 });
 
-const img = (id?: string) => (id ? `/api/event-products/five-stage?event=${event.event}&picture=${id}` : "");
+const resultsKey = () => (typeof location === "undefined" ? "" : new URLSearchParams(location.search).get("sonuc") || "");
+const img = (id?: string) =>
+  id ? `/api/event-products/five-stage?event=${event.event}&picture=${id}${resultsKey() ? "&sonuc=" + encodeURIComponent(resultsKey()) : ""}` : "";
 
 // Venue screen for Five: progress while teams build, projects rotating during voting, ranking at the end.
 function FiveStage() {
@@ -176,6 +180,39 @@ function FiveStage() {
             ))}
           </section>
         </>
+      )}
+      {data?.gallery && (
+        <section style={{ marginTop: 24 }}>
+          <h2 style={{ margin: "0 0 4px", fontSize: "clamp(22px,2vw,32px)" }}>Bütün takımların görselleri</h2>
+          <p style={{ margin: "0 0 14px", color: "#a9b3c4", fontSize: 14 }}>
+            Yalnızca bu organizatör bağlantısında görünür · gönderilmemiş taslaklar dahil ·{" "}
+            {data.gallery.reduce((n, g) => n + Object.keys(g.pictures).length, 0)} görsel
+          </p>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(300px,1fr))", gap: 14 }}>
+            {data.gallery.map((g) => (
+              <article key={g.number} className="fs-card" style={{ gridTemplateRows: "auto auto" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 4, background: "#0f121c" }}>
+                  {(["logo", "space", "product"] as const).map((slot) =>
+                    g.pictures[slot] ? (
+                      <a key={slot} href={img(g.pictures[slot])} target="_blank" rel="noreferrer">
+                        <img src={img(g.pictures[slot])} alt={slot} loading="lazy" style={{ width: "100%", aspectRatio: "1", objectFit: "cover", display: "block" }} />
+                      </a>
+                    ) : (
+                      <div key={slot} style={{ aspectRatio: "1", display: "grid", placeItems: "center", color: "#6f7a8f", fontSize: 12 }}>
+                        {{ logo: "Logo yok", space: "Mekân yok", product: "Ürün yok" }[slot]}
+                      </div>
+                    ),
+                  )}
+                </div>
+                <div className="fs-body" style={{ padding: "12px 14px" }}>
+                  <small>Takım {g.number} · {g.point}</small>
+                  <strong style={{ fontSize: 18 }}>{g.name || g.team || "Henüz isim yok"}</strong>
+                  <span style={{ fontSize: 12, color: g.submitted ? "#7ef0b4" : "#ffd66b" }}>{g.submitted ? "Gönderildi" : "Taslak"}</span>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
       )}
     </main>
   );

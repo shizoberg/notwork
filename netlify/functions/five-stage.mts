@@ -70,7 +70,7 @@ export default async (request: Request) => {
       const { keyPrefix } = getEventNetworkDatasetInfo();
       const store = getEventNetworkStore();
       if (picture) {
-        const image = await fiveStage(store, keyPrefix, picture);
+        const image = await fiveStage(store, keyPrefix, picture, canReveal(url.searchParams.get("sonuc") || ""));
         if (typeof image !== "string") return new Response("Görsel yok", { status: 404 });
         const [, base64] = image.split(",");
         return new Response(Buffer.from(base64 || "", "base64"), {

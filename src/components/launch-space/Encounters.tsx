@@ -1558,6 +1558,19 @@ function Guided({ hub, faces }: Props & { faces?: Faces }) {
             </article>
           )}
           {t.cafe && <Gallery hub={hub} item={t} edit={t.writing && !t.solution} />}
+          {t.cafe && t.writing && !t.solution && t.project.length < labels.length && Object.keys(t.pictures || {}).length > 0 && (
+            <form
+              className="cafe-quick-send"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void hub.run("publish", { pitch: new FormData(e.currentTarget).get("pitch") });
+              }}
+            >
+              <p>Görselleriniz hazır. Alanlar eksik olsa da kafenizi şimdi sahneye gönderebilirsiniz.</p>
+              <textarea name="pitch" maxLength={180} placeholder="Kafenizi tek cümlede anlatın · isteğe bağlı" />
+              <button className="ls-primary" disabled={hub.busy}>Sahneye gönder</button>
+            </form>
+          )}
           {t.project.length > 0 && (
             <article className="team-result">
               <strong>Ortak fikrimiz</strong>
