@@ -9,7 +9,7 @@ export const Route = createFileRoute("/19-aralik-masalar")({
     <main className="ntw-cloud-stage" style={{ overflow: "auto", height: "auto", minHeight: "100dvh" }}>
       <header><img src="/brand/notwork-logo.png" alt="notwork" /><div>FIVE · MASALARIN KONUMLARI</div></header>
       <h1>Masanı bul</h1>
-      <p style={{ textAlign: "center", color: "#9ab9c6" }}>Telefonundaki Five ekranında masa numaran yazıyor. Sığmayan gruplar girişte kapının sağ ve sol tarafında buluşur.</p>
+      <p style={{ textAlign: "center", color: "#9ab9c6" }}>Telefonundaki Five ekranında masa numaran yazıyor. Bar önü de 6 kişilik bir masa. Sığmayan gruplar girişte kapının sağ ve sol tarafında buluşur.</p>
       <div style={{ maxWidth: 900, width: "100%", margin: "16px auto" }}><FloorPlan /></div>
     </main>
   ),

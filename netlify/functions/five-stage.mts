@@ -30,6 +30,10 @@ export default async (request: Request) => {
         return Response.json(call);
       }
       const read = async () => (await (await encounters(store, keyPrefix, { op: "read" }, null)).json()) as { revision: number };
+      if (url.searchParams.get("islem") === "tasi") {
+        const move = body as { number?: number; name?: string; info?: string };
+        return encounters(store, keyPrefix, { op: "relocate", revision: (await read()).revision, number: move.number, name: move.name, info: move.info }, null);
+      }
       // Optional meeting points and team size, then create the tables in one step.
       if (Array.isArray(body.points)) {
         const saved = await encounters(store, keyPrefix, { op: "points", revision: (await read()).revision, ideal: body.ideal ?? 4, points: body.points }, null);

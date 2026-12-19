@@ -459,6 +459,11 @@ export async function encounters(
         } else s.contexts = (s.contexts || []).slice(0, names.length);
         s.names = names;
         s.questions = questions;
+      } else if (op === "relocate") {
+        // Move one team to another meeting point during the round (e.g. an overflow team to the bar).
+        const target = last?.tables.find((t) => t.number === input.number);
+        if (!target) throw new InputError("Masa bulunamadı.");
+        target.point = { name: line(input.name, 50), info: input.info ? line(input.info, 180) : "", capacity: 6, active: true };
       } else if (op === "launch") {
         // "Masaları oluştur": everyone who joined is placed in a cafe team right now.
         if (s.mode === "active" || s.poll) throw new InputError("Five zaten başladı.");
