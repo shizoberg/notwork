@@ -1412,7 +1412,8 @@ function Guided({ hub, faces }: Props & { faces?: Faces }) {
         .flatMap((m, i) =>
           (t.prompts || []).slice(i * 2, i * 2 + 2).map((q) => m.name + " · " + q),
         );
-  const own = t.cards.length < questions.length && !t.solution;
+  // The note-taker goes straight to the cafe fields; teammates still do the intro questions.
+  const own = t.cards.length < questions.length && !t.solution && !(t.cafe && t.writing);
   const idx = own ? t.cards.length : t.project.length,
     prompts = own ? questions : labels;
   return (
