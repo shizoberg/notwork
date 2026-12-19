@@ -94,3 +94,50 @@ for (const [j, t] of a.tables.entries()) {
   assert.equal(Object.keys(closed.tables[j].pictures).length, 1, "picture in admin data");
 }
 console.log(`PASS Five auto teams: 40 people start ${firstTeams} teams, late arrivals form 2 more, voting opens when all ${teams.length} submit, ${46 * (teams.length - 1)} scores in admin data`);
+
+// Leftovers and late teams: a lone late arrival joins a working team after 90 s, and a team formed
+// late still gets 10 minutes before the 15-minute rule opens voting.
+{
+  const store2 = sandbox.blobs.getStore({ name: "five-auto-2" });
+  const call2 = async (actor, op, params = {}, status = 200) => {
+    const res = await encounters(store2, "auto2", { op, ...params }, actor);
+    const raw = await res.text();
+    assert.equal(res.status, status, `${op}: ${raw.slice(0, 160)}`);
+    if (res.ok) return JSON.parse(raw);
+  };
+  const realNow = Date.now;
+  let clock = realNow();
+  Date.now = () => clock;
+  try {
+    const people = Array.from({ length: 48 }, (_, i) => ({ id: "p" + i, name: "Kişi " + i, intro: "x" }));
+    await call2(null, "auto", { revision: 0, threshold: 40, theme: "T", challenge: "C" });
+    for (const u of people.slice(0, 40)) await call2(u, "join", {});
+    let state = await call2(null, "read");
+    const started = clock;
+    // Minute 12: three late people form a new team.
+    clock = started + 12 * 60000;
+    for (const u of people.slice(40, 43)) await call2(u, "join", { round: 1 });
+    // One more late person waits alone.
+    await call2(people[43], "join", { round: 1 });
+    assert.equal((await call2(people[43], "read")).table, undefined);
+    // 90 s later any write places them in the smallest working team.
+    clock += 91000;
+    await call2(people[0], "arrive", { round: 1, seatNumber: (await call2(people[0], "read")).table.number });
+    const placed = await call2(people[43], "read");
+    assert.ok(placed.table, "lone late arrival placed in a team");
+    // One team submits; at minute 15 the late team (formed at minute 12) still has time.
+    const t1 = (await call2(people[0], "read")).table.number;
+    const first = (await call2(null, "read")).tables.find(t => t.number === t1).members.map(m => people.find(p => p.name === m.name));
+    for (const u of first) await call2(u, "arrive", { round: 1, seatNumber: t1 }).catch(() => {});
+    await call2(first[0], "claim", { round: 1, seatNumber: t1, version: 0 });
+    for (let index = 0; index < 4; index++) await call2(first[0], "project", { round: 1, seatNumber: t1, index, text: "alan " + index });
+    await call2(first[0], "publish", { round: 1, seatNumber: t1, pitch: "p" });
+    clock = started + 15 * 60000 + 1000;
+    assert.equal((await call2(people[1], "read")).poll, "", "late team still has time at minute 15");
+    clock = started + 22 * 60000 + 1000;
+    assert.equal((await call2(people[1], "read")).poll, "open", "opens 10 minutes after the last team formed");
+  } finally {
+    Date.now = realNow;
+  }
+  console.log("PASS leftovers join a working team after 90 s; late teams get 10 minutes before the timer opens voting");
+}

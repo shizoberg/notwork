@@ -48,7 +48,7 @@ for (const name of [
   "event-wordcloud-admin",
   "five-admin",
   "five", "event-wordcloud",
-  "post-event-survey",
+  "post-event-survey", "five-stage",
 ])
   handlers[name] = (await sandbox.load(name)).default;
 async function profile(name, email) {
@@ -222,6 +222,7 @@ const routes = {
   "/api/admin/event-products/wordcloud": "event-wordcloud-admin",
   "/api/admin/event-products/five": "five-admin",
   "/api/post-event-survey": "post-event-survey",
+  "/api/event-products/five-stage": "five-stage",
 };
 function send(res, response) {
   res.statusCode = response.status;

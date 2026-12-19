@@ -8,10 +8,12 @@ type Person = PublicCard & {
   need: string;
   offer: string;
   interest: string;
+  joinedAt?: number;
 };
 type Point = { name: string; info: string; capacity: number; active: boolean };
 type Note = { author?: string; name: string; kind: string; text: string; at: number };
 type Seat = {
+  formedAt?: number;
   cards?: Record<string, { text: string; share: boolean }[]>;
   project?: string[];
   cafe?: boolean;
@@ -123,7 +125,16 @@ function fillFiveTeams(s: State, last: RoundState) {
     next.number = last.tables.length + 1;
     next.task = 1;
     next.cafe = s.cafe;
+    next.formedAt = Date.now();
     last.tables.push(next);
+  }
+  // One or two people who waited 90 s join the smallest team that is still working.
+  for (const person of pool) {
+    if (Date.now() - (person.joinedAt || 0) < 90000) continue;
+    const open = last.tables
+      .filter((t) => t.task != null && !t.solution && t.ids.length - (t.left?.length || 0) < 6)
+      .sort((a, b) => a.ids.length - (a.left?.length || 0) - (b.ids.length - (b.left?.length || 0)));
+    if (open[0]) open[0].ids.push(person.id);
   }
 }
 function distribute(s: State, anchor = false) {
@@ -361,7 +372,7 @@ export async function encounters(
       s.guided === 3 &&
       s.cafe &&
       last &&
-      Date.now() >= last.started + 900000 &&
+      Date.now() >= Math.max(last.started + 900000, ...last.tables.map((t) => (t.formedAt || 0) + 600000)) &&
       last.tables.some((t) => t.solution)
     )
       s.poll = "open";
@@ -369,6 +380,7 @@ export async function encounters(
   }
   const mutate = (s: State) => {
     checkDeadline(s);
+    if (s.mode === "active" && s.guided === 3 && s.cafe && !s.poll && s.rounds.length) fillFiveTeams(s, s.rounds.at(-1)!);
     const last = s.rounds.at(-1),
       seat = last?.tables.find((t) => t.ids.includes(id) && !t.left?.includes(id));
     if (admin) {
@@ -526,6 +538,7 @@ export async function encounters(
         need: short(input.need),
         offer: short(input.offer),
         interest: short(input.interest),
+        joinedAt: Date.now(),
       };
       const old = s.people.find((p) => p.id === id);
       if (old) Object.assign(old, row);
@@ -919,4 +932,50 @@ export async function encounters(
   } catch (e) {
     return new Response(e instanceof InputError ? e.message : "Tekrar dene", { status: 400 });
   }
+}
+
+// Public stage view of the Five project round: submitted projects only, no notes or contact data.
+// Per-team scores stay hidden until the admin closes voting, so the screen cannot bias the vote.
+export async function fiveStage(store: any, prefix: string, pictureId?: string) {
+  const s = (await readAtomicState(store, prefix + "/encounters-v1.json", initial)) as State;
+  const last = s.rounds.at(-1);
+  const teams = s.guided === 3 && last ? last.tables.filter((t) => t.task != null) : [];
+  if (pictureId) {
+    const allowed = teams.some((t) => t.solution && Object.values(t.pictures || {}).includes(pictureId));
+    return allowed ? ((await store.get(prefix + "/cafe/" + pictureId, { consistency: "strong" })) as string | null) : null;
+  }
+  const closed = s.poll === "closed";
+  const creations = teams
+    .filter((t) => t.solution)
+    .map((t) => {
+      const scores = Object.values(t.scores || {}).filter((v) => Array.isArray(v) && v.length === 3);
+      const total = scores.reduce((n, v) => n + v[0] + v[1] + v[2], 0);
+      return {
+        number: t.number,
+        team: t.project?.[0] || "",
+        name: t.solution,
+        fields: (t.project || []).slice(2),
+        pitch: t.pitch || "",
+        pictures: t.pictures || {},
+        members: t.ids.length - (t.left?.length || 0),
+        votes: closed ? scores.length : null,
+        average: closed && scores.length ? total / scores.length : null,
+        criteria: closed && scores.length ? [0, 1, 2].map((i) => scores.reduce((n, v) => n + v[i], 0) / scores.length) : null,
+      };
+    });
+  return {
+    mode: s.mode,
+    guided: s.guided,
+    poll: s.poll || "",
+    theme: s.theme || "",
+    challenge: s.challenge || "",
+    people: s.people.length,
+    auto: s.auto ? { threshold: s.auto.threshold } : null,
+    teams: teams.length,
+    submitted: creations.length,
+    totalVotes: teams.reduce((n, t) => n + Object.keys(t.scores || {}).length, 0),
+    started: s.guided === 3 ? last?.started ?? null : null,
+    now: Date.now(),
+    creations,
+  };
 }
