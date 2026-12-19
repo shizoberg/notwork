@@ -51,6 +51,12 @@ s = await (await view()).json();
 assert.equal(s.poll, "open");
 assert.equal(s.submitted, s.teams);
 assert.ok(s.creations.every(c => c.votes === null && c.average === null), "scores hidden while open");
+const wrongKey = await (await view("&sonuc=yanlis-anahtar")).json();
+assert.ok(wrongKey.creations.every(c => c.average === null) && !wrongKey.revealed, "wrong results key reveals nothing");
+if (process.env.FIVE_RESULTS_KEY) {
+  const revealed = await (await view("&sonuc=" + process.env.FIVE_RESULTS_KEY)).json();
+  assert.equal(revealed.revealed, true);
+}
 assert.ok(!JSON.stringify(s).includes("@example.org") && !JSON.stringify(s).includes("accessToken"));
 const picture = await view("&picture=" + pictureOfFirst);
 assert.equal(picture.status, 200); assert.equal(picture.headers.get("content-type"), "image/jpeg");

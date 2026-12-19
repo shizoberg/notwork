@@ -3,6 +3,7 @@ import { FiveTables } from "@/components/FiveTables";
 import { useExperience } from "@/lib/event-experience";
 import { isMatchRouteOnlyEvent } from "@/lib/experience-events";
 import { CommunityInvite } from "@/components/launch-space/CommunityInvite";
+import { Games } from "@/components/launch-space/Games";
 import { ExperienceWordcloud } from "@/components/launch-space/ExperienceWordcloud";
 import { MatchRating } from "@/components/launch-space/MatchRating";
 import { LaunchAvatar } from "@/components/launch-space/LaunchAvatar";
@@ -340,8 +341,10 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
     setWaiting(
       r.status === "ready"
         ? ""
+        : (r as { waitingReason?: string }).waitingReason === "time"
+          ? `Eşleşmeler ${new Date((r as { startsAt?: string }).startsAt || "").toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" })}’da otomatik başlayacak. Kaydın hazır; o saatte grubun burada görünecek. Bu arada tanışmak istediklerine not bırakabilirsin.`
         : (r as { waitingReason?: string }).waitingReason === "threshold"
-          ? "İlk 20 kişi kaydını tamamladığında eşleşmeler otomatik başlayacak."
+          ? `İlk ${(r as { startThreshold?: number }).startThreshold ?? 20} kişi kaydını tamamladığında eşleşmeler otomatik başlayacak.`
         : (r as { waitingReason?: string }).waitingReason === "matching"
           ? "Eşleşmeler hazırlanıyor. Birazdan grubun burada."
         : (r as { waitingReason?: string }).waitingReason === "admin"
@@ -729,6 +732,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                   openRoute={tab === "route"}
                   onRouteChange={active => setTab(active ? "route" : "home")}
                   routeRequest={routeRequest}
+                  unreadMessages={routeUnread}
                   event={novemberEventSlug}
                   token={token}
                   goal={registration.needs}
@@ -791,10 +795,11 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                     {experience.event === "19-aralik-2026" && <button data-app="five" onClick={() => setTab("five")}><span className="ls-app-icon ls-lilac"><Layers /></span><h2>Five</h2><p>{hub.data?.mode==="collect"?"Üç soruyu yanıtla, turdaki yerini al.":hub.data?.mode==="active"?"Masanı ve tur süresini gör.":"Kendi masanı oluştur veya bir masaya katıl."}</p><ArrowRight /></button>}
                   </div>
                   {experience.event==="19-aralik-2026"&&<Pool hub={hub} demo={mode==="demo"}/>}
+                  {experience.notwork && <Games players={hub.data?.table?.members?.map(m => m.name) ?? group?.members?.map(m => m.name) ?? []} />}
                 </LaunchSpaceArea>
               </section>
             ) : tab === "five" ? (
-              <section className="ls-enter">{hub.data?.mode==="manual"?<FiveTables entry={{ selection, accessToken: token, path: experience.path }} />:<Round faces={{event:novemberEventSlug,datasetId:dataset?.id,token}} key={hub.data?.round} hub={hub}/>}</section>
+              <section className="ls-enter">{hub.data?.mode==="manual"?<FiveTables entry={{ selection, accessToken: token, path: experience.path }} />:<Round faces={{event:novemberEventSlug,datasetId:dataset?.id,token}} key={hub.data?.round} hub={hub}/>}<Games players={hub.data?.table?.members?.map(m => m.name) ?? []} /></section>
             ) : tab === "match" ? (
               <section className="ls-enter">
                 {hub.data?.guided ? <Round faces={{event:novemberEventSlug,datasetId:dataset?.id,token}} key={hub.data.round} hub={hub}/> : !group ? (

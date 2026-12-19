@@ -1318,6 +1318,7 @@ export type MatchLaunchState = {
   participantIds: string[];
   cursor: number;
   runId: string;
+  manual?: boolean;
 };
 
 function initialMatchLaunch(): MatchLaunchState {
@@ -1338,15 +1339,27 @@ export async function getMatchLaunchState(store: ReturnType<typeof getEventNetwo
   return readAtomicState(store, `${getNetworkPrefix()}/match-launch.json`, initialMatchLaunch);
 }
 
+// Live experience events open Match on their own at the event start time (e.g. 20:30),
+// then as soon as three people are registered. Before that nobody is grouped.
+const timedMatchEvents = ["19-aralik-2026", "19-aralik-ankara-2026"];
+export function automaticMatchStartsAt() {
+  const event = getNetworkContext()?.event;
+  if (!event || !timedMatchEvents.includes(event.slug)) return 0;
+  const startsAt = Date.parse(String(event.startsAt || ""));
+  return Number.isFinite(startsAt) ? startsAt : 0;
+}
 export function automaticMatchThreshold() {
   const dataset = getEventNetworkDatasetInfo();
-  return isExperienceEvent(dataset.eventSlug) && dataset.mode === "live" ? 20 : 0;
+  if (!(isExperienceEvent(dataset.eventSlug) && dataset.mode === "live")) return 0;
+  return automaticMatchStartsAt() ? 3 : 20;
 }
 
 // One short worker at a time. The threshold opens the pool once; it never resets rooms.
 export async function advanceAutomaticMatchLaunch(store: ReturnType<typeof getEventNetworkStore>) {
   let state = await getMatchLaunchState(store);
   if (!automaticMatchThreshold() || state.status === "open") return state;
+  // Every phone polls this: before the start time return at once, without listing registrations.
+  if (state.status === "waiting" && Date.now() < automaticMatchStartsAt()) return state;
   if (state.status === "waiting") {
     const count = (await listRegistrations(store)).filter(r => r.participant.status === "registered").length;
     if (count < automaticMatchThreshold()) return state;
@@ -1369,7 +1382,7 @@ export async function advanceAutomaticMatchLaunch(store: ReturnType<typeof getEv
   }
 }
 
-export async function startMatchLaunch(store: ReturnType<typeof getEventNetworkStore>) {
+export async function startMatchLaunch(store: ReturnType<typeof getEventNetworkStore>, manual = false) {
   const rows = (await listRegistrations(store)).filter(
     (row) => row.participant.status === "registered",
   );
@@ -1384,6 +1397,7 @@ export async function startMatchLaunch(store: ReturnType<typeof getEventNetworkS
         state.cursor = 0;
         state.runId = crypto.randomUUID();
       }
+      if (manual) state.manual = true;
       return { ...state };
     },
   );
@@ -1431,6 +1445,21 @@ export async function getNextMatchGroup(
 ) {
   const current = await getRegistrationByToken(store, accessToken);
   if (!current) return null;
+  // Before the event start nobody is grouped automatically, whatever an earlier test left in
+  // the launch state. Only an organizer's explicit start opens Match early.
+  if (Date.now() < automaticMatchStartsAt()) {
+    const early = await getMatchLaunchState(store);
+    if (!early.manual)
+      return {
+        status: "empty",
+        waitingReason: "time",
+        startThreshold: automaticMatchThreshold(),
+        startsAt: new Date(automaticMatchStartsAt()).toISOString(),
+        registration: current,
+        presence: "open" as const,
+        group: null,
+      };
+  }
   await advanceAutomaticMatchLaunch(store);
   const activeMatch = await getActiveMatch(store, current.participant.id);
   if (activeMatch) {
@@ -1445,8 +1474,11 @@ export async function getNextMatchGroup(
   if (launch.status !== "open") {
     return {
       status: "empty",
-      waitingReason: launch.status === "waiting" ? (automaticMatchThreshold() ? "threshold" : "admin") : "matching",
+      waitingReason: launch.status === "waiting"
+        ? (automaticMatchThreshold() ? (Date.now() < automaticMatchStartsAt() ? "time" : "threshold") : "admin")
+        : "matching",
       startThreshold: automaticMatchThreshold(),
+      startsAt: automaticMatchStartsAt() ? new Date(automaticMatchStartsAt()).toISOString() : undefined,
       registration: current,
       presence: "open" as const,
       group: null,
@@ -1947,7 +1979,7 @@ export async function launchSpacePeople(
       const now = new Date().toISOString();
       const prior = s.requests[id];
       const place = clean(proposal?.meetingPlace, 120);
-      const message = clean(proposal?.introductionMessage, 300);
+      const message = clean(proposal?.introductionMessage, 600);
       if (!prior || (proposal && (prior.place !== place || prior.message !== message))) {
         s.requests[id] = {
           from: self.participant.id, to: targetId, at: prior?.at || now,
