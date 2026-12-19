@@ -200,6 +200,8 @@ try {
       Date.now = () => r3.started + 1199999;
       assert.equal((await send(outsider, "read")).poll, "");
       Date.now = () => r3.started + 1200000;
+      assert.equal((await send(outsider, "read")).poll, "", "no time limit");
+      await act("openVote");
       poll = await send(outsider, "read");
       assert.equal(poll.poll, "open");
       assert.equal(poll.creations.length, 1);
@@ -239,9 +241,9 @@ try {
       await call2(u, "join", { offer: "tasarım", interest: "su", need: "iletişim" });
     const r1 = await act("guided", { challenge: "Mahallede nasıl tanışabiliriz?" });
     assert.equal(r1.tables.length, 20);
-    await call2(users[0], "card", { round: 1, index: 0, text: "önce gel" }, 400);
-    await call2(users[0], "arrive", { round: 1 });
+    // Writing a card counts as arriving: "Grubumu buldum" is optional.
     await call2(users[0], "card", { round: 1, index: 0, text: "KİŞİSEL" });
+    assert.ok((await call2(users[0], "read")).table.here, "auto-arrived");
     const original = (await call2(users[0], "read")).table;
     const first = original.members.map((m) => users.find((u) => u.name === m.name));
     await call2(users[0], "note", { round: 1, kind: "Not", text: "old-room" });

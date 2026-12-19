@@ -31,7 +31,6 @@ const seat = me.table;
 assert.ok(seat.point || seat.name);
 assert.equal(seat.prompts.length >= 2 * (seat.members.length - 1), true, "get-to-know prompts generated");
 const send = (u, op, p = {}, status) => call(u, op, { round: me.round, seatNumber: seat.number, ...p }, status);
-await send(users[0], "arrive");
 for (let i = 0; i < seat.members.length - 1; i++) await send(users[0], "card", { index: i, text: "Cevap " + i });
 await send(users[0], "card", { index: seat.members.length - 1, text: "fazla" }, 400);
 assert.equal((await call(users[0], "read")).table.cards.length, seat.members.length - 1);
@@ -43,6 +42,6 @@ try {
   for (let index = 0; index < 4; index++) await send(users[0], "project", { index, text: "alan " + index });
   await send(users[0], "publish", { pitch: "p" });
   Date.now = () => start + 19 * 60000; assert.equal((await call(users[1], "read")).poll, "");
-  Date.now = () => start + 20 * 60000 + 1000; assert.equal((await call(users[1], "read")).poll, "open");
+  Date.now = () => start + 60 * 60000; assert.equal((await call(users[1], "read")).poll, "", "no time limit");
 } finally { Date.now = realNow; }
 console.log(`PASS Five launch: 13 people joined before start, ${launched.tables.length} teams at meeting points, intro questions then cafe, 20 minutes`);

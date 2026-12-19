@@ -1340,7 +1340,7 @@ function Guided({ hub, faces }: Props & { faces?: Faces }) {
     if (t)
       document
         .querySelector(
-          t.here && (t.cards.length || t.project.length)
+          (t.here || d.guided === 3) && (t.cards.length || t.project.length)
             ? ".enc.guide > form, .enc.guide > article"
             : ".enc.guide",
         )
@@ -1421,7 +1421,6 @@ function Guided({ hub, faces }: Props & { faces?: Faces }) {
         <strong>
           {["", "Match · Keşfet", "Match · Bağ kur", "Five · Birlikte üret"][d.guided]}
         </strong>
-        {five && <Clock data={d} />}
       </div>
       {five && (
         <aside className="five-theme">
@@ -1443,7 +1442,7 @@ function Guided({ hub, faces }: Props & { faces?: Faces }) {
           Grubumu buldum
         </button>
       )}
-      {t.here && (
+      {(t.here || five) && (
         <>
           {t.cafe && (
             <article className="cafe-team">
