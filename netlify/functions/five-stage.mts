@@ -19,11 +19,23 @@ export default async (request: Request) => {
     const url = new URL(request.url);
     const event = url.searchParams.get("event") || "";
     if (!stageEvents.includes(event) || !canLaunch(url.searchParams.get("baslat") || "")) return new Response("Yetkisiz", { status: 401 });
+    const body = (await request.json().catch(() => ({}))) as { ideal?: number; points?: unknown[] };
     return runWithEventRequestContext(event, "matchlab", async () => {
       const { keyPrefix } = getEventNetworkDatasetInfo();
       const store = getEventNetworkStore();
-      const current = await (await encounters(store, keyPrefix, { op: "read" }, null)).json();
-      return encounters(store, keyPrefix, { op: "launch", revision: current.revision }, null);
+      // Match: ask every phone to move to a new group (shown as a pop-up on the next poll).
+      if (url.searchParams.get("islem") === "yeniden-eslestir") {
+        const call = { at: Date.now() };
+        await store.setJSON(keyPrefix + "/rematch-call.json", call);
+        return Response.json(call);
+      }
+      const read = async () => (await (await encounters(store, keyPrefix, { op: "read" }, null)).json()) as { revision: number };
+      // Optional meeting points and team size, then create the tables in one step.
+      if (Array.isArray(body.points)) {
+        const saved = await encounters(store, keyPrefix, { op: "points", revision: (await read()).revision, ideal: body.ideal ?? 4, points: body.points }, null);
+        if (!saved.ok) return saved;
+      }
+      return encounters(store, keyPrefix, { op: "launch", revision: (await read()).revision }, null);
     }, { allowHidden: true });
   }
   if (request.method !== "GET") return new Response("Method not allowed", { status: 405 });

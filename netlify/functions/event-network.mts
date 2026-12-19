@@ -350,7 +350,9 @@ export default async (request: Request, _context: Context) => {
       if (action === "match") {
         const result = await getNextMatchGroup(store, clean(input.accessToken, 100));
         if (!result) return new Response("Kayıt bulunamadı", { status: 404 });
-        return json(result);
+        // Organizer's "everyone to a new group" call; phones show it as a pop-up.
+        const call = await store.get(`${database.keyPrefix}/rematch-call.json`, { type: "json", consistency: "strong" }) as { at?: number } | null;
+        return json({ ...result, rematchCallAt: call?.at || 0 });
       }
 
       if (action === "chatRead" || action === "chatSend")
