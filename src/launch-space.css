@@ -2603,3 +2603,21 @@ body:has(.ls-route-demo-page) a[href*="whatsapp"] {display:none}
 .score-track i:last-child{background:#ffbf69}
 .cafe-scores b{font-variant-numeric:tabular-nums}
 .cafe-scores .score-key{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:#c4b6ff}.score-key span:nth-child(2){color:#52cecf}.score-key span:last-child{color:#ffbf69}
+.ls-games{display:grid;gap:12px}
+.ls-games h2{display:flex;align-items:center;gap:8px;margin:0}
+.ls-games-choice{display:flex;flex-wrap:wrap;gap:8px}
+.ls-games-choice>button{flex:1 1 140px}
+.ls-games-card{display:grid;gap:10px;padding:16px;border-radius:18px;background:#ffffff0a;border:1px solid #ffffff1c}
+.ls-games-card h3{margin:0;font-size:26px}
+.ls-games-card small{letter-spacing:1.6px;color:#9bb5c2;font-size:11px}
+.ls-games-prompt{display:grid;gap:10px;padding:18px;border-radius:16px;background:linear-gradient(135deg,#1d2a3a,#271d3a)}
+.ls-games-prompt[data-kind="Cesaret"]{background:linear-gradient(135deg,#3a1d2a,#3a2a1d)}
+.ls-games-prompt p{margin:0;font-size:20px;line-height:1.35}
+.ls-games-forehead{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:linear-gradient(135deg,#251a45,#0f2b36);color:#fff;text-align:center;padding:24px}
+.ls-games-forehead strong{font-size:clamp(40px,12vw,96px);line-height:1.05;pointer-events:none;z-index:1}
+.ls-games-timer{position:absolute;top:24px;left:50%;transform:translateX(-50%);font-size:28px;font-weight:800;color:#c9a7ff;z-index:1}
+.ls-games-half{position:absolute;top:0;bottom:0;width:50%;border:0;background:transparent;color:#ffffff66;font-size:18px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:32px}
+.ls-games-half[data-side="pass"]{left:0}
+.ls-games-half[data-side="ok"]{right:0}
+.ls-games-half:active{background:#ffffff14}
+.ls-games-close{position:absolute;top:18px;right:18px;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid #ffffff40;background:#ffffff14;color:#fff;font-size:18px}

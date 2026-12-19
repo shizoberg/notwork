@@ -936,7 +936,7 @@ export async function encounters(
 
 // Public stage view of the Five project round: submitted projects only, no notes or contact data.
 // Per-team scores stay hidden until the admin closes voting, so the screen cannot bias the vote.
-export async function fiveStage(store: any, prefix: string, pictureId?: string) {
+export async function fiveStage(store: any, prefix: string, pictureId?: string, reveal = false) {
   const s = (await readAtomicState(store, prefix + "/encounters-v1.json", initial)) as State;
   const last = s.rounds.at(-1);
   const teams = s.guided === 3 && last ? last.tables.filter((t) => t.task != null) : [];
@@ -944,7 +944,7 @@ export async function fiveStage(store: any, prefix: string, pictureId?: string) 
     const allowed = teams.some((t) => t.solution && Object.values(t.pictures || {}).includes(pictureId));
     return allowed ? ((await store.get(prefix + "/cafe/" + pictureId, { consistency: "strong" })) as string | null) : null;
   }
-  const closed = s.poll === "closed";
+  const closed = s.poll === "closed" || reveal;
   const creations = teams
     .filter((t) => t.solution)
     .map((t) => {
@@ -967,6 +967,7 @@ export async function fiveStage(store: any, prefix: string, pictureId?: string) 
     mode: s.mode,
     guided: s.guided,
     poll: s.poll || "",
+    revealed: reveal,
     theme: s.theme || "",
     challenge: s.challenge || "",
     people: s.people.length,

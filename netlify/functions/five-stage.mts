@@ -1,10 +1,14 @@
 import type { Config } from "@netlify/functions";
+import { createHash } from "node:crypto";
 import { fiveStage } from "./_encounters.mjs";
 import { getEventNetworkDatasetInfo, getEventNetworkStore } from "./_event-network-store.mjs";
 import { runWithEventRequestContext } from "./_event-product-context.mjs";
 
 // Public, read-only Five results for the venue screen (İzmir 19 December only).
 const stageEvents = ["19-aralik-2026"];
+// Results link for the organizer (?sonuc=<key>): shows scores without opening the admin panel. Only the hash is stored.
+const revealHash = "cd5da0fa58c31ddde253c44d9b5cc99d48b00a352b5e378cef3a5ebf543d0314";
+const canReveal = (key: string) => !!key && createHash("sha256").update(key).digest("hex") === revealHash;
 const cache = new Map<string, { expiresAt: number; value: Promise<unknown> }>();
 
 export default async (request: Request) => {
@@ -27,6 +31,8 @@ export default async (request: Request) => {
         });
       }
       // Every screen polls every few seconds: share one state read per instance for 2.5 s.
+      if (canReveal(url.searchParams.get("sonuc") || ""))
+        return Response.json(await fiveStage(store, keyPrefix, undefined, true), { headers: { "cache-control": "no-store" } });
       const now = Date.now();
       let hit = cache.get(keyPrefix);
       if (!hit || hit.expiresAt <= now) {

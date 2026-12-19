@@ -12,6 +12,7 @@ type Creation = {
   votes: number | null; average: number | null; criteria: number[] | null;
 };
 type Stage = {
+  revealed?: boolean;
   mode: string; guided: number; poll: "" | "open" | "closed"; theme: string; challenge: string;
   people: number; auto: { threshold: number } | null; teams: number; submitted: number; totalVotes: number; creations: Creation[];
 };
@@ -35,7 +36,8 @@ function FiveStage() {
       if (pending || document.hidden) return;
       pending = true;
       try {
-        const r = await fetch(`/api/event-products/five-stage?event=${event.event}`, { cache: "no-store" });
+        const key = new URLSearchParams(location.search).get("sonuc");
+        const r = await fetch(`/api/event-products/five-stage?event=${event.event}${key ? "&sonuc=" + encodeURIComponent(key) : ""}`, { cache: "no-store" });
         if (!r.ok) throw Error("Five verisi alınamadı");
         const d = (await r.json()) as Stage;
         if (alive) { setData(d); setError(""); }
@@ -57,8 +59,9 @@ function FiveStage() {
     () => [...creations].sort((a, b) => (b.average ?? -1) - (a.average ?? -1) || (b.votes ?? 0) - (a.votes ?? 0)),
     [creations],
   );
-  const state = data?.poll === "closed" ? "closed" : data?.poll === "open" ? "open" : data?.guided === 3 ? "build" : "wait";
-  const pill = { wait: "Five başlamak üzere", build: "Takımlar üretiyor", open: "Oylama açık", closed: "Sonuçlar" }[state];
+  const state = data?.poll === "closed" || (data?.revealed && creations.length) ? "closed" : data?.poll === "open" ? "open" : data?.guided === 3 ? "build" : "wait";
+  const pill = { wait: "Five başlamak üzere", build: "Takımlar üretiyor", open: "Oylama açık", closed: data?.poll === "closed" ? "Sonuçlar" : "Canlı sonuçlar · oylama sürüyor" }[state];
+  const tied = (c: Creation) => c.average != null && ranked.filter((x) => x.average === c.average).length > 1;
   const current = creations[slide % Math.max(1, creations.length)];
   const progress = data?.teams ? Math.round((data.submitted / data.teams) * 100) : 0;
   return (
@@ -147,6 +150,7 @@ function FiveStage() {
                     <em>{["🥇", "🥈", "🥉"][index]}</em>
                     <h3>{c.name}</h3>
                     <span className="fs-score">{c.average != null ? c.average.toFixed(1) : "–"} <small>/ 15 · {c.votes ?? 0} oy</small></span>
+                    {tied(c) && <span className="fs-tie">Berabere</span>}
                     {c.criteria && (
                       <div className="fs-crit">
                         {c.criteria.map((v, i) => (

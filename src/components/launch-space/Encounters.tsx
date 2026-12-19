@@ -1674,9 +1674,12 @@ function Showcase({ hub, stage }: Props & { stage: boolean }) {
   const d = hub.data!,
     closed = d.poll === "closed";
   const [active, pick] = useState(0);
-  const list = [...d.creations].sort((a, b) =>
-    closed ? (b.average || 0) - (a.average || 0) : a.number - b.number,
-  );
+  // While voting, a participant only sees the teams they can score: their own team is left out.
+  const voting = !stage && d.poll === "open";
+  const list = [...d.creations]
+    .filter((v) => !voting || !v.mine)
+    .sort((a, b) => (closed ? (b.average || 0) - (a.average || 0) : a.number - b.number));
+  const remaining = voting ? list.filter((v) => !v.scores).length : 0;
   const c = list.find((v) => v.number === active) || list[0];
   if (!c) return null;
   const position = list.indexOf(c);
@@ -1711,10 +1714,11 @@ function Showcase({ hub, stage }: Props & { stage: boolean }) {
           <p>{d.challenge}</p>
         </>
       )}
-      {!stage && c.cafe && !closed && (
-        <p>
-          {list.filter((v) => v.scores).length} / {list.filter((v) => !v.mine).length} kafe
-          puanladın · Kendi grubun hariç her kafeye oy verebilirsin.
+      {voting && c.cafe && (
+        <p role="status">
+          {remaining === 0
+            ? "🎉 Bütün kafeleri oyladın. İstersen puanlarını değiştirebilirsin."
+            : `${list.length - remaining} / ${list.length} kafe oylandı · Puanla, sıradaki kafe kendiliğinden açılır.`}
         </p>
       )}
       <div className="guide-team">
@@ -1787,11 +1791,18 @@ function Showcase({ hub, stage }: Props & { stage: boolean }) {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                void hub.run("vote", {
-                  number: c.number,
-                  voteRound: c.round,
-                  scores: Array.from(new FormData(e.currentTarget).values(), Number),
-                });
+                const scored = c.number;
+                void hub
+                  .run("vote", {
+                    number: c.number,
+                    voteRound: c.round,
+                    scores: Array.from(new FormData(e.currentTarget).values(), Number),
+                  })
+                  .then((ok) => {
+                    // Move straight to the next team still waiting for this person's score.
+                    const next = ok && list.find((v) => v.number !== scored && !v.scores);
+                    if (next) pick(next.number);
+                  });
               }}
             >
               {(c.cafe
