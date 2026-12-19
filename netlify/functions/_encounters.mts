@@ -669,11 +669,13 @@ export async function encounters(
           } else if (
             seat.writer === id &&
             op === "publish" &&
-            project.length === (seat.cafe ? 4 : 7)
+            (project.length === (seat.cafe ? 4 : 7) ||
+              // A cafe team that uploaded photos may send what it has, even with fields missing.
+              (seat.cafe && Object.keys(seat.pictures || {}).length > 0))
           ) {
             if (seat.cafe && typeof input.pitch === "string" && input.pitch.trim())
               seat.pitch = line(input.pitch, 180);
-            seat.solution = project[1];
+            seat.solution = project[1] || project[0] || "Takım " + seat.number;
             checkDeadline(s); // the last team's submission opens voting right away
           } else throw new InputError("Not tutucu veya kart değişti. Masayı kontrol et.");
         } else throw new InputError("Kart değişti.");
@@ -955,7 +957,8 @@ export async function fiveStage(store: any, prefix: string, pictureId?: string, 
   const last = s.rounds.at(-1);
   const teams = s.guided === 3 && last ? last.tables.filter((t) => t.task != null) : [];
   if (pictureId) {
-    const allowed = teams.some((t) => t.solution && Object.values(t.pictures || {}).includes(pictureId));
+    // Public screens see submitted projects only; the organizer link (reveal) sees every team's photos.
+    const allowed = teams.some((t) => (t.solution || reveal) && Object.values(t.pictures || {}).includes(pictureId));
     return allowed ? ((await store.get(prefix + "/cafe/" + pictureId, { consistency: "strong" })) as string | null) : null;
   }
   const closed = s.poll === "closed" || reveal;
@@ -989,6 +992,17 @@ export async function fiveStage(store: any, prefix: string, pictureId?: string, 
     teams: teams.length,
     submitted: creations.length,
     totalVotes: teams.reduce((n, t) => n + Object.keys(t.scores || {}).length, 0),
+    // Organizer only: every team's photos and draft, submitted or not.
+    gallery: reveal
+      ? teams.map((t) => ({
+          number: t.number,
+          point: t.point?.name || "",
+          team: t.project?.[0] || "",
+          name: t.project?.[1] || "",
+          pictures: t.pictures || {},
+          submitted: !!t.solution,
+        }))
+      : undefined,
     started: s.guided === 3 ? last?.started ?? null : null,
     now: Date.now(),
     creations,
