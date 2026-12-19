@@ -1918,7 +1918,8 @@ function directoryRegistrations(store: ReturnType<typeof getEventNetworkStore>) 
     if (directoryCache.get(key)?.rows === rows) directoryCache.delete(key);
     throw error;
   });
-  directoryCache.set(key, { expiresAt: now + 5000, rows });
+  // Directory is read by every phone's Rota screen; 15 s keeps it fresh enough while bounding full scans.
+  directoryCache.set(key, { expiresAt: now + 15000, rows });
   return rows;
 }
 
@@ -2199,18 +2200,23 @@ export async function routeDirectMessages(
   const id = self.participant.id;
   const prefix = getNetworkPrefix() + "/direct-messages";
   const inboxKey = (person: string) => prefix + "/inboxes/" + person + ".json";
+  // Polled every few seconds by every open phone: read only the people this inbox talks to, never the whole directory.
+  const readPerson = async (personId: string) =>
+    /^[a-zA-Z0-9_-]{1,100}$/.test(personId)
+      ? await store.get(participantKey(personId), { type: "json", consistency: "strong" }) as EventNetworkRegistration | null
+      : null;
   if (!targetId) {
     const inbox = await readAtomicState(store, inboxKey(id), emptyDirectInbox);
-    const profiles = await directoryRegistrations(store);
-    const threads = Object.entries(inbox.threads).map(([personId, state]) => {
-      const person = profiles.find(row => row.participant.id === personId && row.participant.status === "registered");
+    const people = await Promise.all(Object.keys(inbox.threads).map(readPerson));
+    const threads = Object.entries(inbox.threads).map(([personId, state], index) => {
+      const person = people[index]?.participant.status === "registered" ? people[index] : null;
       return person ? { id: personId, name: (person.profile.firstName + " " + person.profile.lastName).trim(),
         unread: Math.max(0, state.total - state.read), at: state.at } : null;
     }).filter((row): row is NonNullable<typeof row> => Boolean(row));
     return { threads, unread: threads.reduce((sum, row) => sum + row.unread, 0) };
   }
-  const participants = await directoryRegistrations(store);
-  if (targetId === id || !participants.some(row => row.participant.id === targetId && row.participant.status === "registered"))
+  const target = targetId === id ? null : await readPerson(targetId);
+  if (!target || target.participant.id !== targetId || target.participant.status !== "registered")
     throw new Error("Bu etkinlikte geçerli bir kişi seç");
   const key = prefix + "/threads/" + [id, targetId].sort().join("_") + ".json";
   const text = clean(message, 1000);

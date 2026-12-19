@@ -6,6 +6,8 @@ import {
   getEventConfig,
   getQuestions,
   getResults,
+  getSharedResults,
+  forgetSharedResults,
   getWordcloudEventId,
   getWordcloudStore,
   isBlockedAnswer,
@@ -56,7 +58,11 @@ export default async (request: Request, _context: Context) => {
       await ensureSeeded(store);
       const action = url.searchParams.get("action") || "bootstrap";
 
-      if (action === "results") return json(await getResults(store));
+      if (action === "results")
+        return json(await getSharedResults(store), {
+          // Same public aggregate for everyone: let Netlify's CDN absorb the polling for a few seconds.
+          headers: { "cache-control": "no-store", "netlify-cdn-cache-control": "public, s-maxage=3, stale-while-revalidate=10" },
+        });
 
       if (action === "bootstrap") {
         const [event, questions] = await Promise.all([getEventConfig(store), getQuestions(store)]);
@@ -130,6 +136,7 @@ export default async (request: Request, _context: Context) => {
           updatedAt: now,
         };
         await store.setJSON(key, answer);
+        forgetSharedResults();
         return json({ answer }, { status: 201 });
       }
 
@@ -193,6 +200,7 @@ export default async (request: Request, _context: Context) => {
             return answer;
           }),
         );
+        forgetSharedResults();
         return json({ sessionId, answers: savedAnswers }, { status: 201 });
       }
 
