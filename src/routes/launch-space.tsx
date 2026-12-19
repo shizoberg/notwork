@@ -824,7 +824,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                 </LaunchSpaceArea>
               </section>
             ) : tab === "five" ? (
-              <section className="ls-enter">{hub.data?.mode==="manual" && !hub.data?.guided ? <section className="ls-panel" role="status"><h2>Five</h2><p>Five’a katıldın. Organizatör masaları oluşturduğunda grubun, buluşma noktan ve görevin burada görünecek.</p><p className="ls-caption">{hub.data?.count ? `Şu an ${hub.data.count} kişi Five’da.` : ""}</p></section> : <Round faces={{event:novemberEventSlug,datasetId:dataset?.id,token}} key={hub.data?.round} hub={hub}/>}<Games players={hub.data?.table?.members?.map(m => m.name) ?? []} /></section>
+              <section className="ls-enter">{hub.data?.mode==="manual" && !hub.data?.guided ? <section className="ls-panel" role="status"><h2>Five</h2><p>Five’a katıldın. Organizatör masaları oluşturduğunda grubun, buluşma noktan ve görevin burada görünecek.</p><p className="ls-caption">{hub.data?.count ? `Şu an ${hub.data.count} kişi Five’da.` : ""}</p></section> : <Round faces={{event:novemberEventSlug,datasetId:dataset?.id,token}} key={hub.data?.round} hub={hub}/>}</section>
             ) : tab === "match" ? (
               <section className="ls-enter">
                 {hub.data?.guided ? <Round faces={{event:novemberEventSlug,datasetId:dataset?.id,token}} key={hub.data.round} hub={hub}/> : !group ? (
