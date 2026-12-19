@@ -30,6 +30,23 @@ export default async (request: Request) => {
         return Response.json(call);
       }
       const read = async () => (await (await encounters(store, keyPrefix, { op: "read" }, null)).json()) as { revision: number };
+      if (url.searchParams.get("islem") === "durum") {
+        // Organizer progress check: per team how far they are (no names, notes or answers).
+        const admin = (await (await encounters(store, keyPrefix, { op: "read" }, null)).json()) as {
+          mode: string; poll: string; tables?: Array<{ number: number; name: string; members: Array<{ arrived?: boolean }>; progress?: number[]; project?: string[]; pictures?: Record<string, string>; writer?: string; solution?: string }>;
+        };
+        return Response.json({
+          mode: admin.mode, poll: admin.poll,
+          tables: (admin.tables || []).map((t) => ({
+            number: t.number, name: t.name, members: t.members.length,
+            arrived: t.members.filter((m) => m.arrived).length,
+            cards: (t.progress || []).reduce((n, v) => n + v, 0),
+            projectFields: (t.project || []).length,
+            pictures: Object.keys(t.pictures || {}).length,
+            noteTaker: !!t.writer, submitted: !!t.solution,
+          })),
+        });
+      }
       if (url.searchParams.get("islem") === "tasi") {
         const move = body as { number?: number; name?: string; info?: string };
         return encounters(store, keyPrefix, { op: "relocate", revision: (await read()).revision, number: move.number, name: move.name, info: move.info }, null);

@@ -134,8 +134,8 @@ console.log(`PASS Five auto teams: 40 people start ${firstTeams} teams, late arr
     await call2(first[0], "publish", { round: 1, seatNumber: t1, pitch: "p" });
     clock = started + 15 * 60000 + 1000;
     assert.equal((await call2(people[1], "read")).poll, "", "late team still has time at minute 15");
-    clock = started + 22 * 60000 + 1000;
-    assert.equal((await call2(people[1], "read")).poll, "open", "opens 10 minutes after the last team formed");
+    clock = started + 60 * 60000;
+    assert.equal((await call2(people[1], "read")).poll, "", "no time limit: only all submitted or the organizer opens voting");
   } finally {
     Date.now = realNow;
   }

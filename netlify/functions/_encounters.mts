@@ -366,16 +366,7 @@ export async function encounters(
       present.every((t) => t.solution)
     )
       s.poll = "open";
-    if (
-      !s.poll &&
-      s.mode === "active" &&
-      s.guided === 3 &&
-      s.cafe &&
-      last &&
-      Date.now() >= Math.max(last.started + 1200000, ...last.tables.map((t) => (t.formedAt || 0) + 600000)) &&
-      last.tables.some((t) => t.solution)
-    )
-      s.poll = "open";
+    // No time limit: voting opens when every team submitted, or when the organizer opens it.
     return s;
   }
   const mutate = (s: State) => {
@@ -628,8 +619,11 @@ export async function encounters(
         fillWaiting(s, last);
         return s;
       }
-      if (op !== "arrive" && !seat.arrived.includes(id))
-        throw new InputError("Önce masaya ulaştığını bildir.");
+      // "Grubumu buldum" is optional: any action at the table counts as having arrived.
+      if (op !== "arrive" && !seat.arrived.includes(id)) {
+        seat.arrived.push(id);
+        (seat.arrivalSeconds ??= {})[id] = Math.floor((Date.now() - last.started) / 1000);
+      }
       if (op === "arrive") {
         if (!seat.arrived.includes(id)) {
           seat.arrived.push(id);
