@@ -4,9 +4,11 @@ type Spot = { id: string; label: string; x: number; y: number; w: number; h: num
 const tables: Spot[] = [
   // Big table in the bottom-right corner: two groups can share it if needed.
   { id: "Masa 1", label: "1", x: 292, y: 222, w: 92, h: 58 },
-  // Two rows with a clear gap between them: 2–5 in the first row, 6–10 in the second.
-  ...[2, 3, 4, 5].map((n, i) => ({ id: `Masa ${n}`, label: String(n), x: 92 + i * 46, y: 56, w: 38, h: 32 })),
-  ...[6, 7, 8, 9, 10].map((n, i) => ({ id: `Masa ${n}`, label: String(n), x: 74 + i * 44, y: 150, w: 38, h: 32 })),
+    // First row: 2, 3, 4, then 5 and 6 side by side as one long table. Second row: 7–10.
+  ...[2, 3, 4].map((n, i) => ({ id: `Masa ${n}`, label: String(n), x: 76 + i * 46, y: 56, w: 38, h: 32 })),
+  { id: "Masa 5", label: "5", x: 214, y: 56, w: 38, h: 32 },
+  { id: "Masa 6", label: "6", x: 252, y: 56, w: 38, h: 32 },
+  ...[7, 8, 9, 10].map((n, i) => ({ id: `Masa ${n}`, label: String(n), x: 92 + i * 46, y: 150, w: 38, h: 32 })),
 ];
 // Entrance is on the right wall next to table 1; overflow teams meet just inside it.
 // Door meeting points are outside, beyond the entrance on the right wall.
