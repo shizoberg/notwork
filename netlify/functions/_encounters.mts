@@ -432,6 +432,9 @@ export async function encounters(
         s.rounds.slice(s.first || 0).some((r) => r.tables.some((t) => t.solution && t.task != null))
       ) {
         s.poll = "open";
+      } else if (op === "focus") {
+        // Organizer: pull every phone to one screen ("wordcloud"), or release it ("").
+        (s as { focus?: string }).focus = input.focus === "wordcloud" ? "wordcloud" : "";
       } else if (op === "closeVote" && s.poll === "open") {
         s.poll = "closed";
       } else if (op === "settings") {
@@ -885,6 +888,7 @@ export async function encounters(
         })),
       notes: notes.map(({ author, ...note }) => ({ ...note, mine: author === id })),
       poll: s.poll || "",
+      focus: (s as { focus?: string }).focus || "",
       choice: s.votes?.[id],
       ideal: s.ideal || 4,
       creations:
