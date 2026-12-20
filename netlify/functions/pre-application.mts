@@ -1,6 +1,7 @@
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { getStore } from "@netlify/blobs";
 import type { Config } from "@netlify/functions";
+import { notify } from "./_telegram.mjs";
 
 // notwork ön başvuru: tarihsiz, davetli girişimciler etkinliği.
 const store = () => getStore({ name: "pre-applications", consistency: "strong" });
@@ -53,6 +54,8 @@ export default async (request: Request) => {
     // One record per e-mail: a second submission updates the first.
     const key = "applications/" + createHash("sha256").update(email).digest("hex").slice(0, 32) + ".json";
     await store().setJSON(key, row);
+    await notify(`🚀 Yeni ön başvuru\n${row.name} · ${row.company} (${row.stage})\n${row.title}${row.sector ? " · " + row.sector : ""}${row.city ? " · " + row.city : ""}\n${row.email}${row.phone ? " · " + row.phone : ""}\n\n${row.work}${row.need ? "\n\nİhtiyaç: " + row.need : ""}${row.link ? "\n" + row.link : ""}`);
+    await notify(`🚀 Yeni ön başvuru\n${row.name} · ${row.company} (${row.stage})\n${row.title}${row.sector ? " · " + row.sector : ""}${row.city ? " · " + row.city : ""}\n${row.email}${row.phone ? " · " + row.phone : ""}\n\n${row.work}${row.need ? "\n\nİhtiyaç: " + row.need : ""}${row.link ? "\n" + row.link : ""}`);
     return Response.json({ ok: true }, { headers: { "cache-control": "no-store, private" } });
   } catch {
     return new Response("Başvuru alınamadı", { status: 400 });

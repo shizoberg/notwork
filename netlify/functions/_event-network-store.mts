@@ -21,6 +21,7 @@ import { participantDisplayCode } from "./_participant-code.mjs";
 import { matchChatKey } from "./_match-chat.mjs";
 import { isLaunchGroupName, matchGroupName } from "./_match-group-name.mjs";
 import { generateIntroductionReason, generateMatchAnalysis, rerankMatchCandidates } from "./_ntw-ai.mjs";
+import { notify } from "./_telegram.mjs";
 
 type EventNetworkProfile = {
   id: string;
@@ -1009,6 +1010,7 @@ export async function registerNetworkProfile(
   ]);
   directoryCache.delete(getNetworkPrefix());
   await upsertGeneralNetworkingMember(registration);
+  await notify(`🎟 Yeni etkinlik kaydı · ${getNetworkEventId()}\n${profile.firstName} ${profile.lastName || ""}${jobTitle ? " · " + jobTitle : ""}`);
 
   return registration;
 }
