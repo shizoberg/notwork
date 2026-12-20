@@ -2,15 +2,11 @@ import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { getStore } from "@netlify/blobs";
 import type { Config } from "@netlify/functions";
 
-// notwork ön başvuru: 20 Ocak Ankara, 24 Ocak İzmir, Futurebuilders özel girişimci etkinliği.
+// notwork ön başvuru: tarihsiz, davetli girişimciler etkinliği.
 const store = () => getStore({ name: "pre-applications", consistency: "strong" });
 const passwordHash =
   process.env.ADMIN_PASSWORD_HASH || "bffc46786cfaa3b08499a75d77b037dff9a14f362ab183f72e2ea7bcce0454ee";
-export const preApplicationEvents: Record<string, string> = {
-  "20-ocak-ankara-2027": "20 Ocak · Ankara",
-  "24-ocak-izmir-2027": "24 Ocak · İzmir",
-  "futurebuilders-2027": "Futurebuilders · davetli girişimciler",
-};
+const stages = ["fikir", "mvp", "ilk-musteriler", "buyume", "yatirim-aldi"];
 const clean = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\r\t]+/g, " ").trim().slice(0, max) : "");
 function validPassword(value: unknown) {
   if (typeof value !== "string") return false;
@@ -29,27 +25,30 @@ export default async (request: Request) => {
       const rows = (await Promise.all(blobs.map((b) => store().get(b.key, { type: "json" })))).filter(Boolean);
       return Response.json({ rows }, { headers: { "cache-control": "no-store, private" } });
     }
-    const events = (Array.isArray(input.events) ? input.events : []).filter((e): e is string => typeof e === "string" && e in preApplicationEvents);
     const name = clean(input.name, 80), email = clean(input.email, 120).toLowerCase();
     const row = {
       id: randomUUID(),
-      events: [...new Set(events)],
+      event: "girisimciler",
       name,
       email,
       phone: clean(input.phone, 30),
       city: clean(input.city, 40),
       title: clean(input.title, 100),
       company: clean(input.company, 100),
+      stage: stages.includes(String(input.stage)) ? String(input.stage) : "",
+      sector: clean(input.sector, 80),
       work: clean(input.work, 1200),
+      need: clean(input.need, 600),
       link: clean(input.link, 200),
       consent: input.consent === true,
       marketing: input.marketing === true,
       createdAt: new Date().toISOString(),
     };
-    if (!row.events.length) return new Response("En az bir etkinlik seç", { status: 400 });
+    if (row.company.length < 2) return new Response("Girişiminin adını yaz", { status: 400 });
+    if (!row.stage) return new Response("Girişiminin aşamasını seç", { status: 400 });
     if (name.length < 2) return new Response("Adını yaz", { status: 400 });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return new Response("Geçerli bir e-posta yaz", { status: 400 });
-    if (row.work.length < 10) return new Response("Yaptığın işleri biraz anlat", { status: 400 });
+    if (row.work.length < 10) return new Response("Girişimini biraz anlat", { status: 400 });
     if (!row.consent) return new Response("Aydınlatma metnini onayla", { status: 400 });
     // One record per e-mail: a second submission updates the first.
     const key = "applications/" + createHash("sha256").update(email).digest("hex").slice(0, 32) + ".json";
