@@ -44,12 +44,6 @@ function DemoTicket() {
           <p>{event.long} · {event.city} · {event.venue}</p>
         </div>
         <aside className="dt-buy">
-          <small>BİLET</small>
-          <div className="dt-switch">
-            {upcomingEvents.map((e) => (
-              <a key={e.id} href={`/demo-bilet?etkinlik=${e.id}`} className={e.id === event.id ? "on" : ""}>{e.date} · {e.city}</a>
-            ))}
-          </div>
           <h2>{event.long}</h2>
           <p className="dt-meta">{event.day} · {event.time} · {event.venue}</p>
           <div className="dh-rule" />
@@ -75,7 +69,7 @@ function DemoTicket() {
             ))}
           </ul>
           <a className="dh-buy" href={order}>{chosen.price === "Yakında" ? "Satışa çıkınca haber ver" : `Bilet al · ${chosen.price}`}</a>
-          <a className="dh-btn" href={`mailto:berk@notwork.me?subject=${encodeURIComponent("Grup bileti · " + event.long)}`}>Grup / kurumsal bilet</a>
+          <a className="dt-group" href={`mailto:berk@notwork.me?subject=${encodeURIComponent("Grup bileti · " + event.long)}`}>Grup / kurumsal bilet için yaz</a>
         </aside>
       </section>
 
@@ -109,7 +103,7 @@ function DemoTicket() {
             <p><b>1</b> Biletini al, e-postana gelsin.</p>
             <p><b>2</b> Kapıda e-postanla giriş yap, profilini doldur.</p>
             <p><b>3</b> Match seni doğru insanlarla eşleştirsin; Five'ta takımınla üret.</p>
-            <p><b>4</b> Telegram'da @notworkntwbot'a e-postanı yaz, tanışma isteklerin telefonuna gelsin.</p>
+            <p><b>4</b> Sahnede başarısızlık hikâyelerini dinliyorsunuz; sonra sohbet ve networking devam ediyor.</p>
           </div>
         </div>
       </section>
@@ -164,8 +158,10 @@ function DemoTicket() {
 }
 
 const css = `
-.dt-hero{display:grid;grid-template-columns:minmax(0,1fr) 400px;border-bottom:1px solid #0002}
-.dt-poster{min-height:clamp(420px,70vh,640px);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,4vw,48px);color:#fff}
+.dt-hero{display:grid;grid-template-columns:minmax(0,1fr) 400px;border-bottom:1px solid #0002;align-items:start}
+.dt-group{align-self:flex-end;font-size:11px;font-weight:700;opacity:.7;text-decoration:underline;text-underline-offset:3px;margin-top:2px}
+.dt-group:hover{opacity:1}
+.dt-poster{aspect-ratio:4/5;max-height:86vh;width:100%;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,4vw,48px);color:#fff}
 .dt-video{position:absolute!important;inset:0;width:100%;height:100%;object-fit:cover}
 .dt-poster::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 30%,rgba(0,0,0,.8))}
 .dt-poster>:not(video){z-index:2}
@@ -208,9 +204,6 @@ const css = `
 .dt-steps{display:grid;gap:10px}
 .dt-steps p{margin:0;display:flex;gap:12px;align-items:flex-start;font-size:14px;background:#fff;border:1px solid #0002;padding:12px}
 .dt-steps b{display:grid;place-items:center;flex:none;width:26px;height:26px;background:var(--blue);color:#fff;font-family:var(--font-brand)}
-.dt-switch{display:flex;gap:6px;flex-wrap:wrap}
-.dt-switch a{border:1.5px solid #0003;padding:6px 10px;font-size:11px;font-weight:800;letter-spacing:.06em}
-.dt-switch a.on{border-color:var(--blue);background:var(--blue);color:#fff!important}
 .dt-map{width:100%;height:240px;border:1px solid #0002;margin-top:16px;filter:grayscale(.35)}
 .dt-match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);padding:clamp(28px,5vw,64px) clamp(20px,4vw,48px);background:#fff;border-top:1px solid #0002;border-bottom:1px solid #0002}
 .dt-match small{font-size:10px;font-weight:800;letter-spacing:.12em}
@@ -235,9 +228,8 @@ const css = `
   .dt-match{grid-template-columns:1fr}
   .dt-hero,.dt-info{grid-template-columns:1fr}
   .dt-buy{border-left:0}
-  .dt-poster{min-height:72svh}
-  .dt-tiers{min-width:0;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 10px;margin:0 -4px}
-  .dt-tiers button{scroll-snap-align:start}
+  .dt-poster{max-height:none}
+  .dt-tiers{min-width:0}
   .dt-reel{grid-auto-columns:62%}
   .dt-sticky{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:40;align-items:center;justify-content:space-between;gap:12px;background:#fff;color:var(--ink);border:1.5px solid var(--ink);padding:10px 10px 10px 16px;box-shadow:4px 4px 0 var(--blue)}
   .dt-sticky span{display:grid}
