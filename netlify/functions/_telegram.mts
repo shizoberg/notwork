@@ -16,14 +16,19 @@ async function chatId() {
 export async function linkTelegramChat() {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token) return { ok: false, reason: "TELEGRAM_BOT_TOKEN tanımlı değil" };
+  const me = (await (await fetch(`https://api.telegram.org/bot${token}/getMe`)).json()) as { ok: boolean; result?: { username: string }; description?: string };
+  if (!me.ok) return { ok: false, reason: "Token geçersiz: " + (me.description || "Telegram reddetti") };
+  const bot = "@" + me.result!.username;
+  // A webhook blocks getUpdates; remove it so the last message can be read.
+  await fetch(`https://api.telegram.org/bot${token}/deleteWebhook`);
   const res = await fetch(`https://api.telegram.org/bot${token}/getUpdates`);
   const data = (await res.json()) as { result?: { message?: { chat?: { id: number; title?: string; first_name?: string } } }[] };
   const chat = [...(data.result || [])].reverse().find((u) => u.message?.chat)?.message?.chat;
-  if (!chat) return { ok: false, reason: "Bota henüz mesaj atılmamış" };
+  if (!chat) return { ok: false, bot, reason: "Bota henüz mesaj atılmamış" };
   await store().setJSON("chat.json", { id: String(chat.id), linkedAt: new Date().toISOString() });
   chatCache = null;
   await notify("✅ notwork bildirimleri bu sohbete bağlandı.");
-  return { ok: true, chat: chat.title || chat.first_name || "sohbet" };
+  return { ok: true, bot, chat: chat.title || chat.first_name || "sohbet" };
 }
 
 export async function notify(text: string) {
