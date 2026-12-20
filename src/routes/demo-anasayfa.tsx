@@ -9,20 +9,6 @@ export const Route = createFileRoute("/demo-anasayfa")({
 });
 
 const ticker = ["GERÇEK İNSANLAR", "GERÇEK HİKÂYELER", "DOĞRU BAĞLANTILAR", "RÖPORTAJLAR", "NOTWORK GECELERİ", "SAHNEYE ÇIK"];
-const MAIL = "berk@notwork.me";
-const mail = (subject: string) => `mailto:${MAIL}?subject=${encodeURIComponent(subject)}`;
-const concepts = [
-  { name: "notwork sahne", text: "Başarısızlık hikâyeleri ve networking. Sahneye çık, hikâyeni anlat.", tag: "SAHNE" },
-  { name: "notwork fast", text: "Hızlı networking: Match ile doğru insanlarla dakikalar içinde tanış.", tag: "FAST" },
-  { name: "chill & chat", text: "Daha sakin, sohbet odaklı buluşmalar.", tag: "CHILL" },
-  { name: "girişimciler", text: "Davetli girişimcilere özel kapalı etkinlik.", tag: "FOUNDERS" },
-];
-const merch = [
-  { name: "Sticker pack", text: "notwork sticker seti", img: "/community/12.jpg" },
-  { name: "Anahtarlık", text: "notwork anahtarlık", img: "/community/12.jpg" },
-  { name: "Tişört", text: "NOT WORK baskılı tişört", img: "/community/3.jpg" },
-  { name: "Hoodie", text: "notwork hoodie", img: "/community/18.jpg" },
-];
 const grid = ["/community/3.jpg", "/community/7.jpg", "/community/12.jpg", "/community/18.jpg"];
 
 // Each letter carries its own event photo, as in the reference design.
@@ -71,7 +57,7 @@ function DemoHome() {
             <h2>ecosystem</h2>
             <div className="dh-rule" />
             <p className="dh-lead">Fikirlerini hayata geçirmek için ortak bul. İnandığın fikirlere yardımcı ol.</p>
-            <a className="dh-btn" href="#ecosystem">Ekosisteme gir →</a>
+            <a className="dh-btn" href="/demo-ecosystem">Ekosisteme gir →</a>
           </div>
         </aside>
       </section>
@@ -89,7 +75,7 @@ function DemoHome() {
           <small>ECOSYSTEM // YAKINDA</small>
           <h2>bir oda değil, bir ağ</h2>
           <p>Etkinlikte tanıştığın kişi orada kalmıyor. Profilini aç, ne aradığını yaz, ağın büyüsün.</p>
-          <a className="dh-pill" href="/on-basvuru">Erken erişim al →</a>
+          <a className="dh-pill" href="/demo-ecosystem">Ekosisteme katıl →</a>
         </div>
         <div className="dh-grid">
           <video src="/community/community-roportaj.mp4" muted loop autoPlay playsInline preload="metadata" aria-hidden="true" />
@@ -99,42 +85,7 @@ function DemoHome() {
         </div>
       </section>
 
-      <section className="dh-eco" id="ecosystem">
-        <div className="dh-eco-head">
-          <small>ECOSYSTEM</small>
-          <h2>konsept etkinlikler</h2>
-          <p>Farklı formatlarda buluşmalar yapıyoruz. Kendi şirketinde, okulunda ya da topluluğunda bir notwork etkinliği istiyorsan bize yaz.</p>
-        </div>
-        <div className="dh-cards">
-          {concepts.map((c) => (
-            <article key={c.name} className="dh-card">
-              <span className="dh-tag">{c.tag}</span>
-              <h3>{c.name}</h3>
-              <p>{c.text}</p>
-              <a className="dh-btn" href={mail(`notwork etkinlik talebi · ${c.name}`)}>E-posta at →</a>
-            </article>
-          ))}
-        </div>
 
-        <div className="dh-eco-head">
-          <small>MERCH</small>
-          <h2>notwork merch</h2>
-          <p>Etkinliklerde gördüğün ürünler. Sipariş için ürünü seç, e-postayla dönelim.</p>
-        </div>
-        <div className="dh-shop">
-          {merch.map((m) => (
-            <article key={m.name} className="dh-product">
-              <img src={m.img} alt={m.name} loading="lazy" />
-              <div>
-                <h3>{m.name}</h3>
-                <p>{m.text}</p>
-                <span className="dh-price">Fiyat için sor</span>
-              </div>
-              <a className="dh-buy" href={mail(`Sipariş · ${m.name}`)}>Satın al →</a>
-            </article>
-          ))}
-        </div>
-      </section>
 
       <DemoFooter />
     </main>

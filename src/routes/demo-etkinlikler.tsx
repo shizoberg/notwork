@@ -44,7 +44,7 @@ function DemoEvents() {
       <div className="dh-ticker" aria-hidden="true">
         <div>
           {Array.from({ length: 3 }).flatMap((_, k) =>
-            ["SAHNE", "FAST", "CHILL & CHAT", "CLASSIC", "GİRİŞİMCİLER"].map((t) => (
+            ["SAHNE", "FAST", "CLASSIC", "CREATIVE"].map((t) => (
               <span key={k + t}>{t} <b>↓</b></span>
             )),
           )}
