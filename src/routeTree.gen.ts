@@ -13,6 +13,7 @@ import { Route as SunumYukleRouteImport } from './routes/sunum-yukle'
 import { Route as StartupRouteImport } from './routes/startup'
 import { Route as SponsorRouteImport } from './routes/sponsor'
 import { Route as ProfilRouteImport } from './routes/profil'
+import { Route as OnBasvuruAdminRouteImport } from './routes/on-basvuru-admin'
 import { Route as OnBasvuruRouteImport } from './routes/on-basvuru'
 import { Route as NtwRouteImport } from './routes/ntw'
 import { Route as NotworkSahneRouteImport } from './routes/notwork-sahne'
@@ -143,6 +144,11 @@ const SponsorRoute = SponsorRouteImport.update({
 const ProfilRoute = ProfilRouteImport.update({
   id: '/profil',
   path: '/profil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnBasvuruAdminRoute = OnBasvuruAdminRouteImport.update({
+  id: '/on-basvuru-admin',
+  path: '/on-basvuru-admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnBasvuruRoute = OnBasvuruRouteImport.update({
@@ -765,6 +771,7 @@ export interface FileRoutesByFullPath {
   '/notwork-sahne': typeof NotworkSahneRoute
   '/ntw': typeof NtwRoute
   '/on-basvuru': typeof OnBasvuruRoute
+  '/on-basvuru-admin': typeof OnBasvuruAdminRoute
   '/profil': typeof ProfilRoute
   '/sponsor': typeof SponsorRoute
   '/startup': typeof StartupRoute
@@ -880,6 +887,7 @@ export interface FileRoutesByTo {
   '/notwork-sahne': typeof NotworkSahneRoute
   '/ntw': typeof NtwRoute
   '/on-basvuru': typeof OnBasvuruRoute
+  '/on-basvuru-admin': typeof OnBasvuruAdminRoute
   '/profil': typeof ProfilRoute
   '/sponsor': typeof SponsorRoute
   '/startup': typeof StartupRoute
@@ -998,6 +1006,7 @@ export interface FileRoutesById {
   '/notwork-sahne': typeof NotworkSahneRoute
   '/ntw': typeof NtwRoute
   '/on-basvuru': typeof OnBasvuruRoute
+  '/on-basvuru-admin': typeof OnBasvuruAdminRoute
   '/profil': typeof ProfilRoute
   '/sponsor': typeof SponsorRoute
   '/startup': typeof StartupRoute
@@ -1117,6 +1126,7 @@ export interface FileRouteTypes {
     | '/notwork-sahne'
     | '/ntw'
     | '/on-basvuru'
+    | '/on-basvuru-admin'
     | '/profil'
     | '/sponsor'
     | '/startup'
@@ -1232,6 +1242,7 @@ export interface FileRouteTypes {
     | '/notwork-sahne'
     | '/ntw'
     | '/on-basvuru'
+    | '/on-basvuru-admin'
     | '/profil'
     | '/sponsor'
     | '/startup'
@@ -1349,6 +1360,7 @@ export interface FileRouteTypes {
     | '/notwork-sahne'
     | '/ntw'
     | '/on-basvuru'
+    | '/on-basvuru-admin'
     | '/profil'
     | '/sponsor'
     | '/startup'
@@ -1467,6 +1479,7 @@ export interface RootRouteChildren {
   NotworkSahneRoute: typeof NotworkSahneRoute
   NtwRoute: typeof NtwRoute
   OnBasvuruRoute: typeof OnBasvuruRoute
+  OnBasvuruAdminRoute: typeof OnBasvuruAdminRoute
   ProfilRoute: typeof ProfilRoute
   SponsorRoute: typeof SponsorRoute
   StartupRoute: typeof StartupRoute
@@ -1507,6 +1520,13 @@ declare module '@tanstack/react-router' {
       path: '/profil'
       fullPath: '/profil'
       preLoaderRoute: typeof ProfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/on-basvuru-admin': {
+      id: '/on-basvuru-admin'
+      path: '/on-basvuru-admin'
+      fullPath: '/on-basvuru-admin'
+      preLoaderRoute: typeof OnBasvuruAdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/on-basvuru': {
@@ -2453,6 +2473,7 @@ const rootRouteChildren: RootRouteChildren = {
   NotworkSahneRoute: NotworkSahneRoute,
   NtwRoute: NtwRoute,
   OnBasvuruRoute: OnBasvuruRoute,
+  OnBasvuruAdminRoute: OnBasvuruAdminRoute,
   ProfilRoute: ProfilRoute,
   SponsorRoute: SponsorRoute,
   StartupRoute: StartupRoute,
