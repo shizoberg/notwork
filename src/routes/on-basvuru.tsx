@@ -7,23 +7,25 @@ export const Route = createFileRoute("/on-basvuru")({
   head: () =>
     createNoIndexSeo({
       title: "notwork ön başvuru",
-      description: "20 Ocak Ankara, 24 Ocak İzmir ve Futurebuilders için ön başvuru.",
+      description: "notwork girişimciler etkinliği için ön başvuru.",
       path: "/on-basvuru",
     }),
   component: PreApplication,
 });
 
-const events = [
-  { id: "20-ocak-ankara-2027", label: "20 Ocak · Ankara", detail: "notwork Ankara" },
-  { id: "24-ocak-izmir-2027", label: "24 Ocak · İzmir", detail: "notwork İzmir" },
-  { id: "futurebuilders-2027", label: "Futurebuilders", detail: "Davetli girişimcilere özel etkinlik" },
+const stages = [
+  { id: "fikir", label: "Fikir aşaması" },
+  { id: "mvp", label: "MVP / prototip" },
+  { id: "ilk-musteriler", label: "İlk müşteriler" },
+  { id: "buyume", label: "Büyüme" },
+  { id: "yatirim-aldi", label: "Yatırım aldı" },
 ];
 
 const field =
   "mt-1.5 w-full rounded-2xl border border-foreground/10 bg-white px-4 py-3 text-sm outline-none focus:border-primary";
 
 function PreApplication() {
-  const [picked, setPicked] = useState<string[]>([]);
+  const [stage, setStage] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
@@ -38,7 +40,7 @@ function PreApplication() {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          events: picked,
+          stage,
           name: f.get("name"),
           email: f.get("email"),
           phone: f.get("phone"),
@@ -46,6 +48,8 @@ function PreApplication() {
           title: f.get("title"),
           company: f.get("company"),
           work: f.get("work"),
+          need: f.get("need"),
+          sector: f.get("sector"),
           link: f.get("link"),
           consent: f.get("consent") === "on",
           marketing: f.get("marketing") === "on",
@@ -79,7 +83,7 @@ function PreApplication() {
             </div>
             <h1 className="mt-6 font-display text-3xl font-black tracking-[-.04em]">Başvurun alındı</h1>
             <p className="mt-3 text-sm text-foreground/60">
-              Etkinlik yaklaştığında detaylar ve biletin e-postana gelecek. Diğer etkinlikler için notwork.me ve
+              Başvurunu inceleyeceğiz. Seçilirsen etkinlik tarihi ve biletin e-postana gelecek. Diğer etkinlikler için notwork.me ve
               @notwork.ntw'yi takip edebilirsin.
             </p>
           </div>
@@ -87,39 +91,30 @@ function PreApplication() {
           <form onSubmit={submit} className="mt-7 grid gap-5">
             <div>
               <h1 className="font-display text-4xl font-black leading-[.95] tracking-[-.05em]">
-                Sıradaki notwork'e ön başvuru
+                Girişimciler etkinliğine ön başvuru
               </h1>
               <p className="mt-3 text-sm text-foreground/60">
-                Katılımcılar seçilir, biletler e-postayla gönderilir. Yaptığın işleri ne kadar net anlatırsan seni o
-                kadar doğru kişilerle buluştururuz.
+                Davetli girişimcilerle yapılacak özel bir notwork etkinliği. Katılımcılar başvurulardan seçilir; tarih ve
+                biletler e-postayla gönderilir.
               </p>
             </div>
 
             <fieldset>
               <legend className="text-xs font-black uppercase tracking-[.16em] text-foreground/50">
-                Hangi etkinliğe katılmak istersin
+                Girişimin hangi aşamada
               </legend>
-              <div className="mt-2 grid gap-2">
-                {events.map((ev) => {
-                  const on = picked.includes(ev.id);
-                  return (
-                    <button
-                      type="button"
-                      key={ev.id}
-                      aria-pressed={on}
-                      onClick={() => setPicked(on ? picked.filter((x) => x !== ev.id) : [...picked, ev.id])}
-                      className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-left transition ${on ? "border-primary bg-primary/10" : "border-foreground/10 bg-white"}`}
-                    >
-                      <span>
-                        <b className="block text-sm">{ev.label}</b>
-                        <span className="text-xs text-foreground/55">{ev.detail}</span>
-                      </span>
-                      <span className={`grid h-6 w-6 place-items-center rounded-full border ${on ? "border-primary bg-primary text-white" : "border-foreground/20"}`}>
-                        {on && <Check className="h-4 w-4" />}
-                      </span>
-                    </button>
-                  );
-                })}
+              <div className="mt-2 flex flex-wrap gap-2">
+                {stages.map((st) => (
+                  <button
+                    type="button"
+                    key={st.id}
+                    aria-pressed={stage === st.id}
+                    onClick={() => setStage(st.id)}
+                    className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${stage === st.id ? "border-primary bg-primary text-white" : "border-foreground/10 bg-white"}`}
+                  >
+                    {st.label}
+                  </button>
+                ))}
               </div>
             </fieldset>
 
@@ -143,16 +138,20 @@ function PreApplication() {
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="text-sm font-semibold">
-                Unvan
-                <input name="title" maxLength={100} className={field} placeholder="Kurucu, tasarımcı…" />
+                Rolün
+                <input name="title" maxLength={100} className={field} placeholder="Kurucu, kurucu ortak…" />
               </label>
               <label className="text-sm font-semibold">
-                Şirket / girişim
-                <input name="company" maxLength={100} className={field} />
+                Girişimin adı
+                <input name="company" required minLength={2} maxLength={100} className={field} />
               </label>
             </div>
             <label className="text-sm font-semibold">
-              Yaptığın işler
+              Sektör
+              <input name="sector" maxLength={80} className={field} placeholder="Fintech, eğitim, e-ticaret…" />
+            </label>
+            <label className="text-sm font-semibold">
+              Girişimin ne yapıyor
               <textarea
                 name="work"
                 required
@@ -160,7 +159,17 @@ function PreApplication() {
                 maxLength={1200}
                 rows={5}
                 className={field}
-                placeholder="Ne üzerinde çalışıyorsun, neler ürettin, etkinlikte kimlerle tanışmak istiyorsun?"
+                placeholder="Hangi problemi çözüyorsun, kimin için, şu ana kadar neler yaptın?"
+              />
+            </label>
+            <label className="text-sm font-semibold">
+              Şu an neye ihtiyacın var <span className="font-normal text-foreground/45">· isteğe bağlı</span>
+              <textarea
+                name="need"
+                maxLength={600}
+                rows={3}
+                className={field}
+                placeholder="Yatırımcı, kurucu ortak, ilk müşteriler, mentor…"
               />
             </label>
             <label className="text-sm font-semibold">
@@ -189,10 +198,10 @@ function PreApplication() {
               </p>
             )}
             <button
-              disabled={busy || !picked.length}
+              disabled={busy || !stage}
               className="flex items-center justify-center gap-2 rounded-full bg-foreground px-6 py-4 text-sm font-black text-white disabled:opacity-40"
             >
-              {busy ? "Gönderiliyor…" : picked.length ? "Ön başvuruyu gönder" : "Önce bir etkinlik seç"}
+              {busy ? "Gönderiliyor…" : stage ? "Ön başvuruyu gönder" : "Önce girişimin aşamasını seç"}
               {!busy && <ArrowRight className="h-4 w-4" />}
             </button>
           </form>
