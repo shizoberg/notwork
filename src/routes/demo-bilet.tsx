@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createNoIndexSeo } from "@/lib/seo";
-import { DemoFooter, DemoHeader, demoCss, IG } from "@/components/DemoChrome";
+import { DemoFooter, DemoHeader, demoCss } from "@/components/DemoChrome";
+import { mapsEmbed, upcomingEvents } from "@/lib/demo-events";
 
 // Demo only: ticket page in the new design. No payment is taken; buttons lead to Instagram / e-mail.
 export const Route = createFileRoute("/demo-bilet")({
@@ -9,11 +10,6 @@ export const Route = createFileRoute("/demo-bilet")({
   component: DemoTicket,
 });
 
-const tiers = [
-  { id: "early", name: "Erken kayıt", note: "İlk duyurudan sonraki ilk biletler", perks: ["Etkinliğe giriş", "Match ile eşleşme", "Five takım oyunu"] },
-  { id: "standard", name: "Standart", note: "Genel katılım", perks: ["Etkinliğe giriş", "Match ile eşleşme", "Five takım oyunu"] },
-  { id: "merch", name: "Bilet + merch", note: "Bilet ve notwork sticker pack", perks: ["Etkinliğe giriş", "Match ve Five", "Sticker pack hediye"] },
-];
 const flow = [
   ["20.00", "Kapılar açılıyor · kayıt ve Wordcloud"],
   ["20.30", "Match · birebir tanışma turları"],
@@ -21,9 +17,21 @@ const flow = [
   ["22.15", "Sahne ve kapanış"],
 ];
 
+// Demo people for the Match section (illustration, not real registrations).
+const people = [
+  { name: "Deniz", title: "Ürün tasarımcısı", offer: "UX, prototipleme", img: "/brand/route-demo-deniz.jpg", score: 92 },
+  { name: "Ece", title: "Kurucu · eğitim girişimi", offer: "Girişimcilik, ekip kurma", img: "/brand/route-demo-ece.jpg", score: 88 },
+  { name: "Mert", title: "Yazılım geliştirici", offer: "Web, yapay zekâ", img: "/brand/route-demo-mert.jpg", score: 85 },
+];
+
 function DemoTicket() {
-  const [tier, setTier] = useState("early");
-  const chosen = tiers.find((t) => t.id === tier)!;
+  // Read ?etkinlik= on the client only, so the route adds nothing to the app's typed search params.
+  const [etkinlik, setEtkinlik] = useState<string>();
+  useEffect(() => setEtkinlik(new URLSearchParams(location.search).get("etkinlik") || undefined), []);
+  const event = upcomingEvents.find((e) => e.id === etkinlik) || upcomingEvents[0];
+  const [tier, setTier] = useState("tek");
+  const chosen = event.tickets.find((t) => t.id === tier) || event.tickets[0];
+  const order = `mailto:berk@notwork.me?subject=${encodeURIComponent(`Bilet · ${event.long} ${event.city} · ${chosen.name}`)}`;
   return (
     <main className="dh">
       <style>{demoCss + css}</style>
@@ -31,17 +39,22 @@ function DemoTicket() {
       <section className="dt-hero">
         <div className="dt-poster">
           <video className="dt-video" src="/events/9-ekim/classic-son-video.mp4" poster="/events/9-ekim/classic-son-video-poster.jpg" autoPlay muted loop playsInline preload="metadata" />
-          <span className="dh-tag">FAST</span>
-          <h1>notwork fast</h1>
-          <p>Hızlı networking gecesi</p>
+          <span className="dh-tag">{event.kind} · {event.city.toLocaleUpperCase("tr")}</span>
+          <h1>{event.name}</h1>
+          <p>{event.long} · {event.city} · {event.venue}</p>
         </div>
         <aside className="dt-buy">
           <small>BİLET</small>
-          <h2>Tarih yakında</h2>
-          <p className="dt-meta">Mekân ve saat duyuruyla birlikte paylaşılacak.</p>
+          <div className="dt-switch">
+            {upcomingEvents.map((e) => (
+              <a key={e.id} href={`/demo-bilet?etkinlik=${e.id}`} className={e.id === event.id ? "on" : ""}>{e.date} · {e.city}</a>
+            ))}
+          </div>
+          <h2>{event.long}</h2>
+          <p className="dt-meta">{event.day} · {event.time} · {event.venue}</p>
           <div className="dh-rule" />
           <div className="dt-tiers" role="radiogroup" aria-label="Bilet türü">
-            {tiers.map((t) => (
+            {event.tickets.map((t) => (
               <button
                 type="button"
                 key={t.id}
@@ -52,7 +65,7 @@ function DemoTicket() {
               >
                 <b>{t.name}</b>
                 <small>{t.note}</small>
-                <span>Yakında</span>
+                <span>{t.price}</span>
               </button>
             ))}
           </div>
@@ -61,8 +74,8 @@ function DemoTicket() {
               <li key={p}>✓ {p}</li>
             ))}
           </ul>
-          <a className="dh-buy" href={IG} target="_blank" rel="noreferrer">Satışa çıkınca haber ver</a>
-          <a className="dh-btn" href={`mailto:berk@notwork.me?subject=${encodeURIComponent("Bilet · " + chosen.name)}`}>Grup / kurumsal bilet için e-posta at</a>
+          <a className="dh-buy" href={order}>{chosen.price === "Yakında" ? "Satışa çıkınca haber ver" : `Bilet al · ${chosen.price}`}</a>
+          <a className="dh-btn" href={`mailto:berk@notwork.me?subject=${encodeURIComponent("Grup bileti · " + event.long)}`}>Grup / kurumsal bilet</a>
         </aside>
       </section>
 
@@ -88,6 +101,7 @@ function DemoTicket() {
             ))}
           </ol>
           <p className="dt-small">Saatler örnektir; kesin akış etkinlik duyurusunda paylaşılır.</p>
+          <iframe className="dt-map" title={`${event.venue} konumu`} src={mapsEmbed(event.maps, event.maps === "Ankara" ? 11 : 15)} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
         </div>
         <div>
           <h2>nasıl işliyor</h2>
@@ -99,6 +113,31 @@ function DemoTicket() {
           </div>
         </div>
       </section>
+      <section className="dt-match">
+        <div className="dt-match-copy">
+          <small>MATCH</small>
+          <h2>kiminle tanışacağını biliyorsun</h2>
+          <p>Biletini aldıktan sonra kısa bir profil dolduruyorsun: ne yapıyorsun, neler paylaşabilirsin, ne arıyorsun. Etkinlik gecesi Match seni ortak noktası en güçlü kişilerle 3'lü gruplarda eşleştiriyor; tanışma isteği gönderip mesajlaşabiliyorsun.</p>
+          <ol>
+            <li><b>1</b> Profilini doldur</li>
+            <li><b>2</b> Kayıtlı kişileri gör</li>
+            <li><b>3</b> Eşleş, tanış, mesajlaş</li>
+          </ol>
+          <p className="dt-small">Son etkinlikte 84 kişi kayıtlıydı; 130 grup kuruldu, 390 farklı ikili tanıştı.</p>
+        </div>
+        <div className="dt-people" aria-label="Örnek kayıtlı kişiler">
+          <div className="dt-people-head"><b>Kayıtlı kişiler</b><span>örnek görünüm</span></div>
+          {people.map((p) => (
+            <div key={p.name} className="dt-person">
+              <img src={p.img} alt="" />
+              <span><b>{p.name}</b><small>{p.title}</small><em>{p.offer}</em></span>
+              <strong>%{p.score}</strong>
+            </div>
+          ))}
+          <div className="dt-person dt-more"><span><b>+ etkinliğe kayıtlı diğerleri</b><small>Bilet alınca tüm liste açılır</small></span></div>
+        </div>
+      </section>
+
       <section className="dt-moments">
         <h2>geceden anlar</h2>
         <div className="dt-reel">
@@ -117,8 +156,8 @@ function DemoTicket() {
       </section>
       <DemoFooter />
       <div className="dt-sticky">
-        <span><b>{chosen.name}</b><small>Satış yakında</small></span>
-        <a href={IG} target="_blank" rel="noreferrer">Haber ver</a>
+        <span><b>{chosen.name} · {chosen.price}</b><small>{event.long} · {event.city}</small></span>
+        <a href={order}>Bilet al</a>
       </div>
     </main>
   );
@@ -169,7 +208,31 @@ const css = `
 .dt-steps{display:grid;gap:10px}
 .dt-steps p{margin:0;display:flex;gap:12px;align-items:flex-start;font-size:14px;background:#fff;border:1px solid #0002;padding:12px}
 .dt-steps b{display:grid;place-items:center;flex:none;width:26px;height:26px;background:var(--blue);color:#fff;font-family:var(--font-brand)}
+.dt-switch{display:flex;gap:6px;flex-wrap:wrap}
+.dt-switch a{border:1.5px solid #0003;padding:6px 10px;font-size:11px;font-weight:800;letter-spacing:.06em}
+.dt-switch a.on{border-color:var(--blue);background:var(--blue);color:#fff!important}
+.dt-map{width:100%;height:240px;border:1px solid #0002;margin-top:16px;filter:grayscale(.35)}
+.dt-match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);padding:clamp(28px,5vw,64px) clamp(20px,4vw,48px);background:#fff;border-top:1px solid #0002;border-bottom:1px solid #0002}
+.dt-match small{font-size:10px;font-weight:800;letter-spacing:.12em}
+.dt-match h2{font-family:var(--font-brand);font-weight:400;font-size:clamp(32px,4.5vw,56px);line-height:1;margin:6px 0 12px}
+.dt-match p{font-size:14px;line-height:1.55}
+.dt-match ol{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.dt-match ol li{display:flex;gap:10px;align-items:center;font-weight:700;font-size:14px}
+.dt-match ol b{display:grid;place-items:center;width:26px;height:26px;background:var(--blue);color:#fff;font-family:var(--font-brand);font-weight:400}
+.dt-people{border:1.5px solid var(--ink);box-shadow:6px 6px 0 var(--blue);background:var(--paper);align-self:start}
+.dt-people-head{display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px;border-bottom:1px solid #0002;background:#fff}
+.dt-people-head b{font-family:var(--font-brand);font-weight:400;font-size:22px}
+.dt-people-head span{font-size:11px;opacity:.6}
+.dt-person{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid #0002}
+.dt-person img{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none}
+.dt-person span{display:grid;flex:1;min-width:0}
+.dt-person b{font-size:15px}
+.dt-person small{font-size:12px;opacity:.7}
+.dt-person em{font-style:normal;font-size:11px;font-weight:700;color:var(--blue)}
+.dt-person strong{font-family:var(--font-brand);font-weight:400;font-size:22px}
+.dt-more{border-bottom:0;opacity:.75}
 @media (max-width:820px){
+  .dt-match{grid-template-columns:1fr}
   .dt-hero,.dt-info{grid-template-columns:1fr}
   .dt-buy{border-left:0}
   .dt-poster{min-height:72svh}
