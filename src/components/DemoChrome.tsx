@@ -25,8 +25,7 @@ export function DemoHeader() {
       <nav className="dh-nav-desk" aria-label="Ana menü">
         {links.map((l) => <a key={l.to} href={l.to}>{l.label.toUpperCase()}</a>)}
       </nav>
-      <button type="button" className="dh-burger" aria-expanded={open} aria-controls="dh-menu" onClick={() => setOpen(!open)}>
-        <span>{open ? "KAPAT" : "MENÜ"}</span>
+      <button type="button" className="dh-burger" aria-label={open ? "Menüyü kapat" : "Menü"} aria-expanded={open} aria-controls="dh-menu" onClick={() => setOpen(!open)}>
         <i aria-hidden="true" data-open={open} />
       </button>
       <div id="dh-menu" className="dh-menu" data-open={open} hidden={!open}>
@@ -66,13 +65,13 @@ export const demoCss = `
 .dh{overflow-x:clip;--ink:#121212;--paper:#efede8;--blue:#2f9bf0;background:var(--paper);color:var(--ink);font-family:var(--font-sans);min-height:100svh}
 .dh a{color:inherit;text-decoration:none}
 .dh-top{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;min-height:52px;box-sizing:border-box;padding:10px 20px;border-bottom:1px solid #0002;font-weight:800;font-size:13px;background:var(--paper)}
-.dh-burger{display:none;align-items:center;gap:8px;background:none;color:var(--ink);border:0;padding:4px 0;font:inherit;font-size:11px;font-weight:800;letter-spacing:.12em;cursor:pointer;line-height:1}
-.dh-burger i{position:relative;width:16px;height:2px;background:var(--ink);transition:background .2s}
-.dh-burger i::before,.dh-burger i::after{content:"";position:absolute;left:0;width:16px;height:2px;background:var(--ink);transition:transform .25s}
-.dh-burger i::before{top:-5px}.dh-burger i::after{top:5px}
+.dh-burger{display:none;align-items:center;justify-content:center;width:36px;height:32px;background:none;color:var(--ink);border:0;padding:0;font:inherit;font-size:11px;font-weight:800;letter-spacing:.12em;cursor:pointer;line-height:1}
+.dh-burger i{position:relative;width:22px;height:2px;background:var(--ink);transition:background .2s}
+.dh-burger i::before,.dh-burger i::after{content:"";position:absolute;left:0;width:22px;height:2px;background:var(--ink);transition:transform .25s}
+.dh-burger i::before{top:-7px}.dh-burger i::after{top:7px}
 .dh-burger i[data-open=true]{background:transparent}
-.dh-burger i[data-open=true]::before{transform:translateY(5px) rotate(45deg)}
-.dh-burger i[data-open=true]::after{transform:translateY(-5px) rotate(-45deg)}
+.dh-burger i[data-open=true]::before{transform:translateY(7px) rotate(45deg)}
+.dh-burger i[data-open=true]::after{transform:translateY(-7px) rotate(-45deg)}
 .dh-menu{position:fixed;inset:52px 0 0;background:var(--paper);z-index:49;display:flex;flex-direction:column;justify-content:space-between;padding:12px 20px 24px;overflow:auto}
 .dh-menu[hidden]{display:none}
 .dh-menu nav{display:grid}
