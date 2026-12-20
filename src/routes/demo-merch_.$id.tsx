@@ -5,7 +5,7 @@ import { DemoFooter, DemoHeader, demoCss } from "@/components/DemoChrome";
 import { merch } from "@/lib/demo-merch";
 
 // Demo only: a merch product page. Orders open an e-mail with the chosen size and quantity.
-export const Route = createFileRoute("/demo-merch/$id")({
+export const Route = createFileRoute("/demo-merch_/$id")({
   loader: ({ params }) => {
     const item = merch.find((m) => m.id === params.id);
     if (!item) throw notFound();
