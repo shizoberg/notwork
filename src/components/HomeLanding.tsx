@@ -214,7 +214,9 @@ const germanTitles = ["Networking-Club", "Neue Kontakte", "Eine Community"];
 
 function Hero({ german, english, germany = false }: { german: boolean; english: boolean; germany?: boolean }) {
   const t = english ? (text: string) => englishHomeText[text] ?? text : homeText(german);
-  const heroEvents = germany ? [{date:english?"12 December 2026":"12 Aralık 2026",name:"notwork sahne",subtitle:english?"Stories of failure & networking":"Başarısızlık hikâyeleri ve networking",location:"Kulturhaus Milbertshofen · München",to:english?"/de/en/12-december":"/de/12-aralik",flag:"🇩🇪",cta:english?"Get tickets":"Bilet al"}] : [...(!english ? [{date:"14 Aralık 2026 · 13.30",name:"notwork sahne",subtitle:"Başarısızlık hikâyeleri ve networking",location:"Atılım Üniversitesi · Ankara",to:"/14-aralik",flag:"🇹🇷",cta:"Katılım için başvur"}] : []), {date:english ? "19 December 2026" : "19 Aralık 2026",name:"notwork fast",subtitle:english ? "Fast networking" : "Hızlı networking",location:"Sosyal Sahne · Folkart Time, İzmir",to:"/19-aralik",flag:"🇹🇷",cta:english ? "Get tickets" : "Bilet al"}];
+  // Past events and their ticket links are gone; the next step is the entrepreneurs pre-application.
+  const heroEvents: { date: string; name: string; subtitle: string; location: string; to: string; flag: string; cta: string }[] =
+    germany || english ? [] : [{ date: "Yakında", name: "notwork girişimciler", subtitle: "Davetli girişimcilere özel etkinlik", location: "", to: "/on-basvuru", flag: "🇹🇷", cta: "Ön başvuru yap" }];
   const heroTitleVariants = english ? englishTitles : german ? germanTitles : turkishTitles;
   const [titleIndex, setTitleIndex] = useState(0);
   const [displayTitle, setDisplayTitle] = useState(heroTitleVariants[0]);
@@ -287,7 +289,7 @@ function Hero({ german, english, germany = false }: { german: boolean; english: 
         </p>
         <section className="hero-upcoming" aria-label={t("Sonraki etkinlikler")}>
           <p className="mt-6 text-xs text-muted-foreground">{t("Sonraki buluşmalar")}</p>
-          <div className="hero-event-links hero-upcoming-links">
+          {heroEvents.length > 0 && <div className="hero-event-links hero-upcoming-links">
             {heroEvents.map(({ date, name, subtitle, location, to, cta }) => (
               <Link
                 key={to}
@@ -298,7 +300,7 @@ function Hero({ german, english, germany = false }: { german: boolean; english: 
                 className={`hero-event-link hero-event-link-contrast${location ? " hero-event-link-poster" : ""}${germany ? " hero-event-link-germany" : ""}${name === "notwork sahne" || name === "notwork fast" ? " hero-event-link-people" : ""}`}
               >
                 <span className="hero-event-date">
-                  {location ? date : `${date} / 2026`}
+                  {date}
                 </span>
                 <span className="hero-event-name">{name}</span>
                 <span className="hero-event-subtitle">{subtitle}</span>
@@ -318,9 +320,9 @@ function Hero({ german, english, germany = false }: { german: boolean; english: 
                 </span>
               </Link>
             ))}
-          </div>
+          </div>}
           <p className="mt-4 text-sm text-muted-foreground">
-            {english ? "Join our community for upcoming meetups." : german ? "Tickets verfügbar." : "Yeni buluşmalar için topluluğumuza katıl."}
+            {english ? "Join our community for upcoming meetups." : german ? "Tritt unserer Community für kommende Treffen bei." : "Yeni buluşmalar için topluluğumuza katıl."}
           </p>
           <a
             href={WHATSAPP_CHANNEL_URL}
