@@ -9,8 +9,8 @@ export function DemoHeader() {
       </a>
       <nav>
         <a href="/demo-etkinlikler">ETKİNLİKLER</a>
-        <a href="/demo-bilet">BİLET</a>
-        <a href="/demo-anasayfa#ecosystem">ECOSYSTEM</a>
+        <a href="/demo-ecosystem">ECOSYSTEM</a>
+        <a href="/demo-merch">MERCH</a>
       </nav>
     </header>
   );
@@ -41,7 +41,7 @@ export const demoCss = `
 .dh-hero{display:grid;grid-template-columns:minmax(0,1fr) 340px;border-bottom:1px solid #0002}
 .dh-title{display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,2vw,28px);padding:clamp(20px,3vw,40px) clamp(20px,3vw,40px) clamp(20px,3vw,40px) clamp(28px,4vw,56px);border-right:1px solid #0002;min-width:0;overflow:hidden}
 .dh-word{display:flex;font-family:var(--font-brand);font-size:clamp(96px,19vw,320px);line-height:.8;letter-spacing:-.02em;white-space:nowrap}
-.dh-word+.dh-word{align-self:flex-end}
+.dh-word+.dh-word{align-self:flex-start}
 .dh-letter{color:transparent;background-size:cover;background-position:center;-webkit-background-clip:text;background-clip:text;padding:0 .04em;margin:0 -.03em}
 .dh-side{display:grid;grid-template-rows:auto 1fr}
 .dh-panel{padding:22px 20px;border-bottom:1px solid #0002;display:flex;flex-direction:column;gap:12px}

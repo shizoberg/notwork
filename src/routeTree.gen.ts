@@ -40,7 +40,9 @@ import { Route as EnRouteImport } from './routes/en'
 import { Route as DuyurularRouteImport } from './routes/duyurular'
 import { Route as DokumantasyonRouteImport } from './routes/dokumantasyon'
 import { Route as Demo2RouteImport } from './routes/demo2'
+import { Route as DemoMerchRouteImport } from './routes/demo-merch'
 import { Route as DemoEtkinliklerRouteImport } from './routes/demo-etkinlikler'
+import { Route as DemoEcosystemRouteImport } from './routes/demo-ecosystem'
 import { Route as DemoBiletRouteImport } from './routes/demo-bilet'
 import { Route as DemoAnasayfaRouteImport } from './routes/demo-anasayfa'
 import { Route as DemoRouteImport } from './routes/demo'
@@ -284,9 +286,19 @@ const Demo2Route = Demo2RouteImport.update({
   path: '/demo2',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DemoMerchRoute = DemoMerchRouteImport.update({
+  id: '/demo-merch',
+  path: '/demo-merch',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DemoEtkinliklerRoute = DemoEtkinliklerRouteImport.update({
   id: '/demo-etkinlikler',
   path: '/demo-etkinlikler',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoEcosystemRoute = DemoEcosystemRouteImport.update({
+  id: '/demo-ecosystem',
+  path: '/demo-ecosystem',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemoBiletRoute = DemoBiletRouteImport.update({
@@ -765,7 +777,9 @@ export interface FileRoutesByFullPath {
   '/demo': typeof DemoRoute
   '/demo-anasayfa': typeof DemoAnasayfaRoute
   '/demo-bilet': typeof DemoBiletRoute
+  '/demo-ecosystem': typeof DemoEcosystemRoute
   '/demo-etkinlikler': typeof DemoEtkinliklerRoute
+  '/demo-merch': typeof DemoMerchRoute
   '/demo2': typeof Demo2Route
   '/dokumantasyon': typeof DokumantasyonRoute
   '/duyurular': typeof DuyurularRoute
@@ -885,7 +899,9 @@ export interface FileRoutesByTo {
   '/demo': typeof DemoRoute
   '/demo-anasayfa': typeof DemoAnasayfaRoute
   '/demo-bilet': typeof DemoBiletRoute
+  '/demo-ecosystem': typeof DemoEcosystemRoute
   '/demo-etkinlikler': typeof DemoEtkinliklerRoute
+  '/demo-merch': typeof DemoMerchRoute
   '/demo2': typeof Demo2Route
   '/dokumantasyon': typeof DokumantasyonRoute
   '/duyurular': typeof DuyurularRoute
@@ -1006,7 +1022,9 @@ export interface FileRoutesById {
   '/demo': typeof DemoRoute
   '/demo-anasayfa': typeof DemoAnasayfaRoute
   '/demo-bilet': typeof DemoBiletRoute
+  '/demo-ecosystem': typeof DemoEcosystemRoute
   '/demo-etkinlikler': typeof DemoEtkinliklerRoute
+  '/demo-merch': typeof DemoMerchRoute
   '/demo2': typeof Demo2Route
   '/dokumantasyon': typeof DokumantasyonRoute
   '/duyurular': typeof DuyurularRoute
@@ -1129,7 +1147,9 @@ export interface FileRouteTypes {
     | '/demo'
     | '/demo-anasayfa'
     | '/demo-bilet'
+    | '/demo-ecosystem'
     | '/demo-etkinlikler'
+    | '/demo-merch'
     | '/demo2'
     | '/dokumantasyon'
     | '/duyurular'
@@ -1249,7 +1269,9 @@ export interface FileRouteTypes {
     | '/demo'
     | '/demo-anasayfa'
     | '/demo-bilet'
+    | '/demo-ecosystem'
     | '/demo-etkinlikler'
+    | '/demo-merch'
     | '/demo2'
     | '/dokumantasyon'
     | '/duyurular'
@@ -1369,7 +1391,9 @@ export interface FileRouteTypes {
     | '/demo'
     | '/demo-anasayfa'
     | '/demo-bilet'
+    | '/demo-ecosystem'
     | '/demo-etkinlikler'
+    | '/demo-merch'
     | '/demo2'
     | '/dokumantasyon'
     | '/duyurular'
@@ -1491,7 +1515,9 @@ export interface RootRouteChildren {
   DemoRoute: typeof DemoRoute
   DemoAnasayfaRoute: typeof DemoAnasayfaRoute
   DemoBiletRoute: typeof DemoBiletRoute
+  DemoEcosystemRoute: typeof DemoEcosystemRoute
   DemoEtkinliklerRoute: typeof DemoEtkinliklerRoute
+  DemoMerchRoute: typeof DemoMerchRoute
   Demo2Route: typeof Demo2Route
   DokumantasyonRoute: typeof DokumantasyonRoute
   DuyurularRoute: typeof DuyurularRoute
@@ -1750,11 +1776,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Demo2RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/demo-merch': {
+      id: '/demo-merch'
+      path: '/demo-merch'
+      fullPath: '/demo-merch'
+      preLoaderRoute: typeof DemoMerchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/demo-etkinlikler': {
       id: '/demo-etkinlikler'
       path: '/demo-etkinlikler'
       fullPath: '/demo-etkinlikler'
       preLoaderRoute: typeof DemoEtkinliklerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo-ecosystem': {
+      id: '/demo-ecosystem'
+      path: '/demo-ecosystem'
+      fullPath: '/demo-ecosystem'
+      preLoaderRoute: typeof DemoEcosystemRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/demo-bilet': {
@@ -2509,7 +2549,9 @@ const rootRouteChildren: RootRouteChildren = {
   DemoRoute: DemoRoute,
   DemoAnasayfaRoute: DemoAnasayfaRoute,
   DemoBiletRoute: DemoBiletRoute,
+  DemoEcosystemRoute: DemoEcosystemRoute,
   DemoEtkinliklerRoute: DemoEtkinliklerRoute,
+  DemoMerchRoute: DemoMerchRoute,
   Demo2Route: Demo2Route,
   DokumantasyonRoute: DokumantasyonRoute,
   DuyurularRoute: DuyurularRoute,
