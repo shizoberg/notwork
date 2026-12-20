@@ -102,6 +102,7 @@ import { Route as EnAnnouncementsRouteImport } from './routes/en.announcements'
 import { Route as EnAboutRouteImport } from './routes/en.about'
 import { Route as En4DecemberRouteImport } from './routes/en.4-december'
 import { Route as En22NovemberRouteImport } from './routes/en.22-november'
+import { Route as DemoEtkinlikIdRouteImport } from './routes/demo-etkinlik.$id'
 import { Route as DeVortragRouteImport } from './routes/de.vortrag'
 import { Route as DeUeberNotworkRouteImport } from './routes/de.ueber-notwork'
 import { Route as DeSponsorRouteImport } from './routes/de.sponsor'
@@ -596,6 +597,11 @@ const En22NovemberRoute = En22NovemberRouteImport.update({
   path: '/22-november',
   getParentRoute: () => EnRoute,
 } as any)
+const DemoEtkinlikIdRoute = DemoEtkinlikIdRouteImport.update({
+  id: '/demo-etkinlik/$id',
+  path: '/demo-etkinlik/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DeVortragRoute = DeVortragRouteImport.update({
   id: '/vortrag',
   path: '/vortrag',
@@ -832,6 +838,7 @@ export interface FileRoutesByFullPath {
   '/de/sponsor': typeof DeSponsorRoute
   '/de/ueber-notwork': typeof DeUeberNotworkRoute
   '/de/vortrag': typeof DeVortragRoute
+  '/demo-etkinlik/$id': typeof DemoEtkinlikIdRoute
   '/en/22-november': typeof En22NovemberRoute
   '/en/4-december': typeof En4DecemberRoute
   '/en/about': typeof EnAboutRoute
@@ -953,6 +960,7 @@ export interface FileRoutesByTo {
   '/de/sponsor': typeof DeSponsorRoute
   '/de/ueber-notwork': typeof DeUeberNotworkRoute
   '/de/vortrag': typeof DeVortragRoute
+  '/demo-etkinlik/$id': typeof DemoEtkinlikIdRoute
   '/en/22-november': typeof En22NovemberRoute
   '/en/4-december': typeof En4DecemberRoute
   '/en/about': typeof EnAboutRoute
@@ -1077,6 +1085,7 @@ export interface FileRoutesById {
   '/de/sponsor': typeof DeSponsorRoute
   '/de/ueber-notwork': typeof DeUeberNotworkRoute
   '/de/vortrag': typeof DeVortragRoute
+  '/demo-etkinlik/$id': typeof DemoEtkinlikIdRoute
   '/en/22-november': typeof En22NovemberRoute
   '/en/4-december': typeof En4DecemberRoute
   '/en/about': typeof EnAboutRoute
@@ -1202,6 +1211,7 @@ export interface FileRouteTypes {
     | '/de/sponsor'
     | '/de/ueber-notwork'
     | '/de/vortrag'
+    | '/demo-etkinlik/$id'
     | '/en/22-november'
     | '/en/4-december'
     | '/en/about'
@@ -1323,6 +1333,7 @@ export interface FileRouteTypes {
     | '/de/sponsor'
     | '/de/ueber-notwork'
     | '/de/vortrag'
+    | '/demo-etkinlik/$id'
     | '/en/22-november'
     | '/en/4-december'
     | '/en/about'
@@ -1446,6 +1457,7 @@ export interface FileRouteTypes {
     | '/de/sponsor'
     | '/de/ueber-notwork'
     | '/de/vortrag'
+    | '/demo-etkinlik/$id'
     | '/en/22-november'
     | '/en/4-december'
     | '/en/about'
@@ -1553,6 +1565,7 @@ export interface RootRouteChildren {
   R21AgustosNetworkRoute: typeof R21AgustosNetworkRoute
   R21AgustosSonuclarRoute: typeof R21AgustosSonuclarRoute
   R21AgustosWordcloudRoute: typeof R21AgustosWordcloudRoute
+  DemoEtkinlikIdRoute: typeof DemoEtkinlikIdRoute
   FiveLiveRoute: typeof FiveLiveRoute
   UUsernameRoute: typeof UUsernameRoute
 }
@@ -2210,6 +2223,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof En22NovemberRouteImport
       parentRoute: typeof EnRoute
     }
+    '/demo-etkinlik/$id': {
+      id: '/demo-etkinlik/$id'
+      path: '/demo-etkinlik/$id'
+      fullPath: '/demo-etkinlik/$id'
+      preLoaderRoute: typeof DemoEtkinlikIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/de/vortrag': {
       id: '/de/vortrag'
       path: '/vortrag'
@@ -2587,6 +2607,7 @@ const rootRouteChildren: RootRouteChildren = {
   R21AgustosNetworkRoute: R21AgustosNetworkRoute,
   R21AgustosSonuclarRoute: R21AgustosSonuclarRoute,
   R21AgustosWordcloudRoute: R21AgustosWordcloudRoute,
+  DemoEtkinlikIdRoute: DemoEtkinlikIdRoute,
   FiveLiveRoute: FiveLiveRoute,
   UUsernameRoute: UUsernameRoute,
 }

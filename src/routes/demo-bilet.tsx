@@ -176,7 +176,7 @@ const css = `
   .dt-tiers{min-width:0;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 10px;margin:0 -4px}
   .dt-tiers button{scroll-snap-align:start}
   .dt-reel{grid-auto-columns:62%}
-  .dt-sticky{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:40;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:#fff;padding:10px 10px 10px 16px;box-shadow:0 10px 30px #0005}
+  .dt-sticky{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:40;align-items:center;justify-content:space-between;gap:12px;background:#fff;color:var(--ink);border:1.5px solid var(--ink);padding:10px 10px 10px 16px;box-shadow:4px 4px 0 var(--blue)}
   .dt-sticky span{display:grid}
   .dt-sticky b{font-family:var(--font-brand);font-size:18px}
   .dt-sticky small{font-size:11px;opacity:.7}
