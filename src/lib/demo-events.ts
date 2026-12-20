@@ -6,7 +6,7 @@ export type DemoEvent = {
 };
 
 export const demoEvents: DemoEvent[] = [
-  { id: "19-aralik", date: "19 ARA", year: "2026", long: "19 Aralık 2026", name: "notwork fast", kind: "FAST", venue: "Sosyal Sahne · Folkart Time", city: "İzmir", maps: "Folkart Time Sosyal Sahne İzmir", cover: "/community/7.jpg",
+  { id: "19-aralik", date: "19 ARA", year: "2026", long: "19 Aralık 2026", name: "notwork fast", kind: "FAST", venue: "Sosyal Sahne · Folkart Time", city: "İzmir", maps: "Folkart Time Bayraklı İzmir", cover: "/community/7.jpg",
     photos: ["/community/7.jpg", "/community/20.jpg", "/community/3.jpg", "/community/18.jpg", "/community/12.jpg", "/community/16.jpg"],
     text: "84 kişi, 130 Match grubu, 14 Five takımı. Gece boyunca 390 farklı ikili tanıştı; takımlar kendi kafelerini tasarlayıp sahnede oyladı.", live: "/19-aralik" },
   { id: "14-aralik", date: "14 ARA", year: "2026", long: "14 Aralık 2026", name: "notwork sahne", kind: "SAHNE", venue: "Atılım Üniversitesi", city: "Ankara", maps: "Atılım Üniversitesi Ankara", cover: "/community/5.jpg",
