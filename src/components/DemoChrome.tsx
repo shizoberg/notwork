@@ -32,7 +32,7 @@ export function DemoFooter() {
 }
 
 export const demoCss = `
-.dh{--ink:#121212;--paper:#efede8;--blue:#2f9bf0;background:var(--paper);color:var(--ink);font-family:var(--font-sans);min-height:100svh}
+.dh{overflow-x:clip;--ink:#121212;--paper:#efede8;--blue:#2f9bf0;background:var(--paper);color:var(--ink);font-family:var(--font-sans);min-height:100svh}
 .dh a{color:inherit;text-decoration:none}
 .dh-top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid #0002;font-weight:800;font-size:13px}
 .dh-logo{display:flex;align-items:center;gap:8px;font-family:var(--font-brand);font-size:18px}

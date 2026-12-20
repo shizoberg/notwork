@@ -146,7 +146,8 @@ const css = `
 .dt-poster .dh-tag{position:absolute;top:20px;left:20px}
 .dt-poster h1{font-family:var(--font-brand);font-size:clamp(64px,10vw,150px);line-height:.85;margin:0}
 .dt-poster p{margin:8px 0 0;font-size:16px;font-weight:600}
-.dt-buy{padding:24px 22px;display:flex;flex-direction:column;gap:12px;background:#fff;border-left:1px solid #0002}
+.dt-hero>*{min-width:0}
+.dt-buy{min-width:0;padding:24px 22px;display:flex;flex-direction:column;gap:12px;background:#fff;border-left:1px solid #0002}
 .dt-buy>small{font-size:10px;font-weight:800;letter-spacing:.12em}
 .dt-buy h2{font-family:var(--font-brand);font-size:38px;margin:0;line-height:1}
 .dt-meta{font-size:13px;margin:0;opacity:.7}
@@ -172,7 +173,7 @@ const css = `
   .dt-hero,.dt-info{grid-template-columns:1fr}
   .dt-buy{border-left:0}
   .dt-poster{min-height:72svh}
-  .dt-tiers{grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 10px;margin:0 -4px}
+  .dt-tiers{min-width:0;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 10px;margin:0 -4px}
   .dt-tiers button{scroll-snap-align:start}
   .dt-reel{grid-auto-columns:62%}
   .dt-sticky{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:40;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:#fff;padding:10px 10px 10px 16px;box-shadow:0 10px 30px #0005}
