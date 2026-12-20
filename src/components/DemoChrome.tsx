@@ -24,8 +24,6 @@ export function DemoHeader() {
       </a>
       <nav className="dh-nav-desk" aria-label="Ana menü">
         {links.map((l) => <a key={l.to} href={l.to}>{l.label.toUpperCase()}</a>)}
-        <a href="https://chat.whatsapp.com/G096ufx4BgxLbqPfTnF0EE" target="_blank" rel="noreferrer" className="dh-wa-link">WA İZMİR</a>
-        <a href="https://chat.whatsapp.com/CT7X148PDrXLOvcU6BDgVD" target="_blank" rel="noreferrer" className="dh-wa-link">WA ANKARA</a>
       </nav>
       <button type="button" className="dh-burger" aria-label={open ? "Menüyü kapat" : "Menü"} aria-expanded={open} aria-controls="dh-menu" onClick={() => setOpen(!open)}>
         <i aria-hidden="true" data-open={open} />

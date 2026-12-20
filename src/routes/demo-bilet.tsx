@@ -49,8 +49,8 @@ function DemoTicket() {
                 ),
               )}
             </div>
+            <span className="dh-tag dt-tag">{event.kind} · {event.city.toLocaleUpperCase("tr")}</span>
             <div className="dt-cap">
-              <span className="dh-tag">{event.kind} · {event.city.toLocaleUpperCase("tr")}</span>
               <h1>{event.name}</h1>
               <p>{event.long} · {event.day} · {event.time} · {event.venue}</p>
             </div>
@@ -81,10 +81,11 @@ function DemoTicket() {
           </div>
           <ul className="dt-perks">
             {chosen.perks.map((p) => (
-              <li key={p}>✓ {p}</li>
+              <li key={p}><span aria-hidden="true">{/bira|kahve/i.test(p) ? "🍺" : /match/i.test(p) ? "🤝" : "🎟️"}</span> {p}</li>
             ))}
           </ul>
-          <a className="dh-buy dt-cta" href={order}>{chosen.price === "Yakında" ? "Satışa çıkınca haber ver" : `Bilet al · ${chosen.price}`}</a>
+          <a className="dh-buy dt-cta dt-beer" href={order}>{chosen.price === "Yakında" ? "Satışa çıkınca haber ver" : `Bilet al · ${chosen.price}`}</a>
+          <a className="dt-stage" href="/demo-ecosystem#sahne">🎤 Sahnede hikayeni anlatmak ister misin? <b>Başvur</b></a>
           <a className="dt-group" href={`mailto:berk@notwork.me?subject=${encodeURIComponent("Grup bileti · " + event.long)}`}>Grup / kurumsal bilet için yaz</a>
         </aside>
       </section>
@@ -175,6 +176,12 @@ const css = `
 .dt-slide{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
 .dt-cap{position:relative;z-index:2;pointer-events:none}
 .dt-hint{position:absolute!important;top:16px;right:16px;z-index:3;background:#fff;color:var(--ink);font-size:11px;font-weight:800;letter-spacing:.1em;padding:6px 10px;pointer-events:none}
+.dt-tag{position:absolute!important;top:16px;left:16px;z-index:3}
+.dt-beer::after{content:"🍺"!important;background:#fff!important;font-size:24px!important}
+.dt-perks li{display:flex;gap:8px;align-items:center;font-size:15px;font-weight:600}
+.dt-perks li span{display:grid;place-items:center;width:30px;height:30px;background:#fff;border:1.5px solid #0002;border-radius:50%;font-size:15px}
+.dt-stage{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#fff4c2;border:1.5px dashed #c9a400;padding:10px 12px;font-size:13px;font-weight:600}
+.dt-stage b{color:var(--blue);white-space:nowrap}
 .dt-cta{font-size:17px!important;padding:12px 12px 12px 20px!important;box-shadow:6px 6px 0 var(--ink)!important}
 .dt-cta::after{min-width:44px!important;height:44px!important;font-size:20px!important}
 @media (prefers-reduced-motion:no-preference){.dt-cta{animation:dt-glow 2.4s ease-in-out infinite}@keyframes dt-glow{50%{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}}}
