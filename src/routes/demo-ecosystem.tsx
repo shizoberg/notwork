@@ -77,6 +77,14 @@ function DemoEcosystem() {
         <p>Fikirlerini hayata geçirmek için ortak bul, inandığın fikirlere yardımcı ol. Farklı formatlarda buluşuyoruz.</p>
       </section>
 
+      <section className="ec-wa">
+        <p><b>Topluluğa katıl.</b> Duyurular, yeni etkinlikler ve sohbet WhatsApp gruplarında.</p>
+        <div className="dh-wa">
+          <a href="https://chat.whatsapp.com/G096ufx4BgxLbqPfTnF0EE" target="_blank" rel="noreferrer">WhatsApp İzmir</a>
+          <a href="https://chat.whatsapp.com/CT7X148PDrXLOvcU6BDgVD" target="_blank" rel="noreferrer">WhatsApp Ankara</a>
+        </div>
+      </section>
+
       <section className="ec-concepts">
         <h2>konsept etkinlikler</h2>
         <div className="ec-posters">
@@ -118,6 +126,9 @@ const css = `
 .de-hero{padding:clamp(28px,5vw,64px) clamp(20px,4vw,48px) 24px;display:grid;gap:14px;border-bottom:1px solid #0002}
 .de-hero h1{font-family:var(--font-brand);font-size:clamp(72px,13vw,190px);line-height:.85;margin:0}
 .de-hero p{max-width:560px;font-size:15px;margin:0}
+.ec-wa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:center;padding:18px clamp(20px,4vw,48px);background:#e9fbe9;border-bottom:1px solid #0002}
+.ec-wa p{margin:0;font-size:14px}
+@media (max-width:820px){.ec-wa{grid-template-columns:1fr}}
 .ec-concepts{padding:clamp(28px,5vw,56px) clamp(20px,4vw,48px)}
 .ec-concepts h2,.ec-stage h2{font-family:var(--font-brand);font-size:clamp(30px,4vw,52px);line-height:1;margin:0 0 20px}
 .ec-posters{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
