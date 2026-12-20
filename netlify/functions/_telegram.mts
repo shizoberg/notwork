@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from "node:crypto";
 import { getStore } from "@netlify/blobs";
 
 // Site notifications to the organizer's Telegram. Silent no-op until TELEGRAM_BOT_TOKEN is set
@@ -19,8 +20,6 @@ export async function linkTelegramChat() {
   const me = (await (await fetch(`https://api.telegram.org/bot${token}/getMe`)).json()) as { ok: boolean; result?: { username: string }; description?: string };
   if (!me.ok) return { ok: false, reason: "Token geçersiz: " + (me.description || "Telegram reddetti") };
   const bot = "@" + me.result!.username;
-  // A webhook blocks getUpdates; remove it so the last message can be read.
-  await fetch(`https://api.telegram.org/bot${token}/deleteWebhook`);
   const res = await fetch(`https://api.telegram.org/bot${token}/getUpdates`);
   const data = (await res.json()) as { result?: { message?: { chat?: { id: number; title?: string; first_name?: string } } }[] };
   const chat = [...(data.result || [])].reverse().find((u) => u.message?.chat)?.message?.chat;
@@ -46,4 +45,85 @@ export async function notify(text: string) {
   } catch {
     /* notifications must never break the site */
   }
+}
+
+// ---- Participants: each person links their own Telegram from the event page (deep link + Start). ----
+const eventKey = (prefix: string) => createHash("sha256").update(prefix).digest("hex").slice(0, 24);
+const userKey = (prefix: string, participantId: string) => `users/${eventKey(prefix)}/${participantId}.json`;
+let botName = "";
+
+export async function botUsername() {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  if (!token) return "";
+  if (botName) return botName;
+  const me = (await (await fetch(`https://api.telegram.org/bot${token}/getMe`)).json().catch(() => ({}))) as { result?: { username?: string } };
+  botName = me.result?.username || "";
+  return botName;
+}
+
+// A one-time code the logged-in participant carries to the bot; the bot never trusts a typed e-mail.
+export async function createParticipantLink(prefix: string, participantId: string, eventTitle: string) {
+  const name = await botUsername();
+  if (!name) return { url: "" };
+  const code = randomBytes(12).toString("base64url");
+  await store().setJSON(`pending/${code}.json`, { prefix, participantId, eventTitle, until: Date.now() + 30 * 60_000 });
+  const linked = !!(await store().get(userKey(prefix, participantId), { type: "json" }).catch(() => null));
+  return { url: `https://t.me/${name}?start=${code}`, linked };
+}
+
+export async function claimParticipantLink(code: string, chatId: string) {
+  const pending = (await store().get(`pending/${code}.json`, { type: "json" }).catch(() => null)) as
+    | { prefix: string; participantId: string; eventTitle: string; until: number }
+    | null;
+  if (!pending || pending.until < Date.now()) return null;
+  await store().setJSON(userKey(pending.prefix, pending.participantId), { chatId, linkedAt: new Date().toISOString() });
+  await store().delete(`pending/${code}.json`);
+  return pending;
+}
+
+async function send(chat: string, text: string) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  if (!token || !chat) return;
+  await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ chat_id: chat, text: text.slice(0, 3900), disable_web_page_preview: true }),
+    signal: AbortSignal.timeout(3000),
+  }).catch(() => undefined);
+}
+export const sendTelegram = send;
+
+export async function notifyParticipants(prefix: string, participantIds: string[], text: string) {
+  try {
+    if (!process.env.TELEGRAM_BOT_TOKEN) return;
+    await Promise.all(
+      [...new Set(participantIds)].slice(0, 50).map(async (pid) => {
+        const row = (await store().get(userKey(prefix, pid), { type: "json" }).catch(() => null)) as { chatId?: string } | null;
+        if (row?.chatId) await send(row.chatId, text);
+      }),
+    );
+  } catch {
+    /* never break the site */
+  }
+}
+
+// Event-wide announcement: every linked participant of that event.
+export async function notifyEvent(prefix: string, text: string) {
+  try {
+    if (!process.env.TELEGRAM_BOT_TOKEN) return;
+    const { blobs } = await store().list({ prefix: `users/${eventKey(prefix)}/` });
+    for (let i = 0; i < blobs.length; i += 20)
+      await Promise.all(
+        blobs.slice(i, i + 20).map(async (b) => {
+          const row = (await store().get(b.key, { type: "json" }).catch(() => null)) as { chatId?: string } | null;
+          if (row?.chatId) await send(row.chatId, text);
+        }),
+      );
+  } catch {
+    /* never break the site */
+  }
+}
+
+export async function adminChatId() {
+  return chatId();
 }

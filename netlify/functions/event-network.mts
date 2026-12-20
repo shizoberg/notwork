@@ -1,4 +1,4 @@
-import {getActiveMatch} from "./_event-network-store.mjs";
+import { launchTelegramLink,getActiveMatch} from "./_event-network-store.mjs";
 import { encounters } from "./_encounters.mjs";
 import { rankNetworkRoute } from "../../src/lib/network-route.ts";
 import { selectEvent } from "../../src/lib/select-event.js";
@@ -317,6 +317,9 @@ export default async (request: Request, _context: Context) => {
           action === "routeChat" ? clean(fields.targetId, 100) : undefined,
           clean(input.message, 1000), clean(fields.clientMessageId, 80), fields.markRead === true));
       }
+
+      if (action === "telegramLink")
+        return json(await launchTelegramLink(store, clean(input.accessToken, 100)));
 
       if (action === "people" || action === "introduce") {
         if (!selectEntry && !isExperienceEvent(database.eventSlug))

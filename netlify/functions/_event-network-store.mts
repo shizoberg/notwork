@@ -21,7 +21,7 @@ import { participantDisplayCode } from "./_participant-code.mjs";
 import { matchChatKey } from "./_match-chat.mjs";
 import { isLaunchGroupName, matchGroupName } from "./_match-group-name.mjs";
 import { generateIntroductionReason, generateMatchAnalysis, rerankMatchCandidates } from "./_ntw-ai.mjs";
-import { notify } from "./_telegram.mjs";
+import { createParticipantLink, notify, notifyParticipants } from "./_telegram.mjs";
 
 type EventNetworkProfile = {
   id: string;
@@ -1973,6 +1973,7 @@ export async function launchSpacePeople(
   type Introductions = { requests: Record<string, { from: string; to: string; at: string; updatedAt?: string; place?: string; message?: string }> };
   const empty = (): Introductions => ({ requests: {} });
   let state: Introductions;
+  let newRequest = false;
   if (targetId) {
     if (targetId === self.participant.id || !rows.some((r) => r.participant.id === targetId))
       throw new Error("Bu etkinlikte geçerli bir kişi seç");
@@ -1983,6 +1984,7 @@ export async function launchSpacePeople(
       const place = clean(proposal?.meetingPlace, 120);
       const message = clean(proposal?.introductionMessage, 600);
       if (!prior || (proposal && (prior.place !== place || prior.message !== message))) {
+        newRequest = !prior;
         s.requests[id] = {
           from: self.participant.id, to: targetId, at: prior?.at || now,
           updatedAt: now, place, message,
@@ -1991,6 +1993,14 @@ export async function launchSpacePeople(
       return s;
     });
   } else state = await readAtomicState(store, key, empty);
+  if (newRequest && targetId) {
+    const req = state.requests[`${self.participant.id}:${targetId}`];
+    await notifyParticipants(
+      getNetworkPrefix(),
+      [targetId],
+      `👋 ${self.profile.firstName} ${self.profile.lastName || ""} seninle tanışmak istiyor${self.jobTitle ? " · " + self.jobTitle : ""}${req?.message ? "\n“" + req.message + "”" : ""}${req?.place ? "\n📍 " + req.place : ""}\n\nEtkinlik sayfasından yanıtlayabilirsin.`,
+    );
+  }
   return {
     people: rows.map((r) => ({
       id: r.participant.id,
@@ -2298,6 +2308,7 @@ export async function routeDirectMessages(
       inbox.threads[targetId] ||= { total: 0, read: 0, at: new Date().toISOString() };
       return inbox;
     });
+    await notifyParticipants(getNetworkPrefix(), [targetId], `💬 ${self.profile.firstName} ${self.profile.lastName || ""}: ${text}`);
   } else thread = await readAtomicState(store, key, emptyDirectThread);
   if (markRead) await atomicState(store, inboxKey(id), emptyDirectInbox, inbox => {
     const previous = inbox.threads[targetId] || { total: 0, read: 0, at: "" };
@@ -2305,4 +2316,11 @@ export async function routeDirectMessages(
     return inbox;
   });
   return { messages: thread.messages.slice(-150), selfId: id };
+}
+
+// Telegram deep link for the signed-in participant (one-time code, 30 minutes).
+export async function launchTelegramLink(store: ReturnType<typeof getEventNetworkStore>, accessToken: string) {
+  const self = await getRegistrationByToken(store, accessToken);
+  if (!self || self.participant.status !== "registered") throw new Error("Etkinlik oturumu gerekli");
+  return createParticipantLink(getNetworkPrefix(), self.participant.id, getNetworkContext()?.event?.title || "notwork");
 }
