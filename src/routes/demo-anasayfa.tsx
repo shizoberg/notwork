@@ -9,7 +9,7 @@ export const Route = createFileRoute("/demo-anasayfa")({
   component: DemoHome,
 });
 
-const ticker = ["GERÇEK İNSANLAR", "GERÇEK HİKÂYELER", "DOĞRU BAĞLANTILAR", "RÖPORTAJLAR", "NOTWORK GECELERİ", "SAHNEYE ÇIK"];
+const ticker = ["GERÇEK İNSANLAR", "GERÇEK HİKAYELER", "DOĞRU BAĞLANTILAR", "RÖPORTAJLAR", "NOTWORK GECELERİ", "SAHNEYE ÇIK"];
 const grid = ["/community/3.jpg", "/community/7.jpg", "/community/12.jpg", "/community/18.jpg"];
 
 // Each letter carries its own event photo, as in the reference design.
@@ -44,7 +44,7 @@ function DemoHome() {
           <div className="dh-panel">
             <h2>events</h2>
             <div className="dh-rule" />
-            <p>Etkinlik içi uygulamalarımızı kullanarak doğru insanlarla tanış, başarısızlık hikâyelerini dinle. Bu network club'ın parçası ol.</p>
+            <p>Etkinlik içi uygulamalarımızı kullanarak doğru insanlarla tanış, başarısızlık hikayelerini dinle. Bu network club'ın parçası ol.</p>
             {upcomingEvents.map((e) => (
               <a key={e.id} className="dh-soon" href={`/demo-bilet?etkinlik=${e.id}`}>
                 <span className="dh-soon-badge">{e.date}</span>
