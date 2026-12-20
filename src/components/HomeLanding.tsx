@@ -216,7 +216,7 @@ function Hero({ german, english, germany = false }: { german: boolean; english: 
   const t = english ? (text: string) => englishHomeText[text] ?? text : homeText(german);
   // Past events and their ticket links are gone; the next step is the entrepreneurs pre-application.
   const heroEvents: { date: string; name: string; subtitle: string; location: string; to: string; flag: string; cta: string }[] =
-    germany || english ? [] : [{ date: "Yakında", name: "notwork girişimciler", subtitle: "Davetli girişimcilere özel etkinlik", location: "", to: "/on-basvuru", flag: "🇹🇷", cta: "Ön başvuru yap" }];
+    germany || english ? [] : [{ date: "Yakında", name: "Etkinlikler yakında", subtitle: "Yeni tarihler için Instagram'ı takip et", location: "", to: "https://www.instagram.com/notwork.ntw/", flag: "🇹🇷", cta: "@notwork.ntw" }];
   const heroTitleVariants = english ? englishTitles : german ? germanTitles : turkishTitles;
   const [titleIndex, setTitleIndex] = useState(0);
   const [displayTitle, setDisplayTitle] = useState(heroTitleVariants[0]);
@@ -294,6 +294,7 @@ function Hero({ german, english, germany = false }: { german: boolean; english: 
               <Link
                 key={to}
                 to={to}
+                {...(to.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                 data-analytics="click"
                 data-analytics-label={`${date} ${name}`}
                 data-event-format={name === "notwork fast" ? "fast" : germany ? "munich" : "sahne"}

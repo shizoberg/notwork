@@ -40,6 +40,7 @@ import { Route as EnRouteImport } from './routes/en'
 import { Route as DuyurularRouteImport } from './routes/duyurular'
 import { Route as DokumantasyonRouteImport } from './routes/dokumantasyon'
 import { Route as Demo2RouteImport } from './routes/demo2'
+import { Route as DemoAnasayfaRouteImport } from './routes/demo-anasayfa'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as DeRouteImport } from './routes/de'
 import { Route as DRouteImport } from './routes/d'
@@ -279,6 +280,11 @@ const DokumantasyonRoute = DokumantasyonRouteImport.update({
 const Demo2Route = Demo2RouteImport.update({
   id: '/demo2',
   path: '/demo2',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoAnasayfaRoute = DemoAnasayfaRouteImport.update({
+  id: '/demo-anasayfa',
+  path: '/demo-anasayfa',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemoRoute = DemoRouteImport.update({
@@ -745,6 +751,7 @@ export interface FileRoutesByFullPath {
   '/d': typeof DRoute
   '/de': typeof DeRouteWithChildren
   '/demo': typeof DemoRoute
+  '/demo-anasayfa': typeof DemoAnasayfaRoute
   '/demo2': typeof Demo2Route
   '/dokumantasyon': typeof DokumantasyonRoute
   '/duyurular': typeof DuyurularRoute
@@ -862,6 +869,7 @@ export interface FileRoutesByTo {
   '/creative': typeof CreativeRoute
   '/d': typeof DRoute
   '/demo': typeof DemoRoute
+  '/demo-anasayfa': typeof DemoAnasayfaRoute
   '/demo2': typeof Demo2Route
   '/dokumantasyon': typeof DokumantasyonRoute
   '/duyurular': typeof DuyurularRoute
@@ -980,6 +988,7 @@ export interface FileRoutesById {
   '/d': typeof DRoute
   '/de': typeof DeRouteWithChildren
   '/demo': typeof DemoRoute
+  '/demo-anasayfa': typeof DemoAnasayfaRoute
   '/demo2': typeof Demo2Route
   '/dokumantasyon': typeof DokumantasyonRoute
   '/duyurular': typeof DuyurularRoute
@@ -1100,6 +1109,7 @@ export interface FileRouteTypes {
     | '/d'
     | '/de'
     | '/demo'
+    | '/demo-anasayfa'
     | '/demo2'
     | '/dokumantasyon'
     | '/duyurular'
@@ -1217,6 +1227,7 @@ export interface FileRouteTypes {
     | '/creative'
     | '/d'
     | '/demo'
+    | '/demo-anasayfa'
     | '/demo2'
     | '/dokumantasyon'
     | '/duyurular'
@@ -1334,6 +1345,7 @@ export interface FileRouteTypes {
     | '/d'
     | '/de'
     | '/demo'
+    | '/demo-anasayfa'
     | '/demo2'
     | '/dokumantasyon'
     | '/duyurular'
@@ -1453,6 +1465,7 @@ export interface RootRouteChildren {
   DRoute: typeof DRoute
   DeRoute: typeof DeRouteWithChildren
   DemoRoute: typeof DemoRoute
+  DemoAnasayfaRoute: typeof DemoAnasayfaRoute
   Demo2Route: typeof Demo2Route
   DokumantasyonRoute: typeof DokumantasyonRoute
   DuyurularRoute: typeof DuyurularRoute
@@ -1709,6 +1722,13 @@ declare module '@tanstack/react-router' {
       path: '/demo2'
       fullPath: '/demo2'
       preLoaderRoute: typeof Demo2RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo-anasayfa': {
+      id: '/demo-anasayfa'
+      path: '/demo-anasayfa'
+      fullPath: '/demo-anasayfa'
+      preLoaderRoute: typeof DemoAnasayfaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/demo': {
@@ -2447,6 +2467,7 @@ const rootRouteChildren: RootRouteChildren = {
   DRoute: DRoute,
   DeRoute: DeRouteWithChildren,
   DemoRoute: DemoRoute,
+  DemoAnasayfaRoute: DemoAnasayfaRoute,
   Demo2Route: Demo2Route,
   DokumantasyonRoute: DokumantasyonRoute,
   DuyurularRoute: DuyurularRoute,
