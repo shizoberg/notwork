@@ -1,6 +1,7 @@
 import type { Config } from "@netlify/functions";
 import { createHash } from "node:crypto";
 import { announcementStore, recordMarketingPreference } from "./_announcements.mjs";
+import { notify } from "./_telegram.mjs";
 
 export default async (request: Request) => {
   const headers = { "cache-control": "no-store, private" };
@@ -46,6 +47,7 @@ export default async (request: Request) => {
         headers,
       });
     const record = await recordMarketingPreference(email, true, store, "duyurular-public-form");
+    await notify(`📬 Duyuru listesine yeni kayıt: ${name || email}`);
     await store.setJSON(`public-preferences/${key}.json`, {
       ...record,
       name,

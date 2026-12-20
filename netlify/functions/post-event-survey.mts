@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { getStore } from "@netlify/blobs";
 import type { Config } from "@netlify/functions";
 import { getMemberProfileBySession } from "./_member-profile-store.mjs";
+import { notify } from "./_telegram.mjs";
 
 type FollowUp = "none" | "planning" | "messaged" | "met" | "ongoing";
 
@@ -142,6 +143,7 @@ export default async (request: Request) => {
       createdAt: now,
     };
     await store().setJSON(`responses/${eventId}/${Date.now()}-${row.id}.json`, row);
+    await notify(`📝 Anket · ${row.eventTitle}\nGenel ${row.overallRating}/5 · Bağlantı ${row.connectionRating}/5 · Devam ${row.continuedConnectionRating}/5${row.outcome ? "\n" + row.outcome : ""}`);
     return Response.json(row, { status: 201, headers: { "cache-control": "no-store" } });
   } catch {
     return new Response("Anket kaydedilemedi", { status: 400 });
