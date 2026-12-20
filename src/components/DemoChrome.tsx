@@ -67,6 +67,7 @@ export const demoCss = `
 .dh-net-copy p{max-width:420px;font-size:14px;margin:0}
 .dh-pill{align-self:flex-start;background:var(--blue);color:#fff!important;padding:10px 18px;border-radius:999px;font-weight:700;font-size:13px}
 .dh-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--ink)}
+.dh-grid video{width:100%;height:100%;aspect-ratio:4/3;object-fit:cover;filter:grayscale(1)}
 .dh-grid img{width:100%;height:100%;aspect-ratio:4/3;object-fit:cover;filter:grayscale(1)}
 .dh-foot{background:#0c0c0c;color:#fff;padding:clamp(28px,5vw,56px) clamp(20px,4vw,40px) 120px;display:flex;flex-direction:column;gap:22px}
 .dh-foot-words{font-family:var(--font-brand);font-size:clamp(30px,5vw,64px);line-height:1;margin:0;display:flex;gap:.35em;flex-wrap:wrap}

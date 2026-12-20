@@ -168,6 +168,7 @@ function RootComponent() {
     pathname.replace(/\/$/, "") === selectEvent.path ||
     pathname === "/demo" ||
     pathname === "/demo2" ||
+    pathname.startsWith("/demo-") ||
     pathname === "/nodes" ||
     pathname.startsWith("/launch-space") ||
     pathname.startsWith("/notwork-etkinlik") ||

@@ -29,7 +29,8 @@ function DemoTicket() {
       <style>{demoCss + css}</style>
       <DemoHeader />
       <section className="dt-hero">
-        <div className="dt-poster" style={{ backgroundImage: "url(/community/20.jpg)" }}>
+        <div className="dt-poster">
+          <video className="dt-video" src="/events/9-ekim/classic-son-video.mp4" poster="/events/9-ekim/classic-son-video-poster.jpg" autoPlay muted loop playsInline preload="metadata" />
           <span className="dh-tag">FAST</span>
           <h1>notwork fast</h1>
           <p>Hızlı networking gecesi</p>
@@ -98,15 +99,49 @@ function DemoTicket() {
           </div>
         </div>
       </section>
+      <section className="dt-moments">
+        <h2>geceden anlar</h2>
+        <div className="dt-reel">
+          {[
+            ["/events/9-ekim/rene-lokal-1.mp4", "/events/9-ekim/rene-lokal-1-poster.jpg"],
+            ["/events/17-eylul/alsancak-kosk.mp4", "/events/17-eylul/alsancak-kosk-poster.jpg"],
+            ["/events/9-ekim/rene-lokal-2.mp4", "/events/9-ekim/rene-lokal-2-poster.jpg"],
+            ["/events/9-ekim/notwork-roportaj.mp4", "/events/9-ekim/notwork-roportaj-poster.jpg"],
+          ].map(([src, poster]) => (
+            <video key={src} src={src} poster={poster} muted loop playsInline preload="none"
+              onMouseEnter={(e) => void e.currentTarget.play().catch(() => {})}
+              onMouseLeave={(e) => e.currentTarget.pause()}
+              onClick={(e) => (e.currentTarget.paused ? void e.currentTarget.play().catch(() => {}) : e.currentTarget.pause())} />
+          ))}
+        </div>
+      </section>
       <DemoFooter />
+      <div className="dt-sticky">
+        <span><b>{chosen.name}</b><small>Satış yakında</small></span>
+        <a href={IG} target="_blank" rel="noreferrer">Haber ver →</a>
+      </div>
     </main>
   );
 }
 
 const css = `
 .dt-hero{display:grid;grid-template-columns:minmax(0,1fr) 400px;border-bottom:1px solid #0002}
-.dt-poster{min-height:clamp(360px,60vh,620px);background-size:cover;background-position:center;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,4vw,48px);color:#fff}
-.dt-poster::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(0,0,0,.75))}
+.dt-poster{min-height:clamp(420px,70vh,640px);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,4vw,48px);color:#fff}
+.dt-video{position:absolute!important;inset:0;width:100%;height:100%;object-fit:cover}
+.dt-poster::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 30%,rgba(0,0,0,.8))}
+.dt-poster>:not(video){z-index:2}
+.dt-moments{padding:0 clamp(20px,4vw,48px) clamp(28px,5vw,56px)}
+.dt-moments h2{font-family:var(--font-brand);font-size:clamp(30px,4vw,48px);margin:0 0 16px}
+.dt-reel{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,1fr);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.dt-reel video{width:100%;aspect-ratio:9/14;object-fit:cover;background:#000;scroll-snap-align:start;cursor:pointer}
+.dt-sticky{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .dt-poster h1{animation:dt-up .7s cubic-bezier(.2,.8,.2,1) both}
+  .dt-poster p{animation:dt-up .7s .12s cubic-bezier(.2,.8,.2,1) both}
+  .dt-tiers button{transition:transform .2s,box-shadow .2s}
+  .dt-tiers button.on{transform:translateY(-2px)}
+  @keyframes dt-up{from{opacity:0;transform:translateY(24px)}}
+}
 .dt-poster>*{position:relative}
 .dt-poster .dh-tag{position:absolute;top:20px;left:20px}
 .dt-poster h1{font-family:var(--font-brand);font-size:clamp(64px,10vw,150px);line-height:.85;margin:0}
@@ -133,5 +168,17 @@ const css = `
 .dt-steps{display:grid;gap:10px}
 .dt-steps p{margin:0;display:flex;gap:12px;align-items:flex-start;font-size:14px;background:#fff;border:1px solid #0002;padding:12px}
 .dt-steps b{display:grid;place-items:center;flex:none;width:26px;height:26px;background:var(--blue);color:#fff;font-family:var(--font-brand)}
-@media (max-width:820px){.dt-hero,.dt-info{grid-template-columns:1fr}.dt-buy{border-left:0}}
+@media (max-width:820px){
+  .dt-hero,.dt-info{grid-template-columns:1fr}
+  .dt-buy{border-left:0}
+  .dt-poster{min-height:72svh}
+  .dt-tiers{grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 10px;margin:0 -4px}
+  .dt-tiers button{scroll-snap-align:start}
+  .dt-reel{grid-auto-columns:62%}
+  .dt-sticky{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:40;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:#fff;padding:10px 10px 10px 16px;box-shadow:0 10px 30px #0005}
+  .dt-sticky span{display:grid}
+  .dt-sticky b{font-family:var(--font-brand);font-size:18px}
+  .dt-sticky small{font-size:11px;opacity:.7}
+  .dt-sticky a{background:var(--blue);color:#fff;padding:12px 16px;font-weight:800;font-size:14px;white-space:nowrap}
+}
 `;
