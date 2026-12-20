@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { Config } from "@netlify/functions";
-import { adminChatId, claimParticipantLink, sendTelegram } from "./_telegram.mjs";
+import { adminChatId, claimParticipantLink, linkByEmail, sendTelegram } from "./_telegram.mjs";
 import { applicationsReport, dailySummary, eventsReport, surveyReport } from "./_admin-reports.mjs";
 
 // Telegram sends every bot message here. The secret header proves the call came from Telegram.
@@ -27,7 +27,15 @@ export default async (request: Request) => {
           ? `✅ ${linked.eventTitle} bildirimleri açıldı. Duyurular, tanışma istekleri ve mesajlar buraya gelecek.`
           : admin
             ? "👋 Admin paneli hazır.\n" + help
-            : "Merhaba! Bildirim almak için etkinlik sayfasındaki “Telegram'dan bildirim al” düğmesine dokun.",
+            : "Merhaba! 👋 Etkinliğe kaydolduğun e-posta adresini yaz, bildirimlerini açayım.",
+      );
+    } else if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) {
+      const events = await linkByEmail(text, chat);
+      await sendTelegram(
+        chat,
+        events.length
+          ? `✅ Bağlandı: ${events.join(", ")}\nDuyurular, tanışma istekleri ve mesajlar buraya gelecek.`
+          : "Bu e-postayla bir etkinlik kaydı bulamadım. Etkinliğe kaydolduğun adresi yazdığından emin ol.",
       );
     } else if (admin) {
       const cmd = text.split(/[\s@]/)[0].toLowerCase();
@@ -39,7 +47,7 @@ export default async (request: Request) => {
         : help;
       await sendTelegram(chat, reply);
     } else {
-      await sendTelegram(chat, "Bu bot yalnızca bildirim gönderir. Mesajlarını notwork etkinlik sayfasından yanıtlayabilirsin.");
+      await sendTelegram(chat, "Bildirimleri açmak için etkinliğe kaydolduğun e-posta adresini yaz. Mesajlarını notwork etkinlik sayfasından yanıtlayabilirsin.");
     }
   } catch {
     /* always 200 so Telegram does not retry forever */

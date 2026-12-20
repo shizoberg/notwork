@@ -127,3 +127,26 @@ export async function notifyEvent(prefix: string, text: string) {
 export async function adminChatId() {
   return chatId();
 }
+
+// Simplest link: the person types the e-mail they registered with; every event where that
+// e-mail has a live registration is linked to this chat. (Organizer's choice: event-to-event use.)
+export async function linkByEmail(rawEmail: string, chatId: string) {
+  const email = rawEmail.trim().toLocaleLowerCase("tr-TR");
+  const net = getStore({ name: "event-network", consistency: "strong" });
+  const { directories } = await net.list({ prefix: "events/", directories: true });
+  const linked: string[] = [];
+  for (const dir of directories || []) {
+    const prefix = `${dir.replace(/\/$/, "")}/live/matchlab`;
+    type Reg = { participant?: { id: string; status: string }; profile?: { attendedEvent?: string } };
+    // Event-night guests are found through the e-mail index; full sign-ups by their profile key.
+    let reg = (await net.get(`${prefix}/profiles/${encodeURIComponent(email)}.json`, { type: "json" }).catch(() => null)) as Reg | null;
+    if (!reg) {
+      const index = (await net.get(`${prefix}/guest-email-index/${createHash("sha256").update(email).digest("hex")}.json`, { type: "json" }).catch(() => null)) as { id?: string } | null;
+      if (index?.id) reg = (await net.get(`${prefix}/participants/${index.id}.json`, { type: "json" }).catch(() => null)) as Reg | null;
+    }
+    if (!reg?.participant || reg.participant.status !== "registered") continue;
+    await store().setJSON(userKey(prefix, reg.participant.id), { chatId, linkedAt: new Date().toISOString(), via: "email" });
+    linked.push(reg.profile?.attendedEvent || dir.replace(/^events\/evt_|\/$/g, "").replace(/_/g, " "));
+  }
+  return linked;
+}
