@@ -37,16 +37,32 @@ function DemoTicket() {
       <style>{demoCss + css}</style>
       <DemoHeader />
       <section className="dt-hero">
-        <div className="dt-poster">
-          <video className="dt-video" src="/events/9-ekim/classic-son-video.mp4" poster="/events/9-ekim/classic-son-video-poster.jpg" autoPlay muted loop playsInline preload="metadata" />
-          <span className="dh-tag">{event.kind} · {event.city.toLocaleUpperCase("tr")}</span>
-          <h1>{event.name}</h1>
-          <p>{event.long} · {event.city} · {event.venue}</p>
+        <div className="dt-left">
+          <div className="dt-poster">
+            <div className="dt-track" aria-label="Görseller · kaydır">
+              {event.media.map((src, i) =>
+                src.endsWith(".mp4") ? (
+                  <video key={src} className="dt-slide" src={src} poster={src.replace(".mp4", "-poster.jpg")} autoPlay={i === 0} muted loop playsInline preload={i === 0 ? "metadata" : "none"}
+                    onMouseEnter={(e) => void e.currentTarget.play().catch(() => {})} />
+                ) : (
+                  <img key={src} className="dt-slide" src={src} alt="" loading={i === 0 ? "eager" : "lazy"} />
+                ),
+              )}
+            </div>
+            <div className="dt-cap">
+              <span className="dh-tag">{event.kind} · {event.city.toLocaleUpperCase("tr")}</span>
+              <h1>{event.name}</h1>
+              <p>{event.long} · {event.day} · {event.time} · {event.venue}</p>
+            </div>
+            <span className="dt-hint">kaydır →</span>
+          </div>
+          <div className="dh-ticker dt-ticker" aria-hidden="true">
+            <div>
+              {Array.from({ length: 3 }).flatMap((_, k) => event.ticker.map((t) => <span key={k + t}>{t} <b>↓</b></span>))}
+            </div>
+          </div>
         </div>
         <aside className="dt-buy">
-          <h2>{event.long}</h2>
-          <p className="dt-meta">{event.day} · {event.time} · {event.venue}</p>
-          <div className="dh-rule" />
           <div className="dt-tiers" role="radiogroup" aria-label="Bilet türü">
             {event.tickets.map((t) => (
               <button
@@ -68,20 +84,11 @@ function DemoTicket() {
               <li key={p}>✓ {p}</li>
             ))}
           </ul>
-          <a className="dh-buy" href={order}>{chosen.price === "Yakında" ? "Satışa çıkınca haber ver" : `Bilet al · ${chosen.price}`}</a>
+          <a className="dh-buy dt-cta" href={order}>{chosen.price === "Yakında" ? "Satışa çıkınca haber ver" : `Bilet al · ${chosen.price}`}</a>
           <a className="dt-group" href={`mailto:berk@notwork.me?subject=${encodeURIComponent("Grup bileti · " + event.long)}`}>Grup / kurumsal bilet için yaz</a>
         </aside>
       </section>
 
-      <div className="dh-ticker" aria-hidden="true">
-        <div>
-          {Array.from({ length: 3 }).flatMap((_, k) =>
-            ["MATCH", "FIVE", "WORDCLOUD", "SAHNE", "DOĞRU BAĞLANTILAR"].map((t) => (
-              <span key={k + t}>{t} <b>↓</b></span>
-            )),
-          )}
-        </div>
-      </div>
 
       <section className="dt-info">
         <div>
@@ -161,9 +168,19 @@ const css = `
 .dt-hero{display:grid;grid-template-columns:minmax(0,1fr) 400px;border-bottom:1px solid #0002;align-items:start}
 .dt-group{align-self:flex-end;font-size:11px;font-weight:700;opacity:.7;text-decoration:underline;text-underline-offset:3px;margin-top:2px}
 .dt-group:hover{opacity:1}
+.dt-left{min-width:0}
+.dt-ticker{border-top:0}
+.dt-track{position:absolute!important;inset:0;z-index:0!important;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;z-index:0}
+.dt-track::-webkit-scrollbar{display:none}
+.dt-slide{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
+.dt-cap{position:relative;z-index:2;pointer-events:none}
+.dt-hint{position:absolute!important;top:16px;right:16px;z-index:3;background:#fff;color:var(--ink);font-size:11px;font-weight:800;letter-spacing:.1em;padding:6px 10px;pointer-events:none}
+.dt-cta{font-size:17px!important;padding:12px 12px 12px 20px!important;box-shadow:6px 6px 0 var(--ink)!important}
+.dt-cta::after{min-width:44px!important;height:44px!important;font-size:20px!important}
+@media (prefers-reduced-motion:no-preference){.dt-cta{animation:dt-glow 2.4s ease-in-out infinite}@keyframes dt-glow{50%{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}}}
 .dt-poster{aspect-ratio:4/5;max-height:86vh;width:100%;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,4vw,48px);color:#fff}
 .dt-video{position:absolute!important;inset:0;width:100%;height:100%;object-fit:cover}
-.dt-poster::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 30%,rgba(0,0,0,.8))}
+.dt-poster::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(transparent 30%,rgba(0,0,0,.8))}
 .dt-poster>:not(video){z-index:2}
 .dt-moments{padding:0 clamp(20px,4vw,48px) clamp(28px,5vw,56px)}
 .dt-moments h2{font-family:var(--font-brand);font-size:clamp(30px,4vw,48px);margin:0 0 16px}

@@ -35,13 +35,15 @@ export const mapsLink = (q: string) => `https://www.google.com/maps/search/?api=
 // Upcoming events (demo). İzmir: 850₺ with a beer (or coffee); pair ticket 200₺ off.
 export type Upcoming = {
   id: string; date: string; day: string; long: string; name: string; kind: string; city: string;
-  venue: string; maps: string; cover: string; time: string;
+  venue: string; maps: string; cover: string; time: string; media: string[]; ticker: string[];
   tickets: { id: string; name: string; price: string; note: string; perks: string[] }[];
 };
 export const upcomingEvents: Upcoming[] = [
   {
     id: "17-ocak-izmir", date: "17 OCA", day: "Pazar", long: "17 Ocak 2027", name: "notwork sahne", kind: "SAHNE", city: "İzmir",
     venue: "Rene Lokal", maps: "Rene Lokal Bornova İzmir", cover: "/community/14.jpg", time: "20.00",
+    media: ["/events/9-ekim/classic-son-video.mp4", "/community/14.jpg", "/events/9-ekim/rene-lokal-1.mp4", "/community/1.jpg", "/community/10.jpg", "/events/9-ekim/rene-lokal-2.mp4", "/community/13.jpg"],
+    ticker: ["BİRA DAHİL", "BİRA İÇMEYENE KAHVE", "ÇİFT BİLET 1.500₺", "17 OCAK · RENE LOKAL", "SAHNE", "MATCH"],
     tickets: [
       { id: "tek", name: "Tek kişilik", price: "850₺", note: "Bira dahil · bira içmeyenlere kahve", perks: ["Etkinliğe giriş", "1 bira ya da kahve", "Match ile eşleşme"] },
       { id: "cift", name: "Çift kişilik", price: "1.500₺", note: "2 kişi · 200₺ indirimli", perks: ["2 kişi giriş", "2 bira ya da kahve", "Match ile eşleşme"] },
@@ -50,6 +52,8 @@ export const upcomingEvents: Upcoming[] = [
   {
     id: "20-ocak-ankara", date: "20 OCA", day: "Çarşamba", long: "20 Ocak 2027", name: "notwork sahne", kind: "SAHNE", city: "Ankara",
     venue: "Mekan yakında açıklanacak", maps: "Ankara", cover: "/community/5.jpg", time: "Saat yakında",
+    media: ["/community/5.jpg", "/community/22.jpg", "/community/9.jpg", "/community/14.jpg"],
+    ticker: ["TEK BİLET 600₺", "ÇİFT BİLET 1.100₺", "20 OCAK · ANKARA", "SAHNE", "MATCH"],
     tickets: [
       { id: "tek", name: "Tek kişilik", price: "600₺", note: "Tek kişi giriş", perks: ["Etkinliğe giriş", "Match ile eşleşme"] },
       { id: "cift", name: "Çift kişilik", price: "1.100₺", note: "2 kişi · 100₺ indirimli", perks: ["2 kişi giriş", "Match ile eşleşme"] },
