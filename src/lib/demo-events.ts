@@ -51,8 +51,8 @@ export const upcomingEvents: Upcoming[] = [
     id: "20-ocak-ankara", date: "20 OCA", day: "Çarşamba", long: "20 Ocak 2027", name: "notwork sahne", kind: "SAHNE", city: "Ankara",
     venue: "Mekân yakında açıklanacak", maps: "Ankara", cover: "/community/5.jpg", time: "Saat yakında",
     tickets: [
-      { id: "tek", name: "Tek kişilik", price: "Yakında", note: "Fiyat duyuruyla açıklanacak", perks: ["Etkinliğe giriş", "Match ile eşleşme"] },
-      { id: "cift", name: "Çift kişilik", price: "Yakında", note: "2 kişi · indirimli", perks: ["2 kişi giriş", "Match ile eşleşme"] },
+      { id: "tek", name: "Tek kişilik", price: "600₺", note: "Tek kişi giriş", perks: ["Etkinliğe giriş", "Match ile eşleşme"] },
+      { id: "cift", name: "Çift kişilik", price: "1.100₺", note: "2 kişi · 100₺ indirimli", perks: ["2 kişi giriş", "Match ile eşleşme"] },
     ],
   },
 ];
