@@ -92,7 +92,8 @@ function DemoHome() {
           <a className="dh-pill" href="/on-basvuru">Erken erişim al →</a>
         </div>
         <div className="dh-grid">
-          {grid.map((src) => (
+          <video src="/community/community-roportaj.mp4" muted loop autoPlay playsInline preload="metadata" aria-hidden="true" />
+          {grid.slice(1).map((src) => (
             <img key={src} src={src} alt="" loading="lazy" />
           ))}
         </div>

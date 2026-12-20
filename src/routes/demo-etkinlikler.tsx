@@ -12,8 +12,8 @@ const past = [
   { date: "19 ARA", year: "2026", name: "notwork fast", kind: "FAST", venue: "Sosyal Sahne · Folkart Time", img: "/community/7.jpg", to: "/19-aralik" },
   { date: "14 ARA", year: "2026", name: "notwork sahne", kind: "SAHNE", venue: "Atılım Üniversitesi", img: "/community/5.jpg", to: "/14-aralik" },
   { date: "22 KAS", year: "2026", name: "notwork sahne", kind: "SAHNE", venue: "Rene Lokal", img: "/community/14.jpg", to: "/22-kasim" },
-  { date: "09 EKİ", year: "2026", name: "notwork classic", kind: "CLASSIC", venue: "Rene Lokal", img: "/events/9-ekim/classic-son-video-poster.jpg", to: "/9-ekim" },
-  { date: "17 EYL", year: "2026", name: "chill & chat", kind: "CHILL", venue: "Köşk Alsancak", img: "/events/17-eylul/alsancak-kosk-poster.jpg", to: "/17-eylul" },
+  { date: "09 EKİ", year: "2026", name: "notwork classic", kind: "CLASSIC", venue: "Rene Lokal", img: "/events/9-ekim/classic-son-video-poster.jpg", video: "/events/9-ekim/classic-son-video.mp4", to: "/9-ekim" },
+  { date: "17 EYL", year: "2026", name: "chill & chat", kind: "CHILL", venue: "Köşk Alsancak", img: "/events/17-eylul/alsancak-kosk-poster.jpg", video: "/events/17-eylul/alsancak-kosk.mp4", to: "/17-eylul" },
   { date: "21 AĞU", year: "2026", name: "notwork", kind: "CLASSIC", venue: "House of Rene Lokal", img: "/community/25.jpg", to: "/21agustos" },
 ];
 
@@ -57,6 +57,11 @@ function DemoEvents() {
           {past.map((e) => (
             <a key={e.to} href={e.to} className="de-card">
               <div className="de-img" style={{ backgroundImage: `url(${e.img})` }}>
+                {"video" in e && e.video && (
+                  <video src={e.video as string} muted loop playsInline preload="none" aria-hidden="true"
+                    onMouseEnter={(v) => void v.currentTarget.play().catch(() => {})}
+                    onMouseLeave={(v) => v.currentTarget.pause()} />
+                )}
                 <span className="dh-tag">{e.kind}</span>
               </div>
               <div className="de-body">
@@ -95,7 +100,9 @@ const css = `
 .de-card:hover{transform:translateY(-3px)}
 .de-img{aspect-ratio:4/3;background-size:cover;background-position:center;filter:grayscale(1);position:relative}
 .de-card:hover .de-img{filter:none}
-.de-img .dh-tag{position:absolute;left:12px;top:12px}
+.de-img .dh-tag{position:absolute;left:12px;top:12px;z-index:1}
+.de-img video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media (max-width:820px){.de-grid{grid-auto-flow:column;grid-auto-columns:80%;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.de-card{scroll-snap-align:start}.de-img{filter:none}}
 .de-body{display:flex;gap:14px;padding:14px 16px;align-items:center}
 .de-date{display:grid;text-align:center;border-right:1px solid #0002;padding-right:14px}
 .de-date b{font-family:var(--font-brand);font-size:22px;line-height:1}
