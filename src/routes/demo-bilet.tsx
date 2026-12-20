@@ -61,7 +61,7 @@ function DemoTicket() {
               <li key={p}>✓ {p}</li>
             ))}
           </ul>
-          <a className="dh-buy" href={IG} target="_blank" rel="noreferrer">Satışa çıkınca haber ver →</a>
+          <a className="dh-buy" href={IG} target="_blank" rel="noreferrer">Satışa çıkınca haber ver</a>
           <a className="dh-btn" href={`mailto:berk@notwork.me?subject=${encodeURIComponent("Bilet · " + chosen.name)}`}>Grup / kurumsal bilet için e-posta at</a>
         </aside>
       </section>
@@ -118,7 +118,7 @@ function DemoTicket() {
       <DemoFooter />
       <div className="dt-sticky">
         <span><b>{chosen.name}</b><small>Satış yakında</small></span>
-        <a href={IG} target="_blank" rel="noreferrer">Haber ver →</a>
+        <a href={IG} target="_blank" rel="noreferrer">Haber ver</a>
       </div>
     </main>
   );

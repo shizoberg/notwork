@@ -35,7 +35,7 @@ function DemoMerch() {
               <p>{m.text}</p>
               <span className="dh-price">Fiyat için sor</span>
             </div>
-            <a className="dh-buy" href={order(m.name)}>Satın al →</a>
+            <a className="dh-buy" href={order(m.name)}>Satın al</a>
           </article>
         ))}
       </section>

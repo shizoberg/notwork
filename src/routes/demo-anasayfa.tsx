@@ -51,13 +51,13 @@ function DemoHome() {
                 <small>Tarihler için @notwork.ntw</small>
               </span>
             </a>
-            <a className="dh-btn" href={IG} target="_blank" rel="noreferrer">Instagram'da takip et →</a>
+            <a className="dh-btn" href={IG} target="_blank" rel="noreferrer">Instagram'da takip et</a>
           </div>
           <div className="dh-panel">
             <h2>ecosystem</h2>
             <div className="dh-rule" />
             <p className="dh-lead">Fikirlerini hayata geçirmek için ortak bul. İnandığın fikirlere yardımcı ol.</p>
-            <a className="dh-btn" href="/demo-ecosystem">Ekosisteme gir →</a>
+            <a className="dh-btn" href="/demo-ecosystem">Ekosisteme gir</a>
           </div>
         </aside>
       </section>
@@ -75,7 +75,7 @@ function DemoHome() {
           <small>ECOSYSTEM // YAKINDA</small>
           <h2>bir oda değil, bir ağ</h2>
           <p>Etkinlikte tanıştığın kişi orada kalmıyor. Profilini aç, ne aradığını yaz, ağın büyüsün.</p>
-          <a className="dh-pill" href="/demo-ecosystem">Ekosisteme katıl →</a>
+          <a className="dh-pill" href="/demo-ecosystem">Ekosisteme katıl</a>
         </div>
         <div className="dh-grid">
           <video src="/community/community-roportaj.mp4" muted loop autoPlay playsInline preload="metadata" aria-hidden="true" />
