@@ -11,13 +11,19 @@ const IG = "https://www.instagram.com/notwork.ntw/";
 const ticker = ["GERÇEK İNSANLAR", "GERÇEK HİKÂYELER", "DOĞRU BAĞLANTILAR", "İZMİR", "RÖPORTAJLAR", "NOTWORK GECELERİ", "SAHNEYE ÇIK"];
 const grid = ["/community/3.jpg", "/community/7.jpg", "/community/12.jpg", "/community/18.jpg"];
 
-function PhotoWord({ word, photo }: { word: string; photo: string }) {
+// Each letter carries its own event photo, as in the reference design.
+function PhotoWord({ word, photos }: { word: string; photos: string[] }) {
   return (
-    <span
-      className="dh-word"
-      style={{ backgroundImage: `linear-gradient(rgba(20,40,60,.35),rgba(20,40,60,.35)), url(${photo})` }}
-    >
-      {word}
+    <span className="dh-word">
+      {[...word].map((ch, i) => (
+        <span
+          key={i}
+          className="dh-letter"
+          style={{ backgroundImage: `linear-gradient(rgba(25,60,90,.28),rgba(25,60,90,.28)), url(${photos[i % photos.length]})` }}
+        >
+          {ch}
+        </span>
+      ))}
     </span>
   );
 }
@@ -38,8 +44,8 @@ function DemoHome() {
 
       <section className="dh-hero">
         <div className="dh-title" aria-label="notwork">
-          <PhotoWord word="not" photo="/community/1.jpg" />
-          <PhotoWord word="work" photo="/community/9.jpg" />
+          <PhotoWord word="not" photos={["/community/2.jpg", "/community/5.jpg", "/community/14.jpg"]} />
+          <PhotoWord word="work" photos={["/community/20.jpg", "/community/9.jpg", "/community/16.jpg", "/community/22.jpg"]} />
         </div>
         <aside className="dh-side">
           <div className="dh-panel">
@@ -108,9 +114,10 @@ const css = `
 .dh-logo i{width:10px;height:10px;border-radius:50%;background:var(--ink)}
 .dh-top nav{display:flex;gap:18px;font-size:11px;letter-spacing:.08em}
 .dh-hero{display:grid;grid-template-columns:minmax(0,1fr) 340px;border-bottom:1px solid #0002}
-.dh-title{display:flex;flex-direction:column;justify-content:center;padding:clamp(16px,4vw,48px);border-right:1px solid #0002;min-width:0}
-.dh-word{font-family:var(--font-brand);font-size:clamp(110px,20vw,300px);line-height:.82;letter-spacing:-.03em;color:transparent;background-size:cover;background-position:center;-webkit-background-clip:text;background-clip:text}
+.dh-title{display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,2vw,28px);padding:clamp(16px,3vw,40px);border-right:1px solid #0002;min-width:0;overflow:hidden}
+.dh-word{display:flex;font-family:var(--font-brand);font-size:clamp(120px,22vw,360px);line-height:.8;letter-spacing:-.02em;white-space:nowrap}
 .dh-word+.dh-word{align-self:flex-end}
+.dh-letter{color:transparent;background-size:cover;background-position:center;-webkit-background-clip:text;background-clip:text;padding:0 .01em}
 .dh-side{display:grid;grid-template-rows:auto 1fr}
 .dh-panel{padding:22px 20px;border-bottom:1px solid #0002;display:flex;flex-direction:column;gap:12px}
 .dh-panel h2{font-family:var(--font-brand);font-size:34px;margin:0;line-height:1}
@@ -129,15 +136,15 @@ const css = `
 @keyframes dh-run{to{transform:translateX(-33.33%)}}
 @media (prefers-reduced-motion:reduce){.dh-ticker div{animation:none}}
 .dh-net{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #0002}
-.dh-net-copy{padding:clamp(24px,5vw,56px);display:flex;flex-direction:column;justify-content:center;gap:14px;background:#f7f6f2}
+.dh-net-copy{padding:clamp(24px,4vw,48px);display:flex;flex-direction:column;justify-content:center;gap:14px;background:#f7f6f2}
 .dh-net-copy small{font-size:10px;font-weight:800;letter-spacing:.12em}
 .dh-net-copy h2{font-family:var(--font-brand);font-size:clamp(34px,5vw,64px);line-height:1;margin:0}
 .dh-net-copy p{max-width:420px;font-size:14px;margin:0}
 .dh-pill{align-self:flex-start;background:var(--blue);color:#fff!important;padding:10px 18px;border-radius:999px;font-weight:700;font-size:13px}
 .dh-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--ink)}
 .dh-grid img{width:100%;height:100%;aspect-ratio:4/3;object-fit:cover;filter:grayscale(1)}
-.dh-foot{background:#0c0c0c;color:#fff;padding:clamp(28px,5vw,56px) clamp(20px,4vw,40px) 28px;display:flex;flex-direction:column;gap:22px}
-.dh-foot-words{font-family:var(--font-brand);font-size:clamp(34px,6vw,72px);margin:0;display:flex;gap:.4em;flex-wrap:wrap}
+.dh-foot{background:#0c0c0c;color:#fff;padding:clamp(28px,5vw,56px) clamp(20px,4vw,40px) 120px;display:flex;flex-direction:column;gap:22px}
+.dh-foot-words{font-family:var(--font-brand);font-size:clamp(30px,5vw,64px);line-height:1;margin:0;display:flex;gap:.35em;flex-wrap:wrap}
 .dh-mails{display:flex;gap:10px;flex-wrap:wrap}
 .dh-mails a{border:1px solid #fff8;border-radius:999px;padding:8px 16px;font-size:13px}
 .dh-foot small{font-size:10px;letter-spacing:.12em;opacity:.6}
