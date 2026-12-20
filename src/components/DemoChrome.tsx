@@ -65,7 +65,7 @@ export function DemoFooter() {
 export const demoCss = `
 .dh{overflow-x:clip;--ink:#121212;--paper:#efede8;--blue:#2f9bf0;background:var(--paper);color:var(--ink);font-family:var(--font-sans);min-height:100svh}
 .dh a{color:inherit;text-decoration:none}
-.dh-top{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid #0002;font-weight:800;font-size:13px;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px)}
+.dh-top{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid #0002;font-weight:800;font-size:13px;background:var(--paper)}
 .dh-burger{display:none;align-items:center;gap:10px;background:var(--ink);color:#fff;border:0;padding:9px 10px 9px 14px;font:inherit;font-size:11px;letter-spacing:.12em;cursor:pointer}
 .dh-burger i{position:relative;width:16px;height:2px;background:#fff;transition:background .2s}
 .dh-burger i::before,.dh-burger i::after{content:"";position:absolute;left:0;width:16px;height:2px;background:#fff;transition:transform .25s}
