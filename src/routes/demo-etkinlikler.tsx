@@ -35,10 +35,10 @@ function EventMap() {
           <path d={TR} className="tm-land" />
           {places.map((p) => (
             <g key={p.city} transform={`translate(${px(p.lon)} ${py(p.lat)})`}>
-              <circle r="26" className="tm-pulse" />
-              <circle r="9" className="tm-dot" />
-              <text x="16" y="-14" className="tm-city">{p.city}</text>
-              <text x="16" y="6" className="tm-count">{p.count} etkinlik</text>
+              <circle r="34" className="tm-pulse" />
+              <circle r="13" className="tm-dot" />
+              <text x="22" y="-16" className="tm-city">{p.city}</text>
+              <text x="22" y="16" className="tm-count">{p.count} etkinlik</text>
             </g>
           ))}
         </svg>
@@ -156,12 +156,12 @@ const css = `
 .tm-dot{fill:var(--blue);stroke:#fff;stroke-width:3}
 .tm-pulse{fill:var(--blue);opacity:.18}
 @media (prefers-reduced-motion:no-preference){.tm-pulse{animation:tm-p 2.2s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes tm-p{from{transform:scale(.4);opacity:.45}to{transform:scale(1.4);opacity:0}}}
-.tm-city{font-family:var(--font-brand);font-size:30px;fill:var(--ink)}
-.tm-count{font-size:15px;font-weight:700;fill:var(--ink);opacity:.6}
+.tm-city{font-family:var(--font-brand);font-size:clamp(30px,6vw,40px);fill:var(--ink)}
+.tm-count{font-size:clamp(18px,4vw,22px);font-weight:700;fill:var(--ink);opacity:.6}
 .tm-list{list-style:none;margin:0;padding:0;display:grid;gap:14px}
 .tm-list li{display:grid;gap:4px;border-left:4px solid var(--blue);padding-left:12px}
 .tm-list b{font-family:var(--font-brand);font-size:24px;font-weight:400}
 .tm-list span{font-size:13px}
-@media (max-width:820px){.tm-wrap{grid-template-columns:1fr}}
+@media (max-width:820px){.tm-wrap{grid-template-columns:1fr}.tm-city{font-size:64px}.tm-count{font-size:34px}}
 @media (max-width:820px){.de-next{grid-template-columns:1fr}.de-next-actions{min-width:0}}
 `;
