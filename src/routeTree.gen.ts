@@ -40,6 +40,8 @@ import { Route as EnRouteImport } from './routes/en'
 import { Route as DuyurularRouteImport } from './routes/duyurular'
 import { Route as DokumantasyonRouteImport } from './routes/dokumantasyon'
 import { Route as Demo2RouteImport } from './routes/demo2'
+import { Route as DemoEtkinliklerRouteImport } from './routes/demo-etkinlikler'
+import { Route as DemoBiletRouteImport } from './routes/demo-bilet'
 import { Route as DemoAnasayfaRouteImport } from './routes/demo-anasayfa'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as DeRouteImport } from './routes/de'
@@ -280,6 +282,16 @@ const DokumantasyonRoute = DokumantasyonRouteImport.update({
 const Demo2Route = Demo2RouteImport.update({
   id: '/demo2',
   path: '/demo2',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoEtkinliklerRoute = DemoEtkinliklerRouteImport.update({
+  id: '/demo-etkinlikler',
+  path: '/demo-etkinlikler',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoBiletRoute = DemoBiletRouteImport.update({
+  id: '/demo-bilet',
+  path: '/demo-bilet',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemoAnasayfaRoute = DemoAnasayfaRouteImport.update({
@@ -752,6 +764,8 @@ export interface FileRoutesByFullPath {
   '/de': typeof DeRouteWithChildren
   '/demo': typeof DemoRoute
   '/demo-anasayfa': typeof DemoAnasayfaRoute
+  '/demo-bilet': typeof DemoBiletRoute
+  '/demo-etkinlikler': typeof DemoEtkinliklerRoute
   '/demo2': typeof Demo2Route
   '/dokumantasyon': typeof DokumantasyonRoute
   '/duyurular': typeof DuyurularRoute
@@ -870,6 +884,8 @@ export interface FileRoutesByTo {
   '/d': typeof DRoute
   '/demo': typeof DemoRoute
   '/demo-anasayfa': typeof DemoAnasayfaRoute
+  '/demo-bilet': typeof DemoBiletRoute
+  '/demo-etkinlikler': typeof DemoEtkinliklerRoute
   '/demo2': typeof Demo2Route
   '/dokumantasyon': typeof DokumantasyonRoute
   '/duyurular': typeof DuyurularRoute
@@ -989,6 +1005,8 @@ export interface FileRoutesById {
   '/de': typeof DeRouteWithChildren
   '/demo': typeof DemoRoute
   '/demo-anasayfa': typeof DemoAnasayfaRoute
+  '/demo-bilet': typeof DemoBiletRoute
+  '/demo-etkinlikler': typeof DemoEtkinliklerRoute
   '/demo2': typeof Demo2Route
   '/dokumantasyon': typeof DokumantasyonRoute
   '/duyurular': typeof DuyurularRoute
@@ -1110,6 +1128,8 @@ export interface FileRouteTypes {
     | '/de'
     | '/demo'
     | '/demo-anasayfa'
+    | '/demo-bilet'
+    | '/demo-etkinlikler'
     | '/demo2'
     | '/dokumantasyon'
     | '/duyurular'
@@ -1228,6 +1248,8 @@ export interface FileRouteTypes {
     | '/d'
     | '/demo'
     | '/demo-anasayfa'
+    | '/demo-bilet'
+    | '/demo-etkinlikler'
     | '/demo2'
     | '/dokumantasyon'
     | '/duyurular'
@@ -1346,6 +1368,8 @@ export interface FileRouteTypes {
     | '/de'
     | '/demo'
     | '/demo-anasayfa'
+    | '/demo-bilet'
+    | '/demo-etkinlikler'
     | '/demo2'
     | '/dokumantasyon'
     | '/duyurular'
@@ -1466,6 +1490,8 @@ export interface RootRouteChildren {
   DeRoute: typeof DeRouteWithChildren
   DemoRoute: typeof DemoRoute
   DemoAnasayfaRoute: typeof DemoAnasayfaRoute
+  DemoBiletRoute: typeof DemoBiletRoute
+  DemoEtkinliklerRoute: typeof DemoEtkinliklerRoute
   Demo2Route: typeof Demo2Route
   DokumantasyonRoute: typeof DokumantasyonRoute
   DuyurularRoute: typeof DuyurularRoute
@@ -1722,6 +1748,20 @@ declare module '@tanstack/react-router' {
       path: '/demo2'
       fullPath: '/demo2'
       preLoaderRoute: typeof Demo2RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo-etkinlikler': {
+      id: '/demo-etkinlikler'
+      path: '/demo-etkinlikler'
+      fullPath: '/demo-etkinlikler'
+      preLoaderRoute: typeof DemoEtkinliklerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo-bilet': {
+      id: '/demo-bilet'
+      path: '/demo-bilet'
+      fullPath: '/demo-bilet'
+      preLoaderRoute: typeof DemoBiletRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/demo-anasayfa': {
@@ -2468,6 +2508,8 @@ const rootRouteChildren: RootRouteChildren = {
   DeRoute: DeRouteWithChildren,
   DemoRoute: DemoRoute,
   DemoAnasayfaRoute: DemoAnasayfaRoute,
+  DemoBiletRoute: DemoBiletRoute,
+  DemoEtkinliklerRoute: DemoEtkinliklerRoute,
   Demo2Route: Demo2Route,
   DokumantasyonRoute: DokumantasyonRoute,
   DuyurularRoute: DuyurularRoute,
