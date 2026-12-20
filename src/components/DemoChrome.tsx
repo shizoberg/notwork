@@ -24,6 +24,8 @@ export function DemoHeader() {
       </a>
       <nav className="dh-nav-desk" aria-label="Ana menü">
         {links.map((l) => <a key={l.to} href={l.to}>{l.label.toUpperCase()}</a>)}
+        <a href="https://chat.whatsapp.com/G096ufx4BgxLbqPfTnF0EE" target="_blank" rel="noreferrer" className="dh-wa-link">WA İZMİR</a>
+        <a href="https://chat.whatsapp.com/CT7X148PDrXLOvcU6BDgVD" target="_blank" rel="noreferrer" className="dh-wa-link">WA ANKARA</a>
       </nav>
       <button type="button" className="dh-burger" aria-label={open ? "Menüyü kapat" : "Menü"} aria-expanded={open} aria-controls="dh-menu" onClick={() => setOpen(!open)}>
         <i aria-hidden="true" data-open={open} />
@@ -38,6 +40,10 @@ export function DemoHeader() {
           ))}
         </nav>
         <div className="dh-menu-foot">
+          <div className="dh-wa">
+            <a href="https://chat.whatsapp.com/G096ufx4BgxLbqPfTnF0EE" target="_blank" rel="noreferrer">WhatsApp İzmir</a>
+            <a href="https://chat.whatsapp.com/CT7X148PDrXLOvcU6BDgVD" target="_blank" rel="noreferrer">WhatsApp Ankara</a>
+          </div>
           <a className="dh-cta" href={IG} target="_blank" rel="noreferrer"><span>Yeni etkinlikler<small>Instagram'da duyuruluyor</small></span><em>@notwork.ntw →</em></a>
           <p>berk@notwork.me · armagan@notwork.me</p>
         </div>
@@ -79,6 +85,10 @@ export const demoCss = `
 .dh-menu nav b{font-family:var(--font-brand);font-weight:400;font-size:52px;line-height:.95}
 .dh-menu nav small{font-size:12px;font-weight:600;opacity:.6;letter-spacing:0}
 .dh-menu-foot{display:grid;gap:14px;margin-top:24px}
+.dh-wa{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dh-wa a{display:flex;align-items:center;justify-content:center;gap:6px;background:#25d366;color:#fff!important;padding:12px 8px;font-weight:800;font-size:13px}
+.dh-wa a::before{content:"●";font-size:9px}
+.dh-wa-link{color:#1a9e4b!important}
 .dh-menu-foot p{font-size:12px;font-weight:600;opacity:.6;margin:0}
 @media (prefers-reduced-motion:no-preference){.dh-menu nav a{animation:dh-in .45s calc(var(--i)*70ms) cubic-bezier(.2,.8,.2,1) both}@keyframes dh-in{from{opacity:0;transform:translateY(18px)}}}
 .dh-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;color:var(--ink)!important;border:1.5px solid var(--ink);padding:10px 10px 10px 16px}
