@@ -62,7 +62,7 @@ function StageForm() {
         <span>Bilgilerimin sahne başvurusunun değerlendirilmesi için işlenmesine dair <a href="/kvkk">aydınlatma metnini</a> okudum.</span>
       </label>
       {error && <p className="ec-error" role="alert">{error}</p>}
-      <button className="dh-buy" disabled={state === "busy"}>{state === "busy" ? "Gönderiliyor…" : "Sahneye çıkmak istiyorum →"}</button>
+      <button className="dh-buy" disabled={state === "busy"}>{state === "busy" ? "Gönderiliyor…" : "Sahneye çıkmak istiyorum"}</button>
     </form>
   );
 }

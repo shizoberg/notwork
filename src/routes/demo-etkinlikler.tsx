@@ -17,6 +17,44 @@ const past = [
   { date: "21 AĞU", year: "2026", name: "notwork", kind: "CLASSIC", venue: "House of Rene Lokal", img: "/community/25.jpg", to: "/21agustos" },
 ];
 
+// Simplified outline of Türkiye (lon/lat projected), enough to place our event cities.
+const TR = "M21 119 L52 46 L125 26 L182 76 L281 86 L400 33 L499 23 L556 73 L645 96 L775 92 L832 59 L926 79 L936 119 L998 175 L972 231 L967 284 L998 343 L874 346 L749 366 L645 370 L577 363 L569 416 L541 432 L536 376 L468 370 L385 412 L333 389 L260 366 L250 406 L182 383 L125 370 L88 356 L86 297 L36 271 L62 198 L26 191 L31 152 Z";
+const px = (lon: number) => (lon - 25.6) * 52;
+const py = (lat: number) => (42.4 - lat) * 66;
+const places = [
+  { city: "İzmir", lon: 27.14, lat: 38.42, venues: ["Sosyal Sahne · Folkart Time", "Rene Lokal", "House of Rene Lokal", "Köşk Alsancak"], count: 5 },
+  { city: "Ankara", lon: 32.86, lat: 39.93, venues: ["Atılım Üniversitesi"], count: 1 },
+];
+
+function EventMap() {
+  return (
+    <section className="tm">
+      <h2>nerelerdeydik</h2>
+      <div className="tm-wrap">
+        <svg viewBox="0 0 1010 430" role="img" aria-label="Türkiye haritası: İzmir ve Ankara'daki notwork etkinlik noktaları">
+          <path d={TR} className="tm-land" />
+          {places.map((p) => (
+            <g key={p.city} transform={`translate(${px(p.lon)} ${py(p.lat)})`}>
+              <circle r="26" className="tm-pulse" />
+              <circle r="9" className="tm-dot" />
+              <text x="16" y="-14" className="tm-city">{p.city}</text>
+              <text x="16" y="6" className="tm-count">{p.count} etkinlik</text>
+            </g>
+          ))}
+        </svg>
+        <ul className="tm-list">
+          {places.map((p) => (
+            <li key={p.city}>
+              <b>{p.city}</b>
+              {p.venues.map((v) => <span key={v}>📍 {v}</span>)}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 function DemoEvents() {
   return (
     <main className="dh">
@@ -36,8 +74,8 @@ function DemoEvents() {
           <p>Duyurular önce Instagram'da. Takip et, biletler açıldığında ilk sen haberdar ol.</p>
         </div>
         <div className="de-next-actions">
-          <a className="dh-buy" href="/demo-bilet">Bilet sayfası →</a>
-          <a className="dh-btn" href={IG} target="_blank" rel="noreferrer">@notwork.ntw →</a>
+          <a className="dh-buy" href="/demo-bilet">Bilet sayfası</a>
+          <a className="dh-btn" href={IG} target="_blank" rel="noreferrer">@notwork.ntw</a>
         </div>
       </section>
 
@@ -78,6 +116,7 @@ function DemoEvents() {
           ))}
         </div>
       </section>
+      <EventMap />
       <DemoFooter />
     </main>
   );
@@ -109,5 +148,20 @@ const css = `
 .de-date small{font-size:10px;opacity:.6}
 .de-body h3{font-family:var(--font-brand);font-size:22px;margin:0;line-height:1}
 .de-body p{font-size:12px;margin:4px 0 0;opacity:.7}
+.tm{padding:0 clamp(20px,4vw,48px) clamp(28px,5vw,56px)}
+.tm h2{font-family:var(--font-brand);font-size:clamp(30px,4vw,52px);margin:0 0 20px}
+.tm-wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:center;background:#fff;border:1px solid #0002;padding:clamp(12px,3vw,28px)}
+.tm svg{width:100%;height:auto;display:block}
+.tm-land{fill:var(--paper);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.tm-dot{fill:var(--blue);stroke:#fff;stroke-width:3}
+.tm-pulse{fill:var(--blue);opacity:.18}
+@media (prefers-reduced-motion:no-preference){.tm-pulse{animation:tm-p 2.2s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes tm-p{from{transform:scale(.4);opacity:.45}to{transform:scale(1.4);opacity:0}}}
+.tm-city{font-family:var(--font-brand);font-size:30px;fill:var(--ink)}
+.tm-count{font-size:15px;font-weight:700;fill:var(--ink);opacity:.6}
+.tm-list{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.tm-list li{display:grid;gap:4px;border-left:4px solid var(--blue);padding-left:12px}
+.tm-list b{font-family:var(--font-brand);font-size:24px;font-weight:400}
+.tm-list span{font-size:13px}
+@media (max-width:820px){.tm-wrap{grid-template-columns:1fr}}
 @media (max-width:820px){.de-next{grid-template-columns:1fr}.de-next-actions{min-width:0}}
 `;
