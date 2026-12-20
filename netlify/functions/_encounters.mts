@@ -1,5 +1,6 @@
 import { atomicState, readAtomicState } from "./_atomic-state.mjs";
 import { randomUUID } from "node:crypto";
+import { notifyParticipants } from "./_telegram.mjs";
 class InputError extends Error {}
 type PublicCard = { publicCode?: string; jobTitle?: string; intro?: string };
 type Person = PublicCard & {
@@ -786,6 +787,11 @@ export async function encounters(
         if (rows.length > 150) rows.shift();
         return rows;
       });
+      await notifyParticipants(
+        prefix,
+        (table?.ids || []).filter((pid) => pid !== id),
+        `🧩 Five · ${note.name} (${note.kind}): ${note.text}`,
+      );
     } else if (allowed) notes = await readAtomicState(store, room, empty);
     const counts = new Map<string, number>();
     for (const v of Object.values(s.votes || {})) counts.set(v, (counts.get(v) || 0) + 1);

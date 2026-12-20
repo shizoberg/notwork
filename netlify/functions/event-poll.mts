@@ -1,3 +1,4 @@
+import { notifyEvent } from "./_telegram.mjs";
 import { isExperienceEvent } from "./_event-experience.mjs";
 import { hasLaunchSession } from "./_launch-admin-auth.mjs";
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
@@ -142,6 +143,8 @@ export default async (request: Request) => {
         if (!["status", "stage", "submit", ...adminActions].includes(action))
           return new Response("Geçersiz işlem", { status: 400 });
         if (mutations.includes(action)) {
+          if (action === "announce" && typeof input.text === "string" && input.text.trim() && input.text.trim().length <= 300)
+            await notifyEvent(context.keyPrefix, `📣 ${context.event.title || "notwork"}\n${input.text.trim()}`);
           await atomicState<State, void>(store, key, initialState, (state) => {
             upgradeUnansweredLaunchPoll(state, launch);
             if (

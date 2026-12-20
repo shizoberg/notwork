@@ -809,6 +809,22 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
                   </form>}
                   {profileNotice && <p role="status">{profileNotice}</p>}
                   {photoNotice && <p role="status" className="ls-caption">{photoNotice}</p>}
+                  <button
+                    type="button"
+                    className="ls-secondary"
+                    style={{ width: "100%", marginTop: 10 }}
+                    onClick={async () => {
+                      // Open the tab first so the phone does not block it as a pop-up.
+                      const tab = window.open("", "_blank");
+                      try {
+                        const r = (await network("telegramLink", {})) as { url?: string };
+                        if (r?.url) { if (tab) tab.location.href = r.url; else location.href = r.url; }
+                        else { tab?.close(); setProfileNotice("Telegram bildirimleri şu an kullanılamıyor."); }
+                      } catch { tab?.close(); }
+                    }}
+                  >
+                    📲 Telegram'dan bildirim al · duyurular, tanışma istekleri, mesajlar
+                  </button>
                   <p className="ls-section-label">BU BULUŞMADAKİ DENEYİMLERİN</p>
                   <div className="ls-apps">
                     {orderedApps.map((app) => (
