@@ -61,7 +61,7 @@ function PreApplication() {
   }
 
   return (
-    <main className="min-h-[100svh] bg-[#eef7f8] px-4 py-6 text-foreground">
+    <main className="min-h-[100svh] bg-[#eef7f8] px-4 pb-36 pt-6 text-foreground">
       <section className="mx-auto w-full max-w-lg rounded-[2rem] border border-white/80 bg-white/75 p-5 shadow-[0_30px_90px_rgba(16,35,39,.12)] backdrop-blur-2xl sm:p-7">
         <header className="flex items-center justify-between">
           <Link to="/" className="font-brand text-xl">
