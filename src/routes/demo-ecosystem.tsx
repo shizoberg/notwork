@@ -10,9 +10,8 @@ export const Route = createFileRoute("/demo-ecosystem")({
 });
 
 const concepts = [
-  { name: "sahne", line: "başarısızlık hikâyeleri", color: "#e8352f", img: "/community/5.jpg", text: "Sahneye çık, düştüğün yeri anlat. Salon dinler, sonra networking." },
+  { name: "sahne", line: "başarısızlık hikayeleri", color: "#e8352f", img: "/community/5.jpg", text: "Sahneye çık, düştüğün yeri anlat. Salon dinler, sonra networking." },
   { name: "fast", line: "hızlı networking", color: "#2f9bf0", img: "/community/20.jpg", text: "Match ile doğru insanlarla dakikalar içinde tanış, Five'ta takımınla üret." },
-  { name: "classic", line: "network gecesi", color: "#121212", img: "/community/14.jpg", text: "notwork'ün ilk formatı: sohbet, hikâye ve yeni bağlantılar." },
   { name: "creative", line: "yaratıcı işler", color: "#f2b632", img: "/community/9.jpg", text: "Tasarım, içerik ve sanat üretenlerin buluştuğu gece." },
 ];
 
@@ -38,7 +37,7 @@ function StageForm() {
   if (state === "done")
     return (
       <div className="ec-done">
-        <b>🎤 Hikâyen bize ulaştı</b>
+        <b>🎤 Hikayen bize ulaştı</b>
         <p>Okuyup sana e-postayla döneceğiz. Teşekkürler.</p>
       </div>
     );
@@ -53,7 +52,7 @@ function StageForm() {
         <label>Ne yapıyorsun<input name="title" maxLength={100} placeholder="Kurucu, tasarımcı, öğrenci…" /></label>
       </div>
       <label>
-        Başarısızlık hikâyen
+        Başarısızlık hikayen
         <textarea name="story" required minLength={30} maxLength={2000} rows={6} placeholder="Neyi denedin, nerede düştün, ne öğrendin? Kısaca anlat; sahnede detaylandırırsın." />
       </label>
       <label>Bağlantı · isteğe bağlı<input name="link" maxLength={200} placeholder="LinkedIn, Instagram, web sitesi" /></label>
@@ -97,7 +96,7 @@ function DemoEcosystem() {
       <div className="dh-ticker" aria-hidden="true">
         <div>
           {Array.from({ length: 3 }).flatMap((_, k) =>
-            ["SAHNEYE ÇIK", "HİKÂYENİ ANLAT", "BAŞARISIZLIK HİKÂYELERİ"].map((t) => <span key={k + t}>{t} <b>↓</b></span>),
+            ["SAHNEYE ÇIK", "HİKAYENİ ANLAT", "BAŞARISIZLIK HİKAYELERİ"].map((t) => <span key={k + t}>{t} <b>↓</b></span>),
           )}
         </div>
       </div>
@@ -105,8 +104,8 @@ function DemoEcosystem() {
       <section className="ec-stage" id="sahne">
         <div className="ec-stage-copy">
           <small>SAHNE // BAŞVURU</small>
-          <h2>başarısızlık hikâyeni anlat, sahneye çık</h2>
-          <p>notwork sahnede konuşmacılar kendi düştükleri yeri anlatıyor. Senin de anlatacak bir hikâyen varsa formu doldur; okuyup sana dönelim.</p>
+          <h2>başarısızlık hikayeni anlat, sahneye çık</h2>
+          <p>notwork sahnede konuşmacılar kendi düştükleri yeri anlatıyor. Senin de anlatacak bir hikayen varsa formu doldur; okuyup sana dönelim.</p>
         </div>
         <StageForm />
       </section>

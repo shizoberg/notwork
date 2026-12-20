@@ -60,13 +60,13 @@ function DemoEvents() {
       <section className="de-hero">
         <h1>events</h1>
         <div className="dh-rule" />
-        <p>Doğru insanlarla tanış, başarısızlık hikâyelerini dinle, sahneye çık.</p>
+        <p>Doğru insanlarla tanış, başarısızlık hikayelerini dinle, sahneye çık.</p>
       </section>
       <Upcoming />
       <div className="dh-ticker" aria-hidden="true">
         <div>
           {Array.from({ length: 3 }).flatMap((_, k) =>
-            ["17 OCAK · İZMİR", "20 OCAK · ANKARA", "SAHNE", "FAST", "CLASSIC", "CREATIVE"].map((t) => <span key={k + t}>{t} <b>↓</b></span>),
+            ["17 OCAK · İZMİR", "20 OCAK · ANKARA", "SAHNE", "FAST", "CREATIVE"].map((t) => <span key={k + t}>{t} <b>↓</b></span>),
           )}
         </div>
       </div>

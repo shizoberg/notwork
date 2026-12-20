@@ -21,7 +21,7 @@ const flow = [
 const people = [
   { name: "Deniz", title: "Ürün tasarımcısı", offer: "UX, prototipleme", img: "/brand/route-demo-deniz.jpg", score: 92 },
   { name: "Ece", title: "Kurucu · eğitim girişimi", offer: "Girişimcilik, ekip kurma", img: "/brand/route-demo-ece.jpg", score: 88 },
-  { name: "Mert", title: "Yazılım geliştirici", offer: "Web, yapay zekâ", img: "/brand/route-demo-mert.jpg", score: 85 },
+  { name: "Mert", title: "Yazılım geliştirici", offer: "Web, yapay zeka", img: "/brand/route-demo-mert.jpg", score: 85 },
 ];
 
 function DemoTicket() {
@@ -103,7 +103,7 @@ function DemoTicket() {
             <p><b>1</b> Biletini al, e-postana gelsin.</p>
             <p><b>2</b> Kapıda e-postanla giriş yap, profilini doldur.</p>
             <p><b>3</b> Match seni doğru insanlarla eşleştirsin; Five'ta takımınla üret.</p>
-            <p><b>4</b> Sahnede başarısızlık hikâyelerini dinliyorsunuz; sonra sohbet ve networking devam ediyor.</p>
+            <p><b>4</b> Sahnede başarısızlık hikayelerini dinliyorsunuz; sonra sohbet ve networking devam ediyor.</p>
           </div>
         </div>
       </section>
