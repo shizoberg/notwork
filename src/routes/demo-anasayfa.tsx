@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createNoIndexSeo } from "@/lib/seo";
-import { DemoFooter, DemoHeader, demoCss, IG } from "@/components/DemoChrome";
+import { DemoFooter, DemoHeader, demoCss } from "@/components/DemoChrome";
+import { upcomingEvents } from "@/lib/demo-events";
 
 // Demo only: proposed new homepage design. The live homepage is unchanged.
 export const Route = createFileRoute("/demo-anasayfa")({
@@ -44,14 +45,16 @@ function DemoHome() {
             <h2>events</h2>
             <div className="dh-rule" />
             <p>Etkinlik içi uygulamalarımızı kullanarak doğru insanlarla tanış, başarısızlık hikâyelerini dinle. Bu network club'ın parçası ol.</p>
-            <a className="dh-soon" href={IG} target="_blank" rel="noreferrer">
-              <span className="dh-soon-badge">SOON</span>
-              <span>
-                <b>Yeni etkinlikler yakında</b>
-                <small>Tarihler için @notwork.ntw</small>
-              </span>
-            </a>
-            <a className="dh-btn" href={IG} target="_blank" rel="noreferrer">Instagram'da takip et</a>
+            {upcomingEvents.map((e) => (
+              <a key={e.id} className="dh-soon" href={`/demo-bilet?etkinlik=${e.id}`}>
+                <span className="dh-soon-badge">{e.date}</span>
+                <span>
+                  <b>{e.name}</b>
+                  <small>{e.city} · {e.venue}</small>
+                </span>
+              </a>
+            ))}
+            <a className="dh-btn" href="/demo-etkinlikler">Tüm etkinlikler</a>
           </div>
           <div className="dh-panel">
             <h2>ecosystem</h2>

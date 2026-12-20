@@ -65,15 +65,15 @@ export function DemoFooter() {
 export const demoCss = `
 .dh{overflow-x:clip;--ink:#121212;--paper:#efede8;--blue:#2f9bf0;background:var(--paper);color:var(--ink);font-family:var(--font-sans);min-height:100svh}
 .dh a{color:inherit;text-decoration:none}
-.dh-top{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid #0002;font-weight:800;font-size:13px;background:var(--paper)}
-.dh-burger{display:none;align-items:center;gap:10px;background:#fff;color:var(--ink);border:1.5px solid var(--ink);padding:9px 10px 9px 14px;font:inherit;font-size:11px;letter-spacing:.12em;cursor:pointer}
+.dh-top{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;min-height:52px;box-sizing:border-box;padding:10px 20px;border-bottom:1px solid #0002;font-weight:800;font-size:13px;background:var(--paper)}
+.dh-burger{display:none;align-items:center;gap:8px;background:none;color:var(--ink);border:0;padding:4px 0;font:inherit;font-size:11px;font-weight:800;letter-spacing:.12em;cursor:pointer;line-height:1}
 .dh-burger i{position:relative;width:16px;height:2px;background:var(--ink);transition:background .2s}
 .dh-burger i::before,.dh-burger i::after{content:"";position:absolute;left:0;width:16px;height:2px;background:var(--ink);transition:transform .25s}
 .dh-burger i::before{top:-5px}.dh-burger i::after{top:5px}
 .dh-burger i[data-open=true]{background:transparent}
 .dh-burger i[data-open=true]::before{transform:translateY(5px) rotate(45deg)}
 .dh-burger i[data-open=true]::after{transform:translateY(-5px) rotate(-45deg)}
-.dh-menu{position:fixed;inset:57px 0 0;background:var(--paper);z-index:49;display:flex;flex-direction:column;justify-content:space-between;padding:12px 20px 24px;overflow:auto}
+.dh-menu{position:fixed;inset:52px 0 0;background:var(--paper);z-index:49;display:flex;flex-direction:column;justify-content:space-between;padding:12px 20px 24px;overflow:auto}
 .dh-menu[hidden]{display:none}
 .dh-menu nav{display:grid}
 .dh-menu nav a{display:grid;padding:16px 0;border-bottom:1px solid #0002}
@@ -105,7 +105,7 @@ export const demoCss = `
 .dh-panel p{font-size:12px;line-height:1.45;margin:0}
 .dh-lead{font-size:16px!important;font-weight:600}
 .dh-soon{display:flex;gap:14px;align-items:center;border:1px solid #0002;background:#fff;padding:10px}
-.dh-soon-badge{display:grid;place-items:center;width:84px;height:84px;background:var(--blue);color:#fff;font-family:var(--font-brand);font-size:22px;flex:none}
+.dh-soon-badge{display:grid;place-items:center;width:72px;height:72px;background:var(--blue);color:#fff;font-family:var(--font-brand);font-size:20px;text-align:center;line-height:1;flex:none}
 .dh-soon b{display:block;font-family:var(--font-brand);font-size:17px}
 .dh-soon small{font-size:11px;opacity:.7}
 .dh-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1.5px solid var(--ink);background:#fff;color:var(--ink)!important;padding:8px 8px 8px 14px;font-size:13px;font-weight:800;margin-top:auto;transition:transform .15s,box-shadow .15s}
