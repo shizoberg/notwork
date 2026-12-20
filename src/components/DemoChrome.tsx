@@ -66,9 +66,9 @@ export const demoCss = `
 .dh{overflow-x:clip;--ink:#121212;--paper:#efede8;--blue:#2f9bf0;background:var(--paper);color:var(--ink);font-family:var(--font-sans);min-height:100svh}
 .dh a{color:inherit;text-decoration:none}
 .dh-top{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid #0002;font-weight:800;font-size:13px;background:var(--paper)}
-.dh-burger{display:none;align-items:center;gap:10px;background:var(--ink);color:#fff;border:0;padding:9px 10px 9px 14px;font:inherit;font-size:11px;letter-spacing:.12em;cursor:pointer}
-.dh-burger i{position:relative;width:16px;height:2px;background:#fff;transition:background .2s}
-.dh-burger i::before,.dh-burger i::after{content:"";position:absolute;left:0;width:16px;height:2px;background:#fff;transition:transform .25s}
+.dh-burger{display:none;align-items:center;gap:10px;background:#fff;color:var(--ink);border:1.5px solid var(--ink);padding:9px 10px 9px 14px;font:inherit;font-size:11px;letter-spacing:.12em;cursor:pointer}
+.dh-burger i{position:relative;width:16px;height:2px;background:var(--ink);transition:background .2s}
+.dh-burger i::before,.dh-burger i::after{content:"";position:absolute;left:0;width:16px;height:2px;background:var(--ink);transition:transform .25s}
 .dh-burger i::before{top:-5px}.dh-burger i::after{top:5px}
 .dh-burger i[data-open=true]{background:transparent}
 .dh-burger i[data-open=true]::before{transform:translateY(5px) rotate(45deg)}
@@ -82,10 +82,10 @@ export const demoCss = `
 .dh-menu-foot{display:grid;gap:14px;margin-top:24px}
 .dh-menu-foot p{font-size:12px;font-weight:600;opacity:.6;margin:0}
 @media (prefers-reduced-motion:no-preference){.dh-menu nav a{animation:dh-in .45s calc(var(--i)*70ms) cubic-bezier(.2,.8,.2,1) both}@keyframes dh-in{from{opacity:0;transform:translateY(18px)}}}
-.dh-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:#fff!important;padding:10px 10px 10px 16px;box-shadow:0 10px 30px #0003}
+.dh-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;color:var(--ink)!important;border:1.5px solid var(--ink);padding:10px 10px 10px 16px}
 .dh-cta span{display:grid;font-family:var(--font-brand);font-size:18px;line-height:1.1}
 .dh-cta small{font-family:var(--font-sans);font-size:11px;opacity:.7}
-.dh-cta em{font-style:normal;background:var(--blue);padding:12px 14px;font-weight:800;font-size:13px;white-space:nowrap}
+.dh-cta em{font-style:normal;color:#fff;background:var(--blue);padding:12px 14px;font-weight:800;font-size:13px;white-space:nowrap}
 .dh-logo{display:flex;align-items:center;gap:8px;font-family:var(--font-brand);font-size:18px}
 .dh-logo i{width:10px;height:10px;border-radius:50%;background:var(--ink)}
 .dh-nav-desk{display:flex;gap:22px;font-size:11px;letter-spacing:.1em}
@@ -108,9 +108,9 @@ export const demoCss = `
 .dh-soon-badge{display:grid;place-items:center;width:84px;height:84px;background:var(--blue);color:#fff;font-family:var(--font-brand);font-size:22px;flex:none}
 .dh-soon b{display:block;font-family:var(--font-brand);font-size:17px}
 .dh-soon small{font-size:11px;opacity:.7}
-.dh-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:var(--ink);color:#fff!important;padding:12px 14px;font-size:13px;font-weight:800;margin-top:auto;box-shadow:0 8px 22px #0002;transition:transform .15s,box-shadow .15s}
-.dh-btn::after{content:"→";display:grid;place-items:center;background:var(--blue);width:30px;height:30px;margin:-6px -8px -6px 0;font-size:14px}
-.dh-btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px #0003}
+.dh-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1.5px solid var(--ink);background:#fff;color:var(--ink)!important;padding:8px 8px 8px 14px;font-size:13px;font-weight:800;margin-top:auto;transition:transform .15s,box-shadow .15s}
+.dh-btn::after{content:"→";display:grid;place-items:center;background:var(--blue);color:#fff;width:30px;height:30px;font-size:14px;flex:none}
+.dh-btn:hover{transform:translateY(-2px);box-shadow:4px 4px 0 var(--blue)}
 .dh-ticker{background:var(--blue);color:#fff;overflow:hidden;white-space:nowrap;font-size:11px;font-weight:800;letter-spacing:.08em;padding:8px 0}
 .dh-ticker div{display:inline-flex;gap:28px;animation:dh-run 40s linear infinite}
 .dh-ticker b{margin-left:28px}
@@ -121,8 +121,8 @@ export const demoCss = `
 .dh-net-copy small{font-size:10px;font-weight:800;letter-spacing:.12em}
 .dh-net-copy h2{font-family:var(--font-brand);font-size:clamp(34px,5vw,64px);line-height:1;margin:0}
 .dh-net-copy p{max-width:420px;font-size:14px;margin:0}
-.dh-pill{align-self:flex-start;display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff!important;padding:8px 8px 8px 16px;font-weight:800;font-size:13px;box-shadow:0 8px 22px #0002}
-.dh-pill::after{content:"→";display:grid;place-items:center;background:var(--blue);width:32px;height:32px}
+.dh-pill{align-self:flex-start;display:flex;align-items:center;gap:14px;background:var(--blue);color:#fff!important;padding:8px 8px 8px 16px;font-weight:800;font-size:13px}
+.dh-pill::after{content:"→";display:grid;place-items:center;background:#fff;color:var(--blue);width:32px;height:32px}
 .dh-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--ink)}
 .dh-grid video{width:100%;height:100%;aspect-ratio:4/3;object-fit:cover;filter:grayscale(1)}
 .dh-grid img{width:100%;height:100%;aspect-ratio:4/3;object-fit:cover;filter:grayscale(1)}
@@ -147,8 +147,9 @@ export const demoCss = `
 .dh-product h3{font-family:var(--font-brand);font-size:24px;margin:0}
 .dh-product p{font-size:13px;margin:4px 0 8px}
 .dh-price{font-size:12px;font-weight:800}
-.dh-buy{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 16px 16px;background:var(--ink);color:#fff!important;padding:10px 10px 10px 16px;font-weight:800;font-size:13px;box-shadow:0 8px 22px #0002;transition:transform .15s}
-.dh-buy::after{content:"→";display:grid;place-items:center;background:var(--blue);min-width:34px;height:34px;font-size:15px}
+.dh-buy{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 16px 16px;background:var(--blue);color:#fff!important;padding:8px 8px 8px 16px;font-weight:800;font-size:13px;transition:transform .15s,box-shadow .15s}
+.dh-buy::after{content:"→";display:grid;place-items:center;background:#fff;color:var(--blue);min-width:32px;height:32px;font-size:15px}
+.dh-buy:hover{box-shadow:4px 4px 0 var(--ink)}
 .dh-buy:hover{transform:translateY(-2px)}
 @media (max-width:820px){
   .dh-hero{grid-template-columns:1fr}

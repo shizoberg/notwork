@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { demoEvents, mapsEmbed } from "@/lib/demo-events";
 import { createNoIndexSeo } from "@/lib/seo";
 import { DemoFooter, DemoHeader, demoCss, IG } from "@/components/DemoChrome";
 
@@ -8,47 +10,38 @@ export const Route = createFileRoute("/demo-etkinlikler")({
   component: DemoEvents,
 });
 
-const past = [
-  { date: "19 ARA", year: "2026", name: "notwork fast", kind: "FAST", venue: "Sosyal Sahne · Folkart Time", img: "/community/7.jpg", to: "/19-aralik" },
-  { date: "14 ARA", year: "2026", name: "notwork sahne", kind: "SAHNE", venue: "Atılım Üniversitesi", img: "/community/5.jpg", to: "/14-aralik" },
-  { date: "22 KAS", year: "2026", name: "notwork sahne", kind: "SAHNE", venue: "Rene Lokal", img: "/community/14.jpg", to: "/22-kasim" },
-  { date: "09 EKİ", year: "2026", name: "notwork classic", kind: "CLASSIC", venue: "Rene Lokal", img: "/events/9-ekim/classic-son-video-poster.jpg", video: "/events/9-ekim/classic-son-video.mp4", to: "/9-ekim" },
-  { date: "17 EYL", year: "2026", name: "chill & chat", kind: "CHILL", venue: "Köşk Alsancak", img: "/events/17-eylul/alsancak-kosk-poster.jpg", video: "/events/17-eylul/alsancak-kosk.mp4", to: "/17-eylul" },
-  { date: "21 AĞU", year: "2026", name: "notwork", kind: "CLASSIC", venue: "House of Rene Lokal", img: "/community/25.jpg", to: "/21agustos" },
-];
 
-// Simplified outline of Türkiye (lon/lat projected), enough to place our event cities.
-const TR = "M21 119 L52 46 L125 26 L182 76 L281 86 L400 33 L499 23 L556 73 L645 96 L775 92 L832 59 L926 79 L936 119 L998 175 L972 231 L967 284 L998 343 L874 346 L749 366 L645 370 L577 363 L569 416 L541 432 L536 376 L468 370 L385 412 L333 389 L260 366 L250 406 L182 383 L125 370 L88 356 L86 297 L36 271 L62 198 L26 191 L31 152 Z";
-const px = (lon: number) => (lon - 25.6) * 52;
-const py = (lat: number) => (42.4 - lat) * 66;
-const places = [
-  { city: "İzmir", lon: 27.14, lat: 38.42, venues: ["Sosyal Sahne · Folkart Time", "Rene Lokal", "House of Rene Lokal", "Köşk Alsancak"], count: 5 },
-  { city: "Ankara", lon: 32.86, lat: 39.93, venues: ["Atılım Üniversitesi"], count: 1 },
-];
 
 function EventMap() {
+  const venues = [...new Map(demoEvents.map((e) => [e.maps, e])).values()];
+  const [pick, setPick] = useState<string | null>(null);
+  const chosen = venues.find((v) => v.maps === pick);
   return (
     <section className="tm">
       <h2>nerelerdeydik</h2>
       <div className="tm-wrap">
-        <svg viewBox="0 0 1010 430" role="img" aria-label="Türkiye haritası: İzmir ve Ankara'daki notwork etkinlik noktaları">
-          <path d={TR} className="tm-land" />
-          {places.map((p) => (
-            <g key={p.city} transform={`translate(${px(p.lon)} ${py(p.lat)})`}>
-              <circle r="34" className="tm-pulse" />
-              <circle r="13" className="tm-dot" />
-              <text x="22" y="-16" className="tm-city">{p.city}</text>
-              <text x="22" y="16" className="tm-count">{p.count} etkinlik</text>
-            </g>
-          ))}
-        </svg>
+        <iframe
+          title="notwork etkinlik konumları"
+          src={chosen ? mapsEmbed(chosen.maps, 15) : mapsEmbed("Türkiye", 6)}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+        />
         <ul className="tm-list">
-          {places.map((p) => (
-            <li key={p.city}>
-              <b>{p.city}</b>
-              {p.venues.map((v) => <span key={v}>📍 {v}</span>)}
-            </li>
-          ))}
+          <li><button type="button" className={!pick ? "on" : ""} onClick={() => setPick(null)}><b>Türkiye</b><span>Tüm konumlar</span></button></li>
+          {venues.map((v) => {
+            const here = demoEvents.filter((e) => e.maps === v.maps);
+            return (
+              <li key={v.maps}>
+                <button type="button" className={pick === v.maps ? "on" : ""} onClick={() => setPick(v.maps)}>
+                  <b>{v.venue}</b>
+                  <span>{v.city} · {here.length} etkinlik</span>
+                </button>
+                <div className="tm-links">
+                  {here.map((e) => <a key={e.id} href={`/demo-etkinlik/${e.id}`}>{e.long} · {e.name}</a>)}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </section>
@@ -92,11 +85,11 @@ function DemoEvents() {
       <section className="de-list">
         <h2>geçmiş etkinlikler</h2>
         <div className="de-grid">
-          {past.map((e) => (
-            <a key={e.to} href={e.to} className="de-card">
-              <div className="de-img" style={{ backgroundImage: `url(${e.img})` }}>
-                {"video" in e && e.video && (
-                  <video src={e.video as string} muted loop playsInline preload="none" aria-hidden="true"
+          {demoEvents.map((e) => (
+            <a key={e.id} href={`/demo-etkinlik/${e.id}`} className="de-card">
+              <div className="de-img" style={{ backgroundImage: `url(${e.cover})` }}>
+                {e.video && (
+                  <video src={e.video} muted loop playsInline preload="none" aria-hidden="true"
                     onMouseEnter={(v) => void v.currentTarget.play().catch(() => {})}
                     onMouseLeave={(v) => v.currentTarget.pause()} />
                 )}
@@ -150,18 +143,16 @@ const css = `
 .de-body p{font-size:12px;margin:4px 0 0;opacity:.7}
 .tm{padding:0 clamp(20px,4vw,48px) clamp(28px,5vw,56px)}
 .tm h2{font-family:var(--font-brand);font-size:clamp(30px,4vw,52px);margin:0 0 20px}
-.tm-wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:center;background:#fff;border:1px solid #0002;padding:clamp(12px,3vw,28px)}
-.tm svg{width:100%;height:auto;display:block}
-.tm-land{fill:var(--paper);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
-.tm-dot{fill:var(--blue);stroke:#fff;stroke-width:3}
-.tm-pulse{fill:var(--blue);opacity:.18}
-@media (prefers-reduced-motion:no-preference){.tm-pulse{animation:tm-p 2.2s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes tm-p{from{transform:scale(.4);opacity:.45}to{transform:scale(1.4);opacity:0}}}
-.tm-city{font-family:var(--font-brand);font-size:clamp(30px,6vw,40px);fill:var(--ink)}
-.tm-count{font-size:clamp(18px,4vw,22px);font-weight:700;fill:var(--ink);opacity:.6}
-.tm-list{list-style:none;margin:0;padding:0;display:grid;gap:14px}
-.tm-list li{display:grid;gap:4px;border-left:4px solid var(--blue);padding-left:12px}
-.tm-list b{font-family:var(--font-brand);font-size:24px;font-weight:400}
-.tm-list span{font-size:13px}
-@media (max-width:820px){.tm-wrap{grid-template-columns:1fr}.tm-city{font-size:64px}.tm-count{font-size:34px}}
+.tm-wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0;background:#fff;border:1px solid #0002}
+.tm iframe{width:100%;height:100%;min-height:440px;border:0;filter:grayscale(.35) contrast(1.05);display:block}
+.tm-list{list-style:none;margin:0;padding:0;display:grid;align-content:start;max-height:520px;overflow:auto;border-left:1px solid #0002}
+.tm-list li{border-bottom:1px solid #0002}
+.tm-list button{display:grid;width:100%;text-align:left;background:none;border:0;padding:14px 16px 6px;cursor:pointer;font:inherit;border-left:4px solid transparent}
+.tm-list button.on{border-left-color:var(--blue);background:var(--paper)}
+.tm-list b{font-family:var(--font-brand);font-size:22px;font-weight:400}
+.tm-list span{font-size:12px;opacity:.65}
+.tm-links{display:grid;padding:0 16px 12px 20px}
+.tm-links a{font-size:13px;font-weight:700;padding:3px 0;text-decoration:underline;text-decoration-color:var(--blue);text-underline-offset:3px}
+@media (max-width:820px){.tm-wrap{grid-template-columns:1fr}.tm iframe{min-height:300px;height:300px}.tm-list{border-left:0;border-top:1px solid #0002;max-height:none}}
 @media (max-width:820px){.de-next{grid-template-columns:1fr}.de-next-actions{min-width:0}}
 `;
