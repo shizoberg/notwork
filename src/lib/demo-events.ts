@@ -32,7 +32,7 @@ export const demoEvents: DemoEvent[] = [
 export const mapsEmbed = (q: string, z = 14) => `https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=${z}&output=embed`;
 export const mapsLink = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 
-// Upcoming events (demo). İzmir: 900₺ with a beer (or coffee); pair ticket 200₺ off.
+// Upcoming events (demo). İzmir: 850₺ with a beer (or coffee); pair ticket 200₺ off.
 export type Upcoming = {
   id: string; date: string; day: string; long: string; name: string; kind: string; city: string;
   venue: string; maps: string; cover: string; time: string;
@@ -43,8 +43,8 @@ export const upcomingEvents: Upcoming[] = [
     id: "17-ocak-izmir", date: "17 OCA", day: "Pazar", long: "17 Ocak 2027", name: "notwork sahne", kind: "SAHNE", city: "İzmir",
     venue: "Rene Lokal", maps: "Rene Lokal Bornova İzmir", cover: "/community/14.jpg", time: "20.00",
     tickets: [
-      { id: "tek", name: "Tek kişilik", price: "900₺", note: "Bira dahil · bira içmeyenlere kahve", perks: ["Etkinliğe giriş", "1 bira ya da kahve", "Match ile eşleşme"] },
-      { id: "cift", name: "Çift kişilik", price: "1.600₺", note: "2 kişi · 200₺ indirimli", perks: ["2 kişi giriş", "2 bira ya da kahve", "Match ile eşleşme"] },
+      { id: "tek", name: "Tek kişilik", price: "850₺", note: "Bira dahil · bira içmeyenlere kahve", perks: ["Etkinliğe giriş", "1 bira ya da kahve", "Match ile eşleşme"] },
+      { id: "cift", name: "Çift kişilik", price: "1.500₺", note: "2 kişi · 200₺ indirimli", perks: ["2 kişi giriş", "2 bira ya da kahve", "Match ile eşleşme"] },
     ],
   },
   {
