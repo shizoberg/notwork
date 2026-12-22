@@ -1,8 +1,7 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { MemberProfilePage } from "./profil";
 
-// Member registration is switched off; old links go to the homepage.
 export const Route = createFileRoute("/en/register")({
-  beforeLoad: () => {
-    throw redirect({ to: "/en", replace: true });
-  },
+  head: () => ({ meta: [{ title: "Join notwork | notwork" }, { name: "robots", content: "noindex" }] }),
+  component: () => <MemberProfilePage registration />,
 });

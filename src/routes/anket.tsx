@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { getMyMemberProfile } from "@/lib/member-profile-api";
 import {
   submitPostEventSurvey,
   type PostEventSurveyInput,
@@ -87,14 +88,24 @@ function SurveyPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [complete, setComplete] = useState(false);
+  const [hasProfile, setHasProfile] = useState(false);
   const total = 5;
 
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("event");
     if (eventOptions.some((item) => item.id === requested))
       setDraft((current) => ({ ...current, eventId: requested || current.eventId }));
+    getMyMemberProfile()
+      .then(() => setHasProfile(true))
+      .catch(() => setHasProfile(false));
   }, []);
 
+  useEffect(() => {
+    if (!complete) return;
+    const target = hasProfile ? "/profil" : "/profil?next=/networking";
+    const timer = window.setTimeout(() => window.location.assign(target), 3500);
+    return () => window.clearTimeout(timer);
+  }, [complete, hasProfile]);
 
   const valid = useMemo(
     () =>
@@ -134,16 +145,20 @@ function SurveyPage() {
             yanıtın kaydedildi
           </p>
           <h1 className="relative mt-3 font-display text-4xl font-black tracking-[-0.05em]">
-            teşekkürler
+            şimdi bağını büyüt
           </h1>
           <p className="relative mt-4 text-sm leading-6 text-foreground/60">
-            Cevabın bir sonraki etkinliği hazırlarken elimizde olacak.
+            Profilini tamamladığında tanıştığın insanlar seni yeniden bulabilir bağlantılar
+            etkinlikten sonra da devam eder
+          </p>
+          <p className="relative mt-3 text-xs font-semibold text-foreground/40">
+            birkaç saniye içinde profiline geçiyorsun
           </p>
           <a
-            href="/etkinlikler"
+            href={hasProfile ? "/profil" : "/profil?next=/networking"}
             className="relative mt-7 flex w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 py-4 font-black text-background"
           >
-            sıradaki etkinliklere bak
+            {hasProfile ? "profilimi güncelle" : "notwork kaydımı tamamla"}
             <ArrowRight className="h-4 w-4" />
           </a>
           <Link

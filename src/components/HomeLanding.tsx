@@ -308,7 +308,7 @@ function Hero({ german, english, germany }: { german: boolean; english: boolean;
             data-analytics-label={
               german ? "WhatsApp-Gruppe" : "Sonraki etkinlikler WhatsApp duyuru grubu"
             }
-            className="ui-button mt-4"
+            className="mt-3 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-5 py-3 text-sm font-semibold text-foreground"
           >
             <MessageCircle size={17} aria-hidden="true" />{" "}
             {english ? "Join the WhatsApp group" : german ? "WhatsApp-Gruppe beitreten" : "WhatsApp grubuna katıl"}
