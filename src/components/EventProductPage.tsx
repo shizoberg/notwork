@@ -58,6 +58,8 @@ export type EventProductConfig = {
   german?: boolean;
   comingSoon?: boolean;
   application?: { url?: string; notice: string };
+  /** Announced, but place and tickets are not known yet. */
+  waitlist?: { url: string; label: string; heading: string };
   trackingId: string;
   trackingName: string;
   eventLabel: string;
@@ -100,7 +102,9 @@ export function EventProductPage({ config }: { config: EventProductConfig }) {
   const [primaryTicketVisible, setPrimaryTicketVisible] = useState(false);
   const selectedOption =
     config.tickets.find((option) => option.id === selectedTicket) || config.tickets[0] ||
-    (config.application ? { id: "application", name: "Katılım başvurusu", note: "", price: 0 } : undefined);
+    (config.application || config.waitlist
+      ? { id: "application", name: "Katılım başvurusu", note: "", price: 0 }
+      : undefined);
 
   const moveGallery = (direction: number) => {
     setActiveImage(
@@ -127,7 +131,7 @@ export function EventProductPage({ config }: { config: EventProductConfig }) {
   if (!selectedOption) return null;
 
   return (
-    <div className="min-h-screen bg-[#f4f8f7] text-foreground">
+    <div className="event-page min-h-screen text-foreground">
       <SiteNav german={config.german} />
       <main>
         <section className="relative overflow-hidden border-b border-border/60">
@@ -155,7 +159,7 @@ export function EventProductPage({ config }: { config: EventProductConfig }) {
           </div>
         </section>
 
-        <EventFlow config={config} />
+        {config.flow.length > 0 && <EventFlow config={config} />}
         <CommunitySection config={config} />
       </main>
       {ticketRedirectNotice ? (
@@ -204,7 +208,7 @@ function EventGallery({
   return (
     <div className="min-w-0">
       <div
-        className="relative overflow-hidden rounded-[1.55rem] border border-white/80 bg-[#0a1618] shadow-[0_22px_64px_rgba(15,45,50,0.16)] sm:rounded-[2.5rem] sm:shadow-[0_30px_90px_rgba(15,45,50,0.18)]"
+        className="ep-gallery relative overflow-hidden rounded-[1.55rem] border border-white/80 bg-[#0a1618] shadow-[0_22px_64px_rgba(15,45,50,0.16)] sm:rounded-[2.5rem] sm:shadow-[0_30px_90px_rgba(15,45,50,0.18)]"
         style={{ touchAction: "pan-y pinch-zoom" }}
         onTouchStart={(event) => {
           const target = event.target as HTMLElement;
@@ -295,7 +299,7 @@ function EventGallery({
         </div>
       </div>
 
-      <div className="mt-2 flex snap-x gap-1.5 overflow-x-auto pb-1 sm:mt-3 sm:gap-3">
+      <div className="ep-thumbs mt-2 flex snap-x gap-1.5 overflow-x-auto pb-1 sm:mt-3 sm:gap-3">
         {gallery.map((item, index) => (
           <button
             key={item.src}
@@ -360,7 +364,7 @@ function PurchasePanel({
 }) {
   return (
     <aside className="min-w-0 lg:sticky lg:top-24">
-      <div className="rounded-[1.55rem] border border-white/90 bg-white/85 p-4 shadow-[0_20px_60px_rgba(15,45,50,0.1)] backdrop-blur-xl sm:rounded-[2rem] sm:p-7 sm:shadow-[0_25px_80px_rgba(15,45,50,0.12)] lg:rounded-[2.5rem]">
+      <div className="ep-panel rounded-[1.55rem] border border-white/90 bg-white/85 p-4 shadow-[0_20px_60px_rgba(15,45,50,0.1)] backdrop-blur-xl sm:rounded-[2rem] sm:p-7 sm:shadow-[0_25px_80px_rgba(15,45,50,0.12)] lg:rounded-[2.5rem]">
         <div
           className="event-meta-line"
           aria-label={config.english ? "Event information" : config.german ? "Eventinformationen" : "Etkinlik bilgileri"}
@@ -425,7 +429,7 @@ function PurchasePanel({
           <div className="flex items-end justify-between gap-3">
             <div>
               <div className="text-xs font-black uppercase tracking-[0.2em] text-primary-deep">
-                {config.application ? "Başvuru ile katılım" : config.english ? "Ticket options" : config.german ? "Ticketoptionen" : "biletini seç"}
+                {config.waitlist ? config.waitlist.heading : config.application ? "Başvuru ile katılım" : config.english ? "Ticket options" : config.german ? "Ticketoptionen" : "biletini seç"}
               </div>
             </div>
             <Ticket className="text-primary-deep" size={24} />
@@ -439,7 +443,8 @@ function PurchasePanel({
                   key={option.id}
                   type="button"
                   onClick={() => onTicketChange(option.id)}
-                  className={`relative flex min-h-16 w-full items-center gap-3 rounded-2xl border p-3 text-left transition sm:min-h-0 sm:p-4 ${
+                  aria-pressed={selected}
+                  className={`ep-ticket relative flex min-h-16 w-full items-center gap-3 rounded-2xl border p-3 text-left transition sm:min-h-0 sm:p-4 ${
                     selected
                       ? "border-primary bg-primary/10 shadow-[0_12px_35px_rgba(77,175,184,0.14)]"
                       : "border-border bg-background hover:border-primary/45"
@@ -467,7 +472,7 @@ function PurchasePanel({
                       </span>
                     ) : null}
                   </span>
-                  <span className="shrink-0 text-lg font-black">{option.price.toFixed(config.currency === "EUR" ? 2 : 0)} {config.currency === "EUR" ? "€" : "TL"}</span>
+                  <span className="ep-price shrink-0 text-lg font-black">{option.price.toFixed(config.currency === "EUR" ? 2 : 0)} {config.currency === "EUR" ? "€" : "TL"}</span>
                 </button>
               );
             })}
@@ -499,6 +504,12 @@ function TicketButton({
   selectedOption: EventTicketOption;
   onTicketRedirect: () => void;
 }) {
+  if (config.waitlist)
+    return (
+      <a id="primary-ticket-cta" className="ep-buy" href={config.waitlist.url} target="_blank" rel="noopener noreferrer" data-analytics="click" data-analytics-label={`${config.date} haber al`}>
+        {config.waitlist.label} <ArrowRight size={18} />
+      </a>
+    );
   if (config.application) {
     const style = "mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#173e4c] px-5 py-3 font-semibold text-white";
     return config.application.url ? <a id="primary-ticket-cta" href={config.application.url} target="_blank" rel="noreferrer" className={style} data-analytics="application_click">Katılım için başvur <ArrowRight size={18}/></a> :
@@ -526,7 +537,7 @@ function TicketButton({
         data-meta-currency={config.currency || "TRY"}
         data-meta-country={config.country || "TR"}
         onClick={onTicketRedirect}
-        className="mt-5 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-5 py-4 text-base font-black text-background transition hover:-translate-y-0.5 hover:bg-primary-deep"
+        className="ep-buy mt-5 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-5 py-4 text-base font-black text-background transition hover:-translate-y-0.5 hover:bg-primary-deep"
       >
         {config.english ? "Get tickets" : "Bileti al"} <ArrowRight size={18} />
       </a>
@@ -591,7 +602,7 @@ function EventMeta({
 
 function EventFlow({ config }: { config: EventProductConfig }) {
   return (
-    <section className="border-b border-border/60 bg-[#071416] px-3 py-10 text-white sm:px-6 sm:py-24">
+    <section className="ep-flow border-b border-border/60 bg-[#071416] px-3 py-10 text-white sm:px-6 sm:py-24">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div>
@@ -624,7 +635,7 @@ function EventFlow({ config }: { config: EventProductConfig }) {
             return (
               <article
                 key={`${index}-${item.product}`}
-                className="relative w-[78vw] min-w-[78vw] snap-start overflow-hidden rounded-[1.5rem] border border-white/12 bg-white/[0.055] p-4 backdrop-blur sm:w-[48vw] sm:min-w-[48vw] lg:w-auto lg:min-w-0 lg:rounded-[2rem] lg:p-6"
+                className="ep-step relative w-[78vw] min-w-[78vw] snap-start overflow-hidden rounded-[1.5rem] border border-white/12 bg-white/[0.055] p-4 backdrop-blur sm:w-[48vw] sm:min-w-[48vw] lg:w-auto lg:min-w-0 lg:rounded-[2rem] lg:p-6"
               >
                 <div className="flex items-start justify-between gap-4">
                   <span
@@ -677,7 +688,7 @@ function EventFlow({ config }: { config: EventProductConfig }) {
 
 function CommunitySection({ config }: { config: EventProductConfig }) {
   return (
-    <section className="overflow-hidden bg-[#f4f8f7] px-3 py-10 sm:px-6 sm:py-24">
+    <section className="ep-community overflow-hidden px-3 py-10 sm:px-6 sm:py-24">
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-5 sm:gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:items-end">
           <div>
@@ -745,7 +756,8 @@ function FloatingTicketCta({
   onTicketRedirect: () => void;
 }) {
   const className =
-    "fixed bottom-3 left-1/2 z-40 inline-flex min-h-11 -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/20 bg-[#071416]/94 px-3 py-2 text-xs font-bold text-white shadow-[0_18px_55px_rgba(5,22,24,0.3)] backdrop-blur-xl transition hover:-translate-y-0.5 hover:bg-primary-deep sm:bottom-5 sm:min-h-12 sm:px-4";
+    "ep-float fixed bottom-3 left-1/2 z-40 inline-flex min-h-11 -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/20 bg-[#071416]/94 px-3 py-2 text-xs font-bold text-white shadow-[0_18px_55px_rgba(5,22,24,0.3)] backdrop-blur-xl transition hover:-translate-y-0.5 hover:bg-primary-deep sm:bottom-5 sm:min-h-12 sm:px-4";
+  if (config.waitlist) return <a href={config.waitlist.url} target="_blank" rel="noopener noreferrer" className={className}>{config.waitlist.label} <ArrowRight size={16}/></a>;
   if (config.application) return <a href="#biletler" className={className}>Katılım için başvur <ArrowRight size={16}/></a>;
   const content = (
     <>

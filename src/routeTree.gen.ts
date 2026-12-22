@@ -43,6 +43,7 @@ import { Route as Demo2RouteImport } from './routes/demo2'
 import { Route as DemoMerchRouteImport } from './routes/demo-merch'
 import { Route as DemoEtkinliklerRouteImport } from './routes/demo-etkinlikler'
 import { Route as DemoEcosystemRouteImport } from './routes/demo-ecosystem'
+import { Route as DemoBiletYeniRouteImport } from './routes/demo-bilet-yeni'
 import { Route as DemoBiletRouteImport } from './routes/demo-bilet'
 import { Route as DemoAnasayfaRouteImport } from './routes/demo-anasayfa'
 import { Route as DemoRouteImport } from './routes/demo'
@@ -62,6 +63,7 @@ import { Route as AdminalaunchRouteImport } from './routes/adminalaunch'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AcikRizaRouteImport } from './routes/acik-riza'
 import { Route as R9EkimRouteImport } from './routes/9-ekim'
+import { Route as R24OcakRouteImport } from './routes/24-ocak'
 import { Route as R22KasimRouteImport } from './routes/22-kasim'
 import { Route as R21agustosRouteImport } from './routes/21agustos'
 import { Route as R19AralikSahneRouteImport } from './routes/19-aralik-sahne'
@@ -303,6 +305,11 @@ const DemoEcosystemRoute = DemoEcosystemRouteImport.update({
   path: '/demo-ecosystem',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DemoBiletYeniRoute = DemoBiletYeniRouteImport.update({
+  id: '/demo-bilet-yeni',
+  path: '/demo-bilet-yeni',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DemoBiletRoute = DemoBiletRouteImport.update({
   id: '/demo-bilet',
   path: '/demo-bilet',
@@ -396,6 +403,11 @@ const AcikRizaRoute = AcikRizaRouteImport.update({
 const R9EkimRoute = R9EkimRouteImport.update({
   id: '/9-ekim',
   path: '/9-ekim',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const R24OcakRoute = R24OcakRouteImport.update({
+  id: '/24-ocak',
+  path: '/24-ocak',
   getParentRoute: () => rootRouteImport,
 } as any)
 const R22KasimRoute = R22KasimRouteImport.update({
@@ -770,6 +782,7 @@ export interface FileRoutesByFullPath {
   '/19-aralik-sahne': typeof R19AralikSahneRoute
   '/21agustos': typeof R21agustosRoute
   '/22-kasim': typeof R22KasimRoute
+  '/24-ocak': typeof R24OcakRoute
   '/9-ekim': typeof R9EkimRoute
   '/acik-riza': typeof AcikRizaRoute
   '/admin': typeof AdminRoute
@@ -789,6 +802,7 @@ export interface FileRoutesByFullPath {
   '/demo': typeof DemoRoute
   '/demo-anasayfa': typeof DemoAnasayfaRoute
   '/demo-bilet': typeof DemoBiletRoute
+  '/demo-bilet-yeni': typeof DemoBiletYeniRoute
   '/demo-ecosystem': typeof DemoEcosystemRoute
   '/demo-etkinlikler': typeof DemoEtkinliklerRoute
   '/demo-merch': typeof DemoMerchRoute
@@ -895,6 +909,7 @@ export interface FileRoutesByTo {
   '/19-aralik-sahne': typeof R19AralikSahneRoute
   '/21agustos': typeof R21agustosRoute
   '/22-kasim': typeof R22KasimRoute
+  '/24-ocak': typeof R24OcakRoute
   '/9-ekim': typeof R9EkimRoute
   '/acik-riza': typeof AcikRizaRoute
   '/admin': typeof AdminRoute
@@ -913,6 +928,7 @@ export interface FileRoutesByTo {
   '/demo': typeof DemoRoute
   '/demo-anasayfa': typeof DemoAnasayfaRoute
   '/demo-bilet': typeof DemoBiletRoute
+  '/demo-bilet-yeni': typeof DemoBiletYeniRoute
   '/demo-ecosystem': typeof DemoEcosystemRoute
   '/demo-etkinlikler': typeof DemoEtkinliklerRoute
   '/demo-merch': typeof DemoMerchRoute
@@ -1019,6 +1035,7 @@ export interface FileRoutesById {
   '/19-aralik-sahne': typeof R19AralikSahneRoute
   '/21agustos': typeof R21agustosRoute
   '/22-kasim': typeof R22KasimRoute
+  '/24-ocak': typeof R24OcakRoute
   '/9-ekim': typeof R9EkimRoute
   '/acik-riza': typeof AcikRizaRoute
   '/admin': typeof AdminRoute
@@ -1038,6 +1055,7 @@ export interface FileRoutesById {
   '/demo': typeof DemoRoute
   '/demo-anasayfa': typeof DemoAnasayfaRoute
   '/demo-bilet': typeof DemoBiletRoute
+  '/demo-bilet-yeni': typeof DemoBiletYeniRoute
   '/demo-ecosystem': typeof DemoEcosystemRoute
   '/demo-etkinlikler': typeof DemoEtkinliklerRoute
   '/demo-merch': typeof DemoMerchRoute
@@ -1146,6 +1164,7 @@ export interface FileRouteTypes {
     | '/19-aralik-sahne'
     | '/21agustos'
     | '/22-kasim'
+    | '/24-ocak'
     | '/9-ekim'
     | '/acik-riza'
     | '/admin'
@@ -1165,6 +1184,7 @@ export interface FileRouteTypes {
     | '/demo'
     | '/demo-anasayfa'
     | '/demo-bilet'
+    | '/demo-bilet-yeni'
     | '/demo-ecosystem'
     | '/demo-etkinlikler'
     | '/demo-merch'
@@ -1271,6 +1291,7 @@ export interface FileRouteTypes {
     | '/19-aralik-sahne'
     | '/21agustos'
     | '/22-kasim'
+    | '/24-ocak'
     | '/9-ekim'
     | '/acik-riza'
     | '/admin'
@@ -1289,6 +1310,7 @@ export interface FileRouteTypes {
     | '/demo'
     | '/demo-anasayfa'
     | '/demo-bilet'
+    | '/demo-bilet-yeni'
     | '/demo-ecosystem'
     | '/demo-etkinlikler'
     | '/demo-merch'
@@ -1394,6 +1416,7 @@ export interface FileRouteTypes {
     | '/19-aralik-sahne'
     | '/21agustos'
     | '/22-kasim'
+    | '/24-ocak'
     | '/9-ekim'
     | '/acik-riza'
     | '/admin'
@@ -1413,6 +1436,7 @@ export interface FileRouteTypes {
     | '/demo'
     | '/demo-anasayfa'
     | '/demo-bilet'
+    | '/demo-bilet-yeni'
     | '/demo-ecosystem'
     | '/demo-etkinlikler'
     | '/demo-merch'
@@ -1520,6 +1544,7 @@ export interface RootRouteChildren {
   R19AralikSahneRoute: typeof R19AralikSahneRoute
   R21agustosRoute: typeof R21agustosRoute
   R22KasimRoute: typeof R22KasimRoute
+  R24OcakRoute: typeof R24OcakRoute
   R9EkimRoute: typeof R9EkimRoute
   AcikRizaRoute: typeof AcikRizaRoute
   AdminRoute: typeof AdminRoute
@@ -1539,6 +1564,7 @@ export interface RootRouteChildren {
   DemoRoute: typeof DemoRoute
   DemoAnasayfaRoute: typeof DemoAnasayfaRoute
   DemoBiletRoute: typeof DemoBiletRoute
+  DemoBiletYeniRoute: typeof DemoBiletYeniRoute
   DemoEcosystemRoute: typeof DemoEcosystemRoute
   DemoEtkinliklerRoute: typeof DemoEtkinliklerRoute
   DemoMerchRoute: typeof DemoMerchRoute
@@ -1823,6 +1849,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DemoEcosystemRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/demo-bilet-yeni': {
+      id: '/demo-bilet-yeni'
+      path: '/demo-bilet-yeni'
+      fullPath: '/demo-bilet-yeni'
+      preLoaderRoute: typeof DemoBiletYeniRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/demo-bilet': {
       id: '/demo-bilet'
       path: '/demo-bilet'
@@ -1954,6 +1987,13 @@ declare module '@tanstack/react-router' {
       path: '/9-ekim'
       fullPath: '/9-ekim'
       preLoaderRoute: typeof R9EkimRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/24-ocak': {
+      id: '/24-ocak'
+      path: '/24-ocak'
+      fullPath: '/24-ocak'
+      preLoaderRoute: typeof R24OcakRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/22-kasim': {
@@ -2570,6 +2610,7 @@ const rootRouteChildren: RootRouteChildren = {
   R19AralikSahneRoute: R19AralikSahneRoute,
   R21agustosRoute: R21agustosRoute,
   R22KasimRoute: R22KasimRoute,
+  R24OcakRoute: R24OcakRoute,
   R9EkimRoute: R9EkimRoute,
   AcikRizaRoute: AcikRizaRoute,
   AdminRoute: AdminRoute,
@@ -2589,6 +2630,7 @@ const rootRouteChildren: RootRouteChildren = {
   DemoRoute: DemoRoute,
   DemoAnasayfaRoute: DemoAnasayfaRoute,
   DemoBiletRoute: DemoBiletRoute,
+  DemoBiletYeniRoute: DemoBiletYeniRoute,
   DemoEcosystemRoute: DemoEcosystemRoute,
   DemoEtkinliklerRoute: DemoEtkinliklerRoute,
   DemoMerchRoute: DemoMerchRoute,

@@ -91,7 +91,7 @@ export function HomeLanding({ german = false, english = false, country }: { germ
   return (
     <div className="min-h-screen flex flex-col">
       <SiteNav />
-      <main className="flex-1 regional-home-content">{content}</main>
+      <main className="flex-1 regional-home-content home">{content}</main>
       <SiteFooter />
     </div>
   );
@@ -229,6 +229,9 @@ function eventCountry(eventId: string) {
 
 const eventMetaById = Object.fromEntries(pastEvents.map((event) => [event.id, event]));
 
+// Stage photos behind the homepage title; the first one is the largest paint.
+const heroPhotos = [4, 24, 27, 14, 21];
+
 const turkishTitles = ["networking club", "notworking club", "network community"];
 const englishTitles = ["Networking club", "New connections", "A community"];
 const germanTitles = ["Networking-Club", "Neue Kontakte", "Eine Community"];
@@ -282,38 +285,52 @@ function Hero({ german, english, germany }: { german: boolean; english: boolean;
     };
   }, [heroTitleVariants]);
 
+  const language = english ? "en" : german ? "de" : "tr";
   return (
-    <section className="relative">
-      <div className="mx-auto max-w-5xl px-4 pb-8 pt-5 text-center sm:px-5 sm:pb-10 sm:pt-10">
-        <h1
-          className="mt-3 whitespace-nowrap font-display text-[2.5rem] font-black leading-none sm:leading-[0.82] tracking-[-0.05em] text-foreground sm:text-7xl md:text-8xl lg:text-9xl"
-          aria-label={heroTitleVariants[titleIndex]}
-        >
-          <span className="inline-block min-h-[1em]">
+    <section className="hh">
+      <div className="hh-stage" aria-hidden="true">
+        {heroPhotos.map((n, index) => (
+          <img key={n} src={`/community/${n}.jpg`} alt="" loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "low"} />
+        ))}
+      </div>
+      <div className="hh-copy">
+        <h1 aria-label={heroTitleVariants[titleIndex]}>
+          <span className="hh-brand" aria-hidden="true">
+            {[..."notwork"].map((letter, index) => (
+              <span key={index} style={{ animationDelay: `${index * 55}ms` }}>
+                {letter}
+              </span>
+            ))}
+          </span>
+          <span className="hh-type">
             {displayTitle}
-            <span className="ml-1 inline-block h-[0.78em] w-[0.08em] translate-y-[0.08em] animate-pulse rounded-full bg-primary align-baseline" />
+            <i />
           </span>
         </h1>
-
-        <p className="hero-description">
-          {t("Network etkinlikleri ve çözümleri üreten networking platformu.")}
-        </p>
-        <section className="hero-upcoming" aria-label={t("Sonraki etkinlikler")}>
-          <HomeAgenda language={english ? "en" : german ? "de" : "tr"} initialCity={germany ? "Münih" : null} />
-          <a
-            href={WHATSAPP_CHANNEL_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-analytics="click"
-            data-analytics-label={
-              german ? "WhatsApp-Gruppe" : "Sonraki etkinlikler WhatsApp duyuru grubu"
-            }
-            className="mt-3 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-5 py-3 text-sm font-semibold text-foreground"
-          >
-            <MessageCircle size={17} aria-hidden="true" />{" "}
-            {english ? "Join the WhatsApp group" : german ? "WhatsApp-Gruppe beitreten" : "WhatsApp grubuna katıl"}
-          </a>
-        </section>
+        <p>{t("Network etkinlikleri ve çözümleri üreten networking platformu.")}</p>
+      </div>
+      <div className="hh-agenda" aria-label={t("Sonraki etkinlikler")}>
+        <HomeAgenda language={language} initialCity={germany ? "Münih" : null} />
+        <a
+          href={WHATSAPP_CHANNEL_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-analytics="click"
+          data-analytics-label={german ? "WhatsApp-Gruppe" : "Sonraki etkinlikler WhatsApp duyuru grubu"}
+          className="ui-button"
+        >
+          <MessageCircle size={18} aria-hidden="true" />
+          {english ? "Join the WhatsApp group" : german ? "WhatsApp-Gruppe beitreten" : "WhatsApp grubuna katıl"}
+        </a>
+      </div>
+      <div className="hh-marquee" aria-hidden="true">
+        {[0, 1].map((row) => (
+          <div key={row}>
+            {[0, 1, 2].map((copy) => (
+              <span key={copy}>{row ? "match five wordcloud nodes " : "notwork sahne notwork fast notwork kulis "}</span>
+            ))}
+          </div>
+        ))}
       </div>
     </section>
   );
