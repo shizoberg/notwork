@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { EventAppPreview, EventLocation } from "@/components/EventTicketExtras";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
 
 export type EventGalleryImage = {
@@ -76,6 +77,8 @@ export type EventProductConfig = {
   venue: string;
   venueUrl?: string;
   venueAddress?: string;
+  /** Set while only the city is known; the map then shows the city. */
+  venuePending?: boolean;
   city: string;
   experienceLabel: string;
   experienceDetail: string;
@@ -160,6 +163,14 @@ export function EventProductPage({ config }: { config: EventProductConfig }) {
         </section>
 
         {config.flow.length > 0 && <EventFlow config={config} />}
+        {!config.english && !config.german && <EventAppPreview />}
+        <EventLocation
+          query={config.venuePending ? config.city : [config.venue, config.venueAddress || config.city].filter(Boolean).join(" ")}
+          title={config.venuePending ? config.city : config.venue}
+          address={config.venueAddress || config.city}
+          known={!config.venuePending}
+          english={config.english}
+        />
         <CommunitySection config={config} />
       </main>
       {ticketRedirectNotice ? (

@@ -582,7 +582,7 @@ function PastEvents({ german, english }: { german: boolean; english: boolean }) 
                   <div
                     className={`absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,color-mix(in_oklab,var(--primary)_35%,transparent),transparent_32%)] bg-gradient-to-br ${event.accent} ${eventPhoto ? "mix-blend-multiply" : ""}`}
                   />
-                  {eventPhoto && <div className="absolute inset-0 bg-ink/35" />}
+                  {eventPhoto && <div className="absolute inset-0 bg-ink/60" />}
                   <div className="absolute right-2 top-2 z-10">
                     <CountryTag country={eventCountry(event.id)} german={german} flagOnly />
                   </div>

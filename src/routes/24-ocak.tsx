@@ -29,6 +29,7 @@ export const eventConfig: EventProductConfig = {
   venueUrl: undefined,
   venueAddress: undefined,
   city: "İzmir",
+  venuePending: true,
   capacityLabel: "Yakında",
   description:
     "notwork kulis 24 Ocak Pazar günü İzmir'de. Mekan, saat ve biletler açıklandığında önce WhatsApp grubunda duyuracağız.",
