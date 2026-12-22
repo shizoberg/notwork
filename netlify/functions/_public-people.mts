@@ -27,6 +27,8 @@ export function withoutIdentity(text: string, name: string) {
       .filter((part) => part.length > 1),
   );
   return text
+    // Brackets mostly hold a company name, which can point to one person.
+    .replace(/\([^)]*\)?/g, " ")
     .replace(/(?:https?:\/\/|www\.)\S+/gi, " ")
     .replace(/\S+@\S+\.\S+/g, " ")
     .replace(/@[\p{L}\p{N}._]+/gu, " ")
