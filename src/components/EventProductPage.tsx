@@ -178,7 +178,6 @@ export function EventProductPage({ config }: { config: EventProductConfig }) {
           known={!config.venuePending}
           english={config.english}
         />
-        <CommunitySection config={config} />
       </main>
       {ticketRedirectNotice ? (
         <div
@@ -699,66 +698,6 @@ function EventFlow({ config }: { config: EventProductConfig }) {
               </article>
             );
           })}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function CommunitySection({ config }: { config: EventProductConfig }) {
-  return (
-    <section className="ep-community overflow-hidden px-3 py-10 sm:px-6 sm:py-24">
-      <div className="mx-auto max-w-7xl">
-        <div className="grid gap-5 sm:gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:items-end">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-primary/12 px-3 py-1.5 text-xs font-black uppercase tracking-[0.2em] text-primary-deep">
-              <Sparkles size={14} /> {config.communityEyebrow || "bir geceden fazlası"}
-            </div>
-            <h2 className="mt-3 font-brand text-4xl leading-[0.85] sm:mt-5 sm:text-7xl">
-              {config.communityTitle || "notwork community"}
-            </h2>
-            <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg">
-              {config.communityDescription ||
-                "Bir gecede tanışıp kaybolmak yerine, doğru bağlantıları community içinde büyütüyoruz. Etkinlik biter; sohbet, network ağı ve yeni buluşmalar devam eder."}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2 sm:mt-7 sm:gap-3">
-              <Link
-                to={config.english ? "/en/networking" : config.german ? "/de/networking" : "/networking"}
-                className="inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2.5 text-xs font-black text-background transition hover:bg-primary-deep sm:px-5 sm:py-3 sm:text-sm"
-              >
-                {config.english ? "Explore the community" : config.german ? "Community entdecken" : "Community’ye katıl"}{" "}
-                <ArrowRight size={16} />
-              </Link>
-            </div>
-          </div>
-
-          <div className="-mx-3 overflow-x-auto px-3 pb-2 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
-            <div className="flex min-w-max gap-3">
-              {config.communityGallery.map((src, index) => (
-                <div
-                  key={src}
-                  className={`relative w-[42vw] min-w-36 max-w-52 overflow-hidden rounded-[1.75rem] border border-white bg-[#0a1618] shadow-[var(--shadow-card)] ${
-                    index % 2 === 1 ? "mt-8" : ""
-                  }`}
-                >
-                  <div className="aspect-[4/5]">
-                    <img
-                      src={src}
-                      alt={
-                        config.english ? "Photo from a past notwork event" : config.german
-                          ? "Foto von einem notwork Event"
-                          : "notwork community etkinlik anı"
-                      }
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-4 pb-4 pt-12 text-[10px] font-black uppercase tracking-[0.18em] text-white/80">
-                    notwork / {String(index + 1).padStart(2, "0")}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
     </section>

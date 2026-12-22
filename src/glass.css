@@ -6808,3 +6808,25 @@ a.np-card:focus-visible { outline: 3px solid #12303b; outline-offset: 5px; borde
 .np-join a:focus-visible { outline: 3px solid #0d181d; outline-offset: 3px; }
 @media (min-width: 768px) { .np-top { padding: 140px 0 64px; } .np-faces > * { width: 76px; flex-basis: 76px; height: 76px; } .np-faces > img:nth-child(n + 7) { display: block; } .np-body { padding-block: 44px 100px; } .np-fields { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; } .np-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 22px; } .np-card strong { font-size: 20px; } .np-join { padding: 100px 0; } }
 @media (prefers-reduced-motion: no-preference) { .np-wait { animation: np-wait 1.1s ease-in-out infinite alternate; } @keyframes np-wait { to { opacity: .45; } } }
+
+/* Phone menu in the site's own voice */
+.site-menu-main { gap: 2px; margin-top: 14px; }
+.site-menu-main a { padding: 5px 0; font-family: var(--font-brand); font-size: clamp(50px, 15.5vw, 76px); font-weight: 400; letter-spacing: 0; line-height: 1; text-transform: lowercase; transition: color .16s; }
+.site-menu nav.site-menu-main a[aria-current="page"], .site-menu-main a:active { color: var(--beam); text-decoration: none; }
+.site-menu-more { grid-template-columns: 1fr 1fr; column-gap: 16px; margin-top: 16px; padding-top: 0; border: 0; }
+.site-menu-more a { font-size: 18px; font-weight: 500; color: #dbe8ed; }
+.site-menu-next { margin-top: 22px; }
+.site-menu-next h2 { margin: 0 0 10px; font-size: 15px; font-weight: 500; color: #c9dbe1; }
+.site-menu-next ul { margin: 0; padding: 0; list-style: none; }
+.site-menu .next-card { min-height: 164px; }
+.site-menu .next-card strong { margin-top: 10px; font-size: 25px; }
+.site-menu :is(a, button):focus-visible { outline-color: var(--beam); }
+@media (prefers-reduced-motion: no-preference) {
+  .site-menu :is(.site-menu-main a, .site-menu-more, .site-menu-next, .site-menu-foot) { animation: site-menu-rise .5s cubic-bezier(.16, 1, .3, 1) backwards; }
+  .site-menu-main a:nth-child(2) { animation-delay: .05s; } .site-menu-main a:nth-child(3) { animation-delay: .1s; }
+  .site-menu .site-menu-more { animation-delay: .15s; } .site-menu .site-menu-next { animation-delay: .2s; } .site-menu .site-menu-foot { animation-delay: .25s; }
+  @keyframes site-menu-rise { from { opacity: 0; transform: translateY(26px); } }
+}
+.site-menu { --beam: #7fe3dd; --ink: #0d181d; }
+.ep-place { padding-bottom: 64px; }
+@media (min-width: 1024px) { .ep-place { padding-bottom: 110px; } }

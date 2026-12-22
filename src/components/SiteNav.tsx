@@ -17,6 +17,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { UpcomingCard } from "@/components/HomeAgenda";
+import { splitSiteEvents } from "@/lib/site-events";
 import { COOKIE_CONSENT_OPEN_EVENT } from "@/lib/cookie-consent";
 import { withEventSelection } from "@/lib/event-registry";
 
@@ -304,6 +306,7 @@ function MobileSiteMenu({ german = false }: { german?: boolean } = {}) {
   const { pathname } = useLocation();
   const english = isEnglishPath(pathname);
   const close = () => setOpen(false);
+  const next = open ? splitSiteEvents().upcoming[0] : undefined;
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger
@@ -340,6 +343,14 @@ function MobileSiteMenu({ german = false }: { german?: boolean } = {}) {
               <SiteBarLink key={to} to={to} german={german} onClick={close} />
             ))}
           </nav>
+          {next && (
+            <div className="site-menu-next">
+              <h2>{english ? "Next event" : german ? "Nächstes Event" : "Sıradaki etkinlik"}</h2>
+              <ul onClick={close}>
+                <UpcomingCard event={next} language={english ? "en" : german ? "de" : "tr"} />
+              </ul>
+            </div>
+          )}
           <div className="site-menu-foot">
             <div className="ui-actions">
               <a
