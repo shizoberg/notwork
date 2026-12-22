@@ -1,0 +1,118 @@
+// One list for the homepage agenda and the "upcoming / past" split, decided by date, never by hand.
+// To announce an event, add it here with published: true.
+export type SiteEvent = {
+  id: string;
+  dateIso: string;
+  title: string;
+  city: string;
+  venue: string;
+  time?: string;
+  href?: string;
+  image: string;
+  published: boolean;
+};
+
+export const siteEvents: SiteEvent[] = [
+  {
+    id: "17-ocak-2027",
+    dateIso: "2027-01-17",
+    title: "notwork sahne",
+    city: "İzmir",
+    venue: "Rene Lokal",
+    image: "/community/14.jpg",
+    published: false,
+  },
+  {
+    id: "20-ocak-2027",
+    dateIso: "2027-01-20",
+    title: "notwork sahne",
+    city: "Ankara",
+    venue: "Mekan yakında",
+    image: "/community/5.jpg",
+    published: false,
+  },
+  {
+    id: "19-aralik-2026",
+    dateIso: "2026-12-19",
+    title: "notwork fast",
+    city: "İzmir",
+    venue: "Sosyal Sahne",
+    href: "/19-aralik",
+    image: "/community/17.jpg",
+    published: true,
+  },
+  {
+    id: "14-aralik-2026",
+    dateIso: "2026-12-14",
+    title: "notwork sahne",
+    city: "Ankara",
+    venue: "Atılım Üniversitesi",
+    href: "/14-aralik",
+    image: "/community/8.jpg",
+    published: true,
+  },
+  {
+    id: "12-aralik-2026",
+    dateIso: "2026-12-12",
+    title: "notwork sahne",
+    city: "Münih",
+    venue: "Kulturhaus Milbertshofen",
+    href: "/de/12-aralik",
+    image: "/brand/notwork-munich-12-december.png",
+    published: true,
+  },
+  {
+    id: "22-kasim-2026",
+    dateIso: "2026-11-22",
+    title: "notwork sahne",
+    city: "İzmir",
+    venue: "Rene Lokal",
+    href: "/22-kasim",
+    image: "/community/14.jpg",
+    published: true,
+  },
+  {
+    id: "11-ekim-2026",
+    dateIso: "2026-10-11",
+    title: "notwork sahne",
+    city: "İzmir",
+    venue: "Rene Lokal",
+    href: "/11-ekim",
+    image: "/community/9.jpg",
+    published: true,
+  },
+  {
+    id: "17-eylul-2026",
+    dateIso: "2026-09-17",
+    title: "notwork fast",
+    city: "İzmir",
+    venue: "Köşk Alsancak",
+    href: "/17-eylul",
+    image: "/community/23.jpg",
+    published: true,
+  },
+];
+
+/** Today's calendar day in Türkiye, as YYYY-MM-DD, so an event stays "upcoming" through its own evening. */
+export const todayInTurkey = (now = new Date()) =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Istanbul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+
+export const isUpcoming = (dateIso: string, now = new Date()) =>
+  dateIso.slice(0, 10) >= todayInTurkey(now);
+
+export function splitSiteEvents(now = new Date()) {
+  const events = siteEvents.filter((event) => event.published);
+  return {
+    upcoming: events
+      .filter((event) => isUpcoming(event.dateIso, now))
+      .sort((a, b) => a.dateIso.localeCompare(b.dateIso)),
+    past: events
+      .filter((event) => !isUpcoming(event.dateIso, now))
+      .sort((a, b) => b.dateIso.localeCompare(a.dateIso)),
+  };
+}

@@ -9,7 +9,7 @@ export function CountryTag({
   german?: boolean;
   flagOnly?: boolean;
 }) {
-  if (!country) return null;
+  if (!country || (flagOnly && country === "TR" && !german)) return null;
   const label =
     country === "DE" ? (german ? "Deutschland" : "Almanya") : german ? "Türkei" : "Türkiye";
   return (

@@ -42,7 +42,7 @@ export function MobileDock() {
           label: "Etkinlikler",
           icon: CalendarDays,
           active:
-            pathname === "/" || /etkinlikler|eylul|ekim|kasim|aralik|agustos|temmuz/.test(pathname),
+            /etkinlikler|eylul|ekim|kasim|aralik|agustos|temmuz/.test(pathname),
         },
         {
           to: "/networking",

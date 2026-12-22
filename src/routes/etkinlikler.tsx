@@ -1,10 +1,11 @@
 import {novemberEventPhotos} from "@/lib/november-event-photos";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, MapPin, Search } from "lucide-react";
+import { ArrowUpRight, Instagram, MapPin, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
 import { munichEvent } from "@/lib/munich-event";
+import { isUpcoming } from "@/lib/site-events";
 import { englishArchive, germanArchive } from "@/lib/home-language";
 import { CountryTag } from "@/components/CountryTag";
 import { createSeo } from "@/lib/seo";
@@ -44,6 +45,8 @@ type EventCatalogItem = {
 const filters = [
   "Tümü",
   "2026",
+  "Ankara",
+  "Sosyal Sahne",
   "Rene Lokal",
   "Köşk Alsancak",
   "Mahal Bomonti",
@@ -53,14 +56,14 @@ const filters = [
 ];
 
 const catalogEvents: EventCatalogItem[] = [
-  { id: "14-aralik-2026", dateIso: "2026-12-14", date: "14 Aralık 2026 · 13.30", year: "2026", venue: "Atılım Üniversitesi · Ankara", title: "notwork sahne", summary: "Başarısızlık hikâyeleri ve networking. Katılım başvuru ile alınacaktır.", participants: "Başvurular yakında", tags: ["Ankara", "Networking", "notwork match", "WordCloud"], href: "/14-aralik", accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]", image: "/community/8.jpg" },
+  { id: "14-aralik-2026", dateIso: "2026-12-14", date: "14 Aralık 2026 · 13.30", year: "2026", venue: "Atılım Üniversitesi · Ankara", title: "notwork sahne", summary: "Ankara'da başarısızlık hikâyeleri ve networking.", participants: "", tags: ["Ankara", "Networking", "notwork match", "WordCloud"], href: "/14-aralik", accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]", image: "/community/8.jpg" },
   {
     id: "22-kasim-2026",
     dateIso: "2026-11-22",
     date: "22 Kasım 2026",
     year: "2026",
     venue: "Rene Lokal",
-    title: "notwork Sahne",
+    title: "notwork sahne",
     summary: "Başarısızlık hikâyeleri, interaktif WordCloud ve notwork match ile networking.",
     participants: "Geçmiş etkinlik",
     tags: ["Rene Lokal", "WordCloud", "notwork match", "Networking"],
@@ -76,7 +79,7 @@ const catalogEvents: EventCatalogItem[] = [
     date: "19 Aralık 2026 · 20.30",
     year: "2026",
     venue: "Sosyal Sahne | Bornova",
-    title: "notwork Fast",
+    title: "notwork fast",
     summary: "Match, Five ve DJ ile hızlı networking.",
     participants: "Biletler satışta",
     tags: ["Sosyal Sahne | Bornova", "Networking"],
@@ -90,7 +93,7 @@ const catalogEvents: EventCatalogItem[] = [
     date: "11 Ekim 2026",
     year: "2026",
     venue: "Rene Lokal",
-    title: "notwork Sahne",
+    title: "notwork sahne",
     summary:
       "Dört ilham veren başarısızlık hikâyesi, canlı WordCloud ve iki networking arasında ntw.match.lab deneyimi.",
     participants: "Sınırlı kontenjan",
@@ -106,7 +109,7 @@ const catalogEvents: EventCatalogItem[] = [
     date: "17 Eylül 2026",
     year: "2026",
     venue: "Köşk Alsancak",
-    title: "notwork Fast",
+    title: "notwork fast",
     summary:
       "ntw.match.lab, ntw.five ve DJ deneyimini aynı lineer akışta birleştiren yeni nesil notwork gecesi.",
     participants: "Sınırlı kontenjan",
@@ -122,7 +125,7 @@ const catalogEvents: EventCatalogItem[] = [
     date: "21 Ağustos 2026",
     year: "2026",
     venue: "House of Rene Lokal",
-    title: "21 Ağustos notwork İzmir",
+    title: "notwork",
     summary:
       "Rene Lokal’de notwork match, WordCloud, röportajlar ve etkinlik sonrası networking akışıyla büyüyen notwork gecesi.",
     participants: "100+ katılımcı",
@@ -138,7 +141,7 @@ const catalogEvents: EventCatalogItem[] = [
     date: "14 Temmuz 2026",
     year: "2026",
     venue: "Mahal Bomonti İzmir",
-    title: "14 Temmuz notwork İzmir",
+    title: "notwork",
     summary:
       "İnteraktif sahne, 4 sunucu, networking free time ve topluluk ağıyla ilerleyen özel notwork gecesi.",
     participants: "70+ katılımcı",
@@ -240,13 +243,12 @@ const catalogEvents: EventCatalogItem[] = [
   },
 ];
 
-const upcomingEventIds = new Set(["14-aralik-2026", "19-aralik-2026", munichEvent.id]);
 
 export const germanCatalog: EventCatalogItem[] = [{id:munichEvent.id,dateIso:munichEvent.dateIso,date:"12 Aralık 2026 · 17.00",year:"2026",venue:"Kulturhaus Milbertshofen · Münih",title:"notwork sahne",summary:"Üç gerçek hikâye, interaktif Wordcloud ve notwork Match. Etkinlik Türkçe.",participants:"9,90 € / 13,90 €",tags:["Münih","Networking","Wordcloud"],href:munichEvent.path,image:munichEvent.image,accent:"from-[#071416] via-[#6b304e] to-[#d8c6ff]"}];
 
 export const englishCatalog: EventCatalogItem[] = [
   { ...catalogEvents.find(event => event.id === "22-kasim-2026")!, date: "22 November 2026", title: "notwork Stage", summary: "Stories of failure, an interactive word cloud and networking with notwork Match.", participants: "Tickets on sale", href: "/en/22-november" },
-  { ...catalogEvents.find(event => event.id === "19-aralik-2026")!, date: "19 December 2026 · 20:30", title: "notwork Fast", summary: "Fast networking with Match and Five at Sosyal Sahne, İzmir.", href: "/19-aralik" },
+  { ...catalogEvents.find(event => event.id === "19-aralik-2026")!, date: "19 December 2026 · 20:30", title: "notwork fast", summary: "Fast networking with Match and Five at Sosyal Sahne, İzmir.", href: "/19-aralik" },
   ...catalogEvents.filter((event) => englishArchive[event.id]).map((event) => ({
     ...event,
     date: englishArchive[event.id].date,
@@ -268,8 +270,8 @@ export function EventsCatalogPage({ german = false, english = false, country }: 
       (event) =>
         (activeScope === "all" ||
           (activeScope === "upcoming"
-            ? upcomingEventIds.has(event.id)
-            : !upcomingEventIds.has(event.id))) &&
+            ? isUpcoming(event.dateIso)
+            : !isUpcoming(event.dateIso))) &&
         (activeFilter === "Tümü" ||
           event.year === activeFilter ||
           event.venue.includes(activeFilter) ||
@@ -282,8 +284,12 @@ export function EventsCatalogPage({ german = false, english = false, country }: 
     );
   }, [activeFilter, activeScope, english, german, locale, query,country]);
 
-  const upcomingEvents = visibleEvents.filter((event) => upcomingEventIds.has(event.id));
-  const pastEvents = visibleEvents.filter((event) => !upcomingEventIds.has(event.id));
+  const upcomingEvents = visibleEvents
+    .filter((event) => isUpcoming(event.dateIso))
+    .sort((a, b) => a.dateIso.localeCompare(b.dateIso));
+  const pastEvents = visibleEvents
+    .filter((event) => !isUpcoming(event.dateIso))
+    .sort((a, b) => b.dateIso.localeCompare(a.dateIso));
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -369,6 +375,21 @@ export function EventsCatalogPage({ german = false, english = false, country }: 
           </div>
         </div>
 
+        {!country && !query && activeFilter === "Tümü" && activeScope !== "past" && !upcomingEvents.length && (
+          <a
+            href="https://www.instagram.com/notwork.ntw/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="home-agenda-soon mt-6 sm:mt-12"
+          >
+            <Instagram size={20} aria-hidden="true" />
+            <span>
+              <strong>{english ? "New dates coming soon" : german ? "Neue Termine folgen" : "Yeni tarihler yakında"}</strong>
+              <small>{english ? "Announced on Instagram first" : german ? "Zuerst auf Instagram" : "İlk Instagram'da duyuruyoruz"}</small>
+            </span>
+            <ArrowUpRight size={18} aria-hidden="true" />
+          </a>
+        )}
         {visibleEvents.length ? (
           <>
             <CatalogSection
@@ -387,7 +408,7 @@ export function EventsCatalogPage({ german = false, english = false, country }: 
               english={english}
             />
           </>
-        ) : (
+        ) : activeScope === "upcoming" && !country && !query && activeFilter === "Tümü" ? null : (
           <div className="border-b border-border py-16 text-center">
             <p className="font-display text-xl font-black">
               {english ? "No events found." : german ? "Aktuell sind keine Veranstaltungen in Deutschland geplant." : "Bu aramada etkinlik bulunamadı."}

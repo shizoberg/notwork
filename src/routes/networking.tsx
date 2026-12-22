@@ -1117,10 +1117,10 @@ export function NetworkingExperience({
                   aria-label={english ? "Community overview" : german ? "Community im Überblick" : "Topluluk özeti"}
                 >
                   <span>
-                    <strong>{scopedMembers.length}</strong> {english ? "profiles" : german ? "Profile" : "profil"}
+                    <strong>{loading ? "…" : scopedMembers.length}</strong> {english ? "profiles" : german ? "Profile" : "profil"}
                   </span>
                   <span className="is-verified">
-                    <BadgeCheck /> <strong>{verifiedMemberCount}</strong>{" "}
+                    <BadgeCheck /> <strong>{loading ? "…" : verifiedMemberCount}</strong>{" "}
                     {english ? "NTW members" : german ? "NTW-Mitglieder" : "NTW üyesi"}
                   </span>
                 </div>
@@ -1173,7 +1173,7 @@ export function NetworkingExperience({
                       {english ? { all: "All", verified: "NTW members", community: "Community" }[id] : german
                         ? { all: "Alle", verified: "NTW-Mitglieder", community: "Community" }[id]
                         : label}{" "}
-                      <span>{count}</span>
+                      {!loading && <span>{count}</span>}
                     </button>
                   ))}
                 </div>
@@ -1194,7 +1194,7 @@ export function NetworkingExperience({
                     className={activeGroupId === tab.id ? "is-active" : ""}
                   >
                     {german ? (germanRoleGroups[tab.id] ?? tab.label) : tab.label}{" "}
-                    <span>{tab.count}</span>
+                    {!loading && <span>{tab.count}</span>}
                   </button>
                 ))}
               </div>
