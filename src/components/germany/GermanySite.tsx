@@ -28,7 +28,7 @@ export function GermanySite({
   return (
     <div className="min-h-screen flex flex-col" lang="de">
       <SiteNav german />
-      <main className={home ? "flex-1 regional-home-content" : "de-site-main"}>{children}</main>
+      <main className={home ? "flex-1 regional-home-content home" : "de-site-main"}>{children}</main>
       <SiteFooter german />
     </div>
   );

@@ -1,27 +1,66 @@
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
 export const WHATSAPP_CHANNEL_URL = "https://chat.whatsapp.com/G096ufx4BgxLbqPfTnF0EE";
 
-export function WhatsAppChannelCta({ german = false, english = false }: { german?: boolean; english?: boolean }) {
+// A city without a group link is listed as coming soon.
+const cityGroups: { city: string; url?: string }[] = [
+  { city: "İstanbul" },
+  { city: "İzmir", url: WHATSAPP_CHANNEL_URL },
+  { city: "Ankara", url: "https://chat.whatsapp.com/CT7X148PDrXLOvcU6BDgVD" },
+];
+
+export function WhatsAppChannelCta({
+  german = false,
+  english = false,
+}: {
+  german?: boolean;
+  english?: boolean;
+}) {
   return (
-    <a
-      href={WHATSAPP_CHANNEL_URL}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={
-        english ? "Join the notwork WhatsApp group" : german ? "notwork WhatsApp-Gruppe beitreten" : "notwork WhatsApp duyuru kanalına katıl"
-      }
-      title={english ? "Join the WhatsApp group" : german ? "WhatsApp-Gruppe beitreten" : "WhatsApp duyuru kanalımıza katıl"}
-      className="group fixed bottom-4 right-3 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-white/55 bg-[#25D366] text-white shadow-[0_14px_36px_rgba(7,17,18,0.24)] transition duration-200 hover:-translate-y-0.5 hover:scale-105 hover:bg-[#20bd5a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 sm:bottom-6 sm:right-6 sm:h-12 sm:w-12"
-    >
-      <span className="relative flex items-center justify-center">
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        className="wa-fab"
+        aria-label={
+          english
+            ? "Choose a WhatsApp group"
+            : german
+              ? "WhatsApp-Gruppe wählen"
+              : "WhatsApp grubunu seç"
+        }
+      >
         <WhatsAppIcon />
-        <span className="absolute -right-1.5 -top-1.5 h-2.5 w-2.5 rounded-full border-2 border-[#25D366] bg-white" />
-      </span>
-      <span className="sr-only">
-        {english ? "Get updates about new events." : german
-          ? "Erfahre von neuen Events und Tickets."
-          : "Biletlerden ve yeni gecelerden önce haberdar ol."}
-      </span>
-    </a>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="top" align="end" sideOffset={12} className="wa-menu">
+        <DropdownMenuLabel>
+          {english ? "Which city?" : german ? "Welche Stadt?" : "Hangi şehirdesin?"}
+        </DropdownMenuLabel>
+        {cityGroups.map(({ city, url }) =>
+          url ? (
+            <DropdownMenuItem key={city} asChild>
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-analytics="click"
+                data-analytics-label={`WhatsApp ${city}`}
+              >
+                {city} <WhatsAppIcon />
+              </a>
+            </DropdownMenuItem>
+          ) : (
+            <DropdownMenuItem key={city} disabled>
+              {city} <small>{english ? "Soon" : german ? "Bald" : "Yakında"}</small>
+            </DropdownMenuItem>
+          ),
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 

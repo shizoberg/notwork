@@ -1,7 +1,6 @@
 import { siteEvents } from "@/lib/site-events";
 import { CountryTag } from "@/components/CountryTag";
 import { munichEvent } from "@/lib/munich-event";
-import { MessageCircle } from "lucide-react";
 import { HomeAgenda } from "@/components/HomeAgenda";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -20,7 +19,6 @@ import { SiteNav, SiteFooter } from "@/components/SiteNav";
 import { averageRating, listEventReviews, type EventReview } from "@/lib/event-reviews";
 import { GermanySite } from "@/components/germany/GermanySite";
 import { homeText, germanFaq, germanArchive, englishHomeText, englishFaq, englishArchive } from "@/lib/home-language";
-import { WHATSAPP_CHANNEL_URL } from "@/components/WhatsAppChannelCta";
 
 const communityGalleryImageOrder = [25, 24, 23, 21, 20, 19, 2, 3, 27, 26, 8, 14, 13, 7, 9, 12, 15];
 
@@ -232,6 +230,18 @@ const eventMetaById = Object.fromEntries(pastEvents.map((event) => [event.id, ev
 // Stage photos behind the homepage title; the first one is the largest paint.
 const heroPhotos = [4, 24, 27, 14, 21];
 
+// Card photos: stage format, then fast format.
+const experiencePhotos = [
+  [24, 21, 26, 3],
+  [2, 20, 9, 19],
+];
+const bandPhotos = [24, 3, 9, 26];
+const bandWords = {
+  tr: ["başarısızlık hikayeleri", "networking", "kreatif", "sahne"],
+  en: ["stories of failure", "networking", "creative", "stage"],
+  de: ["geschichten vom scheitern", "networking", "kreativ", "bühne"],
+};
+
 const turkishTitles = ["networking club", "notworking club", "network community"];
 const englishTitles = ["Networking club", "New connections", "A community"];
 const germanTitles = ["Networking-Club", "Neue Kontakte", "Eine Community"];
@@ -311,26 +321,20 @@ function Hero({ german, english, germany }: { german: boolean; english: boolean;
       </div>
       <div className="hh-agenda" aria-label={t("Sonraki etkinlikler")}>
         <HomeAgenda language={language} initialCity={germany ? "Münih" : null} />
-        <a
-          href={WHATSAPP_CHANNEL_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-analytics="click"
-          data-analytics-label={german ? "WhatsApp-Gruppe" : "Sonraki etkinlikler WhatsApp duyuru grubu"}
-          className="ui-button"
-        >
-          <MessageCircle size={18} aria-hidden="true" />
-          {english ? "Join the WhatsApp group" : german ? "WhatsApp-Gruppe beitreten" : "WhatsApp grubuna katıl"}
-        </a>
       </div>
-      <div className="hh-marquee" aria-hidden="true">
-        {[0, 1].map((row) => (
-          <div key={row}>
-            {[0, 1, 2].map((copy) => (
-              <span key={copy}>{row ? "match five wordcloud nodes " : "notwork sahne notwork fast notwork kulis "}</span>
-            ))}
-          </div>
-        ))}
+      <div className="hh-band" aria-hidden="true">
+        <div>
+          {[0, 1].map((copy) => (
+            <span key={copy}>
+              {bandWords[language].map((word, index) => (
+                <span key={word}>
+                  {word}
+                  <img src={`/community/${bandPhotos[index]}.jpg`} alt="" loading="lazy" />
+                </span>
+              ))}
+            </span>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -392,121 +396,33 @@ function Nedir({ german, english }: { german: boolean; english: boolean }) {
   const activeEvent = slides[activeSlide];
 
   return (
-    <section id="nedir" className="mx-auto mt-14 max-w-6xl overflow-hidden px-4 sm:mt-24 sm:px-5">
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-8">
-        <div>
-          <div className="text-primary-deep font-medium text-sm uppercase tracking-widest">
-            {t("Bir notwork eventinde")}
-          </div>
-          <h2 className="mt-2 font-display font-bold text-3xl sm:text-5xl text-foreground max-w-2xl">
-            {english ? `What to expect at notwork ${activeEvent.name}` : german
-              ? `${activeEvent.name} · ${t("deneyiminde seni ne bekliyor?")}`
-              : `${activeEvent.name} deneyiminde seni ne bekliyor?`}
-          </h2>
-        </div>
-        <Link
-          to={activeEvent.href}
-          className="hidden rounded-full border border-border bg-card px-4 py-2 text-sm font-black transition hover:border-primary hover:bg-primary/10 sm:inline-flex"
-        >
-          {t("Etkinliği incele ↗")}
-        </Link>
-      </div>
-
-      <div className="mb-3 flex items-center justify-between gap-3 sm:mb-5">
-        <div className="flex max-w-full overflow-x-auto rounded-full border border-border bg-card p-1">
+    <section id="nedir" className="xp">
+      <div className="xp-head">
+        <h2>
+          {english ? `What to expect at notwork ${activeEvent.name}` : german
+            ? `${activeEvent.name} · ${t("deneyiminde seni ne bekliyor?")}`
+            : `${activeEvent.name} deneyiminde seni ne bekliyor?`}
+        </h2>
+        <div className="xp-tabs">
           {slides.map((slide, index) => (
-            <button
-              key={slide.name}
-              type="button"
-              onClick={() => setActiveSlide(index)}
-              className={`shrink-0 rounded-full px-3 py-2 text-[11px] font-black transition sm:px-4 sm:text-sm ${
-                activeSlide === index
-                  ? "bg-foreground text-background shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
+            <button key={slide.name} type="button" aria-pressed={activeSlide === index} onClick={() => setActiveSlide(index)}>
               {slide.name}
             </button>
           ))}
-        </div>
-        <div className="flex gap-1.5">
-          <button
-            type="button"
-            onClick={() =>
-              setActiveSlide((current) => (current === 0 ? slides.length - 1 : current - 1))
-            }
-            aria-label={t("Önceki etkinlik akışı")}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-lg font-black transition hover:border-primary hover:bg-primary/10"
-          >
-            ←
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveSlide((current) => (current + 1) % slides.length)}
-            aria-label={t("Sonraki etkinlik akışı")}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-lg font-black transition hover:border-primary hover:bg-primary/10"
-          >
-            →
-          </button>
+          <Link to={activeEvent.href}>{t("Etkinliği incele ↗").replace(" ↗", "")}</Link>
         </div>
       </div>
-
-      <div className="overflow-hidden">
-        <div
-          className="flex transition-transform duration-500 ease-out motion-reduce:transition-none"
-          style={{
-            width: `${slides.length * 100}%`,
-            transform: `translateX(-${activeSlide * (100 / slides.length)}%)`,
-          }}
-        >
-          {slides.map((slide) => (
-            <div
-              key={slide.name}
-              className="grid shrink-0 grid-cols-2 gap-2 pr-px sm:grid-cols-4 sm:gap-4"
-              style={{ width: `${100 / slides.length}%` }}
-            >
-              {slide.items.map((item) => (
-                <article
-                  key={`${slide.name}-${item.n}`}
-                  className="rounded-2xl border border-border bg-card p-3 transition hover:border-primary/60 hover:shadow-[var(--shadow-card)] sm:p-5"
-                >
-                  <div className="font-display text-primary text-xl font-bold sm:text-3xl">
-                    {item.n}
-                  </div>
-                  <h3 className="mt-2 font-display font-semibold text-sm leading-tight sm:text-lg">
-                    {item.t}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-snug text-muted-foreground sm:mt-2 sm:text-sm sm:leading-relaxed">
-                    {item.d}
-                  </p>
-                </article>
-              ))}
+      <ul key={activeEvent.name} className="xp-cards" tabIndex={0} aria-label={activeEvent.name}>
+        {activeEvent.items.map((item, index) => (
+          <li key={item.n}>
+            <img src={`/community/${experiencePhotos[activeSlide][index]}.jpg`} alt="" loading="lazy" width={1080} height={1350} />
+            <div>
+              <h3>{item.t}</h3>
+              <p>{item.d}</p>
             </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="mt-3 flex items-center justify-between sm:mt-4">
-        <div className="flex gap-1.5" aria-label={t("Etkinlik slaytı göstergesi")}>
-          {slides.map((slide, index) => (
-            <button
-              key={slide.name}
-              type="button"
-              onClick={() => setActiveSlide(index)}
-              aria-label={`${slide.name} ${english ? "show" : german ? "anzeigen" : "akışını göster"}`}
-              className={`h-1.5 rounded-full transition-all ${
-                activeSlide === index ? "w-8 bg-primary" : "w-3 bg-border"
-              }`}
-            />
-          ))}
-        </div>
-        <Link
-          to={activeEvent.href}
-          className="text-xs font-black text-primary-deep hover:underline sm:hidden"
-        >
-          {t("Etkinliği incele ↗")}
-        </Link>
-      </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

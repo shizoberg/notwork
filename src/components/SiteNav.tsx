@@ -293,7 +293,7 @@ function BrandLink({
       onClick={onClick}
       aria-label={english ? "notwork home" : german ? "notwork Startseite" : "notwork ana sayfa"}
     >
-      <img src="/brand/notwork-logo.png" alt="notwork" className="notwork-logo mobile-site-logo" />
+      <span className="site-wordmark">notwork</span>
     </Link>
   );
 }
