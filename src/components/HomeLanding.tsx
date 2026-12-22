@@ -1,7 +1,6 @@
-import { siteEvents } from "@/lib/site-events";
-import { CountryTag } from "@/components/CountryTag";
 import { munichEvent } from "@/lib/munich-event";
 import { HomeAgenda } from "@/components/HomeAgenda";
+import { HeroVideo, RevealText, RotatingWords, type RotatingWord } from "@/components/HomeMotion";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import gallery2 from "@/assets/gallery/notwork-2.jpg";
@@ -16,9 +15,8 @@ import gallery12 from "@/assets/gallery/notwork-12.jpg";
 import gallery13 from "@/assets/gallery/notwork-13.jpg";
 import { InterviewReels } from "@/components/InterviewReels";
 import { SiteNav, SiteFooter } from "@/components/SiteNav";
-import { averageRating, listEventReviews, type EventReview } from "@/lib/event-reviews";
 import { GermanySite } from "@/components/germany/GermanySite";
-import { homeText, germanFaq, germanArchive, englishHomeText, englishFaq, englishArchive } from "@/lib/home-language";
+import { homeText, germanFaq, englishHomeText, englishFaq } from "@/lib/home-language";
 
 const communityGalleryImageOrder = [25, 24, 23, 21, 20, 19, 2, 3, 27, 26, 8, 14, 13, 7, 9, 12, 15];
 
@@ -74,8 +72,6 @@ export function HomeLanding({ german = false, english = false, country }: { germ
       <Hero german={german} english={english} germany={country === "DE" || german} />
       <Nedir german={german} english={english} />
       <InterviewReels german={german} english={english} />
-      <EventReviewsFlow german={german} english={english} />
-      <PastEvents german={german} english={english} />
       <Gallery german={german} english={english} />
       <FAQ german={german} english={english} />
     </>
@@ -95,141 +91,6 @@ export function HomeLanding({ german = false, english = false, country }: { germ
   );
 }
 
-const pastEvents = [
-  {
-    id: "19-aralik-2026",
-    date: "19 Aralık 2026",
-    location: "Sosyal Sahne",
-    title: "notwork fast",
-    text: "Match, Five ve DJ ile hızlı networking gecesi. Takımlar kendi kafelerini tasarlayıp sahnede oyladı.",
-    tags: ["notwork match", "ntw.five", "Networking"],
-    href: "/19-aralik",
-    accent: "from-[#071416] via-[#245f66] to-[#d8c6ff]",
-  },
-  {
-    id: "14-aralik-2026",
-    date: "14 Aralık 2026",
-    location: "Atılım Üniversitesi",
-    title: "notwork sahne",
-    text: "Ankara'da başarısızlık hikâyeleri ve yeni bağlantılar.",
-    tags: ["Ankara", "Networking"],
-    href: "/14-aralik",
-    accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]",
-  },
- {id:"22-kasim-2026",date:"22 Kasım 2026",location:"Rene Lokal",title:"notwork sahne",text:"Gerçek hikâyeler, interaktif Wordcloud ve notwork match ile yeni bağlantılar kurduğumuz buluşma.",tags:["notwork match","Wordcloud","Networking"],href:"/22-kasim",accent:"from-[#071416] via-[#6b304e] to-[#d8c6ff]"},
-  {
-    id: "11-ekim-2026",
-    date: "11 Ekim 2026",
-    location: "Rene Lokal",
-    title: "notwork sahne",
-    text: "Başarısızlık hikâyeleri, interaktif WordCloud ve notwork match ile yeni bağlantılar kurduğumuz sahne buluşması.",
-    tags: ["notwork match", "WordCloud", "Networking"],
-    href: "/11-ekim",
-    accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]",
-  },
-  {
-    id: "17-eylul-2026",
-    date: "17 Eylül 2026",
-    location: "Köşk Alsancak",
-    title: "notwork fast",
-    text: "ntw.match, ntw.five, DJ ve serbest networking akışını aynı gecede bir araya getiren notwork buluşması.",
-    tags: ["notwork match", "ntw.five", "DJ", "Networking"],
-    href: "/17-eylul",
-    accent: "from-[#071416] via-[#245f66] to-[#d8c6ff]",
-  },
-  {
-    id: "21-agustos-2026",
-    date: "21 Ağustos 2026",
-    location: "House of Rene Lokal",
-    title: "notwork",
-    text: "Rene Lokal’de başarısızlık hikâyeleri, notwork match, WordCloud ve etkinlik sonrası networking akışıyla büyüyen notwork gecesi.",
-    tags: ["notwork match", "WordCloud", "Rene Lokal", "Networking"],
-    href: "/21agustos",
-    accent: "from-[#0f2f35] via-[#2f9aa5] to-[#8fcbd0]",
-  },
-  {
-    id: "14-temmuz-2026",
-    date: "14 Temmuz 2026",
-    location: "Mahal Bomonti İzmir",
-    title: "notwork",
-    text: "İnteraktif sahne, 4 sunucu, networking free time ve etkinlik günü topluluk ağıyla birlikte ilerleyen özel notwork gecesi.",
-    tags: ["Konuşmacılar", "Program", "Konum", "Networking ağı"],
-    href: "/14temmuz",
-    accent: "from-[#142643] via-[#111827] to-[#0f172a]",
-  },
-  {
-    id: "22-mayis",
-    date: "22 Mayıs",
-    location: "İstinyeArt İzmir",
-    title: "notwork · Mayıs buluşması",
-    text: "Kariyer ve üretim süreçlerinde olduramadıklarımızı, sonrasında kurulan yeni yolları konuştuğumuz samimi bir networking gecesi.",
-    tags: ["Kariyer", "Üretim", "Networking"],
-    accent: "from-[#173f68] via-[#265f73] to-[#8fcbd0]",
-  },
-  {
-    id: "10-nisan",
-    date: "10 Nisan",
-    location: "İstinyeArt İzmir",
-    title: "notwork · Nisan sahnesi",
-    text: "İletişim, iş birlikleri ve yeni başlangıçlar üzerine; hatalardan öğrenilenleri sahneye taşıyan bir akşam.",
-    tags: ["İletişim", "İş birliği", "Sahne"],
-    accent: "from-[#5f2a4f] via-[#8b2c5c] to-[#e3a3bf]",
-  },
-  {
-    id: "8-mart",
-    date: "8 Mart",
-    location: "İstinyeArt İzmir",
-    title: "notwork · 8 Mart özel",
-    text: "Farklı hayat deneyimlerinden gelen cesaret, kırılma noktaları ve yeniden başlama hikâyeleriyle güçlü bir buluşma.",
-    tags: ["Deneyim", "Cesaret", "Topluluk"],
-    accent: "from-[#7f1d1d] via-[#b23b3b] to-[#f3a46b]",
-  },
-  {
-    id: "10-subat",
-    date: "10 Şubat",
-    location: "İstinyeArt İzmir",
-    title: "notwork · Şubat gecesi",
-    text: "Yeni yılın ilk büyük adımlarında; yanlış kararlar, yarım kalan işler ve onları dönüştüren dersler konuşuldu.",
-    tags: ["Yeni başlangıç", "Dersler", "Bağlantı"],
-    accent: "from-[#1e3a8a] via-[#2563eb] to-[#93c5fd]",
-  },
-  {
-    id: "16-ocak",
-    date: "16 Ocak",
-    location: "İstinyeArt İzmir",
-    title: "notwork · Ocak buluşması",
-    text: "Planların tutmadığı, yolların değiştiği ve buna rağmen yeni kapıların açıldığı hikâyelerle yılın ritmi kuruldu.",
-    tags: ["Plan", "Dönüşüm", "Network"],
-    accent: "from-[#134e4a] via-[#0f766e] to-[#99f6e4]",
-  },
-  {
-    id: "8-aralik",
-    date: "8 Aralık",
-    location: "İstinyeArt İzmir",
-    title: "notwork · Aralık başlangıcı",
-    text: "notwork ruhunu taşıyan ilk buluşmalardan biri; başarısızlık hikâyeleriyle tanışmayı kolaylaştıran sıcak bir akşam.",
-    tags: ["Başlangıç", "Hikâye", "Tanışma"],
-    accent: "from-[#3f2d1f] via-[#8a5a32] to-[#f2c078]",
-  },
-];
-
-const germanEventIds = new Set([munichEvent.id, "evt_4_aralik_2026", "4-dezember-2026"]);
-
-function eventCountry(eventId: string) {
-  if (germanEventIds.has(eventId)) return "DE";
-  return eventId in eventMetaById ||
-    /^(?:evt_)?(?:11[-_]ekim|9[-_]ekim|17[-_]eylul|21[-_]agustos|14[-_]temmuz|22[-_]kasim|19[-_]aralik)(?:[-_]2026)?$/.test(
-      eventId,
-    )
-    ? "TR"
-    : undefined;
-}
-
-const eventMetaById = Object.fromEntries(pastEvents.map((event) => [event.id, event]));
-
-// Stage photos behind the homepage title; the first one is the largest paint.
-const heroPhotos = [4, 24, 27, 14, 21];
-
 // Card photos: stage format, then fast format.
 const experiencePhotos = [
   [24, 21, 26, 3],
@@ -242,69 +103,34 @@ const bandWords = {
   de: ["geschichten vom scheitern", "networking", "kreativ", "bühne"],
 };
 
-const turkishTitles = ["networking club", "notworking club", "network community"];
-const englishTitles = ["Networking club", "New connections", "A community"];
-const germanTitles = ["Networking-Club", "Neue Kontakte", "Eine Community"];
+const heroWords: Record<"tr" | "en" | "de", RotatingWord[]> = {
+  tr: [
+    { text: "networking club", effect: "type" },
+    { text: "kreatif eventler", effect: "brush" },
+    { text: "topluluk", effect: "rise" },
+    { text: "notworking club", effect: "type" },
+    { text: "başarısızlık hikayeleri", effect: "brush" },
+  ],
+  en: [
+    { text: "networking club", effect: "type" },
+    { text: "creative events", effect: "brush" },
+    { text: "community", effect: "rise" },
+  ],
+  de: [
+    { text: "Networking-Club", effect: "type" },
+    { text: "kreative Events", effect: "brush" },
+    { text: "Community", effect: "rise" },
+  ],
+};
 
 function Hero({ german, english, germany }: { german: boolean; english: boolean; germany: boolean }) {
   const t = english ? (text: string) => englishHomeText[text] ?? text : homeText(german);
-  const heroTitleVariants = english ? englishTitles : german ? germanTitles : turkishTitles;
-  const [titleIndex, setTitleIndex] = useState(0);
-  const [displayTitle, setDisplayTitle] = useState(heroTitleVariants[0]);
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    let timeoutId = 0;
-    let cancelled = false;
-
-    const typeNextTitle = (currentIndex: number) => {
-      const currentTitle = heroTitleVariants[currentIndex];
-      const nextIndex = (currentIndex + 1) % heroTitleVariants.length;
-      const nextTitle = heroTitleVariants[nextIndex];
-
-      const erase = (length: number) => {
-        if (cancelled) return;
-        if (length <= 0) {
-          type(1, nextIndex, nextTitle);
-          return;
-        }
-        setDisplayTitle(currentTitle.slice(0, length));
-        timeoutId = window.setTimeout(() => erase(length - 1), 34);
-      };
-
-      const type = (length: number, nextTitleIndex: number, title: string) => {
-        if (cancelled) return;
-        setDisplayTitle(title.slice(0, length));
-        if (length >= title.length) {
-          setTitleIndex(nextTitleIndex);
-          timeoutId = window.setTimeout(() => typeNextTitle(nextTitleIndex), 2200);
-          return;
-        }
-        timeoutId = window.setTimeout(() => type(length + 1, nextTitleIndex, title), 58);
-      };
-
-      timeoutId = window.setTimeout(() => erase(currentTitle.length - 1), 1800);
-    };
-
-    typeNextTitle(0);
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timeoutId);
-    };
-  }, [heroTitleVariants]);
-
   const language = english ? "en" : german ? "de" : "tr";
   return (
     <section className="hh">
-      <div className="hh-stage" aria-hidden="true">
-        {heroPhotos.map((n, index) => (
-          <img key={n} src={`/community/${n}.jpg`} alt="" loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "low"} />
-        ))}
-      </div>
+      <HeroVideo />
       <div className="hh-copy">
-        <h1 aria-label={heroTitleVariants[titleIndex]}>
+        <h1 aria-label={`notwork, ${heroWords[language][0].text}`}>
           <span className="hh-brand" aria-hidden="true">
             {[..."notwork"].map((letter, index) => (
               <span key={index} style={{ animationDelay: `${index * 55}ms` }}>
@@ -312,10 +138,7 @@ function Hero({ german, english, germany }: { german: boolean; english: boolean;
               </span>
             ))}
           </span>
-          <span className="hh-type">
-            {displayTitle}
-            <i />
-          </span>
+          <RotatingWords words={heroWords[language]} />
         </h1>
         <p>{t("Network etkinlikleri ve çözümleri üreten networking platformu.")}</p>
       </div>
@@ -399,9 +222,8 @@ function Nedir({ german, english }: { german: boolean; english: boolean }) {
     <section id="nedir" className="xp">
       <div className="xp-head">
         <h2>
-          {english ? `What to expect at notwork ${activeEvent.name}` : german
-            ? `${activeEvent.name} · ${t("deneyiminde seni ne bekliyor?")}`
-            : `${activeEvent.name} deneyiminde seni ne bekliyor?`}
+          <RevealText key={activeEvent.name} text={activeEvent.name} effect="brush" />{" "}
+          {english ? "at notwork: what to expect" : t("deneyiminde seni ne bekliyor?")}
         </h2>
         <div className="xp-tabs">
           {slides.map((slide, index) => (
@@ -423,262 +245,6 @@ function Nedir({ german, english }: { german: boolean; english: boolean }) {
           </li>
         ))}
       </ul>
-    </section>
-  );
-}
-
-function PastEvents({ german, english }: { german: boolean; english: boolean }) {
-  const t = english ? (text: string) => englishHomeText[text] ?? text : homeText(german);
-  const [reviewsByEvent, setReviewsByEvent] = useState<Record<string, EventReview[]>>({});
-
-  useEffect(() => {
-    let active = true;
-    listEventReviews()
-      .then((reviews) => {
-        if (!active) return;
-        const grouped = reviews.reduce<Record<string, EventReview[]>>((acc, review) => {
-          acc[review.eventId] = [...(acc[review.eventId] || []), review];
-          return acc;
-        }, {});
-        setReviewsByEvent(grouped);
-      })
-      .catch(() => {
-        if (active) setReviewsByEvent({});
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  return (
-    <section
-      id="etkinlikler"
-      className="mx-auto mt-14 max-w-6xl scroll-mt-24 px-4 sm:mt-24 sm:px-5"
-    >
-      <div className="mb-5 flex flex-col justify-between gap-3 sm:mb-7 sm:flex-row sm:items-end">
-        <div>
-          <div className="text-primary-deep font-medium text-sm uppercase tracking-widest">
-            {t("etkinlikler")}
-          </div>
-          <h2 className="mt-2 font-display font-bold text-3xl sm:text-5xl text-foreground">
-            {t("notwork geceleri")}
-          </h2>
-        </div>
-        <p className="max-w-md text-xs leading-relaxed text-muted-foreground sm:text-sm">
-          {t(
-            "Geçmiş notwork gecelerinden hikâyeleri, yorumları ve etkinlik arşivini burada topluyoruz.",
-          )}
-        </p>
-        <Link
-          to={english ? "/en/events" : german ? "/de/events" : "/etkinlikler"}
-          className="inline-flex w-fit rounded-full border border-primary/30 bg-primary/10 px-4 py-2.5 text-sm font-black text-primary-deep transition hover:bg-primary hover:text-primary-foreground sm:px-5 sm:py-3"
-        >
-          {t("Tüm etkinlikleri gör")}
-        </Link>
-      </div>
-
-      <div className="-mx-4 overflow-x-auto px-4 pb-3 [scrollbar-width:thin] sm:-mx-5 sm:px-5 sm:pb-4">
-        <div className="flex snap-x gap-3 sm:gap-4">
-          {pastEvents.filter(event => !german || germanEventIds.has(event.id)).map((event) => {
-            const localized = (english ? englishArchive : german ? germanArchive : {})[event.id];
-            const eventReviews = reviewsByEvent[event.id] || [];
-            const eventAverage = averageRating(eventReviews);
-            const eventPhoto = eventReviews.find((review) => review.photoDataUrl)?.photoDataUrl || siteEvents.find((item) => item.id === event.id)?.image;
-            const card = (
-              <article className="group flex h-full w-[76vw] max-w-[290px] snap-start flex-col overflow-hidden rounded-[22px] border border-border bg-card shadow-[var(--shadow-card)] transition hover:-translate-y-1 hover:border-primary/60 hover:shadow-[var(--shadow-soft)] sm:min-h-[390px] sm:w-[300px] sm:max-w-[300px] sm:rounded-[24px]">
-                <div className="relative min-h-28 overflow-hidden bg-ink text-cream sm:min-h-40">
-                  {eventPhoto && (
-                    <img
-                      src={eventPhoto}
-                      alt={`${localized?.title ?? event.title} · ${english ? "Event photo" : german ? "Eventfoto" : "etkinlik fotoğrafı"}`}
-                      loading="lazy"
-                      className="absolute inset-0 h-full w-full object-cover opacity-75 transition duration-500 group-hover:scale-105"
-                    />
-                  )}
-                  <div
-                    className={`absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,color-mix(in_oklab,var(--primary)_35%,transparent),transparent_32%)] bg-gradient-to-br ${event.accent} ${eventPhoto ? "mix-blend-multiply" : ""}`}
-                  />
-                  {eventPhoto && <div className="absolute inset-0 bg-ink/60" />}
-                  <div className="absolute right-2 top-2 z-10">
-                    <CountryTag country={eventCountry(event.id)} german={german} flagOnly />
-                  </div>
-                  <div className="absolute -right-10 -top-12 h-28 w-28 rounded-full border-[20px] border-primary/25" />
-                  <div className="absolute -bottom-14 left-8 h-32 w-32 rounded-full border-[22px] border-primary/15" />
-                  <div className="relative flex min-h-28 flex-col justify-between p-3.5 sm:min-h-40 sm:p-4">
-                    <div className="inline-flex w-fit rounded-full border border-cream/20 bg-cream/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.22em]">
-                      {localized?.date ?? event.date}
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold uppercase tracking-[0.24em] text-primary">
-                        {event.location}
-                      </div>
-                      <div className="mt-1 font-display text-2xl font-black leading-none tracking-[-0.05em]">
-                        {localized?.title ?? event.title}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="flex flex-1 flex-col p-3.5 sm:p-5">
-                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:mt-2 sm:line-clamp-3 sm:text-sm">
-                    {localized?.text ?? event.text}
-                  </p>
-                  {eventReviews.length > 0 && (
-                    <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-primary/15 bg-primary/5 px-3 py-2 sm:mt-4 sm:py-2.5">
-                      <div>
-                        <div className="text-sm tracking-tight text-primary-deep">
-                          {renderEventStars(Math.round(eventAverage))}
-                        </div>
-                        <div className="mt-0.5 text-[10px] font-semibold text-foreground/45">
-                          {eventReviews.length} {t("değerlendirme")}
-                        </div>
-                      </div>
-                      <div className="text-sm font-black text-primary-deep">
-                        {eventAverage.toFixed(1)} / 5
-                      </div>
-                    </div>
-                  )}
-                  <div className="mt-auto inline-flex items-center gap-2 pt-3 text-xs font-bold text-primary-deep sm:pt-4 sm:text-sm">
-                    {event.href ? t("Event sayfasına git") : t("Arşiv kaydı")}
-                    {event.href && <span className="transition group-hover:translate-x-1">→</span>}
-                  </div>
-                </div>
-              </article>
-            );
-
-            return event.href ? (
-              <Link
-                key={event.date}
-                to={english ? "/en/archive/$eventId" : german ? "/de/archiv/$eventId" : event.href}
-                params={german || english ? { eventId: event.id } : undefined}
-                className="shrink-0"
-              >
-                {card}
-              </Link>
-            ) : (
-              <div key={event.date} className="shrink-0">
-                {card}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function renderEventStars(rating: number) {
-  return "★".repeat(rating) + "☆".repeat(Math.max(0, 5 - rating));
-}
-
-function EventReviewsFlow({ german, english }: { german: boolean; english: boolean }) {
-  const t = english ? (text: string) => englishHomeText[text] ?? text : homeText(german);
-  const [reviews, setReviews] = useState<EventReview[]>([]);
-  const [expandedReviews, setExpandedReviews] = useState<Record<string, boolean>>({});
-
-  useEffect(() => {
-    let active = true;
-    listEventReviews()
-      .then((items) => {
-        if (active) setReviews(items);
-      })
-      .catch(() => {
-        if (active) setReviews([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  if (reviews.length === 0) return null;
-
-  const sortedReviews = [...reviews].sort((first, second) => {
-    const photoPriority =
-      Number(Boolean(second.photoDataUrl)) - Number(Boolean(first.photoDataUrl));
-    if (photoPriority !== 0) return photoPriority;
-    return second.createdAt.localeCompare(first.createdAt);
-  });
-  return (
-    <section
-      id="katilimci-yorumlari"
-      className="photo-reviews mx-auto mt-14 max-w-6xl scroll-mt-24 px-4 sm:mt-24 sm:px-5"
-    >
-      <div className="mb-5 flex flex-col justify-between gap-3 sm:mb-7 sm:flex-row sm:items-end">
-        <div>
-          <div className="text-primary-deep font-medium text-sm uppercase tracking-widest">
-            {t("katılımcı yorumları")}
-          </div>
-          <h2 className="mt-2 font-display font-bold text-3xl sm:text-5xl text-foreground">
-            {t("O geceden kalanlar.")}
-          </h2>
-        </div>
-      </div>
-
-      <div className="-mx-4 overflow-x-auto px-4 pb-3 [scrollbar-width:thin] sm:-mx-5 sm:px-5 sm:pb-4">
-        <div className="flex snap-x gap-3 sm:gap-4">
-          {sortedReviews.map((review) => {
-            const event = eventMetaById[review.eventId];
-            const country = eventCountry(review.eventId);
-            const isExpanded = !!expandedReviews[review.id];
-            const canExpand = review.comment.length > 170;
-            return (
-              <article key={review.id} className="photo-review-card">
-                <div className="photo-review-visual">
-                  {review.photoDataUrl && (
-                    <img
-                      src={review.photoDataUrl}
-                      alt={`${english ? "Event photo" : german ? "Eventfoto" : review.eventTitle + " yorumu"}`}
-                      loading="lazy"
-                      className="photo-review-image"
-                    />
-                  )}
-                  <div className="absolute right-2 top-2 z-10">
-                    <CountryTag country={country} german={german} flagOnly />
-                  </div>
-                  <div className="photo-review-overlay">
-                    <span
-                      className="photo-review-stars"
-                      aria-label={`${review.rating} / 5 ${english ? "stars" : german ? "Sterne" : "yıldız"}`}
-                    >
-                      {renderEventStars(review.rating)}
-                    </span>
-                    <strong>{review.name || t("notwork katılımcısı")}</strong>
-                    <span>
-                      {(country === "DE" && `${munichEvent.date} ${munichEvent.year}`) ||
-                        (english && englishArchive[review.eventId]?.date) || (german && germanArchive[review.eventId]?.date) ||
-                        event?.date ||
-                        (english || german ? "notwork event" : review.eventTitle)}
-                    </span>
-                  </div>
-                </div>
-                <div className="photo-review-copy">
-                  <p
-                    lang={country === "TR" ? "tr" : undefined}
-                    className={`mt-2 text-xs leading-relaxed text-foreground/75 sm:text-sm ${
-                      isExpanded ? "" : "line-clamp-2 sm:line-clamp-3"
-                    }`}
-                  >
-                    “{review.comment}”
-                  </p>
-                  {canExpand && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setExpandedReviews((current) => ({
-                          ...current,
-                          [review.id]: !current[review.id],
-                        }))
-                      }
-                      className="mt-2 w-fit text-xs font-black text-primary-deep hover:underline"
-                    >
-                      {isExpanded ? t("Daha az göster") : t("Devamını oku")}
-                    </button>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </div>
     </section>
   );
 }
@@ -731,7 +297,7 @@ function Gallery({ german, english }: { german: boolean; english: boolean }) {
     <section id="galeri" className="mt-14 sm:mt-24">
       <div className="mx-auto mb-5 flex max-w-6xl items-end justify-between gap-3 px-4 sm:mb-7 sm:px-5">
         <div>
-          <h2 className="font-display text-3xl font-bold sm:text-4xl">{t("Önceki eventlerden")}</h2>
+          <h2 className="font-display text-3xl font-bold sm:text-4xl"><RevealText text={t("Önceki eventlerden")} effect="underline" /></h2>
           <p className="mt-1.5 text-xs text-muted-foreground sm:mt-2 sm:text-sm">
             {t("Kaydır veya oklarla fotoğrafları incele.")}
           </p>
@@ -794,7 +360,7 @@ function FAQ({ german, english }: { german: boolean; english: boolean }) {
   return (
     <section className="mx-auto mt-14 max-w-3xl px-4 sm:mt-24 sm:px-5">
       <h2 className="font-display font-bold text-3xl sm:text-4xl text-center">
-        {t("Sık sorulanlar")}
+        <RevealText text={t("Sık sorulanlar")} effect="rise" />
       </h2>
       <p className="mt-3 text-center text-muted-foreground">
         {t("Aklında kalan her şey, hızlıca.")}
