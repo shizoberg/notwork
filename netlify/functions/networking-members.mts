@@ -215,7 +215,12 @@ export default async (request: Request, _context: Context) => {
       .map((row, index) => publicPerson(`kisi-${index + 1}`, row))
       .filter(Boolean);
     return Response.json(people, {
-      headers: { "cache-control": "public, max-age=60, stale-while-revalidate=600" },
+      headers: {
+        "cache-control": "public, max-age=60",
+        // Same nameless list for everyone: serve the last copy at once, refresh it behind the scenes.
+        "netlify-cdn-cache-control":
+          "public, durable, s-maxage=300, stale-while-revalidate=86400",
+      },
     });
   }
 
