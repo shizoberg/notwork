@@ -767,7 +767,7 @@ function FloatingTicketCta({
   onTicketRedirect: () => void;
 }) {
   const className =
-    "ep-float fixed bottom-3 left-1/2 z-40 inline-flex min-h-11 -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/20 bg-[#071416]/94 px-3 py-2 text-xs font-bold text-white shadow-[0_18px_55px_rgba(5,22,24,0.3)] backdrop-blur-xl transition hover:-translate-y-0.5 hover:bg-primary-deep sm:bottom-5 sm:min-h-12 sm:px-4";
+    "ep-float fixed bottom-3 z-40 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/20 bg-[#071416]/94 px-3 py-2 text-xs font-bold text-white shadow-[0_18px_55px_rgba(5,22,24,0.3)] backdrop-blur-xl transition hover:-translate-y-0.5 hover:bg-primary-deep sm:bottom-5 sm:min-h-12 sm:px-4";
   if (config.waitlist) return <a href={config.waitlist.url} target="_blank" rel="noopener noreferrer" className={className}>{config.waitlist.label} <ArrowRight size={16}/></a>;
   if (config.application) return <a href="#biletler" className={className}>Katılım için başvur <ArrowRight size={16}/></a>;
   const content = (

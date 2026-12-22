@@ -6571,8 +6571,9 @@ a.next-card:hover .next-card-foot svg { transform: translate(3px, -3px); }
 .event-page .ep-buy svg { transition: transform .25s; }
 .event-page .ep-buy:hover svg { transform: translateX(5px); }
 .event-page .ep-float { border: 0; border-radius: 12px; background: var(--beam); color: var(--ink); font-size: 15px; min-height: 50px; padding: 0 18px; box-shadow: 0 10px 30px #0d181d4d; }
+@media (min-width: 640px) { .event-page .ep-float { left: 50%; transform: translateX(-50%); } }
 .event-page .ep-float span { background: #0d181d1f; color: inherit; font-size: 13px; border-radius: 7px; }
-@media (max-width: 639px) { .glass-site .event-page .ep-float.fixed.bottom-3 { right: 84px; bottom: calc(76px + env(safe-area-inset-bottom)); left: 16px; justify-content: center; min-height: 56px; white-space: nowrap; transform: none; translate: none; } }
+@media (max-width: 639px) { .glass-site .event-page .ep-float.fixed.bottom-3 { right: 84px; bottom: calc(76px + env(safe-area-inset-bottom)); left: 16px; justify-content: center; min-height: 56px; white-space: nowrap; } }
 .event-page .ep-flow { background: var(--ink); }
 .event-page .ep-step { border: 0; border-top: 3px solid var(--beam); border-radius: 0 0 16px 16px; background: #16272e; }
 .event-page .ep-step:nth-child(3n + 2) { border-top-color: #e4636c; }
