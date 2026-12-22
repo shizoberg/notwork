@@ -1,13 +1,13 @@
 import {novemberEventPhotos} from "@/lib/november-event-photos";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Instagram, MapPin, Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
 import { munichEvent } from "@/lib/munich-event";
-import { isUpcoming } from "@/lib/site-events";
+import { isUpcoming, splitSiteEvents } from "@/lib/site-events";
+import { UpcomingCard, type Language } from "@/components/HomeAgenda";
+import { RevealText } from "@/components/HomeMotion";
 import { englishArchive, germanArchive } from "@/lib/home-language";
-import { CountryTag } from "@/components/CountryTag";
 import { createSeo } from "@/lib/seo";
 
 export const Route = createFileRoute("/etkinlikler")({
@@ -42,20 +42,10 @@ type EventCatalogItem = {
   imagePosition?: string;
 };
 
-const filters = [
-  "Tümü",
-  "2026",
-  "Ankara",
-  "Sosyal Sahne",
-  "Rene Lokal",
-  "Köşk Alsancak",
-  "Mahal Bomonti",
-  "İstinyeArt",
-  "notwork match",
-  "WordCloud",
-];
 
 const catalogEvents: EventCatalogItem[] = [
+  { id: "17-ocak-2027", dateIso: "2027-01-17", date: "17 Ocak 2027", year: "2027", venue: "Rene Lokal", title: "notwork sahne", summary: "Başarısızlık hikayeleri ve Match ile networking.", participants: "", tags: ["İzmir", "Sahne"], href: "/17-ocak", accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]", image: "/community/14.jpg" },
+  { id: "20-ocak-2027", dateIso: "2027-01-20", date: "20 Ocak 2027", year: "2027", venue: "Ankara · Mekan yakında", title: "notwork sahne", summary: "Başarısızlık hikayeleri ve Match ile networking.", participants: "", tags: ["Ankara", "Sahne"], href: "/20-ocak", accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]", image: "/community/8.jpg" },
   { id: "24-ocak-2027", dateIso: "2027-01-24", date: "24 Ocak 2027", year: "2027", venue: "İzmir · Mekan yakında", title: "notwork kulis", summary: "Mekan ve bilet bilgisi yakında.", participants: "", tags: ["İzmir", "Sahne"], href: "/24-ocak", accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]", image: "/community/22.jpg" },
   { id: "14-aralik-2026", dateIso: "2026-12-14", date: "14 Aralık 2026 · 13.30", year: "2026", venue: "Atılım Üniversitesi · Ankara", title: "notwork sahne", summary: "Ankara'da başarısızlık hikâyeleri ve networking.", participants: "", tags: ["Ankara", "Networking", "notwork match", "WordCloud"], href: "/14-aralik", accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]", image: "/community/8.jpg" },
   {
@@ -260,172 +250,88 @@ export const englishCatalog: EventCatalogItem[] = [
   })),
 ];
 
+const cityOf = (event: { venue: string }) =>
+  /Ankara/.test(event.venue) ? "Ankara" : /Münih|München|Munich/.test(event.venue) ? "Münih" : "İzmir";
+
+// A different photo per archive card; the catalogue repeats a few.
+const archivePhotos: Record<string, string> = {
+  "11-ekim-2026": "/community/24.jpg",
+  "17-eylul-2026": "/events/17-eylul/alsancak-kosk-poster.jpg",
+  "22-kasim-2026": "/community/14.jpg",
+  "22-mayis": "/community/21.jpg",
+  "8-mart": "/community/19.jpg",
+  "8-aralik": "/community/4.jpg",
+};
+
+const pageCopy = {
+  tr: { title: "etkinlikler", intro: "Yaklaşan geceler ve bugüne kadar buluştuğumuz yerler.", all: "Tümü", upcoming: "Yaklaşan", past: "Geçmiş", filter: "Şehre göre filtrele", none: "Bu şehirde duyurulmuş bir tarih yok.", follow: "Yeni tarihleri Instagram'da gör" },
+  en: { title: "events", intro: "Upcoming nights and the places we have met so far.", all: "All", upcoming: "Upcoming", past: "Past", filter: "Filter by city", none: "No date announced in this city yet.", follow: "See new dates on Instagram" },
+  de: { title: "events", intro: "Kommende Abende und unsere bisherigen Treffen.", all: "Alle", upcoming: "Demnächst", past: "Vergangen", filter: "Nach Stadt filtern", none: "In dieser Stadt ist noch kein Termin angekündigt.", follow: "Neue Termine auf Instagram" },
+} as const;
+
 export function EventsCatalogPage({ german = false, english = false, country }: { german?: boolean; english?: boolean; country?: "DE" } = {}) {
-  const locale = english ? "en-GB" : german ? "de-DE" : "tr-TR";
-  const [activeFilter, setActiveFilter] = useState("Tümü");
-  const [activeScope, setActiveScope] = useState<"all" | "upcoming" | "past">("all");
-  const [query, setQuery] = useState("");
-
-  const visibleEvents = useMemo(() => {
-    return (country === "DE" ? germanCatalog.map(e=>({...e,href:english ? "/de/en/12-december" : e.href,title:"notwork sahne",date:english?"12 December 2026 · 17:00":e.date,summary:english?"Three stories of failure, Wordcloud and Match. Event held in Turkish.":e.summary})) : english ? englishCatalog : german ? germanCatalog : catalogEvents).filter(
-      (event) =>
-        (activeScope === "all" ||
-          (activeScope === "upcoming"
-            ? isUpcoming(event.dateIso)
-            : !isUpcoming(event.dateIso))) &&
-        (activeFilter === "Tümü" ||
-          event.year === activeFilter ||
-          event.venue.includes(activeFilter) ||
-          event.tags.some((tag) =>
-            tag.toLocaleLowerCase(locale).includes(activeFilter.toLocaleLowerCase(locale)),
-          )) &&
-        `${event.title} ${event.venue} ${event.summary} ${event.tags.join(" ")}`
-          .toLocaleLowerCase(locale)
-          .includes(query.trim().toLocaleLowerCase(locale)),
-    );
-  }, [activeFilter, activeScope, english, german, locale, query,country]);
-
-  const upcomingEvents = visibleEvents
-    .filter((event) => isUpcoming(event.dateIso))
-    .sort((a, b) => a.dateIso.localeCompare(b.dateIso));
-  const pastEvents = visibleEvents
+  const language: Language = english ? "en" : german ? "de" : "tr";
+  const t = pageCopy[language];
+  const [city, setCity] = useState<string | null>(country === "DE" ? "Münih" : null);
+  const munich = germanCatalog.map((event) => ({
+    ...event,
+    href: english ? "/de/en/12-december" : event.href,
+    title: "notwork sahne",
+    date: english ? "12 December 2026" : event.date,
+  }));
+  const archive = [...munich, ...(english ? englishCatalog : catalogEvents)]
     .filter((event) => !isUpcoming(event.dateIso))
     .sort((a, b) => b.dateIso.localeCompare(a.dateIso));
+  const upcoming = splitSiteEvents().upcoming;
+  const cities = [...new Set([...upcoming.map((event) => event.city), ...archive.map(cityOf)])];
+  const nextEvents = upcoming.filter((event) => !city || event.city === city);
+  const pastEvents = archive.filter((event) => !city || cityOf(event) === city);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen">
       <SiteNav german={german} />
-      <main className="mx-auto max-w-5xl px-4 pb-24 pt-5 sm:px-5 sm:pb-20 sm:pt-16">
-        <section>
-          <div className="text-[11px] font-black uppercase tracking-[0.2em] text-primary-deep sm:text-sm">
-            {english ? "notwork / Calendar" : german ? "notwork / Kalender" : "notwork / takvim"}
-          </div>
-          <h1 className="mt-2 font-display text-4xl font-black leading-none tracking-[-0.055em] sm:mt-4 sm:text-6xl">
-            {english || german ? "Events" : "etkinlikler"}
-          </h1>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground sm:mt-3 sm:text-base">
-            {english ? "Find upcoming meetups and revisit past notwork nights." : german
-              ? "Entdecke das nächste Treffen und vergangene notwork Abende an einem Ort."
-              : "Sıradaki buluşmayı ve geçmiş notwork gecelerini tek akışta gör."}
-          </p>
-        </section>
-
-        <div className="mt-5 border-y border-border/70 py-3 sm:mt-10 sm:py-5">
-          <div className="flex items-center justify-between gap-3">
-            <div
-              className="flex rounded-full border border-border bg-card p-1"
-              aria-label={english ? "Event period" : german ? "Eventzeitraum" : "Etkinlik dönemi"}
-            >
-              {(
-                [
-                  ["all", "Tümü"],
-                  ["upcoming", "Yaklaşan"],
-                  ["past", "Geçmiş"],
-                ] as const
-              ).map(([scope, label]) => (
-                <button
-                  key={scope}
-                  type="button"
-                  onClick={() => setActiveScope(scope)}
-                  aria-pressed={activeScope === scope}
-                  className={`rounded-full px-3 py-2 text-xs font-bold transition sm:px-4 sm:text-sm ${
-                    activeScope === scope
-                      ? "bg-primary text-primary-foreground"
-                      : "text-foreground/60 hover:text-foreground"
-                  }`}
-                >
-                  {english ? { all: "All", upcoming: "Upcoming", past: "Past" }[scope] : german
-                    ? { all: "Alle", upcoming: "Kommende", past: "Vergangene" }[scope]
-                    : label}
+      <main className="home ev">
+        <section className="ev-top">
+          <div className="ev-in">
+            <h1>{t.title}</h1>
+            <p>{t.intro}</p>
+            <div className="home-agenda-cities" role="group" aria-label={t.filter}>
+              {[null, ...cities].map((name) => (
+                <button key={name ?? "all"} type="button" aria-pressed={city === name} onClick={() => setCity(name)}>
+                  {name ?? t.all}
                 </button>
               ))}
             </div>
-            <span className="shrink-0 text-xs font-semibold text-muted-foreground sm:text-sm">
-              {visibleEvents.length} {english || german ? "Events" : "etkinlik"}
-            </span>
+            <h2>{t.upcoming}</h2>
+            {nextEvents.length > 0 ? (
+              <ul className="ev-next">
+                {nextEvents.map((event) => (
+                  <UpcomingCard key={event.id} event={event} language={language} />
+                ))}
+              </ul>
+            ) : (
+              <p className="ev-none">
+                {t.none}{" "}
+                <a href="https://www.instagram.com/notwork.ntw/" target="_blank" rel="noopener noreferrer">
+                  {t.follow}
+                </a>
+              </p>
+            )}
           </div>
-          <div className="mt-3 grid grid-cols-[minmax(0,1fr)_128px] gap-2 sm:grid-cols-[1fr_220px]">
-            <label className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 text-muted-foreground">
-              <Search size={17} aria-hidden="true" />
-              <span className="sr-only">{english ? "Search events" : german ? "Events suchen" : "Etkinlik ara"}</span>
-              <input
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder={english ? "Search events" : german ? "Events suchen" : "Etkinlik ara"}
-                className="min-w-0 flex-1 bg-transparent py-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground"
-              />
-            </label>
-            <label className="sr-only" htmlFor="event-catalog-filter">
-              {english ? "Choose a place or topic" : german ? "Ort oder Thema auswählen" : "Yer veya tema seç"}
-            </label>
-            <select
-              id="event-catalog-filter"
-              value={activeFilter}
-              onChange={(event) => setActiveFilter(event.target.value)}
-              className="w-full rounded-xl border border-border bg-card px-3 py-2.5 text-sm font-semibold text-foreground outline-none focus:border-primary"
-            >
-              {(english || german ? ["Tümü", "2026", munichEvent.city, ...filters.slice(2)] : filters).map(
-                (filter) => (
-                  <option key={filter} value={filter}>
-                    {filter === "Tümü" ? (english ? "Place / topic" : german ? "Ort / Thema" : "Yer / tema") : filter}
-                  </option>
-                ),
-              )}
-            </select>
-          </div>
-        </div>
-
-        {!country && !query && activeFilter === "Tümü" && activeScope !== "past" && !upcomingEvents.length && (
-          <a
-            href="https://www.instagram.com/notwork.ntw/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="home-agenda-soon mt-6 sm:mt-12"
-          >
-            <Instagram size={20} aria-hidden="true" />
-            <span>
-              <strong>{english ? "New dates coming soon" : german ? "Neue Termine folgen" : "Yeni tarihler yakında"}</strong>
-              <small>{english ? "Announced on Instagram first" : german ? "Zuerst auf Instagram" : "İlk Instagram'da duyuruyoruz"}</small>
-            </span>
-            <ArrowUpRight size={18} aria-hidden="true" />
-          </a>
-        )}
-        {visibleEvents.length ? (
-          <>
-            <CatalogSection
-              title={english ? "Upcoming events" : german ? "Kommende Events" : "Yaklaşan"}
-              eyebrow={english ? "The next meetup" : german ? "Das nächste Treffen" : "sıradaki buluşma"}
-              events={upcomingEvents}
-              german={german}
-              english={english}
-              upcoming
-            />
-            <CatalogSection
-              title={english ? "Past events" : german ? "Vergangene Events" : "Geçmiş etkinlikler"}
-              eyebrow={english ? "notwork archive" : german ? "notwork Archiv" : "notwork arşivi"}
-              events={pastEvents}
-              german={german}
-              english={english}
-            />
-          </>
-        ) : activeScope === "upcoming" && !country && !query && activeFilter === "Tümü" ? null : (
-          <div className="border-b border-border py-16 text-center">
-            <p className="font-display text-xl font-black">
-              {english ? "No events found." : german ? "Aktuell sind keine Veranstaltungen in Deutschland geplant." : "Bu aramada etkinlik bulunamadı."}
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setQuery("");
-                setActiveFilter("Tümü");
-                setActiveScope("all");
-              }}
-              className="mt-3 text-sm font-bold text-primary-deep underline underline-offset-4"
-            >
-              {english ? "Clear filters" : german ? "Filter zurücksetzen" : "Filtreleri temizle"}
-            </button>
-          </div>
+        </section>
+        {pastEvents.length > 0 && (
+          <section className="ev-past ev-in">
+            <h2>
+              <RevealText text={t.past} effect="brush" /> <span>{pastEvents.length}</span>
+            </h2>
+            <ul>
+              {pastEvents.map((event) => (
+                <li key={event.id}>
+                  <ArchiveCard event={event} />
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
       </main>
       <SiteFooter german={german} />
@@ -433,143 +339,23 @@ export function EventsCatalogPage({ german = false, english = false, country }: 
   );
 }
 
-function CatalogSection({
-  title,
-  eyebrow,
-  events,
-  upcoming = false,
-  german = false,
-  english = false,
-}: {
-  title: string;
-  eyebrow: string;
-  events: EventCatalogItem[];
-  upcoming?: boolean;
-  german?: boolean;
-  english?: boolean;
-}) {
-  if (!events.length) return null;
-
-  return (
-    <section className="mt-6 sm:mt-12" aria-label={title}>
-      <div className="mb-2 flex items-end justify-between gap-4 sm:mb-5">
-        <div>
-          <div className="text-[10px] font-black uppercase tracking-[0.2em] text-primary-deep sm:text-xs">
-            {eyebrow}
-          </div>
-          <h2 className="mt-1 font-display text-2xl font-black tracking-[-0.04em] sm:text-3xl">
-            {title}
-          </h2>
-        </div>
-        <span className="text-xs font-semibold text-muted-foreground">{events.length}</span>
-      </div>
-      <ol className="divide-y divide-border/70 border-y border-border/70">
-        {events.map((event) => (
-          <EventListRow key={event.id} event={event} upcoming={upcoming} german={german} english={english} />
-        ))}
-      </ol>
-    </section>
-  );
-}
-
-function EventListRow({
-  event,
-  upcoming,
-  german,
-  english,
-}: {
-  event: EventCatalogItem;
-  upcoming: boolean;
-  german: boolean;
-  english: boolean;
-}) {
-  const [day, month] = event.date.split(" ");
-  const content = (
+function ArchiveCard({ event }: { event: EventCatalogItem }) {
+  const [day, month, year] = event.date.split(" ");
+  const body = (
     <>
-      <time dateTime={event.dateIso} className="flex w-12 shrink-0 flex-col leading-none sm:w-16">
-        <span
-          className={`font-display text-3xl font-black tracking-[-0.07em] sm:text-4xl ${upcoming ? "text-primary-deep" : "text-foreground"}`}
-        >
-          {day}
-        </span>
-        <span className="mt-1 text-[10px] font-black uppercase tracking-[0.07em] text-muted-foreground sm:text-xs">
-          {month}
-        </span>
-        <span className="mt-1 text-[10px] text-muted-foreground/70">{event.year}</span>
+      <img src={archivePhotos[event.id] ?? event.image} alt="" loading="lazy" width={1080} height={1350} />
+      <time dateTime={event.dateIso}>
+        <b>{day}</b> {month} {year ?? event.year}
       </time>
-      <div
-        className={`relative size-16 shrink-0 overflow-hidden rounded-xl bg-gradient-to-br sm:size-20 ${event.accent}`}
-      >
-        <img
-          src={event.image}
-          alt=""
-          loading="lazy"
-          className="size-full object-cover transition duration-500 group-hover:scale-105"
-          style={{ objectPosition: event.imagePosition ?? "center" }}
-        />
-        <div className="absolute right-1 top-1">
-          <CountryTag
-            country={event.id === munichEvent.id ? "DE" : "TR"}
-            german={german}
-            flagOnly
-          />
-        </div>
-      </div>
-      <div className="min-w-0 flex-1">
-        {upcoming ? (
-          <span className="mb-1 inline-block text-[10px] font-black uppercase tracking-[0.15em] text-primary-deep">
-            {english ? "Upcoming event" : german ? "Nächstes Event" : "Sıradaki etkinlik"}
-          </span>
-        ) : null}
-        <h3 className="font-display text-base font-black leading-tight tracking-[-0.03em] sm:text-xl">
-          {event.title}
-        </h3>
-        <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground sm:text-sm">
-          <MapPin size={12} className="shrink-0" aria-hidden="true" />{" "}
-          <span className="truncate">{event.venue}</span>
-        </p>
-        <p className="mt-2 hidden max-w-xl text-sm leading-relaxed text-muted-foreground sm:block">
-          {event.summary}
-        </p>
-      </div>
-      <div className="flex shrink-0 flex-col items-end justify-between self-stretch">
-        {event.href ? (
-          <ArrowUpRight
-            size={18}
-            aria-hidden="true"
-            className="text-primary-deep transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-          />
-        ) : (
-          <span className="text-[10px] font-semibold text-muted-foreground">
-            {english ? "Archive" : german ? "Archiv" : "Arşiv"}
-          </span>
-        )}
-        <span
-          className={
-            event.id === munichEvent.id
-              ? "text-[10px] font-semibold text-muted-foreground sm:text-xs"
-              : "hidden text-xs font-semibold text-muted-foreground sm:block"
-          }
-        >
-          {event.participants}
-        </span>
-      </div>
+      <h3>{event.title.replace("notwork · ", "")}</h3>
+      <p>{event.venue.replace(" | ", ", ").replace(" · ", ", ")}</p>
     </>
   );
-
-  return (
-    <li>
-      {event.href ? (
-        <Link
-          to={event.href}
-          aria-label={`${event.title}, ${event.date}, ${english ? "View details" : german ? "Details öffnen" : "detayları aç"}`}
-          className={`group flex items-center gap-3 py-3 transition hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-primary sm:gap-6 sm:px-3 sm:py-5 ${upcoming ? "bg-primary/5" : ""}`}
-        >
-          {content}
-        </Link>
-      ) : (
-        <div className="flex items-center gap-3 py-3 sm:gap-6 sm:px-3 sm:py-5">{content}</div>
-      )}
-    </li>
+  return event.href ? (
+    <Link to={event.href} className="ev-card">
+      {body}
+    </Link>
+  ) : (
+    <div className="ev-card">{body}</div>
   );
 }

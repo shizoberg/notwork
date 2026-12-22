@@ -14,7 +14,8 @@ import {
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { EventMatchFeel } from "@/components/EventMatchFeel";
-import { EventAppPreview, EventLocation } from "@/components/EventTicketExtras";
+import { EventAppDemo, TicketAppTeaser } from "@/components/EventAppDemo";
+import { EventLocation } from "@/components/EventTicketExtras";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
 
 export type EventGalleryImage = {
@@ -166,8 +167,8 @@ export function EventProductPage({ config }: { config: EventProductConfig }) {
         {config.flow.length > 0 && <EventFlow config={config} />}
         {!config.english && !config.german && (
           <>
+            <EventAppDemo />
             <EventMatchFeel />
-            <EventAppPreview />
           </>
         )}
         <EventLocation
@@ -507,6 +508,7 @@ function PurchasePanel({
           selectedOption={selectedOption}
           onTicketRedirect={onTicketRedirect}
         />
+        {!config.english && !config.german && <TicketAppTeaser />}
       </div>
     </aside>
   );

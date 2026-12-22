@@ -7,21 +7,34 @@ export type SiteEvent = {
   city: string;
   venue: string;
   time?: string;
+  /** Lowest ticket price, shown on the upcoming card. */
+  price?: string;
   href?: string;
   image: string;
   published: boolean;
 };
 
 export const siteEvents: SiteEvent[] = [
-  { id: "24-ocak-2027", dateIso: "2027-01-24", title: "notwork kulis", city: "İzmir", venue: "Mekan yakında", href: "/24-ocak", image: "/community/22.jpg", published: true },
+  {
+    id: "24-ocak-2027",
+    dateIso: "2027-01-24",
+    title: "notwork kulis",
+    city: "İzmir",
+    venue: "Mekan yakında",
+    href: "/24-ocak",
+    image: "/community/22.jpg",
+    published: true,
+  },
   {
     id: "17-ocak-2027",
     dateIso: "2027-01-17",
     title: "notwork sahne",
     city: "İzmir",
     venue: "Rene Lokal",
+    price: "850₺",
+    href: "/17-ocak",
     image: "/community/14.jpg",
-    published: false,
+    published: true,
   },
   {
     id: "20-ocak-2027",
@@ -29,8 +42,10 @@ export const siteEvents: SiteEvent[] = [
     title: "notwork sahne",
     city: "Ankara",
     venue: "Mekan yakında",
-    image: "/community/4.jpg",
-    published: false,
+    price: "600₺",
+    href: "/20-ocak",
+    image: "/community/8.jpg",
+    published: true,
   },
   {
     id: "19-aralik-2026",

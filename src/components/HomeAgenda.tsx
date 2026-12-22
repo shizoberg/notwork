@@ -3,10 +3,11 @@ import { ArrowUpRight, Instagram } from "lucide-react";
 import { useState } from "react";
 import { splitSiteEvents, todayInTurkey, type SiteEvent } from "@/lib/site-events";
 
-type Language = "tr" | "en" | "de";
+export type Language = "tr" | "en" | "de";
 const copy = {
   tr: {
     locale: "tr-TR",
+    from: (price: string) => `${price}'den`,
     today: "Bugün",
     days: (n: number) => `${n} gün kaldı`,
     upcoming: "Yaklaşan",
@@ -20,6 +21,7 @@ const copy = {
   },
   en: {
     locale: "en-GB",
+    from: (price: string) => `from ${price}`,
     today: "Today",
     days: (n: number) => (n === 1 ? "1 day to go" : `${n} days to go`),
     upcoming: "Upcoming",
@@ -33,6 +35,7 @@ const copy = {
   },
   de: {
     locale: "de-DE",
+    from: (price: string) => `ab ${price}`,
     today: "Heute",
     days: (n: number) => (n === 1 ? "Noch 1 Tag" : `Noch ${n} Tage`),
     upcoming: "Demnächst",
@@ -157,7 +160,7 @@ function AgendaRow({ event, language }: { event: SiteEvent; language: Language }
 }
 
 const DAY = 86_400_000;
-function UpcomingCard({ event, language }: { event: SiteEvent; language: Language }) {
+export function UpcomingCard({ event, language }: { event: SiteEvent; language: Language }) {
   const t = copy[language];
   const date = new Date(`${event.dateIso}T12:00:00Z`);
   const part = (options: Intl.DateTimeFormatOptions) =>
@@ -177,7 +180,10 @@ function UpcomingCard({ event, language }: { event: SiteEvent; language: Languag
         <strong>{event.title}</strong>
         <span className="next-card-place">{[event.city, event.venue].join(" · ")}</span>
         <span className="next-card-foot">
-          <span>{days === 0 ? t.today : t.days(days)}</span>
+          <span>
+            {days === 0 ? t.today : t.days(days)}
+            {event.price && <span className="next-card-price">{t.from(event.price)}</span>}
+          </span>
           {event.href && <ArrowUpRight size={20} aria-hidden="true" />}
         </span>
       </span>
