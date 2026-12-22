@@ -340,10 +340,14 @@ function hashToken(value: string) {
   return createHash("sha256").update(value).digest("hex");
 }
 
-async function getRows<T>(store: ReturnType<typeof getStore>, prefix: string) {
+async function getRows<T>(
+  store: ReturnType<typeof getStore>,
+  prefix: string,
+  consistency: "strong" | "eventual" = "strong",
+) {
   const { blobs } = await store.list({ prefix });
   const rows = await Promise.all(
-    blobs.map((blob) => store.get(blob.key, { type: "json", consistency: "strong" })),
+    blobs.map((blob) => store.get(blob.key, { type: "json", consistency })),
   );
   return rows.filter(Boolean) as T[];
 }
@@ -655,6 +659,9 @@ type NewMemberRegistration = {
 const allowedEventClaims = new Set([
   "germany-community",
   "referral",
+  "19-aralik-2026",
+  "14-aralik-2026",
+  "22-kasim-2026",
   "21-agustos-2026",
   "14-temmuz-2026",
   "22-mayis-2026",
@@ -1442,32 +1449,29 @@ export async function getNetworkingMemberPhoto(username: string, store = getMemb
   return getMemberProfilePhoto(profile.id, store);
 }
 
-export async function getNetworkingMemberPhotoVersions(store = getMemberProfileStore()) {
-  const profiles = await getRows<StoredMemberProfile>(store, "profiles/");
-  return new Map(
-    profiles
-      .filter(
-        (profile) =>
-          !["suspended", "rejected"].includes(profile.status) &&
-          (profile.verifiedMember ||
-            (profile.status === "active" &&
-              profile.registration?.attendedEventClaim === "germany-community")) &&
-          Boolean(profile.photoUrl),
-      )
-      .map((profile) => [profile.username, profile.updatedAt]),
+// The public directory reads every profile once, from the nearby cache (at most about a minute old).
+export async function getNetworkingDirectoryState(store = getMemberProfileStore()) {
+  const profiles = (await getRows<StoredMemberProfile>(store, "profiles/", "eventual")).filter(
+    (profile) => !["suspended", "rejected"].includes(profile.status),
   );
-}
-
-export async function getNetworkingMemberVerification(store = getMemberProfileStore()) {
-  const profiles = await getRows<StoredMemberProfile>(store, "profiles/");
-  return new Map(
-    profiles
-      .filter(
-        (profile) =>
-          !["suspended", "rejected"].includes(profile.status) && !isTestMemberEmail(profile.email),
-      )
-      .map((profile) => [profile.username, Boolean(profile.verifiedMember)]),
-  );
+  return {
+    photoVersions: new Map(
+      profiles
+        .filter(
+          (profile) =>
+            (profile.verifiedMember ||
+              (profile.status === "active" &&
+                profile.registration?.attendedEventClaim === "germany-community")) &&
+            Boolean(profile.photoUrl),
+        )
+        .map((profile) => [profile.username, profile.updatedAt]),
+    ),
+    verification: new Map(
+      profiles
+        .filter((profile) => !isTestMemberEmail(profile.email))
+        .map((profile) => [profile.username, Boolean(profile.verifiedMember)]),
+    ),
+  };
 }
 
 // Unpublished cards expose only the information already present in the networking directory.

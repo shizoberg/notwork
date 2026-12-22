@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
+import { NetworkPeople } from "@/components/NetworkPeople";
 import { getMyMemberProfile, MemberProfileApiError } from "@/lib/member-profile-api";
 import type { NotworkMemberProfile } from "@/lib/member-profile";
 import { createSeo } from "@/lib/seo";
@@ -153,6 +154,22 @@ const germanRoleGroups: Record<string, string> = {
   people: "Menschen & Entwicklung",
   legal: "Recht & Beratung",
   other: "Weitere Bereiche",
+};
+
+const englishRoleGroups: Record<string, string> = {
+  all: "All",
+  technology: "Technology & Data",
+  design: "Design & Product",
+  architecture: "Architecture & Space",
+  content: "Content & Stage",
+  marketing: "Marketing & Sales",
+  community: "Community & Events",
+  business: "Startup & Strategy",
+  finance: "Finance & Operations",
+  health: "Health & Wellbeing",
+  people: "People & Growth",
+  legal: "Law & Consulting",
+  other: "Other fields",
 };
 
 const maxMembersPerVisualCluster = 18;
@@ -828,6 +845,35 @@ export function NetworkingExperience({
       setActiveGroupId("all");
     }
   }, [activeGroupId, memberTabs]);
+
+  if (variant === "general")
+    return (
+      <div className="min-h-screen">
+        <SiteNav german={german} />
+        <main className="home np">
+          <NetworkPeople
+            language={english ? "en" : german ? "de" : "tr"}
+            people={visibleMembers}
+            all={scopedMembers}
+            loading={loading}
+            error={error}
+            query={filter}
+            onQuery={setFilter}
+            fields={memberTabs.map((tab) => ({
+              ...tab,
+              label: german ? (germanRoleGroups[tab.id] ?? tab.label) : english ? (englishRoleGroups[tab.id] ?? tab.label) : tab.label,
+            }))}
+            field={activeGroupId}
+            onField={setActiveGroupId}
+            onlyMembers={membershipFilter === "verified"}
+            onOnlyMembers={(only) => setMembershipFilter(only ? "verified" : "all")}
+            isVerified={isVerifiedNtwMember}
+            ownUsername={viewerUsername}
+          />
+        </main>
+        <SiteFooter german={german} />
+      </div>
+    );
 
   return (
     <div

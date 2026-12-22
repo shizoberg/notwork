@@ -130,6 +130,9 @@ const eventDetails: Record<string, { title: string; venue: string; href: string 
 };
 
 const registrationEventOptions = [
+  { value: "19-aralik-2026", label: "19 Aralık 2026 · Sosyal Sahne, Bornova" },
+  { value: "14-aralik-2026", label: "14 Aralık 2026 · Atılım Üniversitesi, Ankara" },
+  { value: "22-kasim-2026", label: "22 Kasım 2026 · Rene Lokal" },
   { value: "21-agustos-2026", label: "21 Ağustos 2026 · Rene Lokal" },
   { value: "14-temmuz-2026", label: "14 Temmuz 2026 · Mahall Bomonti" },
   { value: "22-mayis-2026", label: "22 Mayıs 2026 · İstinye Art" },
