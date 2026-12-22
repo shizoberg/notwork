@@ -1,39 +1,49 @@
 import { englishPath, englishPaths, isEnglishPath } from "@/lib/english-site";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
 import {
-  type ComponentPropsWithoutRef,
-  forwardRef,
-  type MouseEvent,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import * as Dialog from "@radix-ui/react-dialog";
-import { ChevronDown, Instagram, Menu, X, Youtube } from "lucide-react";
+  CalendarDays,
+  CircleHelp,
+  Check,
+  Globe2,
+  Images,
+  Instagram,
+  Menu,
+  MessageCircle,
+  Network,
+  Presentation,
+  Radio,
+  ShoppingBag,
+  Sparkles,
+  UserRound,
+  Youtube,
+} from "lucide-react";
 
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { COOKIE_CONSENT_OPEN_EVENT } from "@/lib/cookie-consent";
 import { withEventSelection } from "@/lib/event-registry";
+import { getMyMemberProfile, MEMBER_SESSION_CHANGED_EVENT } from "@/lib/member-profile-api";
 
 type SiteNavVariant = "default" | "event" | "eventDark";
 
-const mainLinks = ["/etkinlikler", "/networking", "/merch"] as const;
-const moreLinks = ["/notwork-nedir", "/sunum-yukle", "/ntw", "/sponsor"] as const;
-type SiteLink = (typeof mainLinks)[number] | (typeof moreLinks)[number];
-const linkLabels: Record<SiteLink, { tr: string; de: string; en: string }> = {
-  "/etkinlikler": { tr: "Etkinlikler", de: "Events", en: "Events" },
-  "/networking": { tr: "Networking", de: "Networking", en: "Networking" },
-  "/merch": { tr: "Merch", de: "Merch", en: "Merch" },
-  "/notwork-nedir": { tr: "notwork nedir", de: "Was ist notwork?", en: "About" },
-  "/sunum-yukle": { tr: "Sahneye çık", de: "Vortrag halten", en: "Speak at an event" },
-  "/ntw": { tr: "Etkinlik anı", de: "Event live", en: "Live event" },
-  "/sponsor": { tr: "Sponsor", de: "Sponsoring", en: "Sponsor" },
-};
+const desktopLinks = [
+  { to: "/etkinlikler", label: "Etkinlikler", icon: CalendarDays },
+  { to: "/networking", label: "Networking", icon: Network },
+] as const;
+
+const desktopMenuLinks = [
+  { to: "/sunum-yukle", label: "Sunum yapmak istiyorum", icon: Presentation },
+  { to: "/ntw", label: "Etkinlik anı", icon: Radio },
+  { to: "/sponsor", label: "Sponsor", icon: Sparkles },
+  { to: "/merch", label: "Merch", icon: ShoppingBag },
+] as const;
 
 const regionalPages: Record<string, string> = {
   "/notwork-nedir": "/de/ueber-notwork",
@@ -63,9 +73,11 @@ export function regionalPath(path: string, german: boolean) {
 export function RegionSwitch({
   german = false,
   className = "",
+  inMenu = false,
 }: {
   german?: boolean;
   className?: string;
+  inMenu?: boolean;
 }) {
   const { pathname, searchStr } = useLocation();
   const navigate = useNavigate();
@@ -99,68 +111,54 @@ export function RegionSwitch({
   }
 
   const english = isEnglishPath(pathname);
-  const source =
-    Object.keys(regionalPages).find((key) => regionalPages[key] === pathname) ??
+  const source = Object.keys(regionalPages).find((key) => regionalPages[key] === pathname) ??
     Object.keys(englishPaths).find((key) => englishPaths[key] === pathname) ??
     (pathname.startsWith("/de/u/") || pathname.startsWith("/en/u/") ? pathname.slice(3) : pathname);
-  const registration =
-    pathname === "/de/registrieren" ||
-    pathname === "/en/register" ||
+  const registration = pathname === "/de/registrieren" || pathname === "/en/register" ||
     (pathname === "/profil" && new URLSearchParams(searchStr).get("mode") === "register");
   const turkeySearch = registration ? { mode: "register" } : undefined;
   const inGermany = pathname === "/de" || pathname.startsWith("/de/");
-  const germany = registration
-    ? "/de/registrieren"
-    : (regionalPages[source] ?? (source.startsWith("/u/") ? `/de${source}` : "/de"));
-  const turkey = registration
-    ? "/profil"
-    : source === "/de/4-dezember"
-      ? "/22-kasim"
-      : source.startsWith("/de") || source.startsWith("/en")
-        ? "/"
-        : source;
-  const englishTarget = inGermany
-    ? pathname.includes("12-aralik")
-      ? "/de/en/12-december"
-      : "/de/en"
-    : registration
-      ? "/en/register"
-      : englishPath(source);
-  if (inGermany)
+  const germany = registration ? "/de/registrieren" : regionalPages[source] ??
+    (source.startsWith("/u/") ? `/de${source}` : "/de");
+  const turkey = registration ? "/profil" : source === "/de/4-dezember" ? "/22-kasim" :
+    source.startsWith("/de") || source.startsWith("/en") ? "/" : source;
+  const englishTarget = inGermany ? (pathname.includes("12-aralik") ? "/de/en/12-december" : "/de/en") : registration ? "/en/register" : englishPath(source);
+  if (inGermany) return <nav aria-label="Ülke ve dil" className="flex items-center gap-2 text-xs"><Link to="/" title="Türkiye">🇹🇷</Link><Link to="/de" title="Almanya">🇩🇪</Link><Link to={pathname.includes("12-") ? "/de/12-aralik" : pathname.includes("events") ? "/de/events" : "/de"} className={!english ? "font-black underline" : ""}>TR</Link><Link to={pathname.includes("12-") ? "/de/en/12-december" : pathname.includes("events") ? "/de/en/events" : "/de/en"} className={english ? "font-black underline" : ""}>EN</Link></nav>;
+  if (inMenu) {
     return (
-      <nav aria-label="Ülke ve dil" className="flex items-center gap-2 text-xs">
-        <Link to="/" title="Türkiye">
-          Türkiye
-        </Link>
-        <Link to="/de" title="Almanya">
-          Almanya
-        </Link>
-        <Link
-          to={
-            pathname.includes("12-")
-              ? "/de/12-aralik"
-              : pathname.includes("events")
-                ? "/de/events"
-                : "/de"
-          }
-          className={!english ? "font-black underline" : ""}
-        >
-          TR
-        </Link>
-        <Link
-          to={
-            pathname.includes("12-")
-              ? "/de/en/12-december"
-              : pathname.includes("events")
-                ? "/de/en/events"
-                : "/de/en"
-          }
-          className={english ? "font-black underline" : ""}
-        >
-          EN
-        </Link>
-      </nav>
+      <>
+        <DropdownMenuLabel className="flex items-center gap-2 px-3 pb-1 pt-2 text-xs text-muted-foreground">
+          <Globe2 size={15} aria-hidden="true" />
+          {english ? "Country / region" : german ? "Land / Region" : "Ülke / bölge"}
+        </DropdownMenuLabel>
+        <DropdownMenuItem asChild className="min-h-11 gap-2 rounded-xl px-3">
+          <Link
+            to={turkey}
+            search={turkeySearch}
+            lang="tr"
+            aria-current={german || english ? undefined : "true"}
+          >
+            <span aria-hidden="true">🇹🇷</span> Türkiye
+            {!german && !english && (
+              <Check size={15} aria-hidden="true" className="ml-auto text-primary-deep" />
+            )}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className="min-h-11 gap-2 rounded-xl px-3">
+          <Link to={germany} lang="de" aria-current={german ? "true" : undefined}>
+            <span aria-hidden="true">🇩🇪</span> Deutschland
+            {german && <Check size={15} aria-hidden="true" className="ml-auto text-primary-deep" />}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className="min-h-11 gap-2 rounded-xl px-3">
+          <Link to={englishTarget} lang="en" aria-current={english ? "true" : undefined}>
+            <Globe2 size={15} aria-hidden="true" /> International · English
+            {english && <Check size={15} aria-hidden="true" className="ml-auto text-primary-deep" />}
+          </Link>
+        </DropdownMenuItem>
+      </>
     );
+  }
   return (
     <nav
       className={`site-region-toggle ${className}`}
@@ -172,35 +170,25 @@ export function RegionSwitch({
         to={turkey}
         search={turkeySearch}
         lang="tr"
-        aria-label="Türkiye"
-        title="Türkiye · Türkçe"
+        aria-label="Türkiye" title="Türkiye · Türkçe"
         activeOptions={{ exact: true }}
         aria-current={german || english ? undefined : "true"}
         onClick={(event) => changeRegion(event, "tr", turkey, turkeySearch)}
       >
-        TR
+        🇹🇷
       </Link>
       <Link
         to={germany}
         lang="de"
-        aria-label="Deutschland"
-        title="Deutschland · Deutsch"
+        aria-label="Deutschland" title="Deutschland · Deutsch"
         activeOptions={{ exact: true }}
         aria-current={german ? "true" : undefined}
         onClick={(event) => changeRegion(event, "de", germany)}
       >
-        DE
+        🇩🇪
       </Link>
-      <Link
-        to={englishTarget}
-        lang="en"
-        aria-label="International English"
-        title="International · English"
-        activeOptions={{ exact: true }}
-        aria-current={english ? "true" : undefined}
-        onClick={(event) => changeRegion(event, "en", englishTarget)}
-      >
-        EN
+      <Link to={englishTarget} lang="en" aria-label="International English" title="International · English" activeOptions={{ exact: true }} aria-current={english ? "true" : undefined} onClick={(event) => changeRegion(event, "en", englishTarget)}>
+        🌐
       </Link>
     </nav>
   );
@@ -213,84 +201,158 @@ export function SiteNav({
   variant?: SiteNavVariant;
   german?: boolean;
 }) {
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const english = isEnglishPath(location.pathname);
+  const [memberLoggedIn, setMemberLoggedIn] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (variant !== "default") return;
+    let active = true;
+    const refreshSession = () => {
+      void getMyMemberProfile()
+        .then(() => {
+          if (active) setMemberLoggedIn(true);
+        })
+        .catch(() => {
+          if (active) setMemberLoggedIn(false);
+        });
+    };
+    const handleSessionChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ loggedIn?: boolean }>).detail;
+      if (typeof detail?.loggedIn === "boolean") setMemberLoggedIn(detail.loggedIn);
+      else refreshSession();
+    };
+    refreshSession();
+    window.addEventListener(MEMBER_SESSION_CHANGED_EVENT, handleSessionChange);
+    return () => {
+      active = false;
+      window.removeEventListener(MEMBER_SESSION_CHANGED_EVENT, handleSessionChange);
+    };
+  }, [variant]);
+
   if (variant !== "default") return <EventSiteNav variant={variant} />;
-  const language = isEnglishPath(pathname) ? "en" : german ? "de" : "tr";
+  const home = location.pathname.startsWith("/de") ? (english ? "/de/en" : "/de") : english ? "/en" : german ? "/de" : "/";
+  const labels: Record<string, string> = {
+    "/notwork-nedir": english ? "About" : "Was ist notwork?",
+    "/etkinlikler": german ? "Veranstaltungen" : "Events",
+    "/networking": "Networking",
+    "/sunum-yukle": english ? "Speak at an event" : "Vortrag halten",
+    "/ntw": english ? "Live event" : "Event live",
+    "/sponsor": english ? "Sponsor" : "Sponsoring",
+    "/merch": "Merch",
+  };
+
   return (
-    <header className="site-bar">
-      <BrandLink german={german} />
-      <nav
-        className="site-bar-links"
-        aria-label={language === "en" ? "Main navigation" : german ? "Hauptmenü" : "Ana menü"}
-      >
-        {mainLinks.map((to) => (
-          <SiteBarLink key={to} to={to} german={german} />
-        ))}
-        <DropdownMenu>
-          <DropdownMenuTrigger className="site-bar-more">
-            {language === "en" ? "More" : german ? "Mehr" : "Daha fazla"}{" "}
-            <ChevronDown size={16} aria-hidden="true" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" sideOffset={12} className="site-bar-dropdown">
-            {moreLinks.map((to) => (
-              <DropdownMenuItem key={to} asChild>
-                <SiteBarLink to={to} german={german} />
+    <header className="site-header-shell sticky top-0 z-40 border-b border-border/60 bg-background/70 backdrop-blur-md">
+      <div className="desktop-site-header mx-auto hidden max-w-[1440px] items-center sm:grid">
+        <Link
+          to={home}
+          className="desktop-site-brand"
+          aria-current={location.pathname === home ? "page" : undefined}
+          aria-label={english ? "notwork home" : german ? "notwork Startseite" : "notwork ana sayfa"}
+        >
+          <img
+            src="/brand/notwork-logo.png"
+            alt="notwork"
+            className="notwork-logo desktop-site-logo"
+          />
+        </Link>
+
+        <nav className="desktop-site-links" aria-label={english ? "Main navigation" : german ? "Hauptmenü" : "Ana menü"}>
+          {desktopLinks.map((item) => {
+            const Icon = item.icon;
+            const target = location.pathname.startsWith("/de") && item.to === "/etkinlikler" ? (english ? "/de/en/events" : "/de/events") : english ? englishPath(item.to) : regionalPath(item.to, german);
+            const active = location.pathname === target;
+            return (
+              <Link
+                key={item.to}
+                to={target}
+                aria-current={active ? "page" : undefined}
+                className={`desktop-site-link${active ? " is-active" : ""}`}
+              >
+                <Icon size={15} strokeWidth={1.8} aria-hidden="true" />
+                <span>{english || german ? labels[item.to] : item.label}</span>
+              </Link>
+            );
+          })}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="desktop-site-menu"
+                aria-label={english ? "Open menu" : german ? "Weitere Seiten öffnen" : "Diğer sayfaları aç"}
+              >
+                <Menu size={15} strokeWidth={1.8} aria-hidden="true" />
+                <span>{english ? "Menu" : "Menü"}</span>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="start"
+              sideOffset={10}
+              className="glass-menu desktop-site-dropdown w-60 p-2"
+            >
+              <DropdownMenuItem asChild className="rounded-xl p-0">
+                <Link
+                  to={english ? "/en/about" : german ? "/de/ueber-notwork" : "/notwork-nedir"}
+                  className="flex min-h-11 items-center gap-3 px-3 text-sm"
+                >
+                  <CircleHelp size={17} strokeWidth={1.7} aria-hidden="true" />
+                  {english || german ? labels["/notwork-nedir"] : "notwork nedir"}
+                </Link>
               </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </nav>
-      <RegionSwitch german={german} className="site-bar-region" />
-      <MobileSiteMenu german={german} />
+              <DropdownMenuItem asChild className="rounded-xl p-0">
+                <a
+                  href={english ? "/en#galeri" : german ? "/de#galeri" : "/#galeri"}
+                  className="flex min-h-11 items-center gap-3 px-3 text-sm"
+                >
+                  <Images size={17} strokeWidth={1.7} />
+                  {english ? "Gallery" : german ? "Galerie" : "Galeri"}
+                </a>
+              </DropdownMenuItem>
+              {desktopMenuLinks.map(({ to, label, icon: Icon }) => (
+                <DropdownMenuItem key={to} asChild className="rounded-xl p-0">
+                  <Link
+                    to={english ? englishPath(to) : regionalPath(to, german)}
+                    className="flex min-h-11 items-center gap-3 px-3 text-sm"
+                  >
+                    <Icon size={17} strokeWidth={1.7} />
+                    {english || german ? labels[to] : label}
+                  </Link>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </nav>
+
+        <div className="desktop-site-actions">
+          <RegionSwitch german={german} />
+          {memberLoggedIn === false ? (
+            <Link
+              to={english ? "/en/register" : german ? "/de/registrieren" : "/profil"}
+              search={english || german ? {} : { mode: "register" }}
+              className="desktop-site-join"
+            >
+              {english ? "Join notwork" : german ? "Mitglied werden" : "notwork ol"}
+            </Link>
+          ) : null}
+          <ProfileLink german={german} className="desktop-profile-button" />
+        </div>
+      </div>
+      <div className="mx-auto h-16 grid-cols-[3.5rem_minmax(0,1fr)_3.5rem] items-center px-3 [display:grid] sm:hidden">
+        <MobileSiteMenu german={german} showRegion />
+        <BrandLink german={german} className="min-w-0 justify-self-center" />
+        <ProfileLink german={german} className="justify-self-end" />
+      </div>
     </header>
   );
 }
 
-function useSiteLink(to: SiteLink, german: boolean) {
-  const { pathname } = useLocation();
-  const english = isEnglishPath(pathname);
-  const target =
-    pathname.startsWith("/de") && to === "/etkinlikler"
-      ? english
-        ? "/de/en/events"
-        : "/de/events"
-      : english
-        ? englishPath(to)
-        : regionalPath(to, german);
-  return {
-    target,
-    active: pathname === target,
-    label: linkLabels[to][english ? "en" : german ? "de" : "tr"],
-  };
-}
-
-const SiteBarLink = forwardRef<
-  HTMLAnchorElement,
-  { to: SiteLink; german: boolean } & Omit<ComponentPropsWithoutRef<"a">, "href">
->(function SiteBarLink({ to, german, ...props }, ref) {
-  const { target, active, label } = useSiteLink(to, german);
-  return (
-    <Link ref={ref} {...props} to={target} aria-current={active ? "page" : undefined}>
-      {label}
-    </Link>
-  );
-});
-
-function BrandLink({
-  className = "",
-  german = false,
-  onClick,
-}: {
-  className?: string;
-  german?: boolean;
-  onClick?: () => void;
-}) {
+function BrandLink({ className = "", german = false }: { className?: string; german?: boolean }) {
   const english = isEnglishPath(useLocation().pathname);
   return (
     <Link
       to={english ? "/en" : german ? "/de" : "/"}
       className={`notwork-logo-link ${className}`}
-      onClick={onClick}
       aria-label={english ? "notwork home" : german ? "notwork Startseite" : "notwork ana sayfa"}
     >
       <img src="/brand/notwork-logo.png" alt="notwork" className="notwork-logo mobile-site-logo" />
@@ -298,72 +360,115 @@ function BrandLink({
   );
 }
 
-/** Phone menu: a full-screen sheet with large links. */
-function MobileSiteMenu({ german = false }: { german?: boolean } = {}) {
-  const [open, setOpen] = useState(false);
-  const { pathname } = useLocation();
-  const english = isEnglishPath(pathname);
-  const close = () => setOpen(false);
+function ProfileLink({
+  className = "",
+  dark = false,
+  german = false,
+}: {
+  className?: string;
+  dark?: boolean;
+  german?: boolean;
+}) {
+  const english = isEnglishPath(useLocation().pathname);
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger
-        className="site-menu-button"
-        aria-label={english ? "Open menu" : german ? "Menü öffnen" : "Menüyü aç"}
+    <Link
+      to={english ? "/en/profile" : german ? "/de/profil" : "/profil"}
+      aria-label={english ? "Open profile" : german ? "Zum Profil" : "Üye profiline git"}
+      title={english ? "Profile" : german ? "Profil" : "Üye profili"}
+      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+        dark
+          ? "border-white/20 bg-white/10 text-white hover:bg-white/20"
+          : "border-primary/35 bg-primary/10 text-primary-deep hover:bg-primary hover:text-primary-foreground"
+      } ${className}`}
+    >
+      <UserRound size={18} strokeWidth={2.2} />
+    </Link>
+  );
+}
+
+const mobileSecondaryLinks = [
+  { to: "/merch", label: "Merch", icon: ShoppingBag },
+  { to: "/sponsor", label: "Sponsor", icon: Sparkles },
+  { to: "/sunum-yukle", label: "Sunum yapmak istiyorum", icon: Presentation },
+] as const;
+
+function MobileSiteMenu({
+  german = false,
+  showRegion = false,
+}: { german?: boolean; showRegion?: boolean } = {}) {
+  const [open, setOpen] = useState(false);
+  const english = isEnglishPath(useLocation().pathname);
+  return (
+    <DropdownMenu open={open} onOpenChange={setOpen}>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          aria-label={english ? "Open menu" : german ? "Menü öffnen" : "Site menüsünü aç"}
+          className={`inline-flex h-11 items-center justify-center gap-1.5 justify-self-start rounded-full border border-white/90 bg-white/55 text-xs sm:hidden ${showRegion ? "w-14" : "w-11"}`}
+        >
+          <Menu size={18} strokeWidth={1.6} aria-hidden="true" />
+          {showRegion && (
+            <span className="text-[0.63rem] font-bold text-primary-deep" aria-hidden="true">
+              {english ? "🌐" : german ? "🇩🇪" : "🇹🇷"}
+            </span>
+          )}
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="start"
+        sideOffset={12}
+        className="glass-menu z-[9999] w-64 p-3 sm:hidden"
       >
-        <Menu size={26} strokeWidth={1.8} aria-hidden="true" />
-      </Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Content className="site-menu" aria-describedby={undefined}>
-          <div className="site-menu-top">
-            <Dialog.Title className="sr-only">{english ? "Menu" : "Menü"}</Dialog.Title>
-            <BrandLink german={german} onClick={close} />
-            <Dialog.Close
-              className="site-menu-button"
-              aria-label={english ? "Close menu" : german ? "Menü schließen" : "Menüyü kapat"}
+        {showRegion && (
+          <>
+            <RegionSwitch german={german} inMenu />
+            <DropdownMenuSeparator />
+          </>
+        )}
+        {[
+          { to: "/notwork-nedir", label: "notwork nedir?", icon: Sparkles },
+          ...mobileSecondaryLinks,
+        ].map(({ to, label, icon: Icon }) => (
+          <DropdownMenuItem key={to} asChild className="rounded-2xl p-0">
+            <Link
+              to={english ? englishPath(to) : regionalPath(to, german)}
+              onClick={() => setOpen(false)}
+              className="flex min-h-12 items-center gap-3 px-3 text-sm"
             >
-              <X size={26} strokeWidth={1.8} aria-hidden="true" />
-            </Dialog.Close>
-          </div>
-          <nav
-            className="site-menu-main"
-            aria-label={english ? "Pages" : german ? "Seiten" : "Sayfalar"}
+              <Icon size={18} strokeWidth={1.5} />
+              {english ? { "/notwork-nedir": "About notwork", "/merch": "Merch", "/sponsor": "Sponsor", "/sunum-yukle": "Speak at an event" }[to] : german
+                ? {
+                    "/notwork-nedir": english ? "About" : "Was ist notwork?",
+                    "/merch": "Merch",
+                    "/sponsor": english ? "Sponsor" : "Sponsoring",
+                    "/sunum-yukle": english ? "Speak at an event" : "Vortrag halten",
+                  }[to]
+                : label}
+            </Link>
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild className="rounded-2xl p-0">
+          <a
+            href={english ? "/en#galeri" : german ? "/de#galeri" : "/#galeri"}
+            className="flex min-h-12 items-center gap-3 px-3 text-sm"
           >
-            {mainLinks.map((to) => (
-              <SiteBarLink key={to} to={to} german={german} onClick={close} />
-            ))}
-          </nav>
-          <nav
-            className="site-menu-more"
-            aria-label={english ? "More pages" : german ? "Weitere Seiten" : "Diğer sayfalar"}
+            {english ? "Gallery ↗" : german ? "Galerie ↗" : "Galeri ↗"}
+          </a>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className="rounded-2xl p-0">
+          <a
+            href="https://chat.whatsapp.com/G096ufx4BgxLbqPfTnF0EE"
+            target="_blank"
+            rel="noreferrer"
+            className="flex min-h-12 items-center gap-3 px-3 text-sm"
           >
-            {moreLinks.map((to) => (
-              <SiteBarLink key={to} to={to} german={german} onClick={close} />
-            ))}
-          </nav>
-          <div className="site-menu-foot">
-            <div className="ui-actions">
-              <a
-                className="ui-button"
-                href="https://chat.whatsapp.com/G096ufx4BgxLbqPfTnF0EE"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                WhatsApp İzmir
-              </a>
-              <a
-                className="ui-button ui-button-quiet"
-                href="https://chat.whatsapp.com/CT7X148PDrXLOvcU6BDgVD"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                WhatsApp Ankara
-              </a>
-            </div>
-            <RegionSwitch german={german} />
-          </div>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+            <MessageCircle size={18} />
+            WhatsApp
+          </a>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -435,6 +540,7 @@ function EventSiteNav({ variant }: { variant: Exclude<SiteNavVariant, "default">
               {tab.label}
             </span>
           ))}
+          <ProfileLink dark={dark} />
         </nav>
       </div>
       <div className="mx-auto grid h-16 grid-cols-[72px_1fr_72px] items-center px-3 sm:hidden">
@@ -450,6 +556,7 @@ function EventSiteNav({ variant }: { variant: Exclude<SiteNavVariant, "default">
             className="notwork-logo mobile-site-logo"
           />
         </Link>
+        <ProfileLink className="justify-self-end" dark={dark} />
       </div>
     </header>
   );
@@ -463,9 +570,7 @@ export function SiteFooter({ german = false }: { german?: boolean } = {}) {
         <Link
           to={english ? "/en" : german ? "/de" : "/"}
           className="notwork-logo-link"
-          aria-label={
-            english ? "notwork home" : german ? "notwork Startseite" : "notwork ana sayfa"
-          }
+          aria-label={english ? "notwork home" : german ? "notwork Startseite" : "notwork ana sayfa"}
         >
           <img
             src="/brand/notwork-logo.png"
@@ -497,45 +602,25 @@ export function SiteFooter({ german = false }: { german?: boolean } = {}) {
       </div>
       <div className="simple-footer-bottom">
         <span>© {new Date().getFullYear()} notwork</span>
-        <Link to={english ? englishPath("/duyurular") : regionalPath("/duyurular", german)}>
-          {english ? "Announcements" : german ? "Mitteilungen" : "Duyurular"}
-        </Link>
+        <Link to={english ? englishPath("/duyurular") : regionalPath("/duyurular", german)}>{english ? "Announcements" : german ? "Mitteilungen" : "Duyurular"}</Link>
         <Link to={english ? englishPath("/dokumantasyon") : regionalPath("/dokumantasyon", german)}>
           {english ? "Documentation" : german ? "Dokumentation" : "Dokümantasyon"}
         </Link>
         <details>
-          <summary>
-            {english
-              ? "Privacy and preferences"
-              : german
-                ? "Datenschutz und Einstellungen"
-                : "Gizlilik ve tercihler"}
-          </summary>
+          <summary>{english ? "Privacy and preferences" : german ? "Datenschutz und Einstellungen" : "Gizlilik ve tercihler"}</summary>
           <div className="footer-legal">
-            <Link to={english ? englishPath("/kvkk") : regionalPath("/kvkk", german)}>
-              {english ? "Privacy" : german ? "Datenschutz" : "KVKK"}
-            </Link>
+            <Link to={english ? englishPath("/kvkk") : regionalPath("/kvkk", german)}>{english ? "Privacy" : german ? "Datenschutz" : "KVKK"}</Link>
             <Link to={english ? englishPath("/acik-riza") : regionalPath("/acik-riza", german)}>
               {english ? "Consent" : german ? "Einwilligung" : "Açık rıza"}
             </Link>
-            <Link
-              to={
-                english
-                  ? englishPath("/cerez-politikasi")
-                  : regionalPath("/cerez-politikasi", german)
-              }
-            >
+            <Link to={english ? englishPath("/cerez-politikasi") : regionalPath("/cerez-politikasi", german)}>
               {english ? "Cookie policy" : german ? "Cookie-Richtlinie" : "Çerez politikası"}
             </Link>
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event(COOKIE_CONSENT_OPEN_EVENT))}
             >
-              {english
-                ? "Cookie preferences"
-                : german
-                  ? "Cookie-Einstellungen"
-                  : "Çerez tercihleri"}
+              {english ? "Cookie preferences" : german ? "Cookie-Einstellungen" : "Çerez tercihleri"}
             </button>
           </div>
         </details>

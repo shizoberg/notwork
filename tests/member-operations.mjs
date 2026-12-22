@@ -26,7 +26,6 @@ try {
     "_event-network-store",
     "_event-review-store",
     "_announcements",
-    "_telegram",
     "_gmail",
     "gmail-callback",
     "_email-verification",

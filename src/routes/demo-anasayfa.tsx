@@ -37,7 +37,7 @@ function DemoHome() {
 
       <section className="dh-hero">
         <div className="dh-title" aria-label="notwork">
-          <PhotoWord word="not" photos={["/community/2.jpg", "/community/4.jpg", "/community/14.jpg"]} />
+          <PhotoWord word="not" photos={["/community/2.jpg", "/community/5.jpg", "/community/14.jpg"]} />
           <PhotoWord word="work" photos={["/community/20.jpg", "/community/9.jpg", "/community/16.jpg", "/community/22.jpg"]} />
         </div>
         <aside className="dh-side">

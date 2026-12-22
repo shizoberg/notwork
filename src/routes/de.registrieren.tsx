@@ -1,8 +1,8 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { germanySeo } from "@/components/germany/GermanySite";
+import { MemberProfilePage } from "./profil";
 
-// Member registration is switched off; old links go to the homepage.
 export const Route = createFileRoute("/de/registrieren")({
-  beforeLoad: () => {
-    throw redirect({ to: "/de", replace: true });
-  },
+  head: () => germanySeo("/de/registrieren", "Registrieren", "Erstelle dein notwork Profil.", true),
+  component: () => <MemberProfilePage registration />,
 });

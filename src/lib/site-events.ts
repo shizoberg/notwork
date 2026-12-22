@@ -13,7 +13,6 @@ export type SiteEvent = {
 };
 
 export const siteEvents: SiteEvent[] = [
-  { id: "24-ocak-2027", dateIso: "2027-01-24", title: "notwork kulis", city: "İzmir", venue: "Mekan yakında", href: "/24-ocak", image: "/community/22.jpg", published: true },
   {
     id: "17-ocak-2027",
     dateIso: "2027-01-17",
@@ -29,7 +28,7 @@ export const siteEvents: SiteEvent[] = [
     title: "notwork sahne",
     city: "Ankara",
     venue: "Mekan yakında",
-    image: "/community/4.jpg",
+    image: "/community/5.jpg",
     published: false,
   },
   {
