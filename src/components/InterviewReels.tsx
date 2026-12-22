@@ -1,3 +1,4 @@
+import { RevealText } from "@/components/HomeMotion";
 import { useState } from "react";
 
 type InterviewVideo = {
@@ -62,7 +63,7 @@ export function InterviewReels({
             {english || german ? "Interviews" : eyebrow}
           </div>
           <h2 className="mt-1.5 font-display text-3xl font-black tracking-[-0.04em] sm:mt-2 sm:text-5xl">
-            {english ? "From our attendees" : german ? "Eure Stimmen" : title}
+            <RevealText text={english ? "From our attendees" : german ? "Eure Stimmen" : title} effect="rise" />
           </h2>
         </div>
         <p className="max-w-md text-xs leading-relaxed text-muted-foreground sm:text-base">

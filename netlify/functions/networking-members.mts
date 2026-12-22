@@ -3,11 +3,11 @@ import { recordMarketingPreference } from "./_announcements.mjs";
 import { getStore } from "@netlify/blobs";
 import type { Config, Context } from "@netlify/functions";
 import { isTestMemberEmail } from "./_test-members.mjs";
+import { listAttendees, publicPerson } from "./_public-people.mjs";
 import seedMembers from "../data/networking-seed.json" with { type: "json" };
 import {
   getMemberProfileBySession,
-  getNetworkingMemberPhotoVersions,
-  getNetworkingMemberVerification,
+  getNetworkingDirectoryState,
 } from "./_member-profile-store.mjs";
 
 type MemberRow = {
@@ -159,17 +159,23 @@ async function ensureSeeded(store: ReturnType<typeof getStore>) {
   await store.set("meta/seeded-v1", new Date().toISOString());
 }
 
-async function getBlobRows(store: ReturnType<typeof getStore>) {
+async function getBlobRows(
+  store: ReturnType<typeof getStore>,
+  consistency: "strong" | "eventual" = "strong",
+) {
   await ensureSeeded(store);
   const { blobs } = await store.list({ prefix: "members/" });
   const rows = await Promise.all(
-    blobs.map((blob) => store.get(blob.key, { type: "json", consistency: "strong" })),
+    blobs.map((blob) => store.get(blob.key, { type: "json", consistency })),
   );
   return (rows.filter(Boolean) as MemberRow[]).filter((row) => !isTestMemberEmail(row.email));
 }
 
-async function getRows(store: ReturnType<typeof getStore>) {
-  const rows = await getBlobRows(store);
+async function getRows(
+  store: ReturnType<typeof getStore>,
+  consistency: "strong" | "eventual" = "strong",
+) {
+  const rows = await getBlobRows(store, consistency);
   const merged = new Map<string, MemberRow>();
   for (const row of rows) {
     const key = String(row.username || row.id || "").toLowerCase();
@@ -189,13 +195,41 @@ async function ensureBackedUp(store: ReturnType<typeof getStore>) {
 export default async (request: Request, _context: Context) => {
   const store = getStore({ name: "networking-members", consistency: "strong" });
 
+  if (request.method === "GET" && new URL(request.url).searchParams.get("view") === "people") {
+    const [rows, { verification }] = await Promise.all([
+      getRows(store, "eventual"),
+      getNetworkingDirectoryState(),
+    ]);
+    const attendees = await listAttendees(
+      new Set(rows.map((row) => row.email.trim().toLocaleLowerCase("tr-TR")).filter(Boolean)),
+    );
+    const members = [...rows]
+      .sort((first, second) => second.createdAt.localeCompare(first.createdAt))
+      .map((row) => ({
+        name: `${row.name} ${row.username.replace(/-/g, " ")}`,
+        title: row.title,
+        skills: row.skills.split(/[,;]/).map((skill) => skill.trim()),
+        verifiedMember: verification.get(row.username) || false,
+      }));
+    const people = [...attendees, ...members]
+      .map((row, index) => publicPerson(`kisi-${index + 1}`, row))
+      .filter(Boolean);
+    return Response.json(people, {
+      headers: {
+        "cache-control": "public, max-age=60",
+        // Same nameless list for everyone: serve the last copy at once, refresh it behind the scenes.
+        "netlify-cdn-cache-control":
+          "public, durable, s-maxage=300, stale-while-revalidate=86400",
+      },
+    });
+  }
+
   if (request.method === "GET") {
     await ensureBackedUp(store);
-    const [rows, memberSession, photoVersions, memberVerification] = await Promise.all([
-      getRows(store),
+    const [rows, memberSession, { photoVersions, verification: memberVerification }] = await Promise.all([
+      getRows(store, "eventual"),
       getMemberProfileBySession(readMemberSessionCookie(request)),
-      getNetworkingMemberPhotoVersions(),
-      getNetworkingMemberVerification(),
+      getNetworkingDirectoryState(),
     ]);
     const canViewContacts = Boolean(memberSession?.profile.verifiedMember);
     const responseRows = rows.map((row) => {

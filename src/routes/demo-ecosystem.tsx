@@ -10,7 +10,7 @@ export const Route = createFileRoute("/demo-ecosystem")({
 });
 
 const concepts = [
-  { name: "sahne", line: "başarısızlık hikayeleri", color: "#e8352f", img: "/community/5.jpg", text: "Sahneye çık, düştüğün yeri anlat. Salon dinler, sonra networking." },
+  { name: "sahne", line: "başarısızlık hikayeleri", color: "#e8352f", img: "/community/4.jpg", text: "Sahneye çık, düştüğün yeri anlat. Salon dinler, sonra networking." },
   { name: "fast", line: "hızlı networking", color: "#2f9bf0", img: "/community/20.jpg", text: "Match ile doğru insanlarla dakikalar içinde tanış, Five'ta takımınla üret." },
   { name: "creative", line: "yaratıcı işler", color: "#f2b632", img: "/community/9.jpg", text: "Tasarım, içerik ve sanat üretenlerin buluştuğu gece." },
 ];

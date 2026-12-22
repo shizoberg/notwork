@@ -62,14 +62,17 @@ import { Route as AdminalaunchRouteImport } from './routes/adminalaunch'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AcikRizaRouteImport } from './routes/acik-riza'
 import { Route as R9EkimRouteImport } from './routes/9-ekim'
+import { Route as R24OcakRouteImport } from './routes/24-ocak'
 import { Route as R22KasimRouteImport } from './routes/22-kasim'
 import { Route as R21agustosRouteImport } from './routes/21agustos'
+import { Route as R20OcakRouteImport } from './routes/20-ocak'
 import { Route as R19AralikSahneRouteImport } from './routes/19-aralik-sahne'
 import { Route as R19AralikRotaDemoRouteImport } from './routes/19-aralik-rota-demo'
 import { Route as R19AralikMasalarRouteImport } from './routes/19-aralik-masalar'
 import { Route as R19AralikFiveRouteImport } from './routes/19-aralik-five'
 import { Route as R19AralikEventRouteImport } from './routes/19-aralik-event'
 import { Route as R19AralikRouteImport } from './routes/19-aralik'
+import { Route as R17OcakRouteImport } from './routes/17-ocak'
 import { Route as R17EylulRouteImport } from './routes/17-eylul'
 import { Route as R14temmuznetworkingRouteImport } from './routes/14temmuznetworking'
 import { Route as R14temmuzRouteImport } from './routes/14temmuz'
@@ -398,6 +401,11 @@ const R9EkimRoute = R9EkimRouteImport.update({
   path: '/9-ekim',
   getParentRoute: () => rootRouteImport,
 } as any)
+const R24OcakRoute = R24OcakRouteImport.update({
+  id: '/24-ocak',
+  path: '/24-ocak',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const R22KasimRoute = R22KasimRouteImport.update({
   id: '/22-kasim',
   path: '/22-kasim',
@@ -406,6 +414,11 @@ const R22KasimRoute = R22KasimRouteImport.update({
 const R21agustosRoute = R21agustosRouteImport.update({
   id: '/21agustos',
   path: '/21agustos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const R20OcakRoute = R20OcakRouteImport.update({
+  id: '/20-ocak',
+  path: '/20-ocak',
   getParentRoute: () => rootRouteImport,
 } as any)
 const R19AralikSahneRoute = R19AralikSahneRouteImport.update({
@@ -436,6 +449,11 @@ const R19AralikEventRoute = R19AralikEventRouteImport.update({
 const R19AralikRoute = R19AralikRouteImport.update({
   id: '/19-aralik',
   path: '/19-aralik',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const R17OcakRoute = R17OcakRouteImport.update({
+  id: '/17-ocak',
+  path: '/17-ocak',
   getParentRoute: () => rootRouteImport,
 } as any)
 const R17EylulRoute = R17EylulRouteImport.update({
@@ -762,14 +780,17 @@ export interface FileRoutesByFullPath {
   '/14temmuz': typeof R14temmuzRoute
   '/14temmuznetworking': typeof R14temmuznetworkingRoute
   '/17-eylul': typeof R17EylulRoute
+  '/17-ocak': typeof R17OcakRoute
   '/19-aralik': typeof R19AralikRoute
   '/19-aralik-event': typeof R19AralikEventRoute
   '/19-aralik-five': typeof R19AralikFiveRoute
   '/19-aralik-masalar': typeof R19AralikMasalarRoute
   '/19-aralik-rota-demo': typeof R19AralikRotaDemoRoute
   '/19-aralik-sahne': typeof R19AralikSahneRoute
+  '/20-ocak': typeof R20OcakRoute
   '/21agustos': typeof R21agustosRoute
   '/22-kasim': typeof R22KasimRoute
+  '/24-ocak': typeof R24OcakRoute
   '/9-ekim': typeof R9EkimRoute
   '/acik-riza': typeof AcikRizaRoute
   '/admin': typeof AdminRoute
@@ -887,14 +908,17 @@ export interface FileRoutesByTo {
   '/14temmuz': typeof R14temmuzRoute
   '/14temmuznetworking': typeof R14temmuznetworkingRoute
   '/17-eylul': typeof R17EylulRoute
+  '/17-ocak': typeof R17OcakRoute
   '/19-aralik': typeof R19AralikRoute
   '/19-aralik-event': typeof R19AralikEventRoute
   '/19-aralik-five': typeof R19AralikFiveRoute
   '/19-aralik-masalar': typeof R19AralikMasalarRoute
   '/19-aralik-rota-demo': typeof R19AralikRotaDemoRoute
   '/19-aralik-sahne': typeof R19AralikSahneRoute
+  '/20-ocak': typeof R20OcakRoute
   '/21agustos': typeof R21agustosRoute
   '/22-kasim': typeof R22KasimRoute
+  '/24-ocak': typeof R24OcakRoute
   '/9-ekim': typeof R9EkimRoute
   '/acik-riza': typeof AcikRizaRoute
   '/admin': typeof AdminRoute
@@ -1011,14 +1035,17 @@ export interface FileRoutesById {
   '/14temmuz': typeof R14temmuzRoute
   '/14temmuznetworking': typeof R14temmuznetworkingRoute
   '/17-eylul': typeof R17EylulRoute
+  '/17-ocak': typeof R17OcakRoute
   '/19-aralik': typeof R19AralikRoute
   '/19-aralik-event': typeof R19AralikEventRoute
   '/19-aralik-five': typeof R19AralikFiveRoute
   '/19-aralik-masalar': typeof R19AralikMasalarRoute
   '/19-aralik-rota-demo': typeof R19AralikRotaDemoRoute
   '/19-aralik-sahne': typeof R19AralikSahneRoute
+  '/20-ocak': typeof R20OcakRoute
   '/21agustos': typeof R21agustosRoute
   '/22-kasim': typeof R22KasimRoute
+  '/24-ocak': typeof R24OcakRoute
   '/9-ekim': typeof R9EkimRoute
   '/acik-riza': typeof AcikRizaRoute
   '/admin': typeof AdminRoute
@@ -1138,14 +1165,17 @@ export interface FileRouteTypes {
     | '/14temmuz'
     | '/14temmuznetworking'
     | '/17-eylul'
+    | '/17-ocak'
     | '/19-aralik'
     | '/19-aralik-event'
     | '/19-aralik-five'
     | '/19-aralik-masalar'
     | '/19-aralik-rota-demo'
     | '/19-aralik-sahne'
+    | '/20-ocak'
     | '/21agustos'
     | '/22-kasim'
+    | '/24-ocak'
     | '/9-ekim'
     | '/acik-riza'
     | '/admin'
@@ -1263,14 +1293,17 @@ export interface FileRouteTypes {
     | '/14temmuz'
     | '/14temmuznetworking'
     | '/17-eylul'
+    | '/17-ocak'
     | '/19-aralik'
     | '/19-aralik-event'
     | '/19-aralik-five'
     | '/19-aralik-masalar'
     | '/19-aralik-rota-demo'
     | '/19-aralik-sahne'
+    | '/20-ocak'
     | '/21agustos'
     | '/22-kasim'
+    | '/24-ocak'
     | '/9-ekim'
     | '/acik-riza'
     | '/admin'
@@ -1386,14 +1419,17 @@ export interface FileRouteTypes {
     | '/14temmuz'
     | '/14temmuznetworking'
     | '/17-eylul'
+    | '/17-ocak'
     | '/19-aralik'
     | '/19-aralik-event'
     | '/19-aralik-five'
     | '/19-aralik-masalar'
     | '/19-aralik-rota-demo'
     | '/19-aralik-sahne'
+    | '/20-ocak'
     | '/21agustos'
     | '/22-kasim'
+    | '/24-ocak'
     | '/9-ekim'
     | '/acik-riza'
     | '/admin'
@@ -1512,14 +1548,17 @@ export interface RootRouteChildren {
   R14temmuzRoute: typeof R14temmuzRoute
   R14temmuznetworkingRoute: typeof R14temmuznetworkingRoute
   R17EylulRoute: typeof R17EylulRoute
+  R17OcakRoute: typeof R17OcakRoute
   R19AralikRoute: typeof R19AralikRoute
   R19AralikEventRoute: typeof R19AralikEventRoute
   R19AralikFiveRoute: typeof R19AralikFiveRoute
   R19AralikMasalarRoute: typeof R19AralikMasalarRoute
   R19AralikRotaDemoRoute: typeof R19AralikRotaDemoRoute
   R19AralikSahneRoute: typeof R19AralikSahneRoute
+  R20OcakRoute: typeof R20OcakRoute
   R21agustosRoute: typeof R21agustosRoute
   R22KasimRoute: typeof R22KasimRoute
+  R24OcakRoute: typeof R24OcakRoute
   R9EkimRoute: typeof R9EkimRoute
   AcikRizaRoute: typeof AcikRizaRoute
   AdminRoute: typeof AdminRoute
@@ -1956,6 +1995,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof R9EkimRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/24-ocak': {
+      id: '/24-ocak'
+      path: '/24-ocak'
+      fullPath: '/24-ocak'
+      preLoaderRoute: typeof R24OcakRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/22-kasim': {
       id: '/22-kasim'
       path: '/22-kasim'
@@ -1968,6 +2014,13 @@ declare module '@tanstack/react-router' {
       path: '/21agustos'
       fullPath: '/21agustos'
       preLoaderRoute: typeof R21agustosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/20-ocak': {
+      id: '/20-ocak'
+      path: '/20-ocak'
+      fullPath: '/20-ocak'
+      preLoaderRoute: typeof R20OcakRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/19-aralik-sahne': {
@@ -2010,6 +2063,13 @@ declare module '@tanstack/react-router' {
       path: '/19-aralik'
       fullPath: '/19-aralik'
       preLoaderRoute: typeof R19AralikRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/17-ocak': {
+      id: '/17-ocak'
+      path: '/17-ocak'
+      fullPath: '/17-ocak'
+      preLoaderRoute: typeof R17OcakRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/17-eylul': {
@@ -2562,14 +2622,17 @@ const rootRouteChildren: RootRouteChildren = {
   R14temmuzRoute: R14temmuzRoute,
   R14temmuznetworkingRoute: R14temmuznetworkingRoute,
   R17EylulRoute: R17EylulRoute,
+  R17OcakRoute: R17OcakRoute,
   R19AralikRoute: R19AralikRoute,
   R19AralikEventRoute: R19AralikEventRoute,
   R19AralikFiveRoute: R19AralikFiveRoute,
   R19AralikMasalarRoute: R19AralikMasalarRoute,
   R19AralikRotaDemoRoute: R19AralikRotaDemoRoute,
   R19AralikSahneRoute: R19AralikSahneRoute,
+  R20OcakRoute: R20OcakRoute,
   R21agustosRoute: R21agustosRoute,
   R22KasimRoute: R22KasimRoute,
+  R24OcakRoute: R24OcakRoute,
   R9EkimRoute: R9EkimRoute,
   AcikRizaRoute: AcikRizaRoute,
   AdminRoute: AdminRoute,
