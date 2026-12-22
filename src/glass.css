@@ -6831,3 +6831,27 @@ button.app-button:disabled { background: #2a2b30; color: #b4bac3; }
 .np-card strong { display: -webkit-box; margin-top: 22px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; font-size: 17px; font-weight: 600; line-height: 1.22; }
 .np-card span { display: -webkit-box; margin-top: 5px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 14px; line-height: 1.35; }
 @media (min-width: 768px) { .np-card { min-height: 230px; padding: 20px; } .np-card svg { width: 32px; height: 32px; } .np-card strong { font-size: 21px; } .np-card span { font-size: 15px; } }
+.ep-perk { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; font-size: 18px; font-weight: 600; color: #12303b; }
+
+/* Phone: heading, choices and the whole app fit between the header and the tab bar */
+@media (max-width: 767px) {
+  .ep-app { gap: 12px; scroll-margin-top: 64px; padding-block: 18px 14px; }
+  .glass-site .event-page .ep-app h2 { font-size: min(10.4vw, 48px); line-height: .95; white-space: nowrap; }
+  .ad-ask > p { margin-top: 7px; font-size: 15px; line-height: 1.38; }
+  .ad-ask .ad-more { display: none; }
+  .ad-needs { flex-wrap: nowrap; justify-content: space-between; gap: 6px; margin-top: 12px; }
+  .ad-needs button { flex: 1 1 auto; min-height: 44px; padding: 0 6px; font-size: min(3.7vw, 15px); white-space: nowrap; }
+  .ep-app .app-phone { max-width: none; padding: 6px; border-radius: 30px; }
+  .ep-app .app-screen { height: clamp(440px, calc(100svh - 330px - env(safe-area-inset-bottom)), 580px); padding: 13px 12px 4px; gap: 6px; border-radius: 25px; }
+  .ep-app .app-logo { width: 32px; margin-bottom: 0; }
+  .ad-view { gap: 7px; overflow-y: auto; scrollbar-width: none; }
+  .ad-view .app-title { margin-bottom: 0; font-size: 21px; }
+  .ad-view .app-person { padding: 7px 10px; }
+  .ad-view .app-note { padding: 9px 12px; }
+  .ad-view .app-quote { padding: 8px 12px; }
+  .ad-view .app-score { gap: 3px; }
+  .ad-choices { margin-top: 0; }
+  .ad-people ol { display: none; }
+  .ad-people small { margin: 0; text-align: center; }
+  html[data-app-demo] :is(.ep-float, .wa-fab) { visibility: hidden; opacity: 0; }
+}

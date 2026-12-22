@@ -44,6 +44,7 @@ export const eventConfig: EventProductConfig = {
     },
   ],
   ticketGift: undefined,
+  ticketPerk: "Bilete bira dahil",
   // Replace with ticketUrl once the sales page exists.
   ticketUrl: undefined,
   waitlist: {
@@ -51,7 +52,7 @@ export const eventConfig: EventProductConfig = {
     label: "Satış açılınca haber ver",
     heading: "Biletler",
   },
-  flowDescription: "Konuşmacılar ve saatler netleşince güncellenecek.",
+  flow: [],
 };
 
 export const Route = createFileRoute("/17-ocak")({
@@ -59,7 +60,7 @@ export const Route = createFileRoute("/17-ocak")({
     createSeo({
       title: "notwork sahne · 17 Ocak 2027, İzmir",
       description:
-        "notwork sahne 17 Ocak 2027 Pazar günü İzmir Rene Lokal'de. Tek kişilik 850 TL, iki kişilik 1500 TL.",
+        "notwork sahne 17 Ocak 2027 Pazar günü İzmir Rene Lokal'de. Tek kişilik 850 TL, iki kişilik 1500 TL, bira dahil.",
       path: "/17-ocak",
     }),
   component: () => <EventProductPage config={eventConfig} />,

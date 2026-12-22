@@ -9,6 +9,8 @@ export type SiteEvent = {
   time?: string;
   /** Lowest ticket price, shown on the upcoming card. */
   price?: string;
+  /** Included in the ticket, shown next to the price. */
+  perk?: string;
   href?: string;
   image: string;
   published: boolean;
@@ -32,6 +34,7 @@ export const siteEvents: SiteEvent[] = [
     city: "İzmir",
     venue: "Rene Lokal",
     price: "850₺",
+    perk: "bira dahil",
     href: "/17-ocak",
     image: "/community/14.jpg",
     published: true,

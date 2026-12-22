@@ -141,6 +141,20 @@ export function EventAppDemo() {
   const [sent, setSent] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
+  // On a phone the fixed ticket and WhatsApp buttons step aside while the demo fills the screen.
+  const section = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const root = document.documentElement;
+    const observer = new IntersectionObserver(
+      ([entry]) => root.toggleAttribute("data-app-demo", entry.isIntersecting),
+      { rootMargin: "-45% 0px -45% 0px" },
+    );
+    if (section.current) observer.observe(section.current);
+    return () => {
+      observer.disconnect();
+      root.removeAttribute("data-app-demo");
+    };
+  }, []);
 
   // One choice drives both the list on the page and the group in the phone.
   const ranked = [...people].sort((a, b) => b.score[need] - a.score[need]);
@@ -193,12 +207,12 @@ export function EventAppDemo() {
   };
 
   return (
-    <section className="ep-app" id="uygulama">
+    <section ref={section} className="ep-app" id="uygulama">
       <div className="ad-ask">
         <h2>Kiminle tanışacaksın?</h2>
         <p>
-          Biletinle gelen uygulamayı burada dene. Kimi aradığını seç, Match grubunu telefonda gör.
-          İndirmiyorsun, etkinlik gecesi tarayıcıda açılıyor.
+          Biletinle gelen uygulamayı burada dene. Kimi aradığını seç, grubunu gör.{" "}
+          <span className="ad-more">İndirmiyorsun, etkinlik gecesi tarayıcıda açılıyor.</span>
         </p>
         <div className="ad-needs" role="group" aria-label="Kimi arıyorsun?">
           {needs.map((item) => (

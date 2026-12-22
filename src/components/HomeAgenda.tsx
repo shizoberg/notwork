@@ -182,7 +182,7 @@ export function UpcomingCard({ event, language }: { event: SiteEvent; language: 
         <span className="next-card-foot">
           <span>
             {days === 0 ? t.today : t.days(days)}
-            {event.price && <span className="next-card-price">{t.from(event.price)}</span>}
+            {event.price && <span className="next-card-price">{[t.from(event.price), event.perk].filter(Boolean).join(", ")}</span>}
           </span>
           {event.href && <ArrowUpRight size={20} aria-hidden="true" />}
         </span>

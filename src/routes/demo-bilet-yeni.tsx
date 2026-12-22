@@ -11,5 +11,5 @@ export const Route = createFileRoute("/demo-bilet-yeni")({
       description: "Tasarım önizlemesi",
       path: "/demo-bilet-yeni",
     }),
-  component: () => <EventProductPage config={{ ...eventConfig, ticketUrl: undefined }} />,
+  component: () => <EventProductPage config={{ ...eventConfig, ticketUrl: undefined, flow: [] }} />,
 });

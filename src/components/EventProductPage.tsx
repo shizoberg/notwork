@@ -5,6 +5,7 @@ import {
   CalendarDays,
   Check,
   ExternalLink,
+  Beer,
   Gift,
   MapPin,
   Sparkles,
@@ -87,6 +88,8 @@ export type EventProductConfig = {
   gallery: EventGalleryImage[];
   tickets: EventTicketOption[];
   ticketGift?: string;
+  /** Included in every ticket, shown above the options. */
+  ticketPerk?: string;
   ticketUrl?: string;
   flowEyebrow: string;
   flowTitleLines: string[];
@@ -446,6 +449,11 @@ function PurchasePanel({
             <Ticket className="text-primary-deep" size={24} />
           </div>
 
+          {config.ticketPerk && (
+            <p className="ep-perk">
+              <Beer size={22} aria-hidden="true" /> {config.ticketPerk}
+            </p>
+          )}
           <div className="mt-3 grid grid-cols-1 gap-2 sm:mt-4 sm:gap-2.5">
             {config.tickets.map((option) => {
               const selected = selectedTicket === option.id;

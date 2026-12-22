@@ -55,7 +55,7 @@ export const eventConfig: EventProductConfig = {
     label: "Satış açılınca haber ver",
     heading: "Biletler",
   },
-  flowDescription: "Konuşmacılar ve saatler netleşince güncellenecek.",
+  flow: [],
 };
 
 export const Route = createFileRoute("/20-ocak")({
