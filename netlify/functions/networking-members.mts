@@ -3,6 +3,7 @@ import { recordMarketingPreference } from "./_announcements.mjs";
 import { getStore } from "@netlify/blobs";
 import type { Config, Context } from "@netlify/functions";
 import { isTestMemberEmail } from "./_test-members.mjs";
+import { listAttendees, publicPerson } from "./_public-people.mjs";
 import seedMembers from "../data/networking-seed.json" with { type: "json" };
 import {
   getMemberProfileBySession,
@@ -193,6 +194,30 @@ async function ensureBackedUp(store: ReturnType<typeof getStore>) {
 
 export default async (request: Request, _context: Context) => {
   const store = getStore({ name: "networking-members", consistency: "strong" });
+
+  if (request.method === "GET" && new URL(request.url).searchParams.get("view") === "people") {
+    const [rows, { verification }] = await Promise.all([
+      getRows(store, "eventual"),
+      getNetworkingDirectoryState(),
+    ]);
+    const attendees = await listAttendees(
+      new Set(rows.map((row) => row.email.trim().toLocaleLowerCase("tr-TR")).filter(Boolean)),
+    );
+    const members = [...rows]
+      .sort((first, second) => second.createdAt.localeCompare(first.createdAt))
+      .map((row) => ({
+        name: `${row.name} ${row.username.replace(/-/g, " ")}`,
+        title: row.title,
+        skills: row.skills.split(/[,;]/).map((skill) => skill.trim()),
+        verifiedMember: verification.get(row.username) || false,
+      }));
+    const people = [...attendees, ...members]
+      .map((row, index) => publicPerson(`kisi-${index + 1}`, row))
+      .filter(Boolean);
+    return Response.json(people, {
+      headers: { "cache-control": "public, max-age=60, stale-while-revalidate=600" },
+    });
+  }
 
   if (request.method === "GET") {
     await ensureBackedUp(store);

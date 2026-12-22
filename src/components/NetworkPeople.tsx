@@ -1,5 +1,21 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, BadgeCheck, Search } from "lucide-react";
+import {
+  ArrowUpRight,
+  Building2,
+  CalendarDays,
+  Camera,
+  ChartNoAxesColumn,
+  Code2,
+  HeartPulse,
+  Megaphone,
+  PenTool,
+  Rocket,
+  Scale,
+  Search,
+  Sparkles,
+  UsersRound,
+  type LucideIcon,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { RevealText } from "@/components/HomeMotion";
 import type { Member } from "@/lib/networking-api";
@@ -7,78 +23,73 @@ import type { Member } from "@/lib/networking-api";
 const copy = {
   tr: {
     title: "notwork'te kimler var?",
-    intro:
-      "Aynı salonda karşılaşabileceğin insanlar. Ne yaptıklarına bak, tanışmak istediğini bul.",
-    search: "İsim, meslek veya yetenek ara",
+    intro: "Aynı salonda karşılaşabileceğin insanlar ne yapıyor? İsimleri geceye saklıyoruz.",
+    search: "Meslek veya yetenek ara",
     fields: "Alanlar",
     members: "NTW üyeleri",
     people: (n: number) => `${n} kişi`,
     more: "Daha fazla göster",
-    verified: "Doğrulanmış NTW üyesi",
-    own: "Profilini düzenle",
     empty: "Bu aramayla eşleşen kimse yok.",
     clear: "Aramayı temizle",
     loading: "Kişiler yükleniyor",
-    joinTitle: "Sen de burada görün",
-    join: "19 Aralık İzmir'de veya 14 Aralık Ankara'da aramızdaysan profilini oluştur, tanıştığın insanlar seni bulsun.",
+    joinTitle: "Sen de aramıza katıl",
+    join: "Ne yaptığını ve kimi aradığını anlat, profilini oluştur. Bir sonraki gecede doğru kişiyle eşleş.",
     joinCta: "Profilini oluştur",
   },
   en: {
     title: "who is in notwork?",
     intro:
-      "People you could meet in the same room. See what they do and find who you want to meet.",
-    search: "Search by name, role or skill",
+      "What do the people you could meet in the same room do? We save the names for the night.",
+    search: "Search by role or skill",
     fields: "Fields",
     members: "NTW members",
     people: (n: number) => `${n} people`,
     more: "Show more",
-    verified: "Verified NTW member",
-    own: "Edit your profile",
     empty: "Nobody matches this search.",
     clear: "Clear search",
     loading: "Loading people",
-    joinTitle: "Be seen here too",
-    join: "If you joined one of our events, create your profile so the people you met can find you.",
+    joinTitle: "Join us too",
+    join: "Create your profile, tell us what you do and who you are looking for, and match with the right person next time.",
     joinCta: "Create your profile",
   },
   de: {
     title: "wer ist bei notwork?",
     intro:
-      "Menschen, denen du im selben Raum begegnen kannst. Sieh, was sie machen, und finde deinen Kontakt.",
-    search: "Name, Rolle oder Fähigkeit suchen",
+      "Was machen die Menschen, denen du im selben Raum begegnen kannst? Die Namen erfährst du am Abend.",
+    search: "Rolle oder Fähigkeit suchen",
     fields: "Fachgebiete",
     members: "NTW-Mitglieder",
     people: (n: number) => `${n} Personen`,
     more: "Mehr anzeigen",
-    verified: "Verifiziertes NTW-Mitglied",
-    own: "Profil bearbeiten",
     empty: "Niemand passt zu dieser Suche.",
     clear: "Suche zurücksetzen",
     loading: "Personen werden geladen",
-    joinTitle: "Zeig dich auch hier",
-    join: "Warst du bei einem Event dabei? Erstelle dein Profil, damit dich deine neuen Kontakte finden.",
+    joinTitle: "Komm dazu",
+    join: "Erstelle dein Profil, sag uns, was du machst und wen du suchst, und triff beim nächsten Mal die richtige Person.",
     joinCta: "Profil erstellen",
   },
 } as const;
 
 const pageSize = 24;
-const tones = ["mint", "lilac", "ink", "rose", "sky"];
-const toneOf = (name: string) =>
-  tones[[...name].reduce((sum, c) => sum + c.charCodeAt(0), 0) % tones.length];
-const initialsOf = (name: string) =>
-  name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0] ?? "")
-    .join("")
-    .toLocaleUpperCase("tr");
+const fieldLook: Record<string, [LucideIcon, string]> = {
+  technology: [Code2, "sky"],
+  design: [PenTool, "lilac"],
+  architecture: [Building2, "sand"],
+  content: [Camera, "rose"],
+  marketing: [Megaphone, "mint"],
+  community: [CalendarDays, "lilac"],
+  business: [Rocket, "mint"],
+  finance: [ChartNoAxesColumn, "sand"],
+  health: [HeartPulse, "rose"],
+  people: [UsersRound, "sky"],
+  legal: [Scale, "sand"],
+  other: [Sparkles, "sky"],
+};
 
 type Props = {
   language: "tr" | "en" | "de";
   /** People after search and field filters. */
   people: Member[];
-  /** Everyone, for the faces in the header. */
-  all: Member[];
   loading: boolean;
   error: string;
   query: string;
@@ -88,8 +99,8 @@ type Props = {
   onField: (id: string) => void;
   onlyMembers: boolean;
   onOnlyMembers: (value: boolean) => void;
-  isVerified: (member: Member) => boolean;
-  ownUsername: string;
+  fieldOf: (member: Member) => string;
+  signedIn: boolean;
 };
 
 export function NetworkPeople(props: Props) {
@@ -97,7 +108,6 @@ export function NetworkPeople(props: Props) {
   const t = copy[language];
   const [limit, setLimit] = useState(pageSize);
   useEffect(() => setLimit(pageSize), [query, field, onlyMembers]);
-  const faces = props.all.filter((member) => member.photoUrl).slice(0, 9);
   const register =
     language === "en" ? "/en/register" : language === "de" ? "/de/registrieren" : "/profil";
 
@@ -107,17 +117,6 @@ export function NetworkPeople(props: Props) {
         <div className="ev-in">
           <h1>{t.title}</h1>
           <p>{t.intro}</p>
-          <div className="np-faces" aria-hidden="true">
-            {faces.map((member) => (
-              <img
-                key={member.id}
-                src={member.photoUrl}
-                alt=""
-                onError={(event) => event.currentTarget.remove()}
-              />
-            ))}
-            {props.all.length > faces.length && <span>{props.all.length}</span>}
-          </div>
         </div>
       </section>
 
@@ -172,12 +171,7 @@ export function NetworkPeople(props: Props) {
               ))
             : people.slice(0, limit).map((member) => (
                 <li key={member.id}>
-                  <PersonCard
-                    member={member}
-                    language={language}
-                    verified={props.isVerified(member)}
-                    own={member.username !== "" && member.username === props.ownUsername}
-                  />
+                  <PersonCard member={member} field={props.fieldOf(member)} />
                 </li>
               ))}
         </ul>
@@ -188,7 +182,7 @@ export function NetworkPeople(props: Props) {
         )}
       </section>
 
-      {!props.ownUsername && (
+      {!props.signedIn && (
         <section className="np-join">
           <div className="ev-in">
             <h2>
@@ -205,65 +199,14 @@ export function NetworkPeople(props: Props) {
   );
 }
 
-function PersonCard({
-  member,
-  language,
-  verified,
-  own,
-}: {
-  member: Member;
-  language: Props["language"];
-  verified: boolean;
-  own: boolean;
-}) {
-  const [broken, setBroken] = useState(false);
-  const t = copy[language];
-  const body = (
-    <>
-      <span className="np-photo" data-tone={toneOf(member.name)}>
-        {member.photoUrl && !broken ? (
-          <img src={member.photoUrl} alt="" loading="lazy" onError={() => setBroken(true)} />
-        ) : (
-          <b aria-hidden="true">{initialsOf(member.name)}</b>
-        )}
-      </span>
-      <strong>
-        {member.name}
-        {verified && <BadgeCheck size={18} aria-label={t.verified} />}
-      </strong>
-      <span className="np-role">{member.title}</span>
-      {own ? (
-        <span className="np-own">{t.own}</span>
-      ) : (
-        member.skills.length > 0 && (
-          <span className="np-skills">{member.skills.slice(0, 3).join(", ")}</span>
-        )
-      )}
-    </>
-  );
-  if (own)
-    return (
-      <Link
-        className="np-card"
-        to={language === "en" ? "/en/profile" : language === "de" ? "/de/profil" : "/profil"}
-      >
-        {body}
-      </Link>
-    );
-  if (!member.username) return <div className="np-card">{body}</div>;
+/** What someone does; the list the page receives has no names. */
+function PersonCard({ member, field }: { member: Member; field: string }) {
+  const [Icon, tone] = fieldLook[field] ?? fieldLook.other;
   return (
-    <Link
-      className="np-card"
-      to={
-        language === "en"
-          ? "/en/u/$username"
-          : language === "de"
-            ? "/de/u/$username"
-            : "/u/$username"
-      }
-      params={{ username: member.username }}
-    >
-      {body}
-    </Link>
+    <div className="np-card" data-tone={tone}>
+      <Icon aria-hidden="true" />
+      <strong>{member.title}</strong>
+      {member.skills.length > 0 && <span>{member.skills.join(", ")}</span>}
+    </div>
   );
 }

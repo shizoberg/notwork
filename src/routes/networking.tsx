@@ -21,6 +21,7 @@ import {
   addMember,
   createUsername,
   listMembers,
+  listPeople,
   parseSkills,
   saveMember,
   type Member,
@@ -583,11 +584,11 @@ export function NetworkingExperience({
   }, []);
 
   useEffect(() => {
-    listMembers()
+    (variant === "general" ? listPeople() : listMembers())
       .then(setMembers)
       .catch(() => setError(config.loadError))
       .finally(() => setLoading(false));
-  }, [config.loadError]);
+  }, [config.loadError, variant]);
 
   useEffect(() => {
     const isLocalDirectoryPreview =
@@ -854,7 +855,6 @@ export function NetworkingExperience({
           <NetworkPeople
             language={english ? "en" : german ? "de" : "tr"}
             people={visibleMembers}
-            all={scopedMembers}
             loading={loading}
             error={error}
             query={filter}
@@ -867,8 +867,8 @@ export function NetworkingExperience({
             onField={setActiveGroupId}
             onlyMembers={membershipFilter === "verified"}
             onOnlyMembers={(only) => setMembershipFilter(only ? "verified" : "all")}
-            isVerified={isVerifiedNtwMember}
-            ownUsername={viewerUsername}
+            fieldOf={(member) => getRoleGroup(member).id}
+            signedIn={Boolean(viewerUsername)}
           />
         </main>
         <SiteFooter german={german} />
