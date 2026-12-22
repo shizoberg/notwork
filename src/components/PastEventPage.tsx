@@ -7,6 +7,7 @@ export function PastEventPage({
   date,
   venue,
   photos,
+  whatsappUrl = "https://chat.whatsapp.com/G096ufx4BgxLbqPfTnF0EE",
   german = false,
   english = false,
 }: {
@@ -14,6 +15,7 @@ export function PastEventPage({
   date: string;
   venue: string;
   photos: string[];
+  whatsappUrl?: string;
   german?: boolean;
   english?: boolean;
 }) {
@@ -35,7 +37,7 @@ export function PastEventPage({
         </p>
         <div className="my-6 flex flex-wrap gap-3">
           <a
-            href="https://chat.whatsapp.com/G096ufx4BgxLbqPfTnF0EE"
+            href={whatsappUrl}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-3 text-sm font-semibold text-background"
@@ -78,7 +80,7 @@ export function PastEventPage({
             {english ? "See you at the next meetup." : german ? "Bis zum nächsten Treffen." : "Bir sonraki buluşmada görüşelim."}
           </p>
           <a
-            href="https://chat.whatsapp.com/G096ufx4BgxLbqPfTnF0EE"
+            href={whatsappUrl}
             target="_blank"
             rel="noreferrer"
             className="text-primary-deep underline underline-offset-4"

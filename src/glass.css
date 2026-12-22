@@ -6270,3 +6270,38 @@ html[data-notwork-entry-ready="true"] .event-entry-dock {
   background-image: url('/community/8.jpg');
   background-position: center 38%;
 }
+
+/* Home agenda: short rows so a phone shows several events at once. */
+.home-agenda { max-width: 560px; margin: 24px auto 0; text-align: left; }
+.home-agenda h2 { margin: 18px 0 8px; font-size: 13px; font-weight: 700; color: #3d626f; }
+.home-agenda ul { margin: 0; padding: 0; list-style: none; overflow: hidden; border: 1px solid #cfe2ea; border-radius: 18px; background: #ffffffb8; }
+.home-agenda li + li { border-top: 1px solid #dfecf1; }
+.home-agenda-row { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 10px 14px; }
+.home-agenda-row time { display: grid; width: 36px; flex: none; text-align: center; line-height: 1.1; }
+.home-agenda-row time b { font-size: 22px; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.home-agenda-row time span { font-size: 11px; font-weight: 600; color: #577581; }
+.home-agenda-row img { width: 48px; height: 48px; flex: none; border-radius: 12px; object-fit: cover; }
+.home-agenda-text { display: grid; flex: 1; min-width: 0; gap: 2px; }
+.home-agenda-text strong { font-size: 16px; line-height: 1.2; }
+.home-agenda-text small { overflow: hidden; font-size: 13px; color: #527080; text-overflow: ellipsis; white-space: nowrap; }
+.home-agenda-row > svg { flex: none; color: #3d7583; }
+a.home-agenda-row:hover { background: #e6f3f7; }
+.home-agenda-row.is-upcoming { background: #143044; color: #f4f9ff; }
+.home-agenda-row.is-upcoming :is(time span, small) { color: #c5dbe7; }
+.home-agenda-row.is-upcoming > svg { color: #a9ddf0; }
+a.home-agenda-row.is-upcoming:hover { background: #1c3f57; }
+.home-agenda-cities { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.home-agenda-cities button { min-height: 40px; padding: 0 16px; flex: none; border: 1px solid #cfe2ea; border-radius: 999px; background: #ffffffb8; font-size: 14px; font-weight: 600; }
+.home-agenda-cities button[aria-pressed="true"] { border-color: #143044; background: #143044; color: #fff; }
+.home-agenda-soon { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; border-radius: 18px; background: #143044; color: #f4f9ff; }
+.home-agenda-soon span { display: grid; flex: 1; gap: 2px; }
+.home-agenda-soon small { font-size: 13px; color: #c5dbe7; }
+.home-agenda-soon svg { flex: none; color: #a9ddf0; }
+.home-agenda-all { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 6px; font-size: 14px; font-weight: 700; color: #245f6e; }
+.home-agenda :is(a, button):focus-visible { outline: 2px solid #245f6e; outline-offset: 2px; }
+
+/* Keep the last footer row clear of the mobile dock and the WhatsApp button. */
+@media (max-width: 639px) {
+  .simple-footer { padding-bottom: 150px; }
+  .simple-footer-bottom { font-size: 12px; }
+}

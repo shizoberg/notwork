@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { EventProductPage, type EventProductConfig } from "@/components/EventProductPage";
+import type { EventProductConfig } from "@/components/EventProductPage";
+import { PastEventPage } from "@/components/PastEventPage";
+import { communityPhotos } from "@/lib/community-photos";
 import { createSeo } from "@/lib/seo";
 import { eventConfig as fastConfig } from "./10-aralik";
 
@@ -23,6 +25,6 @@ export const eventConfig: EventProductConfig = {
   flow: fastConfig.flow.map(step => ({ ...step, time: step.time === "20.00" ? "20.30" : step.time === "21.00" ? "21.30" : step.time === "22.30" ? "23.00" : step.time })),
 };
 export const Route = createFileRoute("/19-aralik")({
-  head: () => createSeo({title:"19 Aralık notwork Fast | Sosyal Sahne, Bornova",description:"19 Aralık 2026 saat 20.30 · Sosyal Sahne, Bornova. Match, Five ve DJ ile hızlı networking. Biletini al.",path:"/19-aralik"}),
-  component: () => <EventProductPage config={eventConfig} />,
+  head: () => createSeo({title:"19 Aralık notwork Fast · Geçmiş etkinlik",description:"19 Aralık 2026 Sosyal Sahne, Bornova. Match ve Five ile hızlı networking gecesi.",path:"/19-aralik",type:"article"}),
+  component: () => <PastEventPage title="notwork fast" date="19 Aralık 2026" venue="Sosyal Sahne · İzmir" photos={communityPhotos} />,
 });

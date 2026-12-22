@@ -1,7 +1,8 @@
-import {novemberEventPhotos} from "@/lib/november-event-photos";
+import { siteEvents } from "@/lib/site-events";
 import { CountryTag } from "@/components/CountryTag";
 import { munichEvent } from "@/lib/munich-event";
-import { MapPin, Ticket, MessageCircle } from "lucide-react";
+import { MessageCircle } from "lucide-react";
+import { HomeAgenda } from "@/components/HomeAgenda";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import gallery2 from "@/assets/gallery/notwork-2.jpg";
@@ -97,12 +98,32 @@ export function HomeLanding({ german = false, english = false, country }: { germ
 }
 
 const pastEvents = [
- {id:"22-kasim-2026",date:"22 Kasım 2026",location:"Rene Lokal",title:"notwork Sahne",text:"Gerçek hikâyeler, interaktif Wordcloud ve notwork match ile yeni bağlantılar kurduğumuz buluşma.",tags:["notwork match","Wordcloud","Networking"],href:"/22-kasim",accent:"from-[#071416] via-[#6b304e] to-[#d8c6ff]"},
+  {
+    id: "19-aralik-2026",
+    date: "19 Aralık 2026",
+    location: "Sosyal Sahne",
+    title: "notwork fast",
+    text: "Match, Five ve DJ ile hızlı networking gecesi. Takımlar kendi kafelerini tasarlayıp sahnede oyladı.",
+    tags: ["notwork match", "ntw.five", "Networking"],
+    href: "/19-aralik",
+    accent: "from-[#071416] via-[#245f66] to-[#d8c6ff]",
+  },
+  {
+    id: "14-aralik-2026",
+    date: "14 Aralık 2026",
+    location: "Atılım Üniversitesi",
+    title: "notwork sahne",
+    text: "Ankara'da başarısızlık hikâyeleri ve yeni bağlantılar.",
+    tags: ["Ankara", "Networking"],
+    href: "/14-aralik",
+    accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]",
+  },
+ {id:"22-kasim-2026",date:"22 Kasım 2026",location:"Rene Lokal",title:"notwork sahne",text:"Gerçek hikâyeler, interaktif Wordcloud ve notwork match ile yeni bağlantılar kurduğumuz buluşma.",tags:["notwork match","Wordcloud","Networking"],href:"/22-kasim",accent:"from-[#071416] via-[#6b304e] to-[#d8c6ff]"},
   {
     id: "11-ekim-2026",
     date: "11 Ekim 2026",
     location: "Rene Lokal",
-    title: "notwork Sahne",
+    title: "notwork sahne",
     text: "Başarısızlık hikâyeleri, interaktif WordCloud ve notwork match ile yeni bağlantılar kurduğumuz sahne buluşması.",
     tags: ["notwork match", "WordCloud", "Networking"],
     href: "/11-ekim",
@@ -112,7 +133,7 @@ const pastEvents = [
     id: "17-eylul-2026",
     date: "17 Eylül 2026",
     location: "Köşk Alsancak",
-    title: "notwork Fast",
+    title: "notwork fast",
     text: "ntw.match, ntw.five, DJ ve serbest networking akışını aynı gecede bir araya getiren notwork buluşması.",
     tags: ["notwork match", "ntw.five", "DJ", "Networking"],
     href: "/17-eylul",
@@ -122,7 +143,7 @@ const pastEvents = [
     id: "21-agustos-2026",
     date: "21 Ağustos 2026",
     location: "House of Rene Lokal",
-    title: "21 Ağustos notwork İzmir",
+    title: "notwork",
     text: "Rene Lokal’de başarısızlık hikâyeleri, notwork match, WordCloud ve etkinlik sonrası networking akışıyla büyüyen notwork gecesi.",
     tags: ["notwork match", "WordCloud", "Rene Lokal", "Networking"],
     href: "/21agustos",
@@ -132,7 +153,7 @@ const pastEvents = [
     id: "14-temmuz-2026",
     date: "14 Temmuz 2026",
     location: "Mahal Bomonti İzmir",
-    title: "14 Temmuz notwork İzmir",
+    title: "notwork",
     text: "İnteraktif sahne, 4 sunucu, networking free time ve etkinlik günü topluluk ağıyla birlikte ilerleyen özel notwork gecesi.",
     tags: ["Konuşmacılar", "Program", "Konum", "Networking ağı"],
     href: "/14temmuz",
@@ -212,11 +233,8 @@ const turkishTitles = ["networking club", "notworking club", "network community"
 const englishTitles = ["Networking club", "New connections", "A community"];
 const germanTitles = ["Networking-Club", "Neue Kontakte", "Eine Community"];
 
-function Hero({ german, english, germany = false }: { german: boolean; english: boolean; germany?: boolean }) {
+function Hero({ german, english, germany }: { german: boolean; english: boolean; germany: boolean }) {
   const t = english ? (text: string) => englishHomeText[text] ?? text : homeText(german);
-  // Past events and their ticket links are gone; the next step is the entrepreneurs pre-application.
-  const heroEvents: { date: string; name: string; subtitle: string; location: string; to: string; flag: string; cta: string }[] =
-    germany || english ? [] : [{ date: "Yakında", name: "Etkinlikler yakında", subtitle: "Yeni tarihler için Instagram'ı takip et", location: "", to: "https://www.instagram.com/notwork.ntw/", flag: "🇹🇷", cta: "@notwork.ntw" }];
   const heroTitleVariants = english ? englishTitles : german ? germanTitles : turkishTitles;
   const [titleIndex, setTitleIndex] = useState(0);
   const [displayTitle, setDisplayTitle] = useState(heroTitleVariants[0]);
@@ -267,18 +285,11 @@ function Hero({ german, english, germany = false }: { german: boolean; english: 
   return (
     <section className="relative">
       <div className="mx-auto max-w-5xl px-4 pb-8 pt-5 text-center sm:px-5 sm:pb-10 sm:pt-10">
-        <div className="hero-date-strip" aria-label={t("Sonraki etkinlikler")}>
-          <div className="hero-date-track">
-            {[0, 1].map(copy => <div className="hero-date-group" key={copy} aria-hidden={copy === 1 ? true : undefined}>
-              {[0, 1, 2].map(repeat => heroEvents.map(event => <span key={`${repeat}-${event.to}`} data-repeat={repeat} aria-hidden={repeat > 0 ? true : undefined}>{event.date} <span className="hero-date-city">· {event.location}</span><span className="hero-date-dot" aria-hidden="true">✦</span></span>))}
-            </div>)}
-          </div>
-        </div>
         <h1
-          className="mt-3 text-balance break-keep font-display text-[3.5rem] font-black leading-[0.82] tracking-[-0.05em] text-foreground sm:text-7xl md:text-8xl lg:text-9xl"
+          className="mt-3 whitespace-nowrap font-display text-[2.5rem] font-black leading-none sm:leading-[0.82] tracking-[-0.05em] text-foreground sm:text-7xl md:text-8xl lg:text-9xl"
           aria-label={heroTitleVariants[titleIndex]}
         >
-          <span className="inline-block min-h-[1.65em] sm:min-h-[0.92em]">
+          <span className="inline-block min-h-[1em]">
             {displayTitle}
             <span className="ml-1 inline-block h-[0.78em] w-[0.08em] translate-y-[0.08em] animate-pulse rounded-full bg-primary align-baseline" />
           </span>
@@ -288,43 +299,7 @@ function Hero({ german, english, germany = false }: { german: boolean; english: 
           {t("Network etkinlikleri ve çözümleri üreten networking platformu.")}
         </p>
         <section className="hero-upcoming" aria-label={t("Sonraki etkinlikler")}>
-          <p className="mt-6 text-xs text-muted-foreground">{t("Sonraki buluşmalar")}</p>
-          {heroEvents.length > 0 && <div className="hero-event-links hero-upcoming-links">
-            {heroEvents.map(({ date, name, subtitle, location, to, cta }) => (
-              <Link
-                key={to}
-                to={to}
-                {...(to.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                data-analytics="click"
-                data-analytics-label={`${date} ${name}`}
-                data-event-format={name === "notwork fast" ? "fast" : germany ? "munich" : "sahne"}
-                className={`hero-event-link hero-event-link-contrast${location ? " hero-event-link-poster" : ""}${germany ? " hero-event-link-germany" : ""}${name === "notwork sahne" || name === "notwork fast" ? " hero-event-link-people" : ""}`}
-              >
-                <span className="hero-event-date">
-                  {date}
-                </span>
-                <span className="hero-event-name">{name}</span>
-                <span className="hero-event-subtitle">{subtitle}</span>
-                {location && (
-                  <span className="hero-event-location">
-                    <MapPin size={13} aria-hidden="true" /> {location}
-                  </span>
-                )}
-                <img
-                  src="/brand/notwork-logo.png"
-                  alt=""
-                  className="notwork-logo hero-event-logo"
-                />
-                <span className="hero-event-buy">
-                  <Ticket size={15} strokeWidth={1.7} aria-hidden="true" />
-                  {cta}
-                </span>
-              </Link>
-            ))}
-          </div>}
-          <p className="mt-4 text-sm text-muted-foreground">
-            {english ? "Join our community for upcoming meetups." : german ? "Tritt unserer Community für kommende Treffen bei." : "Yeni buluşmalar için topluluğumuza katıl."}
-          </p>
+          <HomeAgenda language={english ? "en" : german ? "de" : "tr"} initialCity={germany ? "Münih" : null} />
           <a
             href={WHATSAPP_CHANNEL_URL}
             target="_blank"
@@ -575,9 +550,9 @@ function PastEvents({ german, english }: { german: boolean; english: boolean }) 
             const localized = (english ? englishArchive : german ? germanArchive : {})[event.id];
             const eventReviews = reviewsByEvent[event.id] || [];
             const eventAverage = averageRating(eventReviews);
-            const eventPhoto = eventReviews.find((review) => review.photoDataUrl)?.photoDataUrl || (event.id === "22-kasim-2026" ? novemberEventPhotos[0] : undefined);
+            const eventPhoto = eventReviews.find((review) => review.photoDataUrl)?.photoDataUrl || siteEvents.find((item) => item.id === event.id)?.image;
             const card = (
-              <article className="group flex h-full min-h-[338px] w-[76vw] max-w-[290px] snap-start flex-col overflow-hidden rounded-[22px] border border-border bg-card shadow-[var(--shadow-card)] transition hover:-translate-y-1 hover:border-primary/60 hover:shadow-[var(--shadow-soft)] sm:min-h-[390px] sm:w-[300px] sm:max-w-[300px] sm:rounded-[24px]">
+              <article className="group flex h-full w-[76vw] max-w-[290px] snap-start flex-col overflow-hidden rounded-[22px] border border-border bg-card shadow-[var(--shadow-card)] transition hover:-translate-y-1 hover:border-primary/60 hover:shadow-[var(--shadow-soft)] sm:min-h-[390px] sm:w-[300px] sm:max-w-[300px] sm:rounded-[24px]">
                 <div className="relative min-h-28 overflow-hidden bg-ink text-cream sm:min-h-40">
                   {eventPhoto && (
                     <img
@@ -605,18 +580,12 @@ function PastEvents({ german, english }: { german: boolean; english: boolean }) 
                         {event.location}
                       </div>
                       <div className="mt-1 font-display text-2xl font-black leading-none tracking-[-0.05em]">
-                        {t("notwork gecesi")}
+                        {localized?.title ?? event.title}
                       </div>
                     </div>
                   </div>
                 </div>
                 <div className="flex flex-1 flex-col p-3.5 sm:p-5">
-                  <div className="inline-flex w-fit rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary-deep">
-                    {t("Geçmiş event")}
-                  </div>
-                  <h3 className="mt-2.5 font-display text-lg font-black tracking-[-0.04em] sm:mt-3 sm:text-xl">
-                    {localized?.title ?? event.title}
-                  </h3>
                   <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:mt-2 sm:line-clamp-3 sm:text-sm">
                     {localized?.text ?? event.text}
                   </p>

@@ -1,6 +1,6 @@
 import { germanPageText } from "@/lib/german-page-text";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Gift, KeyRound, PackageOpen, Shirt, Sparkles } from "lucide-react";
+import { ArrowRight, KeyRound, PackageOpen, Shirt, Sparkles } from "lucide-react";
 
 import { regionalPath, SiteFooter, SiteNav } from "@/components/SiteNav";
 import { createSeo } from "@/lib/seo";
@@ -80,12 +80,6 @@ export function MerchPage({ german = false }: { german?: boolean } = {}) {
                   "Bir geceden kalan enerjiyi yanında taşı. ntw sticker, anahtarlık ve tişörtler; community içinde üretilen sınırlı parçalar.",
                 )}
               </p>
-              <div className="mt-6 inline-flex items-center gap-3 rounded-2xl border border-[#f2c55b]/45 bg-[#fff3c9] px-4 py-3 text-[#523a06]">
-                <Gift size={20} className="shrink-0" />
-                <span className="text-sm font-bold leading-snug">
-                  {t("11 Ekim notwork Sahne biletlerinde sticker paketi + ntw anahtarlık hediye.")}
-                </span>
-              </div>
             </div>
 
             <div className="relative overflow-hidden rounded-[2rem] border border-white/85 bg-[#071416] shadow-[0_28px_80px_rgba(15,45,50,0.2)] sm:rounded-[3rem]">
