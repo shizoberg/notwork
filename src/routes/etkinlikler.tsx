@@ -56,6 +56,7 @@ const filters = [
 ];
 
 const catalogEvents: EventCatalogItem[] = [
+  { id: "24-ocak-2027", dateIso: "2027-01-24", date: "24 Ocak 2027", year: "2027", venue: "İzmir · Mekan yakında", title: "notwork kulis", summary: "Mekan ve bilet bilgisi yakında.", participants: "", tags: ["İzmir", "Sahne"], href: "/24-ocak", accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]", image: "/community/22.jpg" },
   { id: "14-aralik-2026", dateIso: "2026-12-14", date: "14 Aralık 2026 · 13.30", year: "2026", venue: "Atılım Üniversitesi · Ankara", title: "notwork sahne", summary: "Ankara'da başarısızlık hikâyeleri ve networking.", participants: "", tags: ["Ankara", "Networking", "notwork match", "WordCloud"], href: "/14-aralik", accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]", image: "/community/8.jpg" },
   {
     id: "22-kasim-2026",

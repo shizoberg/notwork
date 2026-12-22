@@ -845,17 +845,7 @@ export function NetworkingExperience({
             <h1 className="max-w-3xl text-4xl font-black tracking-[-0.04em] leading-[0.95] sm:text-6xl">
               {config.titlePrefix} <span className="text-primary">{config.titleAccent}</span>
             </h1>
-            {variant === "july14" ? (
-              <NtwMascot />
-            ) : (
-              <Link
-                to={english ? "/en/register" : german ? "/de/registrieren" : "/profil"}
-                search={german || english ? {} : { mode: "register" }}
-                className="network-join-button"
-              >
-                {english ? "Join notwork" : german ? "Mitglied werden" : "notworker ol"} <ArrowUpRight aria-hidden="true" />
-              </Link>
-            )}
+            {variant === "july14" && <NtwMascot />}
           </div>
           <p className="mt-4 text-foreground/70 max-w-2xl text-base sm:text-lg">
             {english ? "Discover people, their skills and the connections you could make." : german
@@ -1199,14 +1189,6 @@ export function NetworkingExperience({
                 ))}
               </div>
 
-              {!canViewContacts && (
-                <div className="network-directory-note">
-                  <LockKeyhole aria-hidden="true" />
-                  {english ? "Verified NTW members can see shared contact details." : german
-                    ? "Verifizierte NTW-Mitglieder sehen auch die freigegebenen Kontaktmöglichkeiten."
-                    : "Doğrulanmış NTW üyeleri profillerde paylaşılan iletişim yollarını da görebilir."}
-                </div>
-              )}
 
               {loading ? (
                 <div className="network-directory-loading">
@@ -1423,11 +1405,6 @@ function MemberDirectoryCard({
             </a>
           )}
         </div>
-        {isOwnProfile ? (
-          <Link to={english ? "/en/profile" : german ? "/de/profil" : "/profil"} className="network-profile-open">
-            {english ? "Edit my profile" : german ? "Profil bearbeiten" : "Profilimi düzenle"} <ArrowUpRight aria-hidden="true" />
-          </Link>
-        ) : (
           <Link
             to={english ? "/en/u/$username" : german ? "/de/u/$username" : "/u/$username"}
             params={{ username: member.username }}
@@ -1435,7 +1412,6 @@ function MemberDirectoryCard({
           >
             {english ? "View profile" : german ? "Profil ansehen" : "Profili aç"} <ArrowUpRight aria-hidden="true" />
           </Link>
-        )}
       </div>
     </article>
   );
@@ -1450,14 +1426,8 @@ function ContactGate({ compact = false }: { compact?: boolean }) {
     >
       <LockKeyhole className={compact ? "h-3.5 w-3.5 shrink-0" : "h-4 w-4 shrink-0"} />
       <span className="min-w-0 flex-1">
-        İletişim bilgileri yalnızca giriş yapan doğrulanmış ntw üyelerine açık.
+        İletişim bilgileri herkese açık değil.
       </span>
-      <Link
-        to="/profil"
-        className="shrink-0 font-black text-primary-deep underline decoration-primary/40 underline-offset-2"
-      >
-        giriş yap
-      </Link>
     </div>
   );
 }
@@ -1592,9 +1562,7 @@ function RecommendationFinder({
           Bağlantı önerilerimi gör
         </button>
       ) : (
-        <Link to="/profil" className="text-sm font-bold text-primary-deep">
-          {viewerUsername ? "Profilime git" : "Önerilerim için giriş yap"}
-        </Link>
+        null
       )}
     </div>
   );
@@ -2050,14 +2018,6 @@ function MemberDetailModal({
               <ContactGate />
             )}
 
-            {isOwnProfile ? (
-              <Link
-                to="/profil"
-                className="mt-5 block w-full rounded-full bg-primary px-5 py-3 text-center text-sm font-black text-primary-foreground transition hover:opacity-90"
-              >
-                profilimi düzenle
-              </Link>
-            ) : (
               <Link
                 to="/u/$username"
                 params={{ username: member.username }}
@@ -2065,7 +2025,6 @@ function MemberDetailModal({
               >
                 Profile git
               </Link>
-            )}
           </section>
 
           {isOwnProfile ? (

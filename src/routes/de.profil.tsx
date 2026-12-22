@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { germanySeo } from "@/components/germany/GermanySite";
-import { MemberProfilePage } from "./profil";
+import { keepOnlyEventSignIn, MemberProfilePage } from "./profil";
 
 export const Route = createFileRoute("/de/profil")({
   head: () =>
@@ -10,5 +10,6 @@ export const Route = createFileRoute("/de/profil")({
       "Melde dich an und verwalte dein notwork Profil.",
       true,
     ),
+  beforeLoad: keepOnlyEventSignIn,
   component: () => <MemberProfilePage />,
 });

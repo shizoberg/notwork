@@ -129,12 +129,6 @@ export function NotworkNedirPage({ german = false }: { german?: boolean } = {}) 
               <Link to={regionalPath("/etkinlikler", german)}>
                 {t("Etkinlikleri gör")} <ArrowUpRight size={17} />
               </Link>
-              <Link
-                to={german ? "/de/registrieren" : "/profil"}
-                search={german ? {} : { mode: "register" }}
-              >
-                {t("notwork ol")}
-              </Link>
             </div>
           </div>
 

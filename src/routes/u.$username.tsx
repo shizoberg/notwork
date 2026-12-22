@@ -378,16 +378,7 @@ function ReferenceSection({
           </div>
           {status ? <p className="mt-3 text-xs font-bold text-primary-deep">{status}</p> : null}
         </form>
-      ) : (
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-background p-4">
-          <p className="text-sm font-semibold text-muted-foreground">
-            {t("Referans yazmak için doğrulanmış üye hesabınla giriş yap.")}
-          </p>
-          <Link to={english ? "/en/profile" : german ? "/de/profil" : "/profil"} className="profile-primary-button">
-            <LogIn className="h-4 w-4" /> {t("Üye girişi")}
-          </Link>
-        </div>
-      )}
+      ) : null}
     </section>
   );
 }

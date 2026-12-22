@@ -4,7 +4,7 @@ import { CountryTag } from "@/components/CountryTag";
 import { memberCountry } from "@/lib/member-country";
 import { AnnouncementConsent } from "@/components/AnnouncementConsent";
 import { promptForAnnouncements } from "@/lib/announcement-prompt";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import {
   ArrowLeft,
   Award,
@@ -59,6 +59,12 @@ import {
 import type { NotworkMemberConnection, NotworkMemberProfile } from "@/lib/member-profile";
 import { createNoIndexSeo } from "@/lib/seo";
 
+// Member profiles are switched off on the public site. The page only still opens when an event app
+// sends someone here to sign in (?next=) or from a password e-mail (?reset=).
+export function keepOnlyEventSignIn({ location }: { location: { search: object } }) {
+  if (!("next" in location.search) && !("reset" in location.search)) throw redirect({ to: "/", replace: true });
+}
+
 export const Route = createFileRoute("/profil")({
   head: () =>
     createNoIndexSeo({
@@ -66,6 +72,7 @@ export const Route = createFileRoute("/profil")({
       description: "Doğrulanmış Notwork üye profilini düzenle.",
       path: "/profil",
     }),
+  beforeLoad: keepOnlyEventSignIn,
   component: MemberProfilePage,
 });
 

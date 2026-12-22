@@ -23,7 +23,7 @@ export const demoEvents: DemoEvent[] = [
    "/community/2.jpg",
    "/community/3.jpg",
    "/community/4.jpg",
-   "/community/5.jpg"
+   "/community/4.jpg"
   ],
   "text": "Match, Five ve DJ ile hızlı networking. 84 kişi, 130 Match grubu, 14 Five takımı; 390 farklı ikili tanıştı.",
   "live": "/19-aralik"
@@ -38,9 +38,9 @@ export const demoEvents: DemoEvent[] = [
   "venue": "Atılım Üniversitesi",
   "city": "Ankara",
   "maps": "Atılım Üniversitesi Ankara",
-  "cover": "/community/5.jpg",
+  "cover": "/community/4.jpg",
   "photos": [
-   "/community/5.jpg",
+   "/community/4.jpg",
    "/community/4.jpg",
    "/community/6.jpg",
    "/community/7.jpg",
@@ -204,7 +204,7 @@ export const demoEvents: DemoEvent[] = [
    "/community/2.jpg",
    "/community/3.jpg",
    "/community/4.jpg",
-   "/community/5.jpg"
+   "/community/4.jpg"
   ],
   "text": "Kariyer ve üretim süreçlerinde olduramadıklarımızı, sonra kurulan yeni yolları konuştuğumuz samimi gece.",
   "live": ""
@@ -223,7 +223,7 @@ export const demoEvents: DemoEvent[] = [
   "photos": [
    "/community/27.jpg",
    "/community/4.jpg",
-   "/community/5.jpg",
+   "/community/4.jpg",
    "/community/6.jpg",
    "/community/7.jpg",
    "/community/9.jpg"
@@ -343,8 +343,8 @@ export const upcomingEvents: Upcoming[] = [
   },
   {
     id: "20-ocak-ankara", date: "20 OCA", day: "Çarşamba", long: "20 Ocak 2027", name: "notwork sahne", kind: "SAHNE", city: "Ankara",
-    venue: "Mekan yakında açıklanacak", maps: "Ankara", cover: "/community/5.jpg", time: "Saat yakında",
-    media: ["/community/5.jpg", "/community/22.jpg", "/community/9.jpg", "/community/14.jpg"],
+    venue: "Mekan yakında açıklanacak", maps: "Ankara", cover: "/community/4.jpg", time: "Saat yakında",
+    media: ["/community/4.jpg", "/community/22.jpg", "/community/9.jpg", "/community/14.jpg"],
     ticker: ["TEK BİLET 600₺", "ÇİFT BİLET 1.100₺", "20 OCAK · ANKARA", "SAHNE", "MATCH"],
     tickets: [
       { id: "tek", name: "Tek kişilik", price: "600₺", note: "Tek kişi giriş", perks: ["Etkinliğe giriş", "Match ile eşleşme"] },
