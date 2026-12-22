@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { EventMatchFeel } from "@/components/EventMatchFeel";
 import { EventAppDemo, TicketAppTeaser } from "@/components/EventAppDemo";
 import { EventLocation } from "@/components/EventTicketExtras";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
@@ -165,12 +164,7 @@ export function EventProductPage({ config }: { config: EventProductConfig }) {
         </section>
 
         {config.flow.length > 0 && <EventFlow config={config} />}
-        {!config.english && !config.german && (
-          <>
-            <EventAppDemo />
-            <EventMatchFeel />
-          </>
-        )}
+        {!config.english && !config.german && <EventAppDemo />}
         <EventLocation
           query={config.venuePending ? config.city : [config.venue, config.venueAddress || config.city].filter(Boolean).join(" ")}
           title={config.venuePending ? config.city : config.venue}

@@ -9,7 +9,21 @@ import {
   useState,
 } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { ChevronDown, Instagram, Menu, X, Youtube } from "lucide-react";
+import {
+  CalendarDays,
+  ChevronDown,
+  CircleHelp,
+  Handshake,
+  Instagram,
+  Menu,
+  Mic,
+  Radio,
+  ShoppingBag,
+  UsersRound,
+  X,
+  Youtube,
+  type LucideIcon,
+} from "lucide-react";
 
 import {
   DropdownMenu,
@@ -27,6 +41,15 @@ type SiteNavVariant = "default" | "event" | "eventDark";
 const mainLinks = ["/etkinlikler", "/networking", "/merch"] as const;
 const moreLinks = ["/notwork-nedir", "/sunum-yukle", "/ntw", "/sponsor"] as const;
 type SiteLink = (typeof mainLinks)[number] | (typeof moreLinks)[number];
+const linkIcons: Record<SiteLink, LucideIcon> = {
+  "/etkinlikler": CalendarDays,
+  "/networking": UsersRound,
+  "/merch": ShoppingBag,
+  "/notwork-nedir": CircleHelp,
+  "/sunum-yukle": Mic,
+  "/ntw": Radio,
+  "/sponsor": Handshake,
+};
 const linkLabels: Record<SiteLink, { tr: string; de: string; en: string }> = {
   "/etkinlikler": { tr: "Etkinlikler", de: "Events", en: "Events" },
   "/networking": { tr: "Networking", de: "Networking", en: "Networking" },
@@ -236,7 +259,7 @@ export function SiteNav({
           <DropdownMenuContent align="start" sideOffset={12} className="site-bar-dropdown">
             {moreLinks.map((to) => (
               <DropdownMenuItem key={to} asChild>
-                <SiteBarLink to={to} german={german} />
+                <SiteBarLink to={to} german={german} withIcon />
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>
@@ -268,11 +291,17 @@ function useSiteLink(to: SiteLink, german: boolean) {
 
 const SiteBarLink = forwardRef<
   HTMLAnchorElement,
-  { to: SiteLink; german: boolean } & Omit<ComponentPropsWithoutRef<"a">, "href">
->(function SiteBarLink({ to, german, ...props }, ref) {
+  { to: SiteLink; german: boolean; withIcon?: boolean } & Omit<ComponentPropsWithoutRef<"a">, "href">
+>(function SiteBarLink({ to, german, withIcon, ...props }, ref) {
   const { target, active, label } = useSiteLink(to, german);
+  const Icon = linkIcons[to];
   return (
     <Link ref={ref} {...props} to={target} aria-current={active ? "page" : undefined}>
+      {withIcon && (
+        <span className="site-link-icon" aria-hidden="true">
+          <Icon />
+        </span>
+      )}
       {label}
     </Link>
   );
@@ -332,7 +361,7 @@ function MobileSiteMenu({ german = false }: { german?: boolean } = {}) {
             aria-label={english ? "Pages" : german ? "Seiten" : "Sayfalar"}
           >
             {mainLinks.map((to) => (
-              <SiteBarLink key={to} to={to} german={german} onClick={close} />
+              <SiteBarLink key={to} to={to} german={german} withIcon onClick={close} />
             ))}
           </nav>
           <nav
@@ -340,7 +369,7 @@ function MobileSiteMenu({ german = false }: { german?: boolean } = {}) {
             aria-label={english ? "More pages" : german ? "Weitere Seiten" : "Diğer sayfalar"}
           >
             {moreLinks.map((to) => (
-              <SiteBarLink key={to} to={to} german={german} onClick={close} />
+              <SiteBarLink key={to} to={to} german={german} withIcon onClick={close} />
             ))}
           </nav>
           {next && (
