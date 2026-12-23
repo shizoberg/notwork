@@ -212,7 +212,6 @@ export default async (request: Request, _context: Context) => {
       .sort((first, second) => second.createdAt.localeCompare(first.createdAt))
       .map((row) => ({
         name: row.name,
-        username: row.username,
         photoUrl: photoUrlOf(row.username, photoVersions.get(row.username)),
         title: row.title,
         skills: row.skills.split(/[,;]/).map((skill) => skill.trim()),
@@ -220,7 +219,7 @@ export default async (request: Request, _context: Context) => {
       }))
       .sort((first, second) => Number(Boolean(second.photoUrl)) - Number(Boolean(first.photoUrl)));
     const people = [
-      ...members.map((row) => publicMember(row.username, row)),
+      ...members.map((row, index) => publicMember(`uye-${index + 1}`, row)),
       ...attendees.map((row, index) => publicPerson(`kisi-${index + 1}`, row)),
     ].filter(Boolean);
     return Response.json(people, {

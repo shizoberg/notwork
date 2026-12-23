@@ -8,7 +8,6 @@ export const englishPaths: Record<string, string> = {
   "/de/4-dezember": "/en/4-december",
   "/networking": "/en/networking",
   "/profil": "/en/profile",
-  "/ntw": "/en/live",
   "/sunum-yukle": "/en/speak",
   "/sponsor": "/en/sponsor",
   "/merch": "/en/merch",

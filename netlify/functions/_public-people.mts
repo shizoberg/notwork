@@ -6,16 +6,15 @@ import {
   normalizeEmail,
 } from "./_event-network-store.mjs";
 
-// The public "who is in notwork" list. Directory members appear with their name, photo and profile link.
+// The public "who is in notwork" list. Directory members appear with their name and photo.
 // Event guests who never joined the directory only agreed to take part, so they stay nameless.
-// Contacts, bios and dates must not be added to this type.
+// Usernames, contacts, bios and dates must not be added to this type.
 export type PublicPerson = {
   id: string;
   title: string;
   skills: string[];
   verifiedMember: boolean;
   name?: string;
-  username?: string;
   photoUrl?: string;
 };
 
@@ -82,16 +81,16 @@ export function publicPerson(
 /** A directory member, with the name they are already listed under. */
 export function publicMember(
   id: string,
-  row: Required<Pick<PublicPerson, "name" | "username" | "photoUrl">> &
-    Omit<PublicPerson, "id" | "name" | "username" | "photoUrl">,
+  row: Required<Pick<PublicPerson, "name" | "photoUrl">> &
+    Omit<PublicPerson, "id" | "name" | "photoUrl">,
 ): PublicPerson | null {
-  if (!row.name.trim() || !row.username) return null;
+  if (!row.name.trim()) return null;
   const title = row.title.replace(eventLabel, " ").replace(/\s+/g, " ").replace(/^[\s·|–-]+/, "").trim();
   return {
     ...row,
     id,
     title: title || "notwork üyesi",
-    skills: row.skills.filter(Boolean).slice(0, 3),
+    skills: row.skills.filter(Boolean).slice(0, 6),
   };
 }
 

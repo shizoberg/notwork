@@ -68,11 +68,11 @@ export async function listPeople(): Promise<Member[]> {
     Member,
     "id" | "title" | "skills" | "verifiedMember"
   > &
-    Partial<Pick<Member, "name" | "username" | "photoUrl">>)[];
+    Partial<Pick<Member, "name" | "photoUrl">>)[];
   return rows.map((row) => ({
     ...row,
     name: row.name || "",
-    username: row.username || "",
+    username: "",
     createdAt: 0,
   }));
 }

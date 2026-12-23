@@ -15,9 +15,9 @@ import {
   CircleHelp,
   Handshake,
   Instagram,
+  Mail,
   Menu,
   Mic,
-  Radio,
   ShoppingBag,
   UsersRound,
   X,
@@ -39,7 +39,7 @@ import { withEventSelection } from "@/lib/event-registry";
 type SiteNavVariant = "default" | "event" | "eventDark";
 
 const mainLinks = ["/etkinlikler", "/networking", "/merch"] as const;
-const moreLinks = ["/notwork-nedir", "/sunum-yukle", "/ntw", "/sponsor"] as const;
+const moreLinks = ["/notwork-nedir", "/sunum-yukle", "/sponsor"] as const;
 type SiteLink = (typeof mainLinks)[number] | (typeof moreLinks)[number];
 const linkIcons: Record<SiteLink, LucideIcon> = {
   "/etkinlikler": CalendarDays,
@@ -47,7 +47,6 @@ const linkIcons: Record<SiteLink, LucideIcon> = {
   "/merch": ShoppingBag,
   "/notwork-nedir": CircleHelp,
   "/sunum-yukle": Mic,
-  "/ntw": Radio,
   "/sponsor": Handshake,
 };
 const linkLabels: Record<SiteLink, { tr: string; de: string; en: string }> = {
@@ -56,7 +55,6 @@ const linkLabels: Record<SiteLink, { tr: string; de: string; en: string }> = {
   "/merch": { tr: "Merch", de: "Merch", en: "Merch" },
   "/notwork-nedir": { tr: "notwork nedir", de: "Was ist notwork?", en: "About" },
   "/sunum-yukle": { tr: "Sahneye çık", de: "Vortrag halten", en: "Speak at an event" },
-  "/ntw": { tr: "Etkinlik anı", de: "Event live", en: "Live event" },
   "/sponsor": { tr: "Sponsor", de: "Sponsoring", en: "Sponsor" },
 };
 
@@ -70,7 +68,6 @@ const regionalPages: Record<string, string> = {
   "/14temmuz": "/de/archiv/14-temmuz-2026",
   "/networking": "/de/networking",
   "/profil": "/de/profil",
-  "/ntw": "/de/live",
   "/sunum-yukle": "/de/vortrag",
   "/sponsor": "/de/sponsor",
   "/merch": "/de/merch",
@@ -497,88 +494,50 @@ function EventSiteNav({ variant }: { variant: Exclude<SiteNavVariant, "default">
 
 export function SiteFooter({ german = false }: { german?: boolean } = {}) {
   const english = isEnglishPath(useLocation().pathname);
+  const path = (to: string) => (english ? englishPath(to) : regionalPath(to, german));
   return (
-    <footer className="simple-footer">
-      <div className="simple-footer-top">
-        <Link
-          to={english ? "/en" : german ? "/de" : "/"}
-          className="notwork-logo-link"
-          aria-label={
-            english ? "notwork home" : german ? "notwork Startseite" : "notwork ana sayfa"
-          }
-        >
-          <img
-            src="/brand/notwork-logo.png"
-            alt="notwork"
-            className="notwork-logo footer-site-logo"
-          />
-        </Link>
-        <div className="flex items-center gap-5">
+    <footer className="site-foot">
+      <div className="site-foot-in">
+        <BrandLink german={german} />
+        <nav aria-label={english ? "Contact" : german ? "Kontakt" : "İletişim"}>
           <a
             href="https://www.instagram.com/notwork.ntw/"
             target="_blank"
             rel="noreferrer"
-            aria-label="notwork Instagram"
+            aria-label="Instagram"
           >
-            <Instagram size={18} />
+            <Instagram size={24} />
           </a>
           <a
             href="https://www.youtube.com/@notwork-izmir"
             target="_blank"
             rel="noreferrer"
-            aria-label="notwork YouTube"
+            aria-label="YouTube"
           >
-            <Youtube size={19} />
+            <Youtube size={26} />
           </a>
-          <a href="mailto:berk@notwork.me" className="text-xs">
-            {english ? "Contact ↗" : german ? "Kontakt ↗" : "İletişim ↗"}
+          <a
+            href="mailto:berk@notwork.me"
+            aria-label={english ? "Email" : german ? "E-Mail" : "E-posta"}
+          >
+            <Mail size={24} />
           </a>
+        </nav>
+        <div className="site-foot-legal">
+          <Link to={path("/kvkk")}>{english ? "Privacy" : german ? "Datenschutz" : "KVKK"}</Link>
+          <Link to={path("/acik-riza")}>
+            {english ? "Consent" : german ? "Einwilligung" : "Açık rıza"}
+          </Link>
+          <Link to={path("/cerez-politikasi")}>
+            {english ? "Cookies" : german ? "Cookies" : "Çerezler"}
+          </Link>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event(COOKIE_CONSENT_OPEN_EVENT))}
+          >
+            {english ? "Cookie choices" : german ? "Cookie-Auswahl" : "Çerez tercihi"}
+          </button>
         </div>
-      </div>
-      <div className="simple-footer-bottom">
-        <span>© {new Date().getFullYear()} notwork</span>
-        <Link to={english ? englishPath("/duyurular") : regionalPath("/duyurular", german)}>
-          {english ? "Announcements" : german ? "Mitteilungen" : "Duyurular"}
-        </Link>
-        <Link to={english ? englishPath("/dokumantasyon") : regionalPath("/dokumantasyon", german)}>
-          {english ? "Documentation" : german ? "Dokumentation" : "Dokümantasyon"}
-        </Link>
-        <details>
-          <summary>
-            {english
-              ? "Privacy and preferences"
-              : german
-                ? "Datenschutz und Einstellungen"
-                : "Gizlilik ve tercihler"}
-          </summary>
-          <div className="footer-legal">
-            <Link to={english ? englishPath("/kvkk") : regionalPath("/kvkk", german)}>
-              {english ? "Privacy" : german ? "Datenschutz" : "KVKK"}
-            </Link>
-            <Link to={english ? englishPath("/acik-riza") : regionalPath("/acik-riza", german)}>
-              {english ? "Consent" : german ? "Einwilligung" : "Açık rıza"}
-            </Link>
-            <Link
-              to={
-                english
-                  ? englishPath("/cerez-politikasi")
-                  : regionalPath("/cerez-politikasi", german)
-              }
-            >
-              {english ? "Cookie policy" : german ? "Cookie-Richtlinie" : "Çerez politikası"}
-            </Link>
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new Event(COOKIE_CONSENT_OPEN_EVENT))}
-            >
-              {english
-                ? "Cookie preferences"
-                : german
-                  ? "Cookie-Einstellungen"
-                  : "Çerez tercihleri"}
-            </button>
-          </div>
-        </details>
       </div>
     </footer>
   );

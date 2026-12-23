@@ -30,3 +30,21 @@
   to = "/23-ocak"
   status = 301
   force = true
+
+[[redirects]]
+  from = "/ntw"
+  to = "/etkinlikler"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/de/live"
+  to = "/de/events"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/en/live"
+  to = "/en/events"
+  status = 301
+  force = true

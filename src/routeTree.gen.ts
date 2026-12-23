@@ -15,7 +15,6 @@ import { Route as SponsorRouteImport } from './routes/sponsor'
 import { Route as ProfilRouteImport } from './routes/profil'
 import { Route as OnBasvuruAdminRouteImport } from './routes/on-basvuru-admin'
 import { Route as OnBasvuruRouteImport } from './routes/on-basvuru'
-import { Route as NtwRouteImport } from './routes/ntw'
 import { Route as NotworkSahneRouteImport } from './routes/notwork-sahne'
 import { Route as NotworkNedirRouteImport } from './routes/notwork-nedir'
 import { Route as NotworkMunihRouteImport } from './routes/notwork-munih'
@@ -97,7 +96,6 @@ import { Route as EnProfileRouteImport } from './routes/en.profile'
 import { Route as EnPrivacyRouteImport } from './routes/en.privacy'
 import { Route as EnNetworkingRouteImport } from './routes/en.networking'
 import { Route as EnMerchRouteImport } from './routes/en.merch'
-import { Route as EnLiveRouteImport } from './routes/en.live'
 import { Route as EnEventsRouteImport } from './routes/en.events'
 import { Route as EnDocumentationRouteImport } from './routes/en.documentation'
 import { Route as EnCookiesRouteImport } from './routes/en.cookies'
@@ -116,7 +114,6 @@ import { Route as DeProfilRouteImport } from './routes/de.profil'
 import { Route as DeNetworkingRouteImport } from './routes/de.networking'
 import { Route as DeMitteilungenRouteImport } from './routes/de.mitteilungen'
 import { Route as DeMerchRouteImport } from './routes/de.merch'
-import { Route as DeLiveRouteImport } from './routes/de.live'
 import { Route as DeEventsRouteImport } from './routes/de.events'
 import { Route as DeEinwilligungRouteImport } from './routes/de.einwilligung'
 import { Route as DeDokumentationRouteImport } from './routes/de.dokumentation'
@@ -165,11 +162,6 @@ const OnBasvuruAdminRoute = OnBasvuruAdminRouteImport.update({
 const OnBasvuruRoute = OnBasvuruRouteImport.update({
   id: '/on-basvuru',
   path: '/on-basvuru',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NtwRoute = NtwRouteImport.update({
-  id: '/ntw',
-  path: '/ntw',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotworkSahneRoute = NotworkSahneRouteImport.update({
@@ -577,11 +569,6 @@ const EnMerchRoute = EnMerchRouteImport.update({
   path: '/merch',
   getParentRoute: () => EnRoute,
 } as any)
-const EnLiveRoute = EnLiveRouteImport.update({
-  id: '/live',
-  path: '/live',
-  getParentRoute: () => EnRoute,
-} as any)
 const EnEventsRoute = EnEventsRouteImport.update({
   id: '/events',
   path: '/events',
@@ -670,11 +657,6 @@ const DeMitteilungenRoute = DeMitteilungenRouteImport.update({
 const DeMerchRoute = DeMerchRouteImport.update({
   id: '/merch',
   path: '/merch',
-  getParentRoute: () => DeRoute,
-} as any)
-const DeLiveRoute = DeLiveRouteImport.update({
-  id: '/live',
-  path: '/live',
   getParentRoute: () => DeRoute,
 } as any)
 const DeEventsRoute = DeEventsRouteImport.update({
@@ -844,7 +826,6 @@ export interface FileRoutesByFullPath {
   '/notwork-munih': typeof NotworkMunihRoute
   '/notwork-nedir': typeof NotworkNedirRoute
   '/notwork-sahne': typeof NotworkSahneRoute
-  '/ntw': typeof NtwRoute
   '/on-basvuru': typeof OnBasvuruRoute
   '/on-basvuru-admin': typeof OnBasvuruAdminRoute
   '/profil': typeof ProfilRoute
@@ -863,7 +844,6 @@ export interface FileRoutesByFullPath {
   '/de/dokumentation': typeof DeDokumentationRoute
   '/de/einwilligung': typeof DeEinwilligungRoute
   '/de/events': typeof DeEventsRoute
-  '/de/live': typeof DeLiveRoute
   '/de/merch': typeof DeMerchRoute
   '/de/mitteilungen': typeof DeMitteilungenRoute
   '/de/networking': typeof DeNetworkingRoute
@@ -882,7 +862,6 @@ export interface FileRoutesByFullPath {
   '/en/cookies': typeof EnCookiesRoute
   '/en/documentation': typeof EnDocumentationRoute
   '/en/events': typeof EnEventsRoute
-  '/en/live': typeof EnLiveRoute
   '/en/merch': typeof EnMerchRoute
   '/en/networking': typeof EnNetworkingRoute
   '/en/privacy': typeof EnPrivacyRoute
@@ -971,7 +950,6 @@ export interface FileRoutesByTo {
   '/notwork-munih': typeof NotworkMunihRoute
   '/notwork-nedir': typeof NotworkNedirRoute
   '/notwork-sahne': typeof NotworkSahneRoute
-  '/ntw': typeof NtwRoute
   '/on-basvuru': typeof OnBasvuruRoute
   '/on-basvuru-admin': typeof OnBasvuruAdminRoute
   '/profil': typeof ProfilRoute
@@ -990,7 +968,6 @@ export interface FileRoutesByTo {
   '/de/dokumentation': typeof DeDokumentationRoute
   '/de/einwilligung': typeof DeEinwilligungRoute
   '/de/events': typeof DeEventsRoute
-  '/de/live': typeof DeLiveRoute
   '/de/merch': typeof DeMerchRoute
   '/de/mitteilungen': typeof DeMitteilungenRoute
   '/de/networking': typeof DeNetworkingRoute
@@ -1009,7 +986,6 @@ export interface FileRoutesByTo {
   '/en/cookies': typeof EnCookiesRoute
   '/en/documentation': typeof EnDocumentationRoute
   '/en/events': typeof EnEventsRoute
-  '/en/live': typeof EnLiveRoute
   '/en/merch': typeof EnMerchRoute
   '/en/networking': typeof EnNetworkingRoute
   '/en/privacy': typeof EnPrivacyRoute
@@ -1101,7 +1077,6 @@ export interface FileRoutesById {
   '/notwork-munih': typeof NotworkMunihRoute
   '/notwork-nedir': typeof NotworkNedirRoute
   '/notwork-sahne': typeof NotworkSahneRoute
-  '/ntw': typeof NtwRoute
   '/on-basvuru': typeof OnBasvuruRoute
   '/on-basvuru-admin': typeof OnBasvuruAdminRoute
   '/profil': typeof ProfilRoute
@@ -1120,7 +1095,6 @@ export interface FileRoutesById {
   '/de/dokumentation': typeof DeDokumentationRoute
   '/de/einwilligung': typeof DeEinwilligungRoute
   '/de/events': typeof DeEventsRoute
-  '/de/live': typeof DeLiveRoute
   '/de/merch': typeof DeMerchRoute
   '/de/mitteilungen': typeof DeMitteilungenRoute
   '/de/networking': typeof DeNetworkingRoute
@@ -1139,7 +1113,6 @@ export interface FileRoutesById {
   '/en/cookies': typeof EnCookiesRoute
   '/en/documentation': typeof EnDocumentationRoute
   '/en/events': typeof EnEventsRoute
-  '/en/live': typeof EnLiveRoute
   '/en/merch': typeof EnMerchRoute
   '/en/networking': typeof EnNetworkingRoute
   '/en/privacy': typeof EnPrivacyRoute
@@ -1232,7 +1205,6 @@ export interface FileRouteTypes {
     | '/notwork-munih'
     | '/notwork-nedir'
     | '/notwork-sahne'
-    | '/ntw'
     | '/on-basvuru'
     | '/on-basvuru-admin'
     | '/profil'
@@ -1251,7 +1223,6 @@ export interface FileRouteTypes {
     | '/de/dokumentation'
     | '/de/einwilligung'
     | '/de/events'
-    | '/de/live'
     | '/de/merch'
     | '/de/mitteilungen'
     | '/de/networking'
@@ -1270,7 +1241,6 @@ export interface FileRouteTypes {
     | '/en/cookies'
     | '/en/documentation'
     | '/en/events'
-    | '/en/live'
     | '/en/merch'
     | '/en/networking'
     | '/en/privacy'
@@ -1359,7 +1329,6 @@ export interface FileRouteTypes {
     | '/notwork-munih'
     | '/notwork-nedir'
     | '/notwork-sahne'
-    | '/ntw'
     | '/on-basvuru'
     | '/on-basvuru-admin'
     | '/profil'
@@ -1378,7 +1347,6 @@ export interface FileRouteTypes {
     | '/de/dokumentation'
     | '/de/einwilligung'
     | '/de/events'
-    | '/de/live'
     | '/de/merch'
     | '/de/mitteilungen'
     | '/de/networking'
@@ -1397,7 +1365,6 @@ export interface FileRouteTypes {
     | '/en/cookies'
     | '/en/documentation'
     | '/en/events'
-    | '/en/live'
     | '/en/merch'
     | '/en/networking'
     | '/en/privacy'
@@ -1488,7 +1455,6 @@ export interface FileRouteTypes {
     | '/notwork-munih'
     | '/notwork-nedir'
     | '/notwork-sahne'
-    | '/ntw'
     | '/on-basvuru'
     | '/on-basvuru-admin'
     | '/profil'
@@ -1507,7 +1473,6 @@ export interface FileRouteTypes {
     | '/de/dokumentation'
     | '/de/einwilligung'
     | '/de/events'
-    | '/de/live'
     | '/de/merch'
     | '/de/mitteilungen'
     | '/de/networking'
@@ -1526,7 +1491,6 @@ export interface FileRouteTypes {
     | '/en/cookies'
     | '/en/documentation'
     | '/en/events'
-    | '/en/live'
     | '/en/merch'
     | '/en/networking'
     | '/en/privacy'
@@ -1618,7 +1582,6 @@ export interface RootRouteChildren {
   NotworkMunihRoute: typeof NotworkMunihRoute
   NotworkNedirRoute: typeof NotworkNedirRoute
   NotworkSahneRoute: typeof NotworkSahneRoute
-  NtwRoute: typeof NtwRoute
   OnBasvuruRoute: typeof OnBasvuruRoute
   OnBasvuruAdminRoute: typeof OnBasvuruAdminRoute
   ProfilRoute: typeof ProfilRoute
@@ -1677,13 +1640,6 @@ declare module '@tanstack/react-router' {
       path: '/on-basvuru'
       fullPath: '/on-basvuru'
       preLoaderRoute: typeof OnBasvuruRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ntw': {
-      id: '/ntw'
-      path: '/ntw'
-      fullPath: '/ntw'
-      preLoaderRoute: typeof NtwRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notwork-sahne': {
@@ -2253,13 +2209,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnMerchRouteImport
       parentRoute: typeof EnRoute
     }
-    '/en/live': {
-      id: '/en/live'
-      path: '/live'
-      fullPath: '/en/live'
-      preLoaderRoute: typeof EnLiveRouteImport
-      parentRoute: typeof EnRoute
-    }
     '/en/events': {
       id: '/en/events'
       path: '/events'
@@ -2384,13 +2333,6 @@ declare module '@tanstack/react-router' {
       path: '/merch'
       fullPath: '/de/merch'
       preLoaderRoute: typeof DeMerchRouteImport
-      parentRoute: typeof DeRoute
-    }
-    '/de/live': {
-      id: '/de/live'
-      path: '/live'
-      fullPath: '/de/live'
-      preLoaderRoute: typeof DeLiveRouteImport
       parentRoute: typeof DeRoute
     }
     '/de/events': {
@@ -2538,7 +2480,6 @@ interface DeRouteChildren {
   DeDokumentationRoute: typeof DeDokumentationRoute
   DeEinwilligungRoute: typeof DeEinwilligungRoute
   DeEventsRoute: typeof DeEventsRoute
-  DeLiveRoute: typeof DeLiveRoute
   DeMerchRoute: typeof DeMerchRoute
   DeMitteilungenRoute: typeof DeMitteilungenRoute
   DeNetworkingRoute: typeof DeNetworkingRoute
@@ -2564,7 +2505,6 @@ const DeRouteChildren: DeRouteChildren = {
   DeDokumentationRoute: DeDokumentationRoute,
   DeEinwilligungRoute: DeEinwilligungRoute,
   DeEventsRoute: DeEventsRoute,
-  DeLiveRoute: DeLiveRoute,
   DeMerchRoute: DeMerchRoute,
   DeMitteilungenRoute: DeMitteilungenRoute,
   DeNetworkingRoute: DeNetworkingRoute,
@@ -2592,7 +2532,6 @@ interface EnRouteChildren {
   EnCookiesRoute: typeof EnCookiesRoute
   EnDocumentationRoute: typeof EnDocumentationRoute
   EnEventsRoute: typeof EnEventsRoute
-  EnLiveRoute: typeof EnLiveRoute
   EnMerchRoute: typeof EnMerchRoute
   EnNetworkingRoute: typeof EnNetworkingRoute
   EnPrivacyRoute: typeof EnPrivacyRoute
@@ -2614,7 +2553,6 @@ const EnRouteChildren: EnRouteChildren = {
   EnCookiesRoute: EnCookiesRoute,
   EnDocumentationRoute: EnDocumentationRoute,
   EnEventsRoute: EnEventsRoute,
-  EnLiveRoute: EnLiveRoute,
   EnMerchRoute: EnMerchRoute,
   EnNetworkingRoute: EnNetworkingRoute,
   EnPrivacyRoute: EnPrivacyRoute,
@@ -2700,7 +2638,6 @@ const rootRouteChildren: RootRouteChildren = {
   NotworkMunihRoute: NotworkMunihRoute,
   NotworkNedirRoute: NotworkNedirRoute,
   NotworkSahneRoute: NotworkSahneRoute,
-  NtwRoute: NtwRoute,
   OnBasvuruRoute: OnBasvuruRoute,
   OnBasvuruAdminRoute: OnBasvuruAdminRoute,
   ProfilRoute: ProfilRoute,
