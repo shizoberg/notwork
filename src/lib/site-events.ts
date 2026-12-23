@@ -34,7 +34,7 @@ export const siteEvents: SiteEvent[] = [
     city: "İzmir",
     venue: "Rene Lokal",
     price: "850₺",
-    perk: "bira dahil",
+    perk: "içecek dahil",
     href: "/17-ocak",
     image: "/community/14.jpg",
     published: true,
