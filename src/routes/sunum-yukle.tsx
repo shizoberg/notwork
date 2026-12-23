@@ -1,15 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  ArrowDown,
-  ArrowUpRight,
-  BriefcaseBusiness,
-  Heart,
-  Mountain,
-} from "lucide-react";
+import { ArrowDown, ArrowUpRight, BriefcaseBusiness, Heart, Mountain } from "lucide-react";
 import { useState } from "react";
 import { RevealText } from "@/components/HomeMotion";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
 import { createSeo } from "@/lib/seo";
+import { splitSiteEvents } from "@/lib/site-events";
 
 export const Route = createFileRoute("/sunum-yukle")({
   head: () =>
@@ -27,18 +22,26 @@ const WHATSAPP_NUMBER = "905457210929";
 const CONTACT_EMAIL = "berk@carewithki.com";
 
 function PresentationUpload() {
+  // Only notwork sahne takes speakers for now; its upcoming nights come from the site calendar.
+  const nights = [
+    ...splitSiteEvents()
+      .upcoming.filter((event) => event.title === "notwork sahne")
+      .map((event) => `${nightDate.format(new Date(event.dateIso))}, ${event.city}`),
+    "Fark etmez",
+  ];
   const [form, setForm] = useState({
     name: "",
     phone: "",
     email: "",
+    kind: "Başarısızlık hikayesi",
+    event: nights[0],
     track: "ilişki",
     title: "",
     story: "",
     slidesUrl: "",
   });
   const set =
-    (k: keyof typeof form) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const onSubmit = (e: React.FormEvent) => {
@@ -51,6 +54,8 @@ notwork etkinliğinde sunum yapmak için bilgilerimi iletiyorum.
 İsim: ${form.name}
 Telefon: ${form.phone}
 E-posta: ${form.email || "(belirtilmedi)"}
+Ne anlatmak istiyor: ${form.kind}
+Etkinlik: notwork sahne, ${form.event}
 Konu kolu: ${form.track}
 Sunum başlığı: ${form.title}
 
@@ -97,6 +102,20 @@ Sunum linki: ${form.slidesUrl || "(henüz yok)"}
             <RevealText text="hikayen ne?" effect="rise" />
           </h2>
           <form onSubmit={onSubmit}>
+            <Choice
+              legend="Ne anlatmak istiyorsun?"
+              name="kind"
+              options={["Başarısızlık hikayesi", "Başka bir konu"]}
+              value={form.kind}
+              onChange={set("kind")}
+            />
+            <Choice
+              legend="Hangi notwork sahne gecesinde?"
+              name="event"
+              options={nights}
+              value={form.event}
+              onChange={set("event")}
+            />
             <fieldset className="sp-tracks">
               <legend>Konu</legend>
               {tracks.map((track) => (
@@ -180,6 +199,34 @@ Sunum linki: ${form.slidesUrl || "(henüz yok)"}
       </main>
       <SiteFooter />
     </div>
+  );
+}
+
+const nightDate = new Intl.DateTimeFormat("tr", { day: "numeric", month: "long", timeZone: "UTC" });
+
+function Choice(props: {
+  legend: string;
+  name: string;
+  options: string[];
+  value: string;
+  onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
+}) {
+  return (
+    <fieldset className="sp-choice">
+      <legend>{props.legend}</legend>
+      {props.options.map((option) => (
+        <label key={option}>
+          <input
+            type="radio"
+            name={props.name}
+            value={option}
+            checked={props.value === option}
+            onChange={props.onChange}
+          />
+          {option}
+        </label>
+      ))}
+    </fieldset>
   );
 }
 

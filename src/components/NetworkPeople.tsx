@@ -6,7 +6,6 @@ import {
   CalendarDays,
   Camera,
   ChartNoAxesColumn,
-  ChevronDown,
   Code2,
   HeartPulse,
   Megaphone,
@@ -21,7 +20,6 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { RevealText } from "@/components/HomeMotion";
-import { eventAttendance } from "@/lib/event-attendance";
 import type { Member } from "@/lib/networking-api";
 
 const copy = {
@@ -30,9 +28,6 @@ const copy = {
     intro: "Tasarımcı, yazılımcı, girişimci, öğrenci. Aynı odada karşılaşabileceğin insanlar.",
     search: "İsim, meslek veya yetenek ara",
     guest: "Etkinlik katılımcısı",
-    room: "Aynı odada buluştuk",
-    dots: "14 Temmuz 2026'dan beri. Her nokta o gece kaydolan bir kişi.",
-    visits: (nights: number, visits: number) => `${nights} gecede ${visits} katılım`,
     close: "Kapat",
     meet: "Bir sonraki gecede tanış",
     fields: "Alanlar",
@@ -50,9 +45,6 @@ const copy = {
     intro: "Designers, developers, founders, students. The people you could meet in the same room.",
     search: "Search by name, role or skill",
     guest: "Event guest",
-    room: "We met in the same room",
-    dots: "Since 14 July 2026. Each dot is one person who signed in that night.",
-    visits: (nights: number, visits: number) => `${visits} visits over ${nights} nights`,
     close: "Close",
     meet: "Meet at the next event",
     fields: "Fields",
@@ -71,9 +63,6 @@ const copy = {
       "Aus Design, Entwicklung, Gründung und Studium: Menschen, denen du im selben Raum begegnen kannst.",
     search: "Name, Rolle oder Fähigkeit suchen",
     guest: "Eventgast",
-    room: "Wir waren im selben Raum",
-    dots: "Seit dem 14. Juli 2026. Jeder Punkt ist eine Person, die an dem Abend dabei war.",
-    visits: (nights: number, visits: number) => `${visits} Besuche an ${nights} Abenden`,
     close: "Schließen",
     meet: "Beim nächsten Event kennenlernen",
     fields: "Fachgebiete",
@@ -108,6 +97,8 @@ type Props = {
   language: "tr" | "en" | "de";
   /** People after search and field filters. */
   people: Member[];
+  /** People with a photo, shown at the top of the page. */
+  faces: Member[];
   loading: boolean;
   error: string;
   query: string;
@@ -130,12 +121,19 @@ export function NetworkPeople(props: Props) {
   return (
     <>
       <section className="np-top">
-        <img className="np-crowd" src="/community/25.jpg" alt="" fetchPriority="high" />
         <div className="ev-in">
           <h1>{t.title}</h1>
           <p>{t.intro}</p>
-          <SharedNights language={language} />
         </div>
+        <ul className="np-faces" aria-busy={loading}>
+          {loading
+            ? Array.from({ length: 6 }, (_, index) => <li key={index} aria-hidden="true" />)
+            : props.faces.map((member) => (
+                <li key={member.id}>
+                  <Person member={member} field={props.fieldOf(member)} language={language} face />
+                </li>
+              ))}
+        </ul>
       </section>
 
       <section className="np-body ev-in">
@@ -162,9 +160,9 @@ export function NetworkPeople(props: Props) {
             </button>
           ))}
         </div>
-        <div className="np-count">
-          <span role="status">{loading ? t.loading : t.people(people.length)}</span>
-        </div>
+        <p className="sr-only" role="status">
+          {loading ? t.loading : t.people(people.length)}
+        </p>
         {props.error && <p role="alert">{props.error}</p>}
         {!loading && !props.error && people.length === 0 && (
           <p className="np-empty">
@@ -174,14 +172,14 @@ export function NetworkPeople(props: Props) {
             </button>
           </p>
         )}
-        <ul className="np-grid" aria-busy={loading}>
+        <ul className="np-list" aria-busy={loading}>
           {loading
-            ? Array.from({ length: 8 }, (_, index) => (
+            ? Array.from({ length: 9 }, (_, index) => (
                 <li key={index} className="np-wait" aria-hidden="true" />
               ))
             : people.slice(0, limit).map((member) => (
                 <li key={member.id}>
-                  <PersonCard member={member} field={props.fieldOf(member)} language={language} />
+                  <Person member={member} field={props.fieldOf(member)} language={language} />
                 </li>
               ))}
         </ul>
@@ -209,59 +207,6 @@ export function NetworkPeople(props: Props) {
   );
 }
 
-/** One dot per person, filled row by row, so the drawing holds exactly `people` dots. */
-function PeopleDots({ people, id }: { people: number; id: string }) {
-  const perRow = 15;
-  const step = 12;
-  const full = Math.floor(people / perRow);
-  const rest = people % perRow;
-  return (
-    <svg
-      viewBox={`0 0 ${perRow * step} ${Math.ceil(people / perRow) * step}`}
-      className="np-dots"
-      aria-hidden="true"
-    >
-      <pattern id={id} width={step} height={step} patternUnits="userSpaceOnUse">
-        <circle cx={step / 2} cy={step / 2} r="4" />
-      </pattern>
-      <rect width={perRow * step} height={full * step} fill={`url(#${id})`} />
-      <rect y={full * step} width={rest * step} height={step} fill={`url(#${id})`} />
-    </svg>
-  );
-}
-
-/** Attendance stays folded: one line first, a drawing of people per night when opened. */
-function SharedNights({ language }: { language: Props["language"] }) {
-  const t = copy[language];
-  const visits = eventAttendance.reduce((sum, event) => sum + event.people, 0);
-  const day = new Intl.DateTimeFormat(language, { day: "numeric", month: "long", timeZone: "UTC" });
-  const cityName = (city: string) =>
-    city !== "Münih" || language === "tr" ? city : language === "de" ? "München" : "Munich";
-  return (
-    <details className="np-nights">
-      <summary>
-        <span>
-          <strong>{t.room}</strong>
-          {t.visits(eventAttendance.length, visits)}
-        </span>
-        <ChevronDown aria-hidden="true" />
-      </summary>
-      <p>{t.dots}</p>
-      <ol>
-        {eventAttendance.map((event) => (
-          <li key={event.dateIso}>
-            <PeopleDots people={event.people} id={`dots-${event.dateIso}`} />
-            <strong>{day.format(new Date(event.dateIso))}</strong>
-            <span>
-              {cityName(event.city)}, {t.people(event.people)}
-            </span>
-          </li>
-        ))}
-      </ol>
-    </details>
-  );
-}
-
 const initialsOf = (name: string) =>
   name
     .split(/\s+/)
@@ -271,52 +216,57 @@ const initialsOf = (name: string) =>
     .join("")
     .toLocaleLowerCase("tr");
 
-function PersonCard({
+/** Opens the same detail sheet from a photo at the top or from a plain row in the list. */
+function Person({
   member,
   field,
   language,
+  face = false,
 }: {
   member: Member;
   field: string;
   language: Props["language"];
+  face?: boolean;
 }) {
   const [broken, setBroken] = useState(false);
   const t = copy[language];
   const [Icon, tone] = fieldLook[field] ?? fieldLook.other;
-  const photo = broken ? undefined : member.photoUrl;
   const heading = member.name ? member.name.toLocaleLowerCase("tr") : member.title;
-  const art = photo ? (
-    <img src={photo} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />
-  ) : member.name ? (
-    <b className="np-initials" aria-hidden="true">
-      {initialsOf(member.name)}
-    </b>
-  ) : (
-    <Icon className="np-sign" aria-hidden="true" />
-  );
+  const detail = member.name ? member.title : t.guest;
+  const art =
+    member.photoUrl && !broken ? (
+      <img
+        src={member.photoUrl}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        onError={() => setBroken(true)}
+      />
+    ) : member.name ? (
+      <b aria-hidden="true">{initialsOf(member.name)}</b>
+    ) : (
+      <Icon aria-hidden="true" />
+    );
   return (
     <Dialog.Root>
-      <Dialog.Trigger
-        className="np-card"
-        data-tone={tone}
-        data-photo={photo ? "" : undefined}
-        data-guest={member.name ? undefined : ""}
-      >
-        {art}
+      <Dialog.Trigger className={face ? "np-face" : "np-row"}>
+        <span className="np-art" data-tone={tone}>
+          {art}
+        </span>
         <span className="np-text">
-          <strong>{heading}</strong>
-          <span>{member.name ? member.title : t.guest}</span>
+          <strong>{face ? heading : member.name || member.title}</strong>
+          <span>{detail}</span>
         </span>
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="np-shade" />
         <Dialog.Content className="np-sheet" aria-describedby={undefined}>
-          <div className="np-sheet-art" data-tone={tone}>
+          <div className="np-art np-sheet-art" data-tone={tone}>
             {art}
           </div>
           <div className="np-sheet-text">
             <Dialog.Title>{heading}</Dialog.Title>
-            <p>{member.name ? member.title : t.guest}</p>
+            <p>{detail}</p>
             {member.skills.length > 0 && (
               <ul>
                 {member.skills.map((skill) => (

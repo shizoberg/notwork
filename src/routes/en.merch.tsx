@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { LanguageReferencePage } from "@/components/LanguageReferencePage";
+import { MerchShop } from "@/components/MerchShop";
 
 export const Route = createFileRoute("/en/merch")({
-  head: () => ({ meta: [{ title: "Merch | notwork" }, { name: "robots", content: "noindex" }] }),
-  component: () => <LanguageReferencePage title="Merch" turkish="/merch" german="/de/merch" />,
+  head: () => ({ meta: [{ title: "Merch | notwork" }] }),
+  component: () => <MerchShop language="en" />,
 });

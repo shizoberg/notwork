@@ -855,6 +855,7 @@ export function NetworkingExperience({
           <NetworkPeople
             language={english ? "en" : german ? "de" : "tr"}
             people={visibleMembers}
+            faces={members.filter((member) => member.photoUrl).slice(0, 16)}
             loading={loading}
             error={error}
             query={filter}
