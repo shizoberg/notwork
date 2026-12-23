@@ -3,7 +3,7 @@ import { recordMarketingPreference } from "./_announcements.mjs";
 import { getStore } from "@netlify/blobs";
 import type { Config, Context } from "@netlify/functions";
 import { isTestMemberEmail } from "./_test-members.mjs";
-import { listAttendees, publicPerson } from "./_public-people.mjs";
+import { listAttendees, publicMember, publicPerson } from "./_public-people.mjs";
 import seedMembers from "../data/networking-seed.json" with { type: "json" };
 import {
   getMemberProfileBySession,
@@ -192,11 +192,16 @@ async function ensureBackedUp(store: ReturnType<typeof getStore>) {
   await store.set("meta/backed-up-v1", new Date().toISOString());
 }
 
+const photoUrlOf = (username: string, version?: string) =>
+  version
+    ? `/api/member-profile?networkPhoto=${encodeURIComponent(username)}&v=${encodeURIComponent(version)}`
+    : "";
+
 export default async (request: Request, _context: Context) => {
   const store = getStore({ name: "networking-members", consistency: "strong" });
 
   if (request.method === "GET" && new URL(request.url).searchParams.get("view") === "people") {
-    const [rows, { verification }] = await Promise.all([
+    const [rows, { photoVersions, verification }] = await Promise.all([
       getRows(store, "eventual"),
       getNetworkingDirectoryState(),
     ]);
@@ -206,20 +211,24 @@ export default async (request: Request, _context: Context) => {
     const members = [...rows]
       .sort((first, second) => second.createdAt.localeCompare(first.createdAt))
       .map((row) => ({
-        name: `${row.name} ${row.username.replace(/-/g, " ")}`,
+        name: row.name,
+        username: row.username,
+        photoUrl: photoUrlOf(row.username, photoVersions.get(row.username)),
         title: row.title,
         skills: row.skills.split(/[,;]/).map((skill) => skill.trim()),
         verifiedMember: verification.get(row.username) || false,
-      }));
-    const people = [...attendees, ...members]
-      .map((row, index) => publicPerson(`kisi-${index + 1}`, row))
-      .filter(Boolean);
+      }))
+      .sort((first, second) => Number(Boolean(second.photoUrl)) - Number(Boolean(first.photoUrl)));
+    const people = [
+      ...members.map((row) => publicMember(row.username, row)),
+      ...attendees.map((row, index) => publicPerson(`kisi-${index + 1}`, row)),
+    ].filter(Boolean);
     return Response.json(people, {
       headers: {
         "cache-control": "public, max-age=60",
-        // Same nameless list for everyone: serve the last copy at once, refresh it behind the scenes.
+        // Same list for everyone, without contacts: serve the last copy at once, refresh it behind the scenes.
         "netlify-cdn-cache-control":
-          "public, durable, s-maxage=300, stale-while-revalidate=86400",
+          "public, durable, s-maxage=300, stale-while-revalidate=3600",
       },
     });
   }
@@ -241,9 +250,7 @@ export default async (request: Request, _context: Context) => {
         linkedin: canViewContacts ? row.linkedin : "",
         contact: canViewContacts ? row.contact : "",
         verifiedMember: memberVerification.get(row.username) || false,
-        photoUrl: photoVersion
-          ? `/api/member-profile?networkPhoto=${encodeURIComponent(row.username)}&v=${encodeURIComponent(photoVersion)}`
-          : "",
+        photoUrl: photoUrlOf(row.username, photoVersion),
       };
     });
     return Response.json(responseRows, {

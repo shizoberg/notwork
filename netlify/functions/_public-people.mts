@@ -6,9 +6,21 @@ import {
   normalizeEmail,
 } from "./_event-network-store.mjs";
 
-// The public "who is in notwork" list: what people do, never who they are.
-// Names, usernames, photos, contacts, bios and dates must not be added to this type.
-export type PublicPerson = { id: string; title: string; skills: string[]; verifiedMember: boolean };
+// The public "who is in notwork" list. Directory members appear with their name, photo and profile link.
+// Event guests who never joined the directory only agreed to take part, so they stay nameless.
+// Contacts, bios and dates must not be added to this type.
+export type PublicPerson = {
+  id: string;
+  title: string;
+  skills: string[];
+  verifiedMember: boolean;
+  name?: string;
+  username?: string;
+  photoUrl?: string;
+};
+
+const eventLabel =
+  /\d{1,2}\s+(?:Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık)(?:\s+20\d\d)?(?:\s+(?:notwork\s+)?katılımcısı)?/giu;
 
 const attendeeEvents = ["19-aralik-2026", "14-aralik-2026"];
 
@@ -33,10 +45,7 @@ export function withoutIdentity(text: string, name: string) {
     .replace(/\S+@\S+\.\S+/g, " ")
     .replace(/@[\p{L}\p{N}._]+/gu, " ")
     .replace(/\+?\d[\d\s().-]{8,}\d/g, " ")
-    .replace(
-      /\d{1,2}\s+(?:Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık)(?:\s+20\d\d)?(?:\s+(?:notwork\s+)?katılımcısı)?/giu,
-      " ",
-    )
+    .replace(eventLabel, " ")
     .replace(/[\p{L}\p{N}]+(?:['’][\p{L}]+)?/gu, (word) =>
       own.has(plain(word.split(/['’]/)[0])) ? " " : word,
     )
@@ -67,6 +76,22 @@ export function publicPerson(
     title: useful ? title : skills[0],
     skills: useful ? skills : skills.slice(1),
     verifiedMember: row.verifiedMember,
+  };
+}
+
+/** A directory member, with the name they are already listed under. */
+export function publicMember(
+  id: string,
+  row: Required<Pick<PublicPerson, "name" | "username" | "photoUrl">> &
+    Omit<PublicPerson, "id" | "name" | "username" | "photoUrl">,
+): PublicPerson | null {
+  if (!row.name.trim() || !row.username) return null;
+  const title = row.title.replace(eventLabel, " ").replace(/\s+/g, " ").replace(/^[\s·|–-]+/, "").trim();
+  return {
+    ...row,
+    id,
+    title: title || "notwork üyesi",
+    skills: row.skills.filter(Boolean).slice(0, 3),
   };
 }
 

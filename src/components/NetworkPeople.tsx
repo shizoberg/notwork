@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import {
   ArrowUpRight,
+  BadgeCheck,
   Building2,
   CalendarDays,
   Camera,
@@ -18,13 +19,17 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { RevealText } from "@/components/HomeMotion";
+import { eventAttendance } from "@/lib/event-attendance";
 import type { Member } from "@/lib/networking-api";
 
 const copy = {
   tr: {
     title: "notwork'te kimler var?",
-    intro: "Aynı salonda karşılaşabileceğin insanlar ne yapıyor? İsimleri geceye saklıyoruz.",
-    search: "Meslek veya yetenek ara",
+    intro: "Aynı salonda karşılaşabileceğin insanlar ve bugüne kadar geldikleri geceler.",
+    search: "İsim, meslek veya yetenek ara",
+    nights: "Hangi geceye kaç kişi geldi?",
+    nightsNote: "14 Temmuz 2026'dan bu yana. Sayılar etkinlik günü kayıtlarından.",
+    guest: "Etkinlik katılımcısı",
     fields: "Alanlar",
     members: "NTW üyeleri",
     people: (n: number) => `${n} kişi`,
@@ -38,9 +43,11 @@ const copy = {
   },
   en: {
     title: "who is in notwork?",
-    intro:
-      "What do the people you could meet in the same room do? We save the names for the night.",
-    search: "Search by role or skill",
+    intro: "The people you could meet in the same room, and the nights they came to.",
+    search: "Search by name, role or skill",
+    nights: "How many people came?",
+    nightsNote: "Since 14 July 2026, based on registrations on the day.",
+    guest: "Event guest",
     fields: "Fields",
     members: "NTW members",
     people: (n: number) => `${n} people`,
@@ -55,8 +62,11 @@ const copy = {
   de: {
     title: "wer ist bei notwork?",
     intro:
-      "Was machen die Menschen, denen du im selben Raum begegnen kannst? Die Namen erfährst du am Abend.",
-    search: "Rolle oder Fähigkeit suchen",
+      "Die Menschen, denen du im selben Raum begegnen kannst, und die Abende, an denen sie da waren.",
+    search: "Name, Rolle oder Fähigkeit suchen",
+    nights: "Wie viele waren da?",
+    nightsNote: "Seit dem 14. Juli 2026, laut Anmeldungen am Veranstaltungstag.",
+    guest: "Eventgast",
     fields: "Fachgebiete",
     members: "NTW-Mitglieder",
     people: (n: number) => `${n} Personen`,
@@ -120,6 +130,8 @@ export function NetworkPeople(props: Props) {
         </div>
       </section>
 
+      <EventNights language={language} />
+
       <section className="np-body ev-in">
         <label className="np-search">
           <Search size={20} aria-hidden="true" />
@@ -171,7 +183,7 @@ export function NetworkPeople(props: Props) {
               ))
             : people.slice(0, limit).map((member) => (
                 <li key={member.id}>
-                  <PersonCard member={member} field={props.fieldOf(member)} />
+                  <PersonCard member={member} field={props.fieldOf(member)} language={language} />
                 </li>
               ))}
         </ul>
@@ -199,14 +211,87 @@ export function NetworkPeople(props: Props) {
   );
 }
 
-/** What someone does; the list the page receives has no names. */
-function PersonCard({ member, field }: { member: Member; field: string }) {
-  const [Icon, tone] = fieldLook[field] ?? fieldLook.other;
+/** Attendance per night, newest first, as bars on one shared scale. */
+function EventNights({ language }: { language: Props["language"] }) {
+  const t = copy[language];
+  const most = Math.max(...eventAttendance.map((event) => event.people));
+  const day = new Intl.DateTimeFormat(language, { day: "numeric", month: "long", timeZone: "UTC" });
   return (
-    <div className="np-card" data-tone={tone}>
-      <Icon aria-hidden="true" />
-      <strong>{member.title}</strong>
+    <section className="np-nights ev-in">
+      <h2>{t.nights}</h2>
+      <p>{t.nightsNote}</p>
+      <ol>
+        {eventAttendance.map((event) => (
+          <li key={event.dateIso}>
+            <span className="np-night">
+              <strong>{day.format(new Date(event.dateIso))}</strong>
+              <span>
+                {event.title},{" "}
+                {language === "de" && event.city === "Münih"
+                  ? "München"
+                  : language === "en" && event.city === "Münih"
+                    ? "Munich"
+                    : event.city}
+              </span>
+            </span>
+            <span className="np-bar" aria-hidden="true">
+              <i style={{ width: `${(event.people / most) * 100}%` }} />
+            </span>
+            <b>{t.people(event.people)}</b>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function PersonCard({
+  member,
+  field,
+  language,
+}: {
+  member: Member;
+  field: string;
+  language: Props["language"];
+}) {
+  const [broken, setBroken] = useState(false);
+  const t = copy[language];
+  const [Icon, tone] = fieldLook[field] ?? fieldLook.other;
+  const body = (
+    <>
+      {member.photoUrl && !broken ? (
+        <img src={member.photoUrl} alt="" loading="lazy" onError={() => setBroken(true)} />
+      ) : (
+        <Icon aria-hidden="true" />
+      )}
+      <strong>
+        {member.name || t.guest}
+        {member.name && member.verifiedMember && <BadgeCheck aria-label={t.members} />}
+      </strong>
+      <span className="np-role">{member.title}</span>
       {member.skills.length > 0 && <span>{member.skills.join(", ")}</span>}
-    </div>
+    </>
+  );
+  if (!member.username)
+    return (
+      <div className="np-card" data-tone={tone}>
+        {body}
+      </div>
+    );
+  return (
+    <Link
+      className="np-card"
+      data-tone={tone}
+      to={
+        language === "en"
+          ? "/en/u/$username"
+          : language === "de"
+            ? "/de/u/$username"
+            : "/u/$username"
+      }
+      params={{ username: member.username }}
+    >
+      {body}
+    </Link>
   );
 }

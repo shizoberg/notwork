@@ -6855,3 +6855,23 @@ button.app-button:disabled { background: #2a2b30; color: #b4bac3; }
   .ad-people small { margin: 0; text-align: center; }
   html[data-app-demo] :is(.ep-float, .wa-fab) { visibility: hidden; opacity: 0; }
 }
+
+.np-card > svg { flex: none; }
+.np-card > img { width: 64px; height: 64px; margin-bottom: auto; border-radius: 50%; object-fit: cover; }
+.np-card strong svg { display: inline; width: 18px; height: 18px; margin: 0 0 0 5px; vertical-align: -3px; }
+.np-card .np-role { font-weight: 500; }
+a.np-card { transition: transform .2s ease; } a.np-card:hover { transform: translateY(-3px); }
+a.np-card:focus-visible { outline: 3px solid #12303b; outline-offset: 3px; }
+@media (min-width: 768px) { .np-card > img { width: 84px; height: 84px; } }
+@media (prefers-reduced-motion: reduce) { a.np-card { transition: none; } a.np-card:hover { transform: none; } }
+
+.np-nights { padding-top: 40px; }
+.glass-site .np-nights h2 { margin: 0; font-size: clamp(32px, 5vw, 60px); font-weight: 400; line-height: 1; color: #12303b; }
+.np-nights p { margin: 10px 0 0; font-size: 15px; color: #4a6773; }
+.np-nights ol { display: grid; gap: 18px; margin: 24px 0 0; padding: 0; list-style: none; }
+.np-nights li { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 7px 14px; color: #12303b; }
+.np-night { display: grid; } .np-night strong { font-size: 17px; font-weight: 600; } .np-night span { font-size: 15px; color: #4a6773; }
+.np-nights b { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.np-bar { grid-column: 1 / -1; grid-row: 2; height: 12px; border-radius: 6px; background: #dfe9ed; }
+.np-bar i { display: block; height: 100%; border-radius: 6px; background: #1b7f86; }
+@media (min-width: 768px) { .np-nights { padding-top: 64px; } .np-nights li { grid-template-columns: 230px 1fr 84px; align-items: center; } .np-bar { grid-column: auto; grid-row: auto; height: 16px; } .np-nights b { text-align: right; } }
