@@ -5,7 +5,7 @@ import {
   CalendarDays,
   Check,
   ExternalLink,
-  Beer,
+  CupSoda,
   Gift,
   MapPin,
   Sparkles,
@@ -451,7 +451,7 @@ function PurchasePanel({
 
           {config.ticketPerk && (
             <p className="ep-perk">
-              <Beer size={22} aria-hidden="true" /> {config.ticketPerk}
+              <CupSoda size={22} aria-hidden="true" /> {config.ticketPerk}
             </p>
           )}
           <div className="mt-3 grid grid-cols-1 gap-2 sm:mt-4 sm:gap-2.5">
