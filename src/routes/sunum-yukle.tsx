@@ -1,5 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  BriefcaseBusiness,
+  Heart,
+  Mountain,
+} from "lucide-react";
 import { useState } from "react";
+import { RevealText } from "@/components/HomeMotion";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
 import { createSeo } from "@/lib/seo";
 
@@ -30,7 +38,7 @@ function PresentationUpload() {
   });
   const set =
     (k: keyof typeof form) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const onSubmit = (e: React.FormEvent) => {
@@ -58,163 +66,133 @@ Sunum linki: ${form.slidesUrl || "(henüz yok)"}
   const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Merhaba, sunum göndermek istiyorum.")}`;
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen">
       <SiteNav />
-      <main className="flex-1">
-        <section className="mx-auto max-w-3xl px-5 pt-10 sm:pt-16">
-          <div className="text-primary-deep font-medium uppercase tracking-widest text-sm">
-            Sunum yükle
+      <main className="home sp">
+        <section className="ab-top sp-top">
+          <img
+            src="/community/22.jpg"
+            alt="Sahnede tek başına duran mikrofon ve notwork afişi"
+            fetchPriority="high"
+          />
+          <div className="ev-in">
+            <h1>mikrofon sende</h1>
+            <p>Denedin, olmadı, bir şey öğrendin. Gel, sahnede anlat.</p>
+            <a href="#basvuru">
+              Hikayeni gönder <ArrowDown size={20} aria-hidden="true" />
+            </a>
           </div>
-          <h1 className="mt-2 font-display font-bold text-4xl sm:text-6xl tracking-tight">
-            Hikâyeni <span className="text-primary">sahneye</span> taşıyalım.
-          </h1>
-          <p className="mt-4 text-muted-foreground text-base sm:text-lg max-w-xl">
-            Denedin, olmadı; ama bu deneyimden ne öğrendin ve nasıl başardın? Aşağıdaki formu
-            doldur, WhatsApp üzerinden sana dönüyoruz.
-          </p>
         </section>
 
-        <section className="mx-auto max-w-3xl px-5 mt-10">
-          <form
-            onSubmit={onSubmit}
-            className="rounded-3xl border border-border bg-card p-6 sm:p-10 shadow-[var(--shadow-card)] space-y-5"
-          >
-            <Field label="İsmin">
-              <input
-                required
-                name="name"
-                value={form.name}
-                onChange={set("name")}
-                placeholder="Ad Soyad"
-                className="nw-input"
-              />
-            </Field>
+        <ul className="sp-stage" aria-label="Sahnede anlatanlar">
+          {[24, 8, 14, 21].map((n) => (
+            <li key={n}>
+              <img src={`/community/${n}.jpg`} alt="" loading="lazy" />
+            </li>
+          ))}
+        </ul>
 
-            <Field label="Telefon numaran">
-              <input
-                required
-                name="phone"
-                type="tel"
-                inputMode="tel"
-                value={form.phone}
-                onChange={set("phone")}
-                placeholder="05xx xxx xx xx"
-                className="nw-input"
-              />
-            </Field>
-
-            <Field label="E-posta adresin (opsiyonel)">
-              <input
-                name="email"
-                type="email"
-                value={form.email}
-                onChange={set("email")}
-                placeholder="ornek@email.com"
-                className="nw-input"
-              />
-            </Field>
-
-            <Field label="Hangi kolda?">
-              <select name="track" value={form.track} onChange={set("track")} className="nw-input">
-                <option value="ilişki">İlişki</option>
-                <option value="kariyer">Kariyer</option>
-                <option value="macera">Macera</option>
-              </select>
-            </Field>
-
+        <section className="sp-form ev-in" id="basvuru">
+          <h2>
+            <RevealText text="hikayen ne?" effect="rise" />
+          </h2>
+          <form onSubmit={onSubmit}>
+            <fieldset className="sp-tracks">
+              <legend>Konu</legend>
+              {tracks.map((track) => (
+                <label key={track.value}>
+                  <input
+                    type="radio"
+                    name="track"
+                    value={track.value}
+                    checked={form.track === track.value}
+                    onChange={set("track")}
+                  />
+                  <track.icon aria-hidden="true" />
+                  {track.label}
+                </label>
+              ))}
+            </fieldset>
             <Field label="Sunum başlığı">
               <input
                 required
                 name="title"
                 value={form.title}
                 onChange={set("title")}
-                placeholder="Örn: Üç ayda kurduğum şirketi nasıl batırdım"
-                className="nw-input"
+                placeholder="Üç ayda kurduğum şirketi nasıl batırdım"
               />
             </Field>
-
-            <Field label="Hikâyen (kısaca)">
+            <Field label="Kısaca hikayen">
               <textarea
                 required
                 name="story"
                 rows={5}
                 value={form.story}
                 onChange={set("story")}
-                placeholder="Ne denedin, neyi yapamadın, ne öğrendin?"
-                className="nw-input resize-none"
+                placeholder="Ne denedin, ne olmadı, ne öğrendin?"
               />
             </Field>
-
-            <Field label="Sunum linki (opsiyonel)">
-              <input
-                name="slidesUrl"
-                value={form.slidesUrl}
-                onChange={set("slidesUrl")}
-                placeholder="Google Slides / Drive / PDF linki"
-                className="nw-input"
-              />
-            </Field>
-
-            <div className="pt-2 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-              <button
-                type="submit"
-                className="inline-flex items-center justify-center px-6 py-3.5 rounded-full bg-primary text-primary-foreground font-semibold hover:opacity-90 transition shadow-[var(--shadow-soft)]"
-              >
-                E-posta ile gönder →
+            <div className="sp-pair">
+              <Field label="Adın soyadın">
+                <input
+                  required
+                  name="name"
+                  autoComplete="name"
+                  value={form.name}
+                  onChange={set("name")}
+                />
+              </Field>
+              <Field label="Telefonun">
+                <input
+                  required
+                  name="phone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  value={form.phone}
+                  onChange={set("phone")}
+                />
+              </Field>
+              <Field label="E-postan (isteğe bağlı)">
+                <input
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  value={form.email}
+                  onChange={set("email")}
+                />
+              </Field>
+              <Field label="Sunum bağlantısı (isteğe bağlı)">
+                <input name="slidesUrl" value={form.slidesUrl} onChange={set("slidesUrl")} />
+              </Field>
+            </div>
+            <div className="sp-send">
+              <button type="submit">
+                E-posta ile gönder <ArrowUpRight size={20} aria-hidden="true" />
               </button>
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center justify-center px-6 py-3.5 rounded-full border border-primary/50 text-foreground font-semibold hover:bg-primary/10 transition"
-              >
-                WhatsApp'tan ulaş
+              <a href={whatsappUrl} target="_blank" rel="noreferrer">
+                WhatsApp'tan yaz
               </a>
             </div>
-            <p className="text-xs text-muted-foreground">
-              E-posta butonu cevaplarını hazır bir mail olarak açar ve berk@carewithki.com adresine
-              gönderir. WhatsApp butonu doğrudan iletişime geçmeni sağlar.
-            </p>
+            <p>Düğme, cevaplarını hazır bir e-posta olarak açar. Göndermek için onu yolla.</p>
           </form>
-
-          <div className="mt-10 rounded-2xl bg-primary/10 border border-primary/30 p-6 sm:p-8">
-            <div className="font-display font-bold text-xl sm:text-2xl">
-              Sahneye çıkmak cesaret ister, biliyoruz.
-            </div>
-            <p className="mt-2 text-muted-foreground">
-              notwork'te kimse mükemmel hikâye anlatmıyor — herkes aynı şeyi yapıyor: denedi,
-              olmadı, öğrendi, başardı, anlatıyor. Sen de o kişilerden biri olabilirsin.
-            </p>
-          </div>
         </section>
       </main>
       <SiteFooter />
-
-      <style>{`
-        .nw-input {
-          width: 100%;
-          padding: 0.75rem 1rem;
-          border-radius: 0.85rem;
-          border: 1px solid var(--border);
-          background: var(--background);
-          color: var(--foreground);
-          font-size: 0.95rem;
-          outline: none;
-          transition: border-color .15s, box-shadow .15s;
-        }
-        .nw-input:focus {
-          border-color: var(--primary);
-          box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 20%, transparent);
-        }
-      `}</style>
     </div>
   );
 }
 
+const tracks = [
+  { value: "ilişki", label: "İlişki", icon: Heart },
+  { value: "kariyer", label: "Kariyer", icon: BriefcaseBusiness },
+  { value: "macera", label: "Macera", icon: Mountain },
+];
+
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className="block">
-      <span className="block text-sm font-medium mb-1.5">{label}</span>
+    <label className="sp-field">
+      <span>{label}</span>
       {children}
     </label>
   );
