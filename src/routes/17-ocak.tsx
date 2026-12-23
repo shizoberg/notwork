@@ -21,11 +21,11 @@ export const eventConfig: EventProductConfig = {
   titleSubtitle: undefined,
   date: "17 Ocak 2027",
   day: "Pazar",
-  time: "Saat yakında",
+  time: "20.00",
   city: "İzmir",
   capacityLabel: "İzmir",
   description:
-    "Başarısızlık hikayelerini sahneden dinle, Match ile yeni insanlarla tanış. Saat açıklanınca burada olacak.",
+    "Başarısızlık hikayelerini sahneden dinle, Match ile yeni insanlarla tanış. ",
   descriptionContent: undefined,
   gallery: photos.map(({ n, label, alt }) => ({
     src: `/community/${n}.jpg`,
@@ -45,13 +45,8 @@ export const eventConfig: EventProductConfig = {
   ],
   ticketGift: undefined,
   ticketPerk: "Bilete içecek dahil",
-  // Replace with ticketUrl once the sales page exists.
-  ticketUrl: undefined,
-  waitlist: {
-    url: "https://chat.whatsapp.com/G096ufx4BgxLbqPfTnF0EE",
-    label: "Satış açılınca haber ver",
-    heading: "Biletler",
-  },
+  ticketUrl: "https://www.biletimgo.com/etkinlik/notwork-sahne-izmir-17-ocak-35896",
+  waitlist: undefined,
   flow: [],
 };
 

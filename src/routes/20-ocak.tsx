@@ -21,15 +21,15 @@ export const eventConfig: EventProductConfig = {
   titleSubtitle: undefined,
   date: "20 Ocak 2027",
   day: "Çarşamba",
-  time: "Saat yakında",
-  venue: "Mekan yakında",
-  venueUrl: undefined,
+  time: "20.00",
+  venue: "El Paso Batıkent",
+  venueUrl: "https://maps.app.goo.gl/t4Tpvwr1MRceYEKd7?g_st=iw",
   venueAddress: undefined,
-  venuePending: true,
+  venuePending: false,
   city: "Ankara",
   capacityLabel: "Ankara",
   description:
-    "Başarısızlık hikayelerini sahneden dinle, Match ile yeni insanlarla tanış. Mekan ve saat açıklanınca burada olacak.",
+    "Başarısızlık hikayelerini sahneden dinle, Match ile yeni insanlarla tanış. ",
   descriptionContent: undefined,
   gallery: photos.map(({ n, label, alt }) => ({
     src: `/community/${n}.jpg`,
@@ -48,13 +48,8 @@ export const eventConfig: EventProductConfig = {
     },
   ],
   ticketGift: undefined,
-  // Replace with ticketUrl once the Ankara sales page exists.
-  ticketUrl: undefined,
-  waitlist: {
-    url: "https://chat.whatsapp.com/CT7X148PDrXLOvcU6BDgVD",
-    label: "Satış açılınca haber ver",
-    heading: "Biletler",
-  },
+  ticketUrl: "https://www.biletimgo.com/etkinlik/notwork-sahne-ankara-20-ocak-35894",
+  waitlist: undefined,
   flow: [],
 };
 

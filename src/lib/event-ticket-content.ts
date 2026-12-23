@@ -7,6 +7,9 @@ export const eventPageContent: Record<
     currency?: "TRY" | "EUR";
   }
 > = {
+  "/17-ocak": {contentId:"notwork-sahne-2027-01-17-izmir",contentName:"notwork sahne · İzmir",value:850},
+  "/20-ocak": {contentId:"notwork-sahne-2027-01-20-ankara",contentName:"notwork sahne · Ankara",value:600},
+  "/23-ocak": {contentId:"notwork-kulis-2027-01-23",contentName:"notwork kulis",value:600},
   "/de/12-aralik": {contentId:"notwork-sahne-de-2026-12-12",contentName:"notwork sahne · München · 12 December",value:9.90,currency:"EUR"},
   "/de/en/12-december": {contentId:"notwork-sahne-de-2026-12-12",contentName:"notwork sahne · München · 12 December",value:9.90,currency:"EUR"},
   "/19-aralik": {

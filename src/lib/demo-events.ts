@@ -343,7 +343,7 @@ export const upcomingEvents: Upcoming[] = [
   },
   {
     id: "20-ocak-ankara", date: "20 OCA", day: "Çarşamba", long: "20 Ocak 2027", name: "notwork sahne", kind: "SAHNE", city: "Ankara",
-    venue: "Mekan yakında açıklanacak", maps: "Ankara", cover: "/community/4.jpg", time: "Saat yakında",
+    venue: "El Paso Batıkent", maps: "El Paso Batıkent Ankara", cover: "/community/4.jpg", time: "20.00",
     media: ["/community/4.jpg", "/community/22.jpg", "/community/9.jpg", "/community/14.jpg"],
     ticker: ["TEK BİLET 600₺", "ÇİFT BİLET 1.100₺", "20 OCAK · ANKARA", "SAHNE", "MATCH"],
     tickets: [

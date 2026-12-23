@@ -63,6 +63,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AcikRizaRouteImport } from './routes/acik-riza'
 import { Route as R9EkimRouteImport } from './routes/9-ekim'
 import { Route as R24OcakRouteImport } from './routes/24-ocak'
+import { Route as R23OcakRouteImport } from './routes/23-ocak'
 import { Route as R22KasimRouteImport } from './routes/22-kasim'
 import { Route as R21agustosRouteImport } from './routes/21agustos'
 import { Route as R20OcakRouteImport } from './routes/20-ocak'
@@ -404,6 +405,11 @@ const R9EkimRoute = R9EkimRouteImport.update({
 const R24OcakRoute = R24OcakRouteImport.update({
   id: '/24-ocak',
   path: '/24-ocak',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const R23OcakRoute = R23OcakRouteImport.update({
+  id: '/23-ocak',
+  path: '/23-ocak',
   getParentRoute: () => rootRouteImport,
 } as any)
 const R22KasimRoute = R22KasimRouteImport.update({
@@ -790,6 +796,7 @@ export interface FileRoutesByFullPath {
   '/20-ocak': typeof R20OcakRoute
   '/21agustos': typeof R21agustosRoute
   '/22-kasim': typeof R22KasimRoute
+  '/23-ocak': typeof R23OcakRoute
   '/24-ocak': typeof R24OcakRoute
   '/9-ekim': typeof R9EkimRoute
   '/acik-riza': typeof AcikRizaRoute
@@ -918,6 +925,7 @@ export interface FileRoutesByTo {
   '/20-ocak': typeof R20OcakRoute
   '/21agustos': typeof R21agustosRoute
   '/22-kasim': typeof R22KasimRoute
+  '/23-ocak': typeof R23OcakRoute
   '/24-ocak': typeof R24OcakRoute
   '/9-ekim': typeof R9EkimRoute
   '/acik-riza': typeof AcikRizaRoute
@@ -1045,6 +1053,7 @@ export interface FileRoutesById {
   '/20-ocak': typeof R20OcakRoute
   '/21agustos': typeof R21agustosRoute
   '/22-kasim': typeof R22KasimRoute
+  '/23-ocak': typeof R23OcakRoute
   '/24-ocak': typeof R24OcakRoute
   '/9-ekim': typeof R9EkimRoute
   '/acik-riza': typeof AcikRizaRoute
@@ -1175,6 +1184,7 @@ export interface FileRouteTypes {
     | '/20-ocak'
     | '/21agustos'
     | '/22-kasim'
+    | '/23-ocak'
     | '/24-ocak'
     | '/9-ekim'
     | '/acik-riza'
@@ -1303,6 +1313,7 @@ export interface FileRouteTypes {
     | '/20-ocak'
     | '/21agustos'
     | '/22-kasim'
+    | '/23-ocak'
     | '/24-ocak'
     | '/9-ekim'
     | '/acik-riza'
@@ -1429,6 +1440,7 @@ export interface FileRouteTypes {
     | '/20-ocak'
     | '/21agustos'
     | '/22-kasim'
+    | '/23-ocak'
     | '/24-ocak'
     | '/9-ekim'
     | '/acik-riza'
@@ -1558,6 +1570,7 @@ export interface RootRouteChildren {
   R20OcakRoute: typeof R20OcakRoute
   R21agustosRoute: typeof R21agustosRoute
   R22KasimRoute: typeof R22KasimRoute
+  R23OcakRoute: typeof R23OcakRoute
   R24OcakRoute: typeof R24OcakRoute
   R9EkimRoute: typeof R9EkimRoute
   AcikRizaRoute: typeof AcikRizaRoute
@@ -2000,6 +2013,13 @@ declare module '@tanstack/react-router' {
       path: '/24-ocak'
       fullPath: '/24-ocak'
       preLoaderRoute: typeof R24OcakRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/23-ocak': {
+      id: '/23-ocak'
+      path: '/23-ocak'
+      fullPath: '/23-ocak'
+      preLoaderRoute: typeof R23OcakRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/22-kasim': {
@@ -2632,6 +2652,7 @@ const rootRouteChildren: RootRouteChildren = {
   R20OcakRoute: R20OcakRoute,
   R21agustosRoute: R21agustosRoute,
   R22KasimRoute: R22KasimRoute,
+  R23OcakRoute: R23OcakRoute,
   R24OcakRoute: R24OcakRoute,
   R9EkimRoute: R9EkimRoute,
   AcikRizaRoute: AcikRizaRoute,

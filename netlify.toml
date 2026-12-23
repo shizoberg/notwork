@@ -24,3 +24,9 @@
   from = "/admin-12-aralik"
   to = "/notwork-munih"
   status = 302
+
+[[redirects]]
+  from = "/24-ocak"
+  to = "/23-ocak"
+  status = 301
+  force = true
