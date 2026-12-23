@@ -211,7 +211,7 @@ export function NetworkPeople(props: Props) {
 
 /** One dot per person, filled row by row, so the drawing holds exactly `people` dots. */
 function PeopleDots({ people, id }: { people: number; id: string }) {
-  const perRow = 25;
+  const perRow = 15;
   const step = 12;
   const full = Math.floor(people / perRow);
   const rest = people % perRow;

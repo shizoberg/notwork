@@ -6956,3 +6956,14 @@ button.app-button:disabled { background: #2a2b30; color: #b4bac3; }
 .site-foot :focus-visible { outline: 2px solid #7fe3dd; outline-offset: 2px; }
 @media (max-width: 767px) { .site-foot-in { padding-bottom: calc(88px + env(safe-area-inset-bottom)); } }
 @media (min-width: 768px) { .site-foot-in { grid-template-columns: auto 1fr auto; } .site-foot-legal { grid-column: 2; grid-row: 1; margin-left: 24px; } }
+
+/* Event app screens keep their own bottom navigation */
+@media (max-width: 639px) {
+  .glass-site:has(> * .event-app-dock, > .event-app-dock) { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+  .glass-site:not(.demo-site) .mobile-glass-dock { bottom: 0; left: 0; width: 100%; transform: none; padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--ui-line); border-radius: 0; background: #f4f9faf7; box-shadow: none; }
+  .glass-site:not(.demo-site) .mobile-glass-dock a { min-height: 52px; font-size: 12px; font-weight: 500; }
+  .glass-site:not(.demo-site) .mobile-glass-dock a[aria-current="page"] { color: var(--ui-ink); font-weight: 700; }
+  .glass-site:not(.demo-site) .mobile-glass-selection { display: none; }
+}
+.glass-site .np-join h2 { font-family: var(--font-brand); }
+.ab .np-join a { margin-top: 24px; }
