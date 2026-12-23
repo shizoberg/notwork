@@ -6740,7 +6740,7 @@ button.app-button:disabled { background: #2a2b30; color: #b4bac3; }
 .np-join p { max-width: 46ch; margin: 16px 0 22px; font-size: 17px; line-height: 1.5; }
 .np-join a { display: inline-flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 22px; border-radius: 13px; background: #0d181d; color: #fff; font-size: 17px; font-weight: 600; }
 .np-join a:focus-visible { outline: 3px solid #0d181d; outline-offset: 3px; }
-@media (min-width: 768px) { .np-top { padding: 140px 0 64px; } .np-body { padding-block: 44px 100px; } .np-fields { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; } .np-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } .np-join { padding: 100px 0; } }
+@media (min-width: 768px) { .np-top { padding: 140px 0 64px; } .np-body { padding-block: 44px 100px; } .np-fields { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; } .np-join { padding: 100px 0; } }
 @media (prefers-reduced-motion: no-preference) { .np-wait { animation: np-wait 1.1s ease-in-out infinite alternate; } @keyframes np-wait { to { opacity: .45; } } }
 
 /* Phone menu in the site's own voice */
@@ -6843,7 +6843,8 @@ button.app-button:disabled { background: #2a2b30; color: #b4bac3; }
 .np-crowd { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; }
 .np-top::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #0d181dd9, #0d181d9e 45%, #0d181df2); }
 
-.np-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.np-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; }
+@media (min-width: 768px) { .np-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 24px; } }
 .np-grid > li { content-visibility: auto; contain-intrinsic-size: auto 240px; }
 .np-card, .np-sheet-art { --tone: #bcdcea; --deep: #8fc3d8; background: var(--tone); color: #0d181d; }
 :is(.np-card, .np-sheet-art)[data-tone="lilac"] { --tone: #d6c1ff; --deep: #b798f5; }
