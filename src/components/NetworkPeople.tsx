@@ -97,8 +97,6 @@ type Props = {
   language: "tr" | "en" | "de";
   /** People after search and field filters. */
   people: Member[];
-  /** People with a photo, shown at the top of the page. */
-  faces: Member[];
   loading: boolean;
   error: string;
   query: string;
@@ -121,19 +119,11 @@ export function NetworkPeople(props: Props) {
   return (
     <>
       <section className="np-top">
+        <img className="np-crowd" src="/community/25.jpg" alt="" fetchPriority="high" />
         <div className="ev-in">
           <h1>{t.title}</h1>
           <p>{t.intro}</p>
         </div>
-        <ul className="np-faces" aria-busy={loading}>
-          {loading
-            ? Array.from({ length: 6 }, (_, index) => <li key={index} aria-hidden="true" />)
-            : props.faces.map((member) => (
-                <li key={member.id}>
-                  <Person member={member} field={props.fieldOf(member)} language={language} face />
-                </li>
-              ))}
-        </ul>
       </section>
 
       <section className="np-body ev-in">
@@ -172,14 +162,14 @@ export function NetworkPeople(props: Props) {
             </button>
           </p>
         )}
-        <ul className="np-list" aria-busy={loading}>
+        <ul className="np-grid" aria-busy={loading}>
           {loading
-            ? Array.from({ length: 9 }, (_, index) => (
+            ? Array.from({ length: 8 }, (_, index) => (
                 <li key={index} className="np-wait" aria-hidden="true" />
               ))
             : people.slice(0, limit).map((member) => (
                 <li key={member.id}>
-                  <Person member={member} field={props.fieldOf(member)} language={language} />
+                  <PersonCard member={member} field={props.fieldOf(member)} language={language} />
                 </li>
               ))}
         </ul>
@@ -216,57 +206,52 @@ const initialsOf = (name: string) =>
     .join("")
     .toLocaleLowerCase("tr");
 
-/** Opens the same detail sheet from a photo at the top or from a plain row in the list. */
-function Person({
+function PersonCard({
   member,
   field,
   language,
-  face = false,
 }: {
   member: Member;
   field: string;
   language: Props["language"];
-  face?: boolean;
 }) {
   const [broken, setBroken] = useState(false);
   const t = copy[language];
   const [Icon, tone] = fieldLook[field] ?? fieldLook.other;
+  const photo = broken ? undefined : member.photoUrl;
   const heading = member.name ? member.name.toLocaleLowerCase("tr") : member.title;
-  const detail = member.name ? member.title : t.guest;
-  const art =
-    member.photoUrl && !broken ? (
-      <img
-        src={member.photoUrl}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        onError={() => setBroken(true)}
-      />
-    ) : member.name ? (
-      <b aria-hidden="true">{initialsOf(member.name)}</b>
-    ) : (
-      <Icon aria-hidden="true" />
-    );
+  const art = photo ? (
+    <img src={photo} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />
+  ) : member.name ? (
+    <b className="np-initials" aria-hidden="true">
+      {initialsOf(member.name)}
+    </b>
+  ) : (
+    <Icon className="np-sign" aria-hidden="true" />
+  );
   return (
     <Dialog.Root>
-      <Dialog.Trigger className={face ? "np-face" : "np-row"}>
-        <span className="np-art" data-tone={tone}>
-          {art}
-        </span>
+      <Dialog.Trigger
+        className="np-card"
+        data-tone={tone}
+        data-photo={photo ? "" : undefined}
+        data-guest={member.name ? undefined : ""}
+      >
+        {art}
         <span className="np-text">
-          <strong>{face ? heading : member.name || member.title}</strong>
-          <span>{detail}</span>
+          <strong>{heading}</strong>
+          <span>{member.name ? member.title : t.guest}</span>
         </span>
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="np-shade" />
         <Dialog.Content className="np-sheet" aria-describedby={undefined}>
-          <div className="np-art np-sheet-art" data-tone={tone}>
+          <div className="np-sheet-art" data-tone={tone}>
             {art}
           </div>
           <div className="np-sheet-text">
             <Dialog.Title>{heading}</Dialog.Title>
-            <p>{detail}</p>
+            <p>{member.name ? member.title : t.guest}</p>
             {member.skills.length > 0 && (
               <ul>
                 {member.skills.map((skill) => (
