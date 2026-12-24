@@ -1,5 +1,7 @@
 import { useLocation } from "@tanstack/react-router";
 import "./EventProductPage.css";
+import { InterviewReels } from "@/components/InterviewReels";
+import { EarlyCard, EventCountdown } from "@/components/TicketExtras";
 import { formatLira } from "@/lib/biletimgo-tickets";
 import {
   ArrowLeft,
@@ -93,6 +95,14 @@ export type EventProductConfig = {
   capacityLabel?: string;
   gallery: EventGalleryImage[];
   tickets: EventTicketOption[];
+  /** When the doors open; shows the time left above the tickets. */
+  startsAt?: string;
+  /** Only the demo turns the countdown off. */
+  hideCountdown?: boolean;
+  /** Slides in a small card that leads to the tickets. Needs startsAt. */
+  earlyCard?: boolean;
+  /** Attendee interviews below the tickets. */
+  interviews?: boolean;
   ticketGift?: string;
   /** Included in every ticket, shown above the options. */
   ticketPerk?: string;
@@ -199,6 +209,7 @@ export function EventProductPage({
         </section>
 
         {children}
+        {config.interviews && <InterviewReels />}
         {config.flow.length > 0 && <EventFlow config={config} />}
         {!config.english && !config.german && <EventMatch />}
         <EventLocation
@@ -231,6 +242,9 @@ export function EventProductPage({
           onTicketRedirect={showTicketRedirectNotice}
         />
       ) : null}
+      {config.earlyCard && config.startsAt && (
+        <EarlyCard date={config.date.replace(/ \d{4}$/, "")} startsAt={config.startsAt} />
+      )}
       <SiteFooter german={config.german} />
     </div>
   );
@@ -504,6 +518,7 @@ function PurchasePanel({
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg">
           {config.descriptionContent || config.description}
         </p>
+        {config.startsAt && !config.hideCountdown && <EventCountdown startsAt={config.startsAt} />}
 
         <div id="biletler" className="mt-4 scroll-mt-24 sm:mt-7">
           <div className="flex items-end justify-between gap-3">

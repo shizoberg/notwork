@@ -2,7 +2,6 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useState, type MouseEvent } from "react";
 import { EventProductPage, type EventProductConfig } from "@/components/EventProductPage";
-import { InterviewReels } from "@/components/InterviewReels";
 import { eventConfig as current } from "@/routes/17-ocak";
 
 type Id = "solo" | "reels" | "early" | "countdown";
@@ -47,46 +46,14 @@ const experiments: {
   },
 ];
 const everything = experiments.map(({ id }) => id);
-const eventStart = Date.parse("2027-01-17T20:00:00+03:00");
-
-/** The real time left until the doors open. Gone once the event starts. */
-function Countdown() {
-  const [now, setNow] = useState<number>();
-  useEffect(() => {
-    setNow(Date.now());
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  const left = now === undefined ? undefined : Math.floor((eventStart - now) / 1000);
-  if (left !== undefined && left <= 0) return null;
-  const parts = [
-    ["gün", 86_400, Infinity],
-    ["sa", 3600, 24],
-    ["dk", 60, 60],
-    ["sn", 1, 60],
-  ] as const;
-  return (
-    <span className="tl-count" role="timer" aria-label="Etkinliğe kalan süre">
-      <b>Etkinliğe kalan süre</b>
-      {parts.map(([label, size, wrap]) => {
-        const value =
-          left === undefined ? "--" : String(Math.floor(left / size) % wrap).padStart(2, "0");
-        return (
-          <span key={label}>
-            <i key={value}>{value}</i>
-            {label}
-          </span>
-        );
-      })}
-    </span>
-  );
-}
-
 function configFor(on: Set<Id>): EventProductConfig {
   return {
     ...current,
     trackingId: "bilet-testi",
     trackingName: "Bilet testi",
+    hideCountdown: !on.has("countdown"),
+    earlyCard: on.has("early"),
+    interviews: on.has("reels"),
     descriptionContent: (
       <>
         {current.description}
@@ -96,36 +63,9 @@ function configFor(on: Set<Id>): EventProductConfig {
             Match seni grubunla eşleştirir, ilk sohbet sorunu da biz hazırlarız.
           </span>
         )}
-        {on.has("countdown") && <Countdown />}
       </>
     ),
   };
-}
-
-/** Slides in once, after the visitor had a moment to look. Says nothing about price or stock. */
-function EarlyCard() {
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setOpen(true), 2500);
-    return () => clearTimeout(timer);
-  }, []);
-  if (!open) return null;
-  const choose = () => {
-    setOpen(false);
-    document.getElementById("biletler")?.scrollIntoView();
-  };
-  return (
-    <aside className="tl-early" aria-label="Erken bilet">
-      <button type="button" className="np-close" aria-label="Kapat" onClick={() => setOpen(false)}>
-        <X size={22} aria-hidden="true" />
-      </button>
-      <h2>erken davran</h2>
-      <p>17 Ocak biletleri satışta. Biletini şimdiden al, yerin hazır olsun.</p>
-      <button type="button" className="tl-early-go" onClick={choose}>
-        Biletimi seç
-      </button>
-    </aside>
-  );
 }
 
 function SoloSection() {
@@ -188,10 +128,8 @@ export function TicketLab() {
       <div onClickCapture={holdTickets}>
         <EventProductPage config={configFor(active)}>
           {active.has("solo") && <SoloSection />}
-          {active.has("reels") && <InterviewReels />}
         </EventProductPage>
       </div>
-      {active.has("early") && <EarlyCard />}
       {notice && (
         <p className="tl-toast" role="status">
           Bu bir demo, burada bilet satılmıyor.

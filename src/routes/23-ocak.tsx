@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { EventProductPage, type EventProductConfig } from "@/components/EventProductPage";
+import type { EventProductConfig } from "@/components/EventProductPage";
+import { SoloTicketPage } from "@/components/TicketTestPage";
 import { biletimgoTickets } from "@/lib/biletimgo-tickets";
 import { createSeo } from "@/lib/seo";
 import { eventConfig as sahne } from "./22-kasim";
@@ -47,6 +48,9 @@ export const eventConfig: EventProductConfig = {
     duo: { price: 1100, id: 81171 },
     soloNote: "Tek gelebilirsin. Bir sohbet konusu yeter.",
   }),
+  startsAt: "2027-01-23T20:30:00+03:00",
+  earlyCard: true,
+  interviews: true,
   ticketGift: undefined,
   ticketUrl: "https://www.biletimgo.com/etkinlik/notwork-kulis-izmir-23-ocak-35895",
   waitlist: undefined,
@@ -61,5 +65,5 @@ export const Route = createFileRoute("/23-ocak")({
         "notwork kulis 23 Ocak 2027 Cumartesi günü İzmir'de. Sosyal Sahne · Folkart Time, saat 20.30.",
       path: "/23-ocak",
     }),
-  component: () => <EventProductPage config={eventConfig} />,
+  component: () => <SoloTicketPage config={eventConfig} />,
 });
