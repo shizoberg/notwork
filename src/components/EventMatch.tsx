@@ -228,7 +228,7 @@ export function EventMatch() {
           ) : matched && round && person ? (
             <>
               <p>
-                Ortak nokta: <strong>{round.why}</strong>
+                Aradığın alan: <strong>{round.why}</strong>
               </p>
               <p>İlk soru hazır: {openers[round.id % openers.length]}</p>
             </>
