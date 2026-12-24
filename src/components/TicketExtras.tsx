@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { formatLira } from "@/lib/biletimgo-tickets";
 import { COOKIE_CONSENT_CHANGED_EVENT, getCookieConsent } from "@/lib/cookie-consent";
 
 const units = [
@@ -62,7 +63,16 @@ export function DrinkIcons() {
 
 /** Slides in once the visitor had a moment to look, and stays away after it is closed.
     Shows the real days left; prices do not change, so it never mentions an early price. */
-export function EarlyCard({ date, startsAt }: { date: string; startsAt: string }) {
+export function EarlyCard({
+  date,
+  startsAt,
+  offer,
+}: {
+  date: string;
+  startsAt: string;
+  /** The ticket that really costs less than separate ones. */
+  offer?: { price: number; regularPrice?: number };
+}) {
   const [open, setOpen] = useState(false);
   const key = `notwork-early-card-${startsAt.slice(0, 10)}`;
   useEffect(() => {
@@ -108,7 +118,15 @@ export function EarlyCard({ date, startsAt }: { date: string; startsAt: string }
           </p>
         )}
       </div>
-      <p>{date} için yerimiz sınırlı. Erken davran, biletini şimdi al.</p>
+      <p>
+        {date} için yerimiz sınırlı, erken davran.
+        {offer?.regularPrice && (
+          <b className="ep-early-offer">
+            İki kişi gelin, <s>{formatLira(offer.regularPrice)}</s> yerine {formatLira(offer.price)}{" "}
+            ödeyin.
+          </b>
+        )}
+      </p>
       <button
         type="button"
         className="ep-early-go"

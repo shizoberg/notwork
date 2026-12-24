@@ -38,7 +38,7 @@ for (const [path, slug, singleId, duoId, price, pair] of [
       assert.ok(cta.includes(`data-meta-ticket-price="${total}"`));
       assert.ok(cta.includes('data-analytics="ticket_click"'));
       assert.ok(html.includes(`Kişi başı ${formatLira(pair / 2)}`));
-      assert.ok(html.includes(`${formatLira(2 * price - pair)} avantaj`));
+      assert.ok(html.includes(`${formatLira(2 * price - pair)} indirimli`));
       assert.equal(
         html.includes(`İki ayrı bilet ${formatLira(2 * price)} tutar.`),
         option === "duo",
@@ -105,4 +105,15 @@ test("count two outbound clicks in one session once, separately for each page", 
   } finally {
     await sandbox.cleanup();
   }
+});
+
+test("the short ticket page sells the same tickets at the same prices", async () => {
+  for (const day of ["17-ocak", "20-ocak", "23-ocak"]) {
+    const full = await (await render(`/${day}`)).text();
+    const short = await (await render(`/bilet-sade/${day}`)).text();
+    const checkout = /https:\/\/www\.biletimgo\.com\/bilet-detay-[a-z0-9-]+/;
+    assert.equal(short.match(checkout)[0], full.match(checkout)[0]);
+    assert.ok(short.includes("iptal ve iade yok") && short.includes("noindex"));
+  }
+  assert.equal((await render("/bilet-sade/olmayan")).status, 404);
 });

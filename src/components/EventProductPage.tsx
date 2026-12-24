@@ -46,6 +46,8 @@ export type EventTicketOption = {
   note: string;
   price: number;
   badge?: string;
+  /** What the same places cost as separate tickets; shown crossed out. */
+  regularPrice?: number;
   checkoutUrl?: string;
   comparison?: string;
 };
@@ -245,7 +247,9 @@ export function EventProductPage({
         />
       ) : null}
       {config.earlyCard && config.startsAt && (
-        <EarlyCard date={config.date.replace(/ \d{4}$/, "")} startsAt={config.startsAt} />
+        <EarlyCard date={config.date.replace(/ \d{4}$/, "")} startsAt={config.startsAt}
+          offer={config.tickets.find((option) => option.regularPrice)}
+        />
       )}
       <SiteFooter german={config.german} />
     </div>
@@ -543,8 +547,7 @@ function PurchasePanel({
             <p className="ep-perk">
               <DrinkIcons />
               <span>
-                <b>{config.ticketPerk}</b>
-                Bira veya kahve, sen seç
+                <b>{config.ticketPerk}</b> · bira veya kahve
               </span>
             </p>
           )}
@@ -590,7 +593,15 @@ function PurchasePanel({
                   </span>
                   <span className="ep-price shrink-0 text-lg font-black">
                     {option.checkoutUrl && option.id === "duo" && (
-                      <span className="block font-sans text-xs font-medium">Toplam</span>
+                      <span className="block font-sans text-xs font-medium">
+                        {option.regularPrice ? (
+                          <s aria-label={`İki ayrı bilet ${formatLira(option.regularPrice)}`}>
+                            {formatLira(option.regularPrice)}
+                          </s>
+                        ) : (
+                          "Toplam"
+                        )}
+                      </span>
                     )}
                     {config.currency === "EUR"
                       ? `${option.price.toFixed(2)} €`
@@ -662,7 +673,7 @@ function PurchasePanel({
   );
 }
 
-function TicketButton({
+export function TicketButton({
   config,
   selectedOption,
   onTicketRedirect,
