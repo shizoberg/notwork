@@ -72,7 +72,7 @@ export function AnalyticsTracker() {
 
   useEffect(() => {
     if (!hasConsent) return;
-    if (location.pathname.startsWith("/admin")) return;
+    if (/^\/(admin|bilet-testi)/.test(location.pathname)) return;
     if (new URLSearchParams(window.location.search).get("analyticsPreview") === "1") return;
     if (!sessionStarted.current) {
       sendEvent({ type: "session_start" });
@@ -83,7 +83,7 @@ export function AnalyticsTracker() {
 
   useEffect(() => {
     if (!hasConsent) return;
-    if (location.pathname.startsWith("/admin")) return;
+    if (/^\/(admin|bilet-testi)/.test(location.pathname)) return;
     if (new URLSearchParams(window.location.search).get("analyticsPreview") === "1") return;
     const startedAt = Date.now();
     const scrollMarks = new Set<number>();

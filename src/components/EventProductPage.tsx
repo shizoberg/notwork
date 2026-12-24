@@ -40,6 +40,8 @@ export type EventTicketOption = {
   name: string;
   note: string;
   price: number;
+  /** Shown instead of the total on the ticket, as a price per person. */
+  unitPrice?: number;
   badge?: string;
 };
 
@@ -104,7 +106,14 @@ export type EventProductConfig = {
   communityGallery: string[];
 };
 
-export function EventProductPage({ config }: { config: EventProductConfig }) {
+export function EventProductPage({
+  config,
+  children,
+}: {
+  config: EventProductConfig;
+  /** Extra sections right below the tickets. */
+  children?: ReactNode;
+}) {
   const [activeImage, setActiveImage] = useState(0);
   const [selectedTicket, setSelectedTicket] = useState(config.tickets[0]?.id || "");
   const [ticketRedirectNotice, setTicketRedirectNotice] = useState(false);
@@ -168,6 +177,7 @@ export function EventProductPage({ config }: { config: EventProductConfig }) {
           </div>
         </section>
 
+        {children}
         {config.flow.length > 0 && <EventFlow config={config} />}
         {!config.english && !config.german && <EventMatch />}
         <EventLocation
@@ -504,7 +514,14 @@ function PurchasePanel({
                       </span>
                     ) : null}
                   </span>
-                  <span className="ep-price shrink-0 text-lg font-black">{option.price.toFixed(config.currency === "EUR" ? 2 : 0)} {config.currency === "EUR" ? "€" : "TL"}</span>
+                  <span className="ep-price shrink-0 text-lg font-black">{option.unitPrice ? (
+                      <>
+                        {option.unitPrice} TL
+                        <small className="block font-sans text-sm font-semibold">kişi başı</small>
+                      </>
+                    ) : (
+                      <>
+{option.price.toFixed(config.currency === "EUR" ? 2 : 0)} {config.currency === "EUR" ? "€" : "TL"}</>)}</span>
                 </button>
               );
             })}

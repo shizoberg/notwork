@@ -76,6 +76,7 @@ export function MetaPixelTracker() {
   }, []);
 
   useEffect(() => {
+    if (location.pathname.startsWith("/bilet-testi")) return;
     if (new URLSearchParams(window.location.search).get("analyticsPreview") === "1") return;
     if (!hasConsent) return;
     if (!window.fbq) {
@@ -125,6 +126,7 @@ export function MetaPixelTracker() {
   }, [hasConsent, location.pathname]);
 
   useEffect(() => {
+    if (location.pathname.startsWith("/bilet-testi")) return;
     if (new URLSearchParams(window.location.search).get("analyticsPreview") === "1") return;
     const trackMetaEvent = (event: MouseEvent) => {
       if (getCookieConsent() !== "accepted") return;
