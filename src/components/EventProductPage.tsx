@@ -7,6 +7,7 @@ import {
   CalendarDays,
   Check,
   ExternalLink,
+  Beer,
   Coffee,
   Send,
   Gift,
@@ -524,7 +525,10 @@ function PurchasePanel({
 
           {config.ticketPerk && (
             <p className="ep-perk">
-              <Coffee size={20} aria-hidden="true" /> {config.ticketPerk}
+              <span className="ep-perk-icons" aria-hidden="true">
+                <Beer size={20} /> <small>veya</small> <Coffee size={20} />
+              </span>
+              {config.ticketPerk}
             </p>
           )}
           <div className="mt-3 grid grid-cols-1 gap-2 sm:mt-4 sm:gap-2.5">

@@ -7013,3 +7013,4 @@ a.ev-card:focus-visible { outline: 3px solid #12303b; outline-offset: 5px; borde
 .ep-solo p { margin: 14px 0 0; font-size: 18px; line-height: 1.45; }
 .ep-solo ol { margin: 18px 0 0; padding: 0; list-style: none; } .ep-solo li { padding: 14px 0; border-top: 1px solid #0d181d33; font-size: 18px; font-weight: 600; line-height: 1.35; }
 @media (min-width: 768px) { .ep-solo { padding: 90px 0; } .ep-solo .ev-in { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 60px; } .glass-site .event-page .ep-solo h2 { margin-top: 0; } }
+.ep-perk-icons { display: inline-flex; align-items: center; gap: 5px; } .ep-perk-icons small { font-size: 13px; font-weight: 500; }
