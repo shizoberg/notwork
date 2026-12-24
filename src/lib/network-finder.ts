@@ -46,7 +46,7 @@ const concepts: { label: string; words: string[] }[] = [
   },
   {
     label: "yapay zeka ve veri",
-    words: ["yapay zek", "ai", "data", "veri", "python", "makine ogren", "otomasyon"],
+    words: ["yapay zeka", "ai", "data", "veri", "python", "makine ogren", "otomasyon"],
   },
   {
     label: "tasarım",

@@ -24,3 +24,7 @@ test("a sign-up goal is not a profession, guests stay out", () => {
   assert.ok(!ids("yazılımcı arıyorum").includes("guest"));
 });
 test("text without a clue gives nobody", () => assert.deepEqual(ids("Merhaba, yeni insanlarla tanışmak istiyorum"), []));
+test("two-word fields match as one field", () => {
+  const ai = [person("ai", "Yapay Zekâ Geliştiricisi", ["python"]), person("smart", "Danışman", ["pratik zeka"])];
+  assert.deepEqual(findPeople("yapay zeka alanında staj arıyorum", ai).map((row) => [row.person.id, row.why]), [["ai", "yapay zeka ve veri"]]);
+});
