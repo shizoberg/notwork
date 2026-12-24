@@ -6687,7 +6687,9 @@ a.ev-card:focus-visible { outline: 3px solid #12303b; outline-offset: 5px; borde
 .site-menu-foot { gap: 14px; padding-top: 20px; }
 .site-bar-dropdown [role="menuitem"] { gap: 11px; }
 .site-bar-dropdown svg { width: 19px; height: 19px; color: #4a6773; }
-.ep-perk { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; font-size: 18px; font-weight: 600; color: #12303b; }
+.ep-perk { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 15px; line-height: 1.3; color: #33505b; } .ep-perk b { font-weight: 600; color: #0d181d; }
+.ep-drinks { display: flex; flex: none; gap: 3px; } .ep-drinks svg { width: 28px; height: 28px; border-radius: 50%; background: #ffe5a8; } .ep-drinks svg + svg { background: #7fe3dd; } .ep-drinks .line { fill: none; stroke: #0d181d; stroke-width: 3; stroke-linecap: round; } .ep-drinks .line[stroke] { stroke: #fff6dc; }
+.ep-pick { font-family: var(--font-brand); font-size: 30px; line-height: 1; color: #0d181d; }
 
 /* Phone: heading, choices and the whole app fit between the header and the tab bar */
 @media (max-width: 767px) {
@@ -7013,14 +7015,13 @@ a.ev-card:focus-visible { outline: 3px solid #12303b; outline-offset: 5px; borde
 .ep-solo p { margin: 14px 0 0; font-size: 18px; line-height: 1.45; }
 .ep-solo ol { margin: 18px 0 0; padding: 0; list-style: none; } .ep-solo li { padding: 14px 0; border-top: 1px solid #0d181d33; font-size: 18px; font-weight: 600; line-height: 1.35; }
 @media (min-width: 768px) { .ep-solo { padding: 90px 0; } .ep-solo .ev-in { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 60px; } .glass-site .event-page .ep-solo h2 { margin-top: 0; } }
-.ep-perk-icons { display: inline-flex; align-items: center; gap: 5px; } .ep-perk-icons small { font-size: 13px; font-weight: 500; }
 /* Countdown and early card on ticket pages */
 .ep-count { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 10px; font-size: 14px; line-height: 1.4; color: #33505b; }
 .ep-count > b { margin-right: auto; font-weight: 500; }
 .ep-count i { display: inline-block; min-width: 1.25em; margin-right: 2px; font-size: 16px; font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; color: #0d181d; animation: ep-tick .22s ease-out; }
 @keyframes ep-tick { from { opacity: .2; transform: translateY(-8px); } } @media (prefers-reduced-motion: reduce) { .ep-count i { animation: none; } }
 .ep-early { position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); left: 12px; z-index: 55; max-width: 400px; margin-left: auto; padding: 18px; border-radius: 20px; background: #ffd1e5; color: #0d181d; box-shadow: 0 18px 50px #0d181d59; animation: ep-pop .45s cubic-bezier(.2, 1.4, .4, 1); }
-.glass-site .ep-early h2, .ep-early h2 { margin: 0; padding-right: 48px; font-family: var(--font-brand); font-size: 36px; font-weight: 400; line-height: 1; } .ep-early p { margin: 8px 0 14px; font-size: 16px; line-height: 1.4; }
+.ep-early-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-right: 44px; } .glass-site .ep-early h2, .ep-early h2 { margin: 0; font-family: var(--font-brand); font-size: 31px; font-weight: 400; line-height: 1; text-wrap: balance; } .ep-early .ep-early-days { flex: none; margin: 0; padding-left: 14px; border-left: 2px dashed #0d181d; font-size: 15px; font-weight: 600; line-height: 1.2; } .ep-early-days b { display: block; font-family: var(--font-brand); font-size: 46px; font-weight: 400; line-height: .9; } .ep-early p { margin: 8px 0 14px; font-size: 16px; line-height: 1.4; }
 .ep-early .np-close { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; background: transparent; color: #0d181d; }
 .ep-early-go { width: 100%; min-height: 50px; border-radius: 12px; background: #0d181d; color: #fff; font-size: 17px; font-weight: 600; } .ep-early button:focus-visible { outline: 3px solid #0d181d; outline-offset: 2px; }
 @keyframes ep-pop { from { opacity: 0; transform: translateY(40px) scale(.94); } } @media (prefers-reduced-motion: reduce) { .ep-early { animation: none; } }
@@ -7073,3 +7074,8 @@ body:has(.ku) { background: #f4f9fa; } .ku-logo { margin-bottom: 40px; font-fami
 .ks-qr { padding: 24px; border-radius: 24px; background: #fff; } .ks-qr svg { display: block; width: min(30vw, 56vh); height: auto; }
 @keyframes ks-in { from { opacity: 0; transform: translateY(30px); } } @media (prefers-reduced-motion: reduce) { .ks-story { animation: none; } }
 @media (max-width: 640px) { .ks-wait { grid-template-columns: 1fr; align-content: center; } .ks-story[data-size] { font-size: 28px; } .glass-site .ks h1 { font-size: 54px; } .ks-wait p { font-size: 20px; } .ks-qr { justify-self: start; } .ks-qr svg { width: 56vw; } }
+/* Real numbers on past event pages */
+.pe-stats { margin-top: 40px; padding: 26px 20px; border-radius: 24px; background: #0d181d; color: #fff; } .glass-site .pe-stats h2 { margin: 0; letter-spacing: 0; font-family: var(--font-brand); font-size: clamp(32px, 8vw, 52px); font-weight: 400; line-height: 1; }
+.pe-stats dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 24px 20px; margin: 24px 0 0; } .pe-stats dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; } .pe-stats dt { margin-top: 6px; font-size: 16px; line-height: 1.3; color: #d6e4e9; } .pe-stats dd { margin: 0; font-family: var(--font-brand); font-size: clamp(50px, 13vw, 76px); line-height: .9; color: #7fe3dd; }
+@media (min-width: 768px) { .pe-stats { padding: 40px; } }
+.ep-early-offer { display: block; margin-top: 4px; font-weight: 600; } .ep-price s, .ep-early s { text-decoration-thickness: 2px; }

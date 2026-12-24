@@ -2,7 +2,7 @@ import { useLocation } from "@tanstack/react-router";
 import "./EventProductPage.css";
 import { EventNight, type EventNightDemo, type EventNightPart } from "@/components/EventNight";
 import { InterviewReels } from "@/components/InterviewReels";
-import { EarlyCard, EventCountdown } from "@/components/TicketExtras";
+import { DrinkIcons, EarlyCard, EventCountdown } from "@/components/TicketExtras";
 import { formatLira } from "@/lib/biletimgo-tickets";
 import {
   ArrowLeft,
@@ -10,8 +10,6 @@ import {
   CalendarDays,
   Check,
   ExternalLink,
-  Beer,
-  Coffee,
   Send,
   Gift,
   MapPin,
@@ -48,6 +46,8 @@ export type EventTicketOption = {
   note: string;
   price: number;
   badge?: string;
+  /** What the same places cost as separate tickets; shown crossed out. */
+  regularPrice?: number;
   checkoutUrl?: string;
   comparison?: string;
 };
@@ -247,7 +247,9 @@ export function EventProductPage({
         />
       ) : null}
       {config.earlyCard && config.startsAt && (
-        <EarlyCard date={config.date.replace(/ \d{4}$/, "")} startsAt={config.startsAt} />
+        <EarlyCard date={config.date.replace(/ \d{4}$/, "")} startsAt={config.startsAt}
+          offer={config.tickets.find((option) => option.regularPrice)}
+        />
       )}
       <SiteFooter german={config.german} />
     </div>
@@ -527,7 +529,7 @@ function PurchasePanel({
         <div id="biletler" className="mt-4 scroll-mt-24 sm:mt-7">
           <div className="flex items-end justify-between gap-3">
             <div>
-              <div className="text-xs font-black uppercase tracking-[0.2em] text-primary-deep">
+              <div className="ep-pick">
                 {config.waitlist
                   ? config.waitlist.heading
                   : config.application
@@ -539,15 +541,14 @@ function PurchasePanel({
                         : "biletini seç"}
               </div>
             </div>
-            <Ticket className="text-primary-deep" size={24} />
           </div>
 
           {config.ticketPerk && (
             <p className="ep-perk">
-              <span className="ep-perk-icons" aria-hidden="true">
-                <Beer size={20} /> <small>veya</small> <Coffee size={20} />
+              <DrinkIcons />
+              <span>
+                <b>{config.ticketPerk}</b> · bira veya kahve
               </span>
-              {config.ticketPerk}
             </p>
           )}
           <div className="mt-3 grid grid-cols-1 gap-2 sm:mt-4 sm:gap-2.5">
@@ -592,7 +593,15 @@ function PurchasePanel({
                   </span>
                   <span className="ep-price shrink-0 text-lg font-black">
                     {option.checkoutUrl && option.id === "duo" && (
-                      <span className="block font-sans text-xs font-medium">Toplam</span>
+                      <span className="block font-sans text-xs font-medium">
+                        {option.regularPrice ? (
+                          <s aria-label={`İki ayrı bilet ${formatLira(option.regularPrice)}`}>
+                            {formatLira(option.regularPrice)}
+                          </s>
+                        ) : (
+                          "Toplam"
+                        )}
+                      </span>
                     )}
                     {config.currency === "EUR"
                       ? `${option.price.toFixed(2)} €`

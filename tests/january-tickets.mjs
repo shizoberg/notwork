@@ -38,7 +38,7 @@ for (const [path, slug, singleId, duoId, price, pair] of [
       assert.ok(cta.includes(`data-meta-ticket-price="${total}"`));
       assert.ok(cta.includes('data-analytics="ticket_click"'));
       assert.ok(html.includes(`Kişi başı ${formatLira(pair / 2)}`));
-      assert.ok(html.includes(`${formatLira(2 * price - pair)} avantaj`));
+      assert.ok(html.includes(`${formatLira(2 * price - pair)} indirimli`));
       assert.equal(
         html.includes(`İki ayrı bilet ${formatLira(2 * price)} tutar.`),
         option === "duo",

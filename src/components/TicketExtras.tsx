@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { formatLira } from "@/lib/biletimgo-tickets";
 import { COOKIE_CONSENT_CHANGED_EVENT, getCookieConsent } from "@/lib/cookie-consent";
 
 const units = [
@@ -37,9 +38,41 @@ export function EventCountdown({ startsAt }: { startsAt: string }) {
   );
 }
 
+/** A beer glass and a coffee cup, drawn as flat shapes in the brand colours. */
+export function DrinkIcons() {
+  return (
+    <span className="ep-drinks" aria-hidden="true">
+      <svg viewBox="0 0 48 48">
+        <path d="M31 20h5a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4h-5" className="line" />
+        <path d="M12 17h20v19a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z" fill="#f2b632" />
+        <path d="M18 24v10M26 24v10" className="line" stroke="#fff6dc" />
+        <path
+          d="M13 20a5 5 0 0 1-1-9.9 6 6 0 0 1 10-2.5 6 6 0 0 1 9.5 3A4.8 4.8 0 0 1 31 20z"
+          fill="#fff"
+        />
+      </svg>
+      <svg viewBox="0 0 48 48">
+        <path d="M32 23h3a5 5 0 0 1 0 10h-4" className="line" />
+        <path d="M10 20h23v10a9 9 0 0 1-9 9h-5a9 9 0 0 1-9-9z" fill="#fff" />
+        <path d="M10 20h23v4H10z" fill="#7a4a2b" />
+        <path d="M17 15c-2-2.5 2-4 0-7M25 15c-2-2.5 2-4 0-7" className="line" />
+      </svg>
+    </span>
+  );
+}
+
 /** Slides in once the visitor had a moment to look, and stays away after it is closed.
-    Says nothing about price or stock. */
-export function EarlyCard({ date, startsAt }: { date: string; startsAt: string }) {
+    Shows the real days left; prices do not change, so it never mentions an early price. */
+export function EarlyCard({
+  date,
+  startsAt,
+  offer,
+}: {
+  date: string;
+  startsAt: string;
+  /** The ticket that really costs less than separate ones. */
+  offer?: { price: number; regularPrice?: number };
+}) {
   const [open, setOpen] = useState(false);
   const key = `notwork-early-card-${startsAt.slice(0, 10)}`;
   useEffect(() => {
@@ -63,6 +96,7 @@ export function EarlyCard({ date, startsAt }: { date: string; startsAt: string }
     };
   }, [key, startsAt]);
   if (!open) return null;
+  const days = Math.floor((Date.parse(startsAt) - Date.now()) / 86_400_000);
   const close = () => {
     setOpen(false);
     try {
@@ -76,8 +110,23 @@ export function EarlyCard({ date, startsAt }: { date: string; startsAt: string }
       <button type="button" className="np-close" aria-label="Kapat" onClick={close}>
         <X size={22} aria-hidden="true" />
       </button>
-      <h2>erken davran</h2>
-      <p>{date} biletleri satışta. Biletini şimdiden al, yerin hazır olsun.</p>
+      <div className="ep-early-top">
+        <h2>biletler bitmeden yerini al</h2>
+        {days > 0 && (
+          <p className="ep-early-days">
+            <b>{days}</b> gün kaldı
+          </p>
+        )}
+      </div>
+      <p>
+        {date} için yerimiz sınırlı, erken davran.
+        {offer?.regularPrice && (
+          <b className="ep-early-offer">
+            İki kişi gelin, <s>{formatLira(offer.regularPrice)}</s> yerine {formatLira(offer.price)}{" "}
+            ödeyin.
+          </b>
+        )}
+      </p>
       <button
         type="button"
         className="ep-early-go"
@@ -87,7 +136,7 @@ export function EarlyCard({ date, startsAt }: { date: string; startsAt: string }
           document.getElementById("biletler")?.scrollIntoView();
         }}
       >
-        Biletimi seç
+        Biletimi şimdi al
       </button>
     </aside>
   );
