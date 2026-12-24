@@ -337,7 +337,7 @@ function EventGallery({
         <div
           className={`absolute left-3 flex items-end justify-between gap-3 sm:left-7 sm:gap-4 ${
             image.hideCaption
-              ? "bottom-3 right-auto sm:bottom-7"
+              ? `right-auto ${image.controls ? "bottom-16" : "bottom-3 sm:bottom-7"}`
               : image.controls
                 ? "bottom-14 right-3 sm:bottom-16 sm:right-7"
                 : "bottom-3 right-3 sm:bottom-7 sm:right-7"

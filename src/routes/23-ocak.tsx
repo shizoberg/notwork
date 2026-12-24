@@ -3,6 +3,7 @@ import { kulisDemo } from "@/components/EventNight";
 import type { EventProductConfig } from "@/components/EventProductPage";
 import { SoloTicketPage } from "@/components/TicketTestPage";
 import { biletimgoTickets } from "@/lib/biletimgo-tickets";
+import { interviewSlide } from "@/lib/interview-slide";
 import { createSeo } from "@/lib/seo";
 import { eventConfig as sahne } from "./22-kasim";
 
@@ -13,7 +14,6 @@ const stagePhotos = [
   { n: 8, label: "sohbet", alt: "Sahnede sohbet eden iki kişi" },
   { n: 21, label: "sunum", alt: "Karanlık salonda ekran önünde sunum" },
   { n: 14, label: "hikaye", alt: "Sahnede hikayesini anlatan konuşmacı" },
-  { n: 26, label: "salon", alt: "Salonda oturan katılımcılar" },
 ];
 
 export const eventConfig: EventProductConfig = {
@@ -37,12 +37,15 @@ export const eventConfig: EventProductConfig = {
     "İşte yaşadığın mobbingi isimsiz yaz, sahnede birlikte değerlendirelim. Bir psikolog veya avukat da ikinci yorumu yapsın.",
   descriptionContent: undefined,
   tags: ["Mobbing hikayeleri", "Uzman yorumu"],
-  gallery: stagePhotos.map(({ n, label, alt }) => ({
-    src: `/community/${n}.jpg`,
-    label,
-    alt,
-    hideSubtitle: n !== 22,
-  })),
+  gallery: [
+    ...stagePhotos.map(({ n, label, alt }) => ({
+      src: `/community/${n}.jpg`,
+      label,
+      alt,
+      hideSubtitle: n !== 22,
+    })),
+    interviewSlide(2, "Röportaj: Etkinlikte yeni insanlarla tanışan bir katılımcı anlatıyor"),
+  ],
   tickets: biletimgoTickets({
     slug: "notwork-kulis-izmir-23-ocak",
     single: { price: 600, id: 81169 },
