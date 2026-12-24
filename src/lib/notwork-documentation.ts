@@ -75,7 +75,7 @@ export const documentation: Record<"tr" | "de", Documentation> = {
             "Katılımcıya gösterilen araçlar ve sıraları etkinlik ayarlarından gelir. Sahne, anket veya Five her etkinlikte aynı programla çalışmayabilir.",
           ],
         ],
-        link: ["/ntw", "Etkinlik ekranını ve Match demosunu aç"],
+        link: ["/etkinlikler", "Yaklaşan etkinlikleri gör"],
       },
       {
         id: "match",
@@ -334,7 +334,7 @@ export const documentation: Record<"tr" | "de", Documentation> = {
             "Die Eventkonfiguration bestimmt, welche Werkzeuge angezeigt werden und in welcher Reihenfolge sie erscheinen.",
           ],
         ],
-        link: ["/ntw", "Eventansicht und Match-Demo öffnen"],
+        link: ["/etkinlikler", "Kommende Events ansehen"],
       },
       {
         id: "match",

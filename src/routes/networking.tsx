@@ -865,8 +865,6 @@ export function NetworkingExperience({
             }))}
             field={activeGroupId}
             onField={setActiveGroupId}
-            onlyMembers={membershipFilter === "verified"}
-            onOnlyMembers={(only) => setMembershipFilter(only ? "verified" : "all")}
             fieldOf={(member) => getRoleGroup(member).id}
             signedIn={Boolean(viewerUsername)}
           />

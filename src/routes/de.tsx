@@ -1,3 +1,10 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { turkishPathFor } from "@/lib/retired-languages";
 
-export const Route = createFileRoute("/de")({ component: Outlet });
+export const Route = createFileRoute("/de")({
+  beforeLoad: ({ location }) => {
+    const href = turkishPathFor(location.pathname);
+    if (href) throw redirect({ href });
+  },
+  component: Outlet,
+});

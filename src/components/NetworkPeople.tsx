@@ -1,3 +1,4 @@
+import * as Dialog from "@radix-ui/react-dialog";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowUpRight,
@@ -14,6 +15,7 @@ import {
   Search,
   Sparkles,
   UsersRound,
+  X,
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -23,10 +25,12 @@ import type { Member } from "@/lib/networking-api";
 const copy = {
   tr: {
     title: "notwork'te kimler var?",
-    intro: "Aynı salonda karşılaşabileceğin insanlar ne yapıyor? İsimleri geceye saklıyoruz.",
-    search: "Meslek veya yetenek ara",
+    intro: "Tasarımcı, yazılımcı, girişimci, öğrenci. Aynı odada karşılaşabileceğin insanlar.",
+    search: "İsim, meslek veya yetenek ara",
+    guest: "Etkinlik katılımcısı",
+    close: "Kapat",
+    meet: "Bir sonraki gecede tanış",
     fields: "Alanlar",
-    members: "NTW üyeleri",
     people: (n: number) => `${n} kişi`,
     more: "Daha fazla göster",
     empty: "Bu aramayla eşleşen kimse yok.",
@@ -38,11 +42,12 @@ const copy = {
   },
   en: {
     title: "who is in notwork?",
-    intro:
-      "What do the people you could meet in the same room do? We save the names for the night.",
-    search: "Search by role or skill",
+    intro: "Designers, developers, founders, students. The people you could meet in the same room.",
+    search: "Search by name, role or skill",
+    guest: "Event guest",
+    close: "Close",
+    meet: "Meet at the next event",
     fields: "Fields",
-    members: "NTW members",
     people: (n: number) => `${n} people`,
     more: "Show more",
     empty: "Nobody matches this search.",
@@ -55,10 +60,12 @@ const copy = {
   de: {
     title: "wer ist bei notwork?",
     intro:
-      "Was machen die Menschen, denen du im selben Raum begegnen kannst? Die Namen erfährst du am Abend.",
-    search: "Rolle oder Fähigkeit suchen",
+      "Aus Design, Entwicklung, Gründung und Studium: Menschen, denen du im selben Raum begegnen kannst.",
+    search: "Name, Rolle oder Fähigkeit suchen",
+    guest: "Eventgast",
+    close: "Schließen",
+    meet: "Beim nächsten Event kennenlernen",
     fields: "Fachgebiete",
-    members: "NTW-Mitglieder",
     people: (n: number) => `${n} Personen`,
     more: "Mehr anzeigen",
     empty: "Niemand passt zu dieser Suche.",
@@ -97,23 +104,22 @@ type Props = {
   fields: { id: string; label: string; count: number }[];
   field: string;
   onField: (id: string) => void;
-  onlyMembers: boolean;
-  onOnlyMembers: (value: boolean) => void;
   fieldOf: (member: Member) => string;
   signedIn: boolean;
 };
 
 export function NetworkPeople(props: Props) {
-  const { language, people, loading, query, field, onlyMembers } = props;
+  const { language, people, loading, query, field } = props;
   const t = copy[language];
   const [limit, setLimit] = useState(pageSize);
-  useEffect(() => setLimit(pageSize), [query, field, onlyMembers]);
+  useEffect(() => setLimit(pageSize), [query, field]);
   const register =
     language === "en" ? "/en/register" : language === "de" ? "/de/registrieren" : "/profil";
 
   return (
     <>
       <section className="np-top">
+        <img className="np-crowd" src="/community/25.jpg" alt="" fetchPriority="high" />
         <div className="ev-in">
           <h1>{t.title}</h1>
           <p>{t.intro}</p>
@@ -144,17 +150,9 @@ export function NetworkPeople(props: Props) {
             </button>
           ))}
         </div>
-        <div className="np-count">
-          <span role="status">{loading ? t.loading : t.people(people.length)}</span>
-          <label>
-            <input
-              type="checkbox"
-              checked={onlyMembers}
-              onChange={(event) => props.onOnlyMembers(event.target.checked)}
-            />
-            {t.members}
-          </label>
-        </div>
+        <p className="sr-only" role="status">
+          {loading ? t.loading : t.people(people.length)}
+        </p>
         {props.error && <p role="alert">{props.error}</p>}
         {!loading && !props.error && people.length === 0 && (
           <p className="np-empty">
@@ -171,7 +169,7 @@ export function NetworkPeople(props: Props) {
               ))
             : people.slice(0, limit).map((member) => (
                 <li key={member.id}>
-                  <PersonCard member={member} field={props.fieldOf(member)} />
+                  <PersonCard member={member} field={props.fieldOf(member)} language={language} />
                 </li>
               ))}
         </ul>
@@ -199,14 +197,81 @@ export function NetworkPeople(props: Props) {
   );
 }
 
-/** What someone does; the list the page receives has no names. */
-function PersonCard({ member, field }: { member: Member; field: string }) {
+const initialsOf = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => part[0])
+    .filter((_, index, all) => index === 0 || index === all.length - 1)
+    .join("")
+    .toLocaleLowerCase("tr");
+
+function PersonCard({
+  member,
+  field,
+  language,
+}: {
+  member: Member;
+  field: string;
+  language: Props["language"];
+}) {
+  const [broken, setBroken] = useState(false);
+  const t = copy[language];
   const [Icon, tone] = fieldLook[field] ?? fieldLook.other;
+  const photo = broken ? undefined : member.photoUrl;
+  const heading = member.name ? member.name.toLocaleLowerCase("tr") : member.title;
+  const art = photo ? (
+    <img src={photo} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />
+  ) : member.name ? (
+    <b className="np-initials" aria-hidden="true">
+      {initialsOf(member.name)}
+    </b>
+  ) : (
+    <Icon className="np-sign" aria-hidden="true" />
+  );
   return (
-    <div className="np-card" data-tone={tone}>
-      <Icon aria-hidden="true" />
-      <strong>{member.title}</strong>
-      {member.skills.length > 0 && <span>{member.skills.join(", ")}</span>}
-    </div>
+    <Dialog.Root>
+      <Dialog.Trigger
+        className="np-card"
+        data-tone={tone}
+        data-photo={photo ? "" : undefined}
+        data-guest={member.name ? undefined : ""}
+      >
+        {art}
+        <span className="np-text">
+          <strong>{heading}</strong>
+          <span>{member.name ? member.title : t.guest}</span>
+        </span>
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className="np-shade" />
+        <Dialog.Content className="np-sheet" aria-describedby={undefined}>
+          <div className="np-sheet-art" data-tone={tone}>
+            {art}
+          </div>
+          <div className="np-sheet-text">
+            <Dialog.Title>{heading}</Dialog.Title>
+            <p>{member.name ? member.title : t.guest}</p>
+            {member.skills.length > 0 && (
+              <ul>
+                {member.skills.map((skill) => (
+                  <li key={skill}>{skill}</li>
+                ))}
+              </ul>
+            )}
+            <Link
+              to={
+                language === "en" ? "/en/events" : language === "de" ? "/de/events" : "/etkinlikler"
+              }
+            >
+              {t.meet} <ArrowUpRight size={20} aria-hidden="true" />
+            </Link>
+          </div>
+          <Dialog.Close className="np-close" aria-label={t.close}>
+            <X size={24} aria-hidden="true" />
+          </Dialog.Close>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

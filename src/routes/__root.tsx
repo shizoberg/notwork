@@ -15,7 +15,6 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import glassCss from "../glass.css?url";
-import { MobileDock } from "../components/MobileDock";
 import { EventExperienceShell, isEventAppPath } from "../components/EventExperienceShell";
 import { AnalyticsTracker } from "../components/AnalyticsTracker";
 import { CookieConsent } from "../components/CookieConsent";
@@ -157,7 +156,7 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const german = pathname === "/de" || pathname.startsWith("/de/");
-  const hideWhatsAppChannel = pathname === "/de/live" || isEventExperiencePath(pathname);
+  const hideWhatsAppChannel = isEventExperiencePath(pathname);
   const publicPage = !pathname.startsWith("/admin");
   const eventApp = isEventAppPath(pathname);
   const standaloneExperience = decemberExperiences.some(({ path, admin, stage, results, five, tables }) =>
@@ -191,7 +190,6 @@ function RootComponent() {
         ) : (
           <Outlet />
         )}
-        {publicPage && !eventApp && !demo && <MobileDock />}
         {!hideWhatsAppChannel && !demo && <WhatsAppChannelCta german={german} english={isEnglishPath(pathname)} />}
       </div>
       <CookieConsent german={german} english={isEnglishPath(pathname)} />
@@ -202,7 +200,6 @@ function RootComponent() {
 function isEventExperiencePath(pathname: string) {
   if (pathname.startsWith("/notwork-etkinlik") || pathname.startsWith("/notwork-sahne")) return true;
   return (
-    pathname === "/ntw" ||
     pathname === "/etkinlikler" ||
     pathname === "/17-eylul" ||
     pathname === "/9-ekim" ||

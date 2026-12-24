@@ -1,7 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ArrowDown, BriefcaseBusiness, Heart, Mountain, Plus } from "lucide-react";
 import { useState } from "react";
+import { RevealText } from "@/components/HomeMotion";
+import { FormField, SendButtons } from "@/components/FormField";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
+import { phoneField, sendContactMessage } from "@/lib/contact-message";
 import { createSeo } from "@/lib/seo";
+import { splitSiteEvents } from "@/lib/site-events";
 
 export const Route = createFileRoute("/sunum-yukle")({
   head: () =>
@@ -15,207 +20,209 @@ export const Route = createFileRoute("/sunum-yukle")({
   component: PresentationUpload,
 });
 
-const WHATSAPP_NUMBER = "905457210929";
-const CONTACT_EMAIL = "berk@carewithki.com";
-
 function PresentationUpload() {
+  // Only notwork sahne takes speakers for now; its upcoming nights come from the site calendar.
+  const nights = [
+    ...splitSiteEvents()
+      .upcoming.filter((event) => event.title === "notwork sahne")
+      .map((event) => `${nightDate.format(new Date(event.dateIso))}, ${event.city}`),
+    "Fark etmez",
+  ];
   const [form, setForm] = useState({
     name: "",
     phone: "",
     email: "",
+    kind: "Başarısızlık hikayesi",
+    event: nights[0],
     track: "ilişki",
     title: "",
     story: "",
     slidesUrl: "",
   });
   const set =
-    (k: keyof typeof form) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+    (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  const onSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const subject = `notwork | Sunum talebi | ${form.name}`;
-    const body = `Merhaba,
-
-notwork etkinliğinde sunum yapmak için bilgilerimi iletiyorum.
-
-İsim: ${form.name}
-Telefon: ${form.phone}
-E-posta: ${form.email || "(belirtilmedi)"}
-Konu kolu: ${form.track}
-Sunum başlığı: ${form.title}
-
-Hikâye:
-${form.story}
-
-Sunum linki: ${form.slidesUrl || "(henüz yok)"}
-
-İyi çalışmalar.`;
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  };
-
-  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Merhaba, sunum göndermek istiyorum.")}`;
+  const onSubmit = (event: React.FormEvent) =>
+    sendContactMessage(event, `notwork | Sunum talebi | ${form.name}`, [
+      "Merhaba, notwork sahnesinde anlatmak istiyorum.\n",
+      `İsim: ${form.name}`,
+      `Telefon: ${form.phone}`,
+      form.email && `E-posta: ${form.email}`,
+      `Ne anlatmak istiyor: ${form.kind}`,
+      `Etkinlik: notwork sahne, ${form.event}`,
+      `Konu: ${form.track}`,
+      `Başlık: ${form.title}\n`,
+      form.story,
+      form.slidesUrl && `\nSunum: ${form.slidesUrl}`,
+    ]);
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen">
       <SiteNav />
-      <main className="flex-1">
-        <section className="mx-auto max-w-3xl px-5 pt-10 sm:pt-16">
-          <div className="text-primary-deep font-medium uppercase tracking-widest text-sm">
-            Sunum yükle
+      <main className="home sp">
+        <section className="ab-top sp-top">
+          <img
+            src="/community/22.jpg"
+            alt="Sahnede tek başına duran mikrofon ve notwork afişi"
+            fetchPriority="high"
+          />
+          <div className="ev-in">
+            <h1>mikrofon sende</h1>
+            <p>Denedin, olmadı, bir şey öğrendin. Gel, sahnede anlat.</p>
+            <a href="#basvuru">
+              Hikayeni gönder <ArrowDown size={20} aria-hidden="true" />
+            </a>
           </div>
-          <h1 className="mt-2 font-display font-bold text-4xl sm:text-6xl tracking-tight">
-            Hikâyeni <span className="text-primary">sahneye</span> taşıyalım.
-          </h1>
-          <p className="mt-4 text-muted-foreground text-base sm:text-lg max-w-xl">
-            Denedin, olmadı; ama bu deneyimden ne öğrendin ve nasıl başardın? Aşağıdaki formu
-            doldur, WhatsApp üzerinden sana dönüyoruz.
-          </p>
         </section>
 
-        <section className="mx-auto max-w-3xl px-5 mt-10">
-          <form
-            onSubmit={onSubmit}
-            className="rounded-3xl border border-border bg-card p-6 sm:p-10 shadow-[var(--shadow-card)] space-y-5"
-          >
-            <Field label="İsmin">
-              <input
-                required
-                name="name"
-                value={form.name}
-                onChange={set("name")}
-                placeholder="Ad Soyad"
-                className="nw-input"
-              />
-            </Field>
+        <ul className="sp-stage" aria-label="Sahnede anlatanlar">
+          {[24, 8, 14, 21].map((n) => (
+            <li key={n}>
+              <img src={`/community/${n}.jpg`} alt="" loading="lazy" />
+            </li>
+          ))}
+        </ul>
 
-            <Field label="Telefon numaran">
-              <input
-                required
-                name="phone"
-                type="tel"
-                inputMode="tel"
-                value={form.phone}
-                onChange={set("phone")}
-                placeholder="05xx xxx xx xx"
-                className="nw-input"
-              />
-            </Field>
-
-            <Field label="E-posta adresin (opsiyonel)">
-              <input
-                name="email"
-                type="email"
-                value={form.email}
-                onChange={set("email")}
-                placeholder="ornek@email.com"
-                className="nw-input"
-              />
-            </Field>
-
-            <Field label="Hangi kolda?">
-              <select name="track" value={form.track} onChange={set("track")} className="nw-input">
-                <option value="ilişki">İlişki</option>
-                <option value="kariyer">Kariyer</option>
-                <option value="macera">Macera</option>
-              </select>
-            </Field>
-
-            <Field label="Sunum başlığı">
+        <section className="sp-form ev-in" id="basvuru">
+          <h2>
+            <RevealText text="hikayen ne?" effect="rise" />
+          </h2>
+          <form onSubmit={onSubmit}>
+            <Choice
+              legend="Ne anlatmak istiyorsun?"
+              name="kind"
+              options={["Başarısızlık hikayesi", "Başka bir konu"]}
+              value={form.kind}
+              onChange={set("kind")}
+            />
+            <Choice
+              legend="Hangi notwork sahne gecesinde?"
+              name="event"
+              options={nights}
+              value={form.event}
+              onChange={set("event")}
+            />
+            <fieldset className="sp-tracks">
+              <legend>Konu</legend>
+              {tracks.map((track) => (
+                <label key={track.value}>
+                  <input
+                    type="radio"
+                    name="track"
+                    value={track.value}
+                    checked={form.track === track.value}
+                    onChange={set("track")}
+                  />
+                  <track.icon aria-hidden="true" />
+                  {track.label}
+                </label>
+              ))}
+            </fieldset>
+            <FormField label="Sunum başlığı">
               <input
                 required
                 name="title"
                 value={form.title}
                 onChange={set("title")}
-                placeholder="Örn: Üç ayda kurduğum şirketi nasıl batırdım"
-                className="nw-input"
+                placeholder="Üç ayda kurduğum şirketi nasıl batırdım"
               />
-            </Field>
-
-            <Field label="Hikâyen (kısaca)">
+            </FormField>
+            <FormField label="Kısaca hikayen">
               <textarea
                 required
                 name="story"
                 rows={5}
                 value={form.story}
                 onChange={set("story")}
-                placeholder="Ne denedin, neyi yapamadın, ne öğrendin?"
-                className="nw-input resize-none"
+                placeholder="Ne denedin, ne olmadı, ne öğrendin?"
               />
-            </Field>
-
-            <Field label="Sunum linki (opsiyonel)">
-              <input
-                name="slidesUrl"
-                value={form.slidesUrl}
-                onChange={set("slidesUrl")}
-                placeholder="Google Slides / Drive / PDF linki"
-                className="nw-input"
-              />
-            </Field>
-
-            <div className="pt-2 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-              <button
-                type="submit"
-                className="inline-flex items-center justify-center px-6 py-3.5 rounded-full bg-primary text-primary-foreground font-semibold hover:opacity-90 transition shadow-[var(--shadow-soft)]"
-              >
-                E-posta ile gönder →
-              </button>
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center justify-center px-6 py-3.5 rounded-full border border-primary/50 text-foreground font-semibold hover:bg-primary/10 transition"
-              >
-                WhatsApp'tan ulaş
-              </a>
+            </FormField>
+            <div className="sp-pair">
+              <FormField label="Adın soyadın">
+                <input
+                  required
+                  name="name"
+                  autoComplete="name"
+                  placeholder="Ad Soyad"
+                  value={form.name}
+                  onChange={set("name")}
+                />
+              </FormField>
+              <FormField label="Telefon numaran">
+                <input
+                  required
+                  name="phone"
+                  {...phoneField}
+                  value={form.phone}
+                  onChange={set("phone")}
+                />
+              </FormField>
             </div>
-            <p className="text-xs text-muted-foreground">
-              E-posta butonu cevaplarını hazır bir mail olarak açar ve berk@carewithki.com adresine
-              gönderir. WhatsApp butonu doğrudan iletişime geçmeni sağlar.
-            </p>
+            <details className="sp-extra">
+              <summary>
+                <Plus size={20} aria-hidden="true" /> E-posta veya sunum bağlantısı ekle
+              </summary>
+              <div className="sp-pair">
+                <FormField label="E-postan">
+                  <input
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="ornek@email.com"
+                    value={form.email}
+                    onChange={set("email")}
+                  />
+                </FormField>
+                <FormField label="Sunum bağlantısı">
+                  <input
+                    name="slidesUrl"
+                    placeholder="Google Slides, Drive, PDF"
+                    value={form.slidesUrl}
+                    onChange={set("slidesUrl")}
+                  />
+                </FormField>
+              </div>
+            </details>
+            <SendButtons />
           </form>
-
-          <div className="mt-10 rounded-2xl bg-primary/10 border border-primary/30 p-6 sm:p-8">
-            <div className="font-display font-bold text-xl sm:text-2xl">
-              Sahneye çıkmak cesaret ister, biliyoruz.
-            </div>
-            <p className="mt-2 text-muted-foreground">
-              notwork'te kimse mükemmel hikâye anlatmıyor — herkes aynı şeyi yapıyor: denedi,
-              olmadı, öğrendi, başardı, anlatıyor. Sen de o kişilerden biri olabilirsin.
-            </p>
-          </div>
         </section>
       </main>
       <SiteFooter />
-
-      <style>{`
-        .nw-input {
-          width: 100%;
-          padding: 0.75rem 1rem;
-          border-radius: 0.85rem;
-          border: 1px solid var(--border);
-          background: var(--background);
-          color: var(--foreground);
-          font-size: 0.95rem;
-          outline: none;
-          transition: border-color .15s, box-shadow .15s;
-        }
-        .nw-input:focus {
-          border-color: var(--primary);
-          box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 20%, transparent);
-        }
-      `}</style>
     </div>
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+const nightDate = new Intl.DateTimeFormat("tr", { day: "numeric", month: "long", timeZone: "UTC" });
+
+function Choice(props: {
+  legend: string;
+  name: string;
+  options: string[];
+  value: string;
+  onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
+}) {
   return (
-    <label className="block">
-      <span className="block text-sm font-medium mb-1.5">{label}</span>
-      {children}
-    </label>
+    <fieldset className="sp-choice">
+      <legend>{props.legend}</legend>
+      {props.options.map((option) => (
+        <label key={option}>
+          <input
+            type="radio"
+            name={props.name}
+            value={option}
+            checked={props.value === option}
+            onChange={props.onChange}
+          />
+          {option}
+        </label>
+      ))}
+    </fieldset>
   );
 }
+
+const tracks = [
+  { value: "ilişki", label: "İlişki", icon: Heart },
+  { value: "kariyer", label: "Kariyer", icon: BriefcaseBusiness },
+  { value: "macera", label: "Macera", icon: Mountain },
+];

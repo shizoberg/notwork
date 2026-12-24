@@ -60,12 +60,21 @@ export async function listMembers(): Promise<Member[]> {
     );
 }
 
-/** The public directory: what people do, without names, photos or contacts. */
+/** The public directory, without contacts. Event guests outside the directory have no name. */
 export async function listPeople(): Promise<Member[]> {
   const response = await fetch(`${API_URL}?view=people`);
   if (!response.ok) throw new Error("Networking kayıtları alınamadı");
-  const rows = (await response.json()) as Pick<Member, "id" | "title" | "skills" | "verifiedMember">[];
-  return rows.map((row) => ({ ...row, name: "", username: "", createdAt: 0 }));
+  const rows = (await response.json()) as (Pick<
+    Member,
+    "id" | "title" | "skills" | "verifiedMember"
+  > &
+    Partial<Pick<Member, "name" | "photoUrl">>)[];
+  return rows.map((row) => ({
+    ...row,
+    name: row.name || "",
+    username: "",
+    createdAt: 0,
+  }));
 }
 
 export async function addMember(input: Omit<Member, "id" | "createdAt">): Promise<Member> {

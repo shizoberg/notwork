@@ -15,7 +15,6 @@ import { Route as SponsorRouteImport } from './routes/sponsor'
 import { Route as ProfilRouteImport } from './routes/profil'
 import { Route as OnBasvuruAdminRouteImport } from './routes/on-basvuru-admin'
 import { Route as OnBasvuruRouteImport } from './routes/on-basvuru'
-import { Route as NtwRouteImport } from './routes/ntw'
 import { Route as NotworkSahneRouteImport } from './routes/notwork-sahne'
 import { Route as NotworkNedirRouteImport } from './routes/notwork-nedir'
 import { Route as NotworkMunihRouteImport } from './routes/notwork-munih'
@@ -86,37 +85,27 @@ import { Route as R12AralikEventRouteImport } from './routes/12-aralik-event'
 import { Route as R11EkimRouteImport } from './routes/11-ekim'
 import { Route as R10AralikRouteImport } from './routes/10-aralik'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as EnIndexRouteImport } from './routes/en.index'
-import { Route as DeIndexRouteImport } from './routes/de.index'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
+import { Route as MerchIdRouteImport } from './routes/merch_.$id'
 import { Route as FiveLiveRouteImport } from './routes/five_.live'
-import { Route as EnSponsorRouteImport } from './routes/en.sponsor'
-import { Route as EnSpeakRouteImport } from './routes/en.speak'
 import { Route as EnRegisterRouteImport } from './routes/en.register'
 import { Route as EnProfileRouteImport } from './routes/en.profile'
 import { Route as EnPrivacyRouteImport } from './routes/en.privacy'
 import { Route as EnNetworkingRouteImport } from './routes/en.networking'
-import { Route as EnMerchRouteImport } from './routes/en.merch'
-import { Route as EnLiveRouteImport } from './routes/en.live'
 import { Route as EnEventsRouteImport } from './routes/en.events'
 import { Route as EnDocumentationRouteImport } from './routes/en.documentation'
 import { Route as EnCookiesRouteImport } from './routes/en.cookies'
 import { Route as EnConsentRouteImport } from './routes/en.consent'
 import { Route as EnAnnouncementsRouteImport } from './routes/en.announcements'
-import { Route as EnAboutRouteImport } from './routes/en.about'
 import { Route as En4DecemberRouteImport } from './routes/en.4-december'
 import { Route as En22NovemberRouteImport } from './routes/en.22-november'
+import { Route as EnSplatRouteImport } from './routes/en.$'
 import { Route as DemoMerchIdRouteImport } from './routes/demo-merch_.$id'
 import { Route as DemoEtkinlikIdRouteImport } from './routes/demo-etkinlik.$id'
-import { Route as DeVortragRouteImport } from './routes/de.vortrag'
-import { Route as DeUeberNotworkRouteImport } from './routes/de.ueber-notwork'
-import { Route as DeSponsorRouteImport } from './routes/de.sponsor'
 import { Route as DeRegistrierenRouteImport } from './routes/de.registrieren'
 import { Route as DeProfilRouteImport } from './routes/de.profil'
 import { Route as DeNetworkingRouteImport } from './routes/de.networking'
 import { Route as DeMitteilungenRouteImport } from './routes/de.mitteilungen'
-import { Route as DeMerchRouteImport } from './routes/de.merch'
-import { Route as DeLiveRouteImport } from './routes/de.live'
 import { Route as DeEventsRouteImport } from './routes/de.events'
 import { Route as DeEinwilligungRouteImport } from './routes/de.einwilligung'
 import { Route as DeDokumentationRouteImport } from './routes/de.dokumentation'
@@ -125,11 +114,11 @@ import { Route as DeCookiesRouteImport } from './routes/de.cookies'
 import { Route as DeCommunityRouteImport } from './routes/de.community'
 import { Route as De4DezemberRouteImport } from './routes/de.4-dezember'
 import { Route as De12AralikRouteImport } from './routes/de.12-aralik'
+import { Route as DeSplatRouteImport } from './routes/de.$'
 import { Route as R21AgustosWordcloudRouteImport } from './routes/21-agustos.wordcloud'
 import { Route as R21AgustosSonuclarRouteImport } from './routes/21-agustos.sonuclar'
 import { Route as R21AgustosNetworkRouteImport } from './routes/21-agustos.network'
 import { Route as R21AgustosEslesmeRouteImport } from './routes/21-agustos.eslesme'
-import { Route as DeEnIndexRouteImport } from './routes/de.en.index'
 import { Route as EnUUsernameRouteImport } from './routes/en.u.$username'
 import { Route as EnArchiveEventIdRouteImport } from './routes/en.archive.$eventId'
 import { Route as DeUUsernameRouteImport } from './routes/de.u.$username'
@@ -165,11 +154,6 @@ const OnBasvuruAdminRoute = OnBasvuruAdminRouteImport.update({
 const OnBasvuruRoute = OnBasvuruRouteImport.update({
   id: '/on-basvuru',
   path: '/on-basvuru',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NtwRoute = NtwRouteImport.update({
-  id: '/ntw',
-  path: '/ntw',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotworkSahneRoute = NotworkSahneRouteImport.update({
@@ -522,35 +506,20 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EnIndexRoute = EnIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => EnRoute,
-} as any)
-const DeIndexRoute = DeIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => DeRoute,
-} as any)
 const UUsernameRoute = UUsernameRouteImport.update({
   id: '/u/$username',
   path: '/u/$username',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MerchIdRoute = MerchIdRouteImport.update({
+  id: '/merch_/$id',
+  path: '/merch/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FiveLiveRoute = FiveLiveRouteImport.update({
   id: '/five_/live',
   path: '/five/live',
   getParentRoute: () => rootRouteImport,
-} as any)
-const EnSponsorRoute = EnSponsorRouteImport.update({
-  id: '/sponsor',
-  path: '/sponsor',
-  getParentRoute: () => EnRoute,
-} as any)
-const EnSpeakRoute = EnSpeakRouteImport.update({
-  id: '/speak',
-  path: '/speak',
-  getParentRoute: () => EnRoute,
 } as any)
 const EnRegisterRoute = EnRegisterRouteImport.update({
   id: '/register',
@@ -570,16 +539,6 @@ const EnPrivacyRoute = EnPrivacyRouteImport.update({
 const EnNetworkingRoute = EnNetworkingRouteImport.update({
   id: '/networking',
   path: '/networking',
-  getParentRoute: () => EnRoute,
-} as any)
-const EnMerchRoute = EnMerchRouteImport.update({
-  id: '/merch',
-  path: '/merch',
-  getParentRoute: () => EnRoute,
-} as any)
-const EnLiveRoute = EnLiveRouteImport.update({
-  id: '/live',
-  path: '/live',
   getParentRoute: () => EnRoute,
 } as any)
 const EnEventsRoute = EnEventsRouteImport.update({
@@ -607,11 +566,6 @@ const EnAnnouncementsRoute = EnAnnouncementsRouteImport.update({
   path: '/announcements',
   getParentRoute: () => EnRoute,
 } as any)
-const EnAboutRoute = EnAboutRouteImport.update({
-  id: '/about',
-  path: '/about',
-  getParentRoute: () => EnRoute,
-} as any)
 const En4DecemberRoute = En4DecemberRouteImport.update({
   id: '/4-december',
   path: '/4-december',
@@ -620,6 +574,11 @@ const En4DecemberRoute = En4DecemberRouteImport.update({
 const En22NovemberRoute = En22NovemberRouteImport.update({
   id: '/22-november',
   path: '/22-november',
+  getParentRoute: () => EnRoute,
+} as any)
+const EnSplatRoute = EnSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
   getParentRoute: () => EnRoute,
 } as any)
 const DemoMerchIdRoute = DemoMerchIdRouteImport.update({
@@ -631,21 +590,6 @@ const DemoEtkinlikIdRoute = DemoEtkinlikIdRouteImport.update({
   id: '/demo-etkinlik/$id',
   path: '/demo-etkinlik/$id',
   getParentRoute: () => rootRouteImport,
-} as any)
-const DeVortragRoute = DeVortragRouteImport.update({
-  id: '/vortrag',
-  path: '/vortrag',
-  getParentRoute: () => DeRoute,
-} as any)
-const DeUeberNotworkRoute = DeUeberNotworkRouteImport.update({
-  id: '/ueber-notwork',
-  path: '/ueber-notwork',
-  getParentRoute: () => DeRoute,
-} as any)
-const DeSponsorRoute = DeSponsorRouteImport.update({
-  id: '/sponsor',
-  path: '/sponsor',
-  getParentRoute: () => DeRoute,
 } as any)
 const DeRegistrierenRoute = DeRegistrierenRouteImport.update({
   id: '/registrieren',
@@ -665,16 +609,6 @@ const DeNetworkingRoute = DeNetworkingRouteImport.update({
 const DeMitteilungenRoute = DeMitteilungenRouteImport.update({
   id: '/mitteilungen',
   path: '/mitteilungen',
-  getParentRoute: () => DeRoute,
-} as any)
-const DeMerchRoute = DeMerchRouteImport.update({
-  id: '/merch',
-  path: '/merch',
-  getParentRoute: () => DeRoute,
-} as any)
-const DeLiveRoute = DeLiveRouteImport.update({
-  id: '/live',
-  path: '/live',
   getParentRoute: () => DeRoute,
 } as any)
 const DeEventsRoute = DeEventsRouteImport.update({
@@ -717,6 +651,11 @@ const De12AralikRoute = De12AralikRouteImport.update({
   path: '/12-aralik',
   getParentRoute: () => DeRoute,
 } as any)
+const DeSplatRoute = DeSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => DeRoute,
+} as any)
 const R21AgustosWordcloudRoute = R21AgustosWordcloudRouteImport.update({
   id: '/21-agustos/wordcloud',
   path: '/21-agustos/wordcloud',
@@ -736,11 +675,6 @@ const R21AgustosEslesmeRoute = R21AgustosEslesmeRouteImport.update({
   id: '/21-agustos/eslesme',
   path: '/21-agustos/eslesme',
   getParentRoute: () => rootRouteImport,
-} as any)
-const DeEnIndexRoute = DeEnIndexRouteImport.update({
-  id: '/en/',
-  path: '/en/',
-  getParentRoute: () => DeRoute,
 } as any)
 const EnUUsernameRoute = EnUUsernameRouteImport.update({
   id: '/u/$username',
@@ -844,7 +778,6 @@ export interface FileRoutesByFullPath {
   '/notwork-munih': typeof NotworkMunihRoute
   '/notwork-nedir': typeof NotworkNedirRoute
   '/notwork-sahne': typeof NotworkSahneRoute
-  '/ntw': typeof NtwRoute
   '/on-basvuru': typeof OnBasvuruRoute
   '/on-basvuru-admin': typeof OnBasvuruAdminRoute
   '/profil': typeof ProfilRoute
@@ -855,6 +788,7 @@ export interface FileRoutesByFullPath {
   '/21-agustos/network': typeof R21AgustosNetworkRoute
   '/21-agustos/sonuclar': typeof R21AgustosSonuclarRoute
   '/21-agustos/wordcloud': typeof R21AgustosWordcloudRoute
+  '/de/$': typeof DeSplatRoute
   '/de/12-aralik': typeof De12AralikRoute
   '/de/4-dezember': typeof De4DezemberRoute
   '/de/community': typeof DeCommunityRoute
@@ -863,44 +797,33 @@ export interface FileRoutesByFullPath {
   '/de/dokumentation': typeof DeDokumentationRoute
   '/de/einwilligung': typeof DeEinwilligungRoute
   '/de/events': typeof DeEventsRoute
-  '/de/live': typeof DeLiveRoute
-  '/de/merch': typeof DeMerchRoute
   '/de/mitteilungen': typeof DeMitteilungenRoute
   '/de/networking': typeof DeNetworkingRoute
   '/de/profil': typeof DeProfilRoute
   '/de/registrieren': typeof DeRegistrierenRoute
-  '/de/sponsor': typeof DeSponsorRoute
-  '/de/ueber-notwork': typeof DeUeberNotworkRoute
-  '/de/vortrag': typeof DeVortragRoute
   '/demo-etkinlik/$id': typeof DemoEtkinlikIdRoute
   '/demo-merch/$id': typeof DemoMerchIdRoute
+  '/en/$': typeof EnSplatRoute
   '/en/22-november': typeof En22NovemberRoute
   '/en/4-december': typeof En4DecemberRoute
-  '/en/about': typeof EnAboutRoute
   '/en/announcements': typeof EnAnnouncementsRoute
   '/en/consent': typeof EnConsentRoute
   '/en/cookies': typeof EnCookiesRoute
   '/en/documentation': typeof EnDocumentationRoute
   '/en/events': typeof EnEventsRoute
-  '/en/live': typeof EnLiveRoute
-  '/en/merch': typeof EnMerchRoute
   '/en/networking': typeof EnNetworkingRoute
   '/en/privacy': typeof EnPrivacyRoute
   '/en/profile': typeof EnProfileRoute
   '/en/register': typeof EnRegisterRoute
-  '/en/speak': typeof EnSpeakRoute
-  '/en/sponsor': typeof EnSponsorRoute
   '/five/live': typeof FiveLiveRoute
+  '/merch/$id': typeof MerchIdRoute
   '/u/$username': typeof UUsernameRoute
-  '/de/': typeof DeIndexRoute
-  '/en/': typeof EnIndexRoute
   '/de/archiv/$eventId': typeof DeArchivEventIdRoute
   '/de/en/12-december': typeof DeEn12DecemberRoute
   '/de/en/events': typeof DeEnEventsRoute
   '/de/u/$username': typeof DeUUsernameRoute
   '/en/archive/$eventId': typeof EnArchiveEventIdRoute
   '/en/u/$username': typeof EnUUsernameRoute
-  '/de/en/': typeof DeEnIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -942,6 +865,7 @@ export interface FileRoutesByTo {
   '/community': typeof CommunityRoute
   '/creative': typeof CreativeRoute
   '/d': typeof DRoute
+  '/de': typeof DeRouteWithChildren
   '/demo': typeof DemoRoute
   '/demo-anasayfa': typeof DemoAnasayfaRoute
   '/demo-bilet': typeof DemoBiletRoute
@@ -951,6 +875,7 @@ export interface FileRoutesByTo {
   '/demo2': typeof Demo2Route
   '/dokumantasyon': typeof DokumantasyonRoute
   '/duyurular': typeof DuyurularRoute
+  '/en': typeof EnRouteWithChildren
   '/etkinlik-degerlendirme': typeof EtkinlikDegerlendirmeRoute
   '/etkinlikler': typeof EtkinliklerRoute
   '/five': typeof FiveRoute
@@ -971,7 +896,6 @@ export interface FileRoutesByTo {
   '/notwork-munih': typeof NotworkMunihRoute
   '/notwork-nedir': typeof NotworkNedirRoute
   '/notwork-sahne': typeof NotworkSahneRoute
-  '/ntw': typeof NtwRoute
   '/on-basvuru': typeof OnBasvuruRoute
   '/on-basvuru-admin': typeof OnBasvuruAdminRoute
   '/profil': typeof ProfilRoute
@@ -982,6 +906,7 @@ export interface FileRoutesByTo {
   '/21-agustos/network': typeof R21AgustosNetworkRoute
   '/21-agustos/sonuclar': typeof R21AgustosSonuclarRoute
   '/21-agustos/wordcloud': typeof R21AgustosWordcloudRoute
+  '/de/$': typeof DeSplatRoute
   '/de/12-aralik': typeof De12AralikRoute
   '/de/4-dezember': typeof De4DezemberRoute
   '/de/community': typeof DeCommunityRoute
@@ -990,44 +915,33 @@ export interface FileRoutesByTo {
   '/de/dokumentation': typeof DeDokumentationRoute
   '/de/einwilligung': typeof DeEinwilligungRoute
   '/de/events': typeof DeEventsRoute
-  '/de/live': typeof DeLiveRoute
-  '/de/merch': typeof DeMerchRoute
   '/de/mitteilungen': typeof DeMitteilungenRoute
   '/de/networking': typeof DeNetworkingRoute
   '/de/profil': typeof DeProfilRoute
   '/de/registrieren': typeof DeRegistrierenRoute
-  '/de/sponsor': typeof DeSponsorRoute
-  '/de/ueber-notwork': typeof DeUeberNotworkRoute
-  '/de/vortrag': typeof DeVortragRoute
   '/demo-etkinlik/$id': typeof DemoEtkinlikIdRoute
   '/demo-merch/$id': typeof DemoMerchIdRoute
+  '/en/$': typeof EnSplatRoute
   '/en/22-november': typeof En22NovemberRoute
   '/en/4-december': typeof En4DecemberRoute
-  '/en/about': typeof EnAboutRoute
   '/en/announcements': typeof EnAnnouncementsRoute
   '/en/consent': typeof EnConsentRoute
   '/en/cookies': typeof EnCookiesRoute
   '/en/documentation': typeof EnDocumentationRoute
   '/en/events': typeof EnEventsRoute
-  '/en/live': typeof EnLiveRoute
-  '/en/merch': typeof EnMerchRoute
   '/en/networking': typeof EnNetworkingRoute
   '/en/privacy': typeof EnPrivacyRoute
   '/en/profile': typeof EnProfileRoute
   '/en/register': typeof EnRegisterRoute
-  '/en/speak': typeof EnSpeakRoute
-  '/en/sponsor': typeof EnSponsorRoute
   '/five/live': typeof FiveLiveRoute
+  '/merch/$id': typeof MerchIdRoute
   '/u/$username': typeof UUsernameRoute
-  '/de': typeof DeIndexRoute
-  '/en': typeof EnIndexRoute
   '/de/archiv/$eventId': typeof DeArchivEventIdRoute
   '/de/en/12-december': typeof DeEn12DecemberRoute
   '/de/en/events': typeof DeEnEventsRoute
   '/de/u/$username': typeof DeUUsernameRoute
   '/en/archive/$eventId': typeof EnArchiveEventIdRoute
   '/en/u/$username': typeof EnUUsernameRoute
-  '/de/en': typeof DeEnIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1101,7 +1015,6 @@ export interface FileRoutesById {
   '/notwork-munih': typeof NotworkMunihRoute
   '/notwork-nedir': typeof NotworkNedirRoute
   '/notwork-sahne': typeof NotworkSahneRoute
-  '/ntw': typeof NtwRoute
   '/on-basvuru': typeof OnBasvuruRoute
   '/on-basvuru-admin': typeof OnBasvuruAdminRoute
   '/profil': typeof ProfilRoute
@@ -1112,6 +1025,7 @@ export interface FileRoutesById {
   '/21-agustos/network': typeof R21AgustosNetworkRoute
   '/21-agustos/sonuclar': typeof R21AgustosSonuclarRoute
   '/21-agustos/wordcloud': typeof R21AgustosWordcloudRoute
+  '/de/$': typeof DeSplatRoute
   '/de/12-aralik': typeof De12AralikRoute
   '/de/4-dezember': typeof De4DezemberRoute
   '/de/community': typeof DeCommunityRoute
@@ -1120,44 +1034,33 @@ export interface FileRoutesById {
   '/de/dokumentation': typeof DeDokumentationRoute
   '/de/einwilligung': typeof DeEinwilligungRoute
   '/de/events': typeof DeEventsRoute
-  '/de/live': typeof DeLiveRoute
-  '/de/merch': typeof DeMerchRoute
   '/de/mitteilungen': typeof DeMitteilungenRoute
   '/de/networking': typeof DeNetworkingRoute
   '/de/profil': typeof DeProfilRoute
   '/de/registrieren': typeof DeRegistrierenRoute
-  '/de/sponsor': typeof DeSponsorRoute
-  '/de/ueber-notwork': typeof DeUeberNotworkRoute
-  '/de/vortrag': typeof DeVortragRoute
   '/demo-etkinlik/$id': typeof DemoEtkinlikIdRoute
   '/demo-merch_/$id': typeof DemoMerchIdRoute
+  '/en/$': typeof EnSplatRoute
   '/en/22-november': typeof En22NovemberRoute
   '/en/4-december': typeof En4DecemberRoute
-  '/en/about': typeof EnAboutRoute
   '/en/announcements': typeof EnAnnouncementsRoute
   '/en/consent': typeof EnConsentRoute
   '/en/cookies': typeof EnCookiesRoute
   '/en/documentation': typeof EnDocumentationRoute
   '/en/events': typeof EnEventsRoute
-  '/en/live': typeof EnLiveRoute
-  '/en/merch': typeof EnMerchRoute
   '/en/networking': typeof EnNetworkingRoute
   '/en/privacy': typeof EnPrivacyRoute
   '/en/profile': typeof EnProfileRoute
   '/en/register': typeof EnRegisterRoute
-  '/en/speak': typeof EnSpeakRoute
-  '/en/sponsor': typeof EnSponsorRoute
   '/five_/live': typeof FiveLiveRoute
+  '/merch_/$id': typeof MerchIdRoute
   '/u/$username': typeof UUsernameRoute
-  '/de/': typeof DeIndexRoute
-  '/en/': typeof EnIndexRoute
   '/de/archiv/$eventId': typeof DeArchivEventIdRoute
   '/de/en/12-december': typeof DeEn12DecemberRoute
   '/de/en/events': typeof DeEnEventsRoute
   '/de/u/$username': typeof DeUUsernameRoute
   '/en/archive/$eventId': typeof EnArchiveEventIdRoute
   '/en/u/$username': typeof EnUUsernameRoute
-  '/de/en/': typeof DeEnIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1232,7 +1135,6 @@ export interface FileRouteTypes {
     | '/notwork-munih'
     | '/notwork-nedir'
     | '/notwork-sahne'
-    | '/ntw'
     | '/on-basvuru'
     | '/on-basvuru-admin'
     | '/profil'
@@ -1243,6 +1145,7 @@ export interface FileRouteTypes {
     | '/21-agustos/network'
     | '/21-agustos/sonuclar'
     | '/21-agustos/wordcloud'
+    | '/de/$'
     | '/de/12-aralik'
     | '/de/4-dezember'
     | '/de/community'
@@ -1251,44 +1154,33 @@ export interface FileRouteTypes {
     | '/de/dokumentation'
     | '/de/einwilligung'
     | '/de/events'
-    | '/de/live'
-    | '/de/merch'
     | '/de/mitteilungen'
     | '/de/networking'
     | '/de/profil'
     | '/de/registrieren'
-    | '/de/sponsor'
-    | '/de/ueber-notwork'
-    | '/de/vortrag'
     | '/demo-etkinlik/$id'
     | '/demo-merch/$id'
+    | '/en/$'
     | '/en/22-november'
     | '/en/4-december'
-    | '/en/about'
     | '/en/announcements'
     | '/en/consent'
     | '/en/cookies'
     | '/en/documentation'
     | '/en/events'
-    | '/en/live'
-    | '/en/merch'
     | '/en/networking'
     | '/en/privacy'
     | '/en/profile'
     | '/en/register'
-    | '/en/speak'
-    | '/en/sponsor'
     | '/five/live'
+    | '/merch/$id'
     | '/u/$username'
-    | '/de/'
-    | '/en/'
     | '/de/archiv/$eventId'
     | '/de/en/12-december'
     | '/de/en/events'
     | '/de/u/$username'
     | '/en/archive/$eventId'
     | '/en/u/$username'
-    | '/de/en/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1330,6 +1222,7 @@ export interface FileRouteTypes {
     | '/community'
     | '/creative'
     | '/d'
+    | '/de'
     | '/demo'
     | '/demo-anasayfa'
     | '/demo-bilet'
@@ -1339,6 +1232,7 @@ export interface FileRouteTypes {
     | '/demo2'
     | '/dokumantasyon'
     | '/duyurular'
+    | '/en'
     | '/etkinlik-degerlendirme'
     | '/etkinlikler'
     | '/five'
@@ -1359,7 +1253,6 @@ export interface FileRouteTypes {
     | '/notwork-munih'
     | '/notwork-nedir'
     | '/notwork-sahne'
-    | '/ntw'
     | '/on-basvuru'
     | '/on-basvuru-admin'
     | '/profil'
@@ -1370,6 +1263,7 @@ export interface FileRouteTypes {
     | '/21-agustos/network'
     | '/21-agustos/sonuclar'
     | '/21-agustos/wordcloud'
+    | '/de/$'
     | '/de/12-aralik'
     | '/de/4-dezember'
     | '/de/community'
@@ -1378,44 +1272,33 @@ export interface FileRouteTypes {
     | '/de/dokumentation'
     | '/de/einwilligung'
     | '/de/events'
-    | '/de/live'
-    | '/de/merch'
     | '/de/mitteilungen'
     | '/de/networking'
     | '/de/profil'
     | '/de/registrieren'
-    | '/de/sponsor'
-    | '/de/ueber-notwork'
-    | '/de/vortrag'
     | '/demo-etkinlik/$id'
     | '/demo-merch/$id'
+    | '/en/$'
     | '/en/22-november'
     | '/en/4-december'
-    | '/en/about'
     | '/en/announcements'
     | '/en/consent'
     | '/en/cookies'
     | '/en/documentation'
     | '/en/events'
-    | '/en/live'
-    | '/en/merch'
     | '/en/networking'
     | '/en/privacy'
     | '/en/profile'
     | '/en/register'
-    | '/en/speak'
-    | '/en/sponsor'
     | '/five/live'
+    | '/merch/$id'
     | '/u/$username'
-    | '/de'
-    | '/en'
     | '/de/archiv/$eventId'
     | '/de/en/12-december'
     | '/de/en/events'
     | '/de/u/$username'
     | '/en/archive/$eventId'
     | '/en/u/$username'
-    | '/de/en'
   id:
     | '__root__'
     | '/'
@@ -1488,7 +1371,6 @@ export interface FileRouteTypes {
     | '/notwork-munih'
     | '/notwork-nedir'
     | '/notwork-sahne'
-    | '/ntw'
     | '/on-basvuru'
     | '/on-basvuru-admin'
     | '/profil'
@@ -1499,6 +1381,7 @@ export interface FileRouteTypes {
     | '/21-agustos/network'
     | '/21-agustos/sonuclar'
     | '/21-agustos/wordcloud'
+    | '/de/$'
     | '/de/12-aralik'
     | '/de/4-dezember'
     | '/de/community'
@@ -1507,44 +1390,33 @@ export interface FileRouteTypes {
     | '/de/dokumentation'
     | '/de/einwilligung'
     | '/de/events'
-    | '/de/live'
-    | '/de/merch'
     | '/de/mitteilungen'
     | '/de/networking'
     | '/de/profil'
     | '/de/registrieren'
-    | '/de/sponsor'
-    | '/de/ueber-notwork'
-    | '/de/vortrag'
     | '/demo-etkinlik/$id'
     | '/demo-merch_/$id'
+    | '/en/$'
     | '/en/22-november'
     | '/en/4-december'
-    | '/en/about'
     | '/en/announcements'
     | '/en/consent'
     | '/en/cookies'
     | '/en/documentation'
     | '/en/events'
-    | '/en/live'
-    | '/en/merch'
     | '/en/networking'
     | '/en/privacy'
     | '/en/profile'
     | '/en/register'
-    | '/en/speak'
-    | '/en/sponsor'
     | '/five_/live'
+    | '/merch_/$id'
     | '/u/$username'
-    | '/de/'
-    | '/en/'
     | '/de/archiv/$eventId'
     | '/de/en/12-december'
     | '/de/en/events'
     | '/de/u/$username'
     | '/en/archive/$eventId'
     | '/en/u/$username'
-    | '/de/en/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1618,7 +1490,6 @@ export interface RootRouteChildren {
   NotworkMunihRoute: typeof NotworkMunihRoute
   NotworkNedirRoute: typeof NotworkNedirRoute
   NotworkSahneRoute: typeof NotworkSahneRoute
-  NtwRoute: typeof NtwRoute
   OnBasvuruRoute: typeof OnBasvuruRoute
   OnBasvuruAdminRoute: typeof OnBasvuruAdminRoute
   ProfilRoute: typeof ProfilRoute
@@ -1632,6 +1503,7 @@ export interface RootRouteChildren {
   DemoEtkinlikIdRoute: typeof DemoEtkinlikIdRoute
   DemoMerchIdRoute: typeof DemoMerchIdRoute
   FiveLiveRoute: typeof FiveLiveRoute
+  MerchIdRoute: typeof MerchIdRoute
   UUsernameRoute: typeof UUsernameRoute
 }
 
@@ -1677,13 +1549,6 @@ declare module '@tanstack/react-router' {
       path: '/on-basvuru'
       fullPath: '/on-basvuru'
       preLoaderRoute: typeof OnBasvuruRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ntw': {
-      id: '/ntw'
-      path: '/ntw'
-      fullPath: '/ntw'
-      preLoaderRoute: typeof NtwRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notwork-sahne': {
@@ -2176,25 +2041,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/en/': {
-      id: '/en/'
-      path: '/'
-      fullPath: '/en/'
-      preLoaderRoute: typeof EnIndexRouteImport
-      parentRoute: typeof EnRoute
-    }
-    '/de/': {
-      id: '/de/'
-      path: '/'
-      fullPath: '/de/'
-      preLoaderRoute: typeof DeIndexRouteImport
-      parentRoute: typeof DeRoute
-    }
     '/u/$username': {
       id: '/u/$username'
       path: '/u/$username'
       fullPath: '/u/$username'
       preLoaderRoute: typeof UUsernameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/merch_/$id': {
+      id: '/merch_/$id'
+      path: '/merch/$id'
+      fullPath: '/merch/$id'
+      preLoaderRoute: typeof MerchIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/five_/live': {
@@ -2203,20 +2061,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/five/live'
       preLoaderRoute: typeof FiveLiveRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/en/sponsor': {
-      id: '/en/sponsor'
-      path: '/sponsor'
-      fullPath: '/en/sponsor'
-      preLoaderRoute: typeof EnSponsorRouteImport
-      parentRoute: typeof EnRoute
-    }
-    '/en/speak': {
-      id: '/en/speak'
-      path: '/speak'
-      fullPath: '/en/speak'
-      preLoaderRoute: typeof EnSpeakRouteImport
-      parentRoute: typeof EnRoute
     }
     '/en/register': {
       id: '/en/register'
@@ -2244,20 +2088,6 @@ declare module '@tanstack/react-router' {
       path: '/networking'
       fullPath: '/en/networking'
       preLoaderRoute: typeof EnNetworkingRouteImport
-      parentRoute: typeof EnRoute
-    }
-    '/en/merch': {
-      id: '/en/merch'
-      path: '/merch'
-      fullPath: '/en/merch'
-      preLoaderRoute: typeof EnMerchRouteImport
-      parentRoute: typeof EnRoute
-    }
-    '/en/live': {
-      id: '/en/live'
-      path: '/live'
-      fullPath: '/en/live'
-      preLoaderRoute: typeof EnLiveRouteImport
       parentRoute: typeof EnRoute
     }
     '/en/events': {
@@ -2295,13 +2125,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnAnnouncementsRouteImport
       parentRoute: typeof EnRoute
     }
-    '/en/about': {
-      id: '/en/about'
-      path: '/about'
-      fullPath: '/en/about'
-      preLoaderRoute: typeof EnAboutRouteImport
-      parentRoute: typeof EnRoute
-    }
     '/en/4-december': {
       id: '/en/4-december'
       path: '/4-december'
@@ -2314,6 +2137,13 @@ declare module '@tanstack/react-router' {
       path: '/22-november'
       fullPath: '/en/22-november'
       preLoaderRoute: typeof En22NovemberRouteImport
+      parentRoute: typeof EnRoute
+    }
+    '/en/$': {
+      id: '/en/$'
+      path: '/$'
+      fullPath: '/en/$'
+      preLoaderRoute: typeof EnSplatRouteImport
       parentRoute: typeof EnRoute
     }
     '/demo-merch_/$id': {
@@ -2329,27 +2159,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/demo-etkinlik/$id'
       preLoaderRoute: typeof DemoEtkinlikIdRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/de/vortrag': {
-      id: '/de/vortrag'
-      path: '/vortrag'
-      fullPath: '/de/vortrag'
-      preLoaderRoute: typeof DeVortragRouteImport
-      parentRoute: typeof DeRoute
-    }
-    '/de/ueber-notwork': {
-      id: '/de/ueber-notwork'
-      path: '/ueber-notwork'
-      fullPath: '/de/ueber-notwork'
-      preLoaderRoute: typeof DeUeberNotworkRouteImport
-      parentRoute: typeof DeRoute
-    }
-    '/de/sponsor': {
-      id: '/de/sponsor'
-      path: '/sponsor'
-      fullPath: '/de/sponsor'
-      preLoaderRoute: typeof DeSponsorRouteImport
-      parentRoute: typeof DeRoute
     }
     '/de/registrieren': {
       id: '/de/registrieren'
@@ -2377,20 +2186,6 @@ declare module '@tanstack/react-router' {
       path: '/mitteilungen'
       fullPath: '/de/mitteilungen'
       preLoaderRoute: typeof DeMitteilungenRouteImport
-      parentRoute: typeof DeRoute
-    }
-    '/de/merch': {
-      id: '/de/merch'
-      path: '/merch'
-      fullPath: '/de/merch'
-      preLoaderRoute: typeof DeMerchRouteImport
-      parentRoute: typeof DeRoute
-    }
-    '/de/live': {
-      id: '/de/live'
-      path: '/live'
-      fullPath: '/de/live'
-      preLoaderRoute: typeof DeLiveRouteImport
       parentRoute: typeof DeRoute
     }
     '/de/events': {
@@ -2449,6 +2244,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof De12AralikRouteImport
       parentRoute: typeof DeRoute
     }
+    '/de/$': {
+      id: '/de/$'
+      path: '/$'
+      fullPath: '/de/$'
+      preLoaderRoute: typeof DeSplatRouteImport
+      parentRoute: typeof DeRoute
+    }
     '/21-agustos/wordcloud': {
       id: '/21-agustos/wordcloud'
       path: '/21-agustos/wordcloud'
@@ -2476,13 +2278,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/21-agustos/eslesme'
       preLoaderRoute: typeof R21AgustosEslesmeRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/de/en/': {
-      id: '/de/en/'
-      path: '/en'
-      fullPath: '/de/en/'
-      preLoaderRoute: typeof DeEnIndexRouteImport
-      parentRoute: typeof DeRoute
     }
     '/en/u/$username': {
       id: '/en/u/$username'
@@ -2530,6 +2325,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface DeRouteChildren {
+  DeSplatRoute: typeof DeSplatRoute
   De12AralikRoute: typeof De12AralikRoute
   De4DezemberRoute: typeof De4DezemberRoute
   DeCommunityRoute: typeof DeCommunityRoute
@@ -2538,24 +2334,18 @@ interface DeRouteChildren {
   DeDokumentationRoute: typeof DeDokumentationRoute
   DeEinwilligungRoute: typeof DeEinwilligungRoute
   DeEventsRoute: typeof DeEventsRoute
-  DeLiveRoute: typeof DeLiveRoute
-  DeMerchRoute: typeof DeMerchRoute
   DeMitteilungenRoute: typeof DeMitteilungenRoute
   DeNetworkingRoute: typeof DeNetworkingRoute
   DeProfilRoute: typeof DeProfilRoute
   DeRegistrierenRoute: typeof DeRegistrierenRoute
-  DeSponsorRoute: typeof DeSponsorRoute
-  DeUeberNotworkRoute: typeof DeUeberNotworkRoute
-  DeVortragRoute: typeof DeVortragRoute
-  DeIndexRoute: typeof DeIndexRoute
   DeArchivEventIdRoute: typeof DeArchivEventIdRoute
   DeEn12DecemberRoute: typeof DeEn12DecemberRoute
   DeEnEventsRoute: typeof DeEnEventsRoute
   DeUUsernameRoute: typeof DeUUsernameRoute
-  DeEnIndexRoute: typeof DeEnIndexRoute
 }
 
 const DeRouteChildren: DeRouteChildren = {
+  DeSplatRoute: DeSplatRoute,
   De12AralikRoute: De12AralikRoute,
   De4DezemberRoute: De4DezemberRoute,
   DeCommunityRoute: DeCommunityRoute,
@@ -2564,65 +2354,48 @@ const DeRouteChildren: DeRouteChildren = {
   DeDokumentationRoute: DeDokumentationRoute,
   DeEinwilligungRoute: DeEinwilligungRoute,
   DeEventsRoute: DeEventsRoute,
-  DeLiveRoute: DeLiveRoute,
-  DeMerchRoute: DeMerchRoute,
   DeMitteilungenRoute: DeMitteilungenRoute,
   DeNetworkingRoute: DeNetworkingRoute,
   DeProfilRoute: DeProfilRoute,
   DeRegistrierenRoute: DeRegistrierenRoute,
-  DeSponsorRoute: DeSponsorRoute,
-  DeUeberNotworkRoute: DeUeberNotworkRoute,
-  DeVortragRoute: DeVortragRoute,
-  DeIndexRoute: DeIndexRoute,
   DeArchivEventIdRoute: DeArchivEventIdRoute,
   DeEn12DecemberRoute: DeEn12DecemberRoute,
   DeEnEventsRoute: DeEnEventsRoute,
   DeUUsernameRoute: DeUUsernameRoute,
-  DeEnIndexRoute: DeEnIndexRoute,
 }
 
 const DeRouteWithChildren = DeRoute._addFileChildren(DeRouteChildren)
 
 interface EnRouteChildren {
+  EnSplatRoute: typeof EnSplatRoute
   En22NovemberRoute: typeof En22NovemberRoute
   En4DecemberRoute: typeof En4DecemberRoute
-  EnAboutRoute: typeof EnAboutRoute
   EnAnnouncementsRoute: typeof EnAnnouncementsRoute
   EnConsentRoute: typeof EnConsentRoute
   EnCookiesRoute: typeof EnCookiesRoute
   EnDocumentationRoute: typeof EnDocumentationRoute
   EnEventsRoute: typeof EnEventsRoute
-  EnLiveRoute: typeof EnLiveRoute
-  EnMerchRoute: typeof EnMerchRoute
   EnNetworkingRoute: typeof EnNetworkingRoute
   EnPrivacyRoute: typeof EnPrivacyRoute
   EnProfileRoute: typeof EnProfileRoute
   EnRegisterRoute: typeof EnRegisterRoute
-  EnSpeakRoute: typeof EnSpeakRoute
-  EnSponsorRoute: typeof EnSponsorRoute
-  EnIndexRoute: typeof EnIndexRoute
   EnArchiveEventIdRoute: typeof EnArchiveEventIdRoute
   EnUUsernameRoute: typeof EnUUsernameRoute
 }
 
 const EnRouteChildren: EnRouteChildren = {
+  EnSplatRoute: EnSplatRoute,
   En22NovemberRoute: En22NovemberRoute,
   En4DecemberRoute: En4DecemberRoute,
-  EnAboutRoute: EnAboutRoute,
   EnAnnouncementsRoute: EnAnnouncementsRoute,
   EnConsentRoute: EnConsentRoute,
   EnCookiesRoute: EnCookiesRoute,
   EnDocumentationRoute: EnDocumentationRoute,
   EnEventsRoute: EnEventsRoute,
-  EnLiveRoute: EnLiveRoute,
-  EnMerchRoute: EnMerchRoute,
   EnNetworkingRoute: EnNetworkingRoute,
   EnPrivacyRoute: EnPrivacyRoute,
   EnProfileRoute: EnProfileRoute,
   EnRegisterRoute: EnRegisterRoute,
-  EnSpeakRoute: EnSpeakRoute,
-  EnSponsorRoute: EnSponsorRoute,
-  EnIndexRoute: EnIndexRoute,
   EnArchiveEventIdRoute: EnArchiveEventIdRoute,
   EnUUsernameRoute: EnUUsernameRoute,
 }
@@ -2700,7 +2473,6 @@ const rootRouteChildren: RootRouteChildren = {
   NotworkMunihRoute: NotworkMunihRoute,
   NotworkNedirRoute: NotworkNedirRoute,
   NotworkSahneRoute: NotworkSahneRoute,
-  NtwRoute: NtwRoute,
   OnBasvuruRoute: OnBasvuruRoute,
   OnBasvuruAdminRoute: OnBasvuruAdminRoute,
   ProfilRoute: ProfilRoute,
@@ -2714,6 +2486,7 @@ const rootRouteChildren: RootRouteChildren = {
   DemoEtkinlikIdRoute: DemoEtkinlikIdRoute,
   DemoMerchIdRoute: DemoMerchIdRoute,
   FiveLiveRoute: FiveLiveRoute,
+  MerchIdRoute: MerchIdRoute,
   UUsernameRoute: UUsernameRoute,
 }
 export const routeTree = rootRouteImport
