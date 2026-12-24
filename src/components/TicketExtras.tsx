@@ -1,6 +1,5 @@
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { formatLira } from "@/lib/biletimgo-tickets";
 import { COOKIE_CONSENT_CHANGED_EVENT, getCookieConsent } from "@/lib/cookie-consent";
 
 const units = [
@@ -70,8 +69,8 @@ export function EarlyCard({
 }: {
   date: string;
   startsAt: string;
-  /** The ticket that really costs less than separate ones. */
-  offer?: { price: number; regularPrice?: number };
+  /** The real discount on the ticket for two, e.g. "200 TL indirimli". */
+  offer?: string;
 }) {
   const [open, setOpen] = useState(false);
   const key = `notwork-early-card-${startsAt.slice(0, 10)}`;
@@ -120,12 +119,7 @@ export function EarlyCard({
       </div>
       <p>
         {date} için yerimiz sınırlı, erken davran.
-        {offer?.regularPrice && (
-          <b className="ep-early-offer">
-            İki kişi gelin, <s>{formatLira(offer.regularPrice)}</s> yerine {formatLira(offer.price)}{" "}
-            ödeyin.
-          </b>
-        )}
+        {offer && <b className="ep-early-offer">İki kişilik bilet {offer}.</b>}
       </p>
       <button
         type="button"

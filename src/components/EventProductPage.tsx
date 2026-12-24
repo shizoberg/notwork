@@ -46,10 +46,7 @@ export type EventTicketOption = {
   note: string;
   price: number;
   badge?: string;
-  /** What the same places cost as separate tickets; shown crossed out. */
-  regularPrice?: number;
   checkoutUrl?: string;
-  comparison?: string;
 };
 
 export type EventFlowStep = {
@@ -248,7 +245,7 @@ export function EventProductPage({
       ) : null}
       {config.earlyCard && config.startsAt && (
         <EarlyCard date={config.date.replace(/ \d{4}$/, "")} startsAt={config.startsAt}
-          offer={config.tickets.find((option) => option.regularPrice)}
+          offer={config.tickets.find((option) => option.badge)?.badge}
         />
       )}
       <SiteFooter german={config.german} />
@@ -592,17 +589,6 @@ function PurchasePanel({
                     ) : null}
                   </span>
                   <span className="ep-price shrink-0 text-lg font-black">
-                    {option.checkoutUrl && option.id === "duo" && (
-                      <span className="block font-sans text-xs font-medium">
-                        {option.regularPrice ? (
-                          <s aria-label={`İki ayrı bilet ${formatLira(option.regularPrice)}`}>
-                            {formatLira(option.regularPrice)}
-                          </s>
-                        ) : (
-                          "Toplam"
-                        )}
-                      </span>
-                    )}
                     {config.currency === "EUR"
                       ? `${option.price.toFixed(2)} €`
                       : formatLira(option.price)}
@@ -617,13 +603,6 @@ function PurchasePanel({
             })}
           </div>
 
-          <div aria-live="polite">
-            {selectedOption.comparison && (
-              <p className="mt-3 text-sm font-medium text-primary-deep">
-                {selectedOption.comparison}
-              </p>
-            )}
-          </div>
           {config.ticketGift ? (
             <div className="mt-3 flex items-center gap-2 text-xs font-bold text-[#765c24]">
               <Gift size={16} aria-hidden="true" /> {config.ticketGift}

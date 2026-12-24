@@ -6,7 +6,7 @@ export function biletimgoTickets({
   slug,
   single,
   duo,
-  soloNote = "Tek gel, Match seni küçük bir grupla eşleştirsin.",
+  soloNote = "Tek gel, ilham al, yeni iş veya arkadaşlık bağlantıları edin",
 }: {
   slug: string;
   single: { price: number; id: number };
@@ -28,12 +28,7 @@ export function biletimgoTickets({
       name: "İki kişilik",
       note: "Çift kişilik bilet",
       price: duo.price,
-      regularPrice: savings > 0 ? 2 * single.price : undefined,
       badge: savings > 0 ? `${formatLira(savings)} indirimli` : undefined,
-      comparison:
-        savings > 0
-          ? `İki ayrı bilet ${formatLira(2 * single.price)} tutar. Birlikte ${formatLira(savings)} daha az ödersiniz.`
-          : undefined,
       checkoutUrl: detail(duo.id),
     },
   ];

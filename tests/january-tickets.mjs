@@ -39,10 +39,8 @@ for (const [path, slug, singleId, duoId, price, pair] of [
       assert.ok(cta.includes('data-analytics="ticket_click"'));
       assert.ok(html.includes(`Kişi başı ${formatLira(pair / 2)}`));
       assert.ok(html.includes(`${formatLira(2 * price - pair)} indirimli`));
-      assert.equal(
-        html.includes(`İki ayrı bilet ${formatLira(2 * price)} tutar.`),
-        option === "duo",
-      );
+      assert.ok(!html.includes(formatLira(2 * price)));
+      assert.ok(html.includes("Tek gel, ilham al, yeni iş veya arkadaşlık bağlantıları edin"));
       assert.equal(html.includes("Bir içecek dahil"), path === "/17-ocak");
       assert.ok(html.includes("Etkinlik kuralları"));
       const invite = html.match(/href="https:\/\/wa.me\/\?text=([^"]+)"/)?.[1];
@@ -71,7 +69,6 @@ test("equal or higher price never gets a savings badge", () => {
       duo: { price, id: 2 },
     });
     assert.equal(duo.badge, undefined);
-    assert.equal(duo.comparison, undefined);
   }
 });
 
