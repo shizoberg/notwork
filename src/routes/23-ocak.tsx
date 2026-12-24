@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { kulisDemo } from "@/components/EventNight";
 import type { EventProductConfig } from "@/components/EventProductPage";
-import { SoloTicketPage } from "@/components/TicketTestPage";
+import { TicketTestPage } from "@/components/TicketTestPage";
 import { biletimgoTickets } from "@/lib/biletimgo-tickets";
 import { createSeo } from "@/lib/seo";
 import { eventConfig as sahne } from "./22-kasim";
@@ -33,6 +33,7 @@ export const eventConfig: EventProductConfig = {
   city: "İzmir",
   venuePending: false,
   capacityLabel: "İzmir",
+  lead: "İşte yaşadığın mobbingi isimsiz yaz, sahnede birlikte konuşalım.",
   description:
     "İşte yaşadığın mobbingi isimsiz yaz, sahnede birlikte değerlendirelim. Bir psikolog veya avukat da ikinci yorumu yapsın.",
   descriptionContent: undefined,
@@ -84,5 +85,5 @@ export const Route = createFileRoute("/23-ocak")({
         "İşte yaşadığın mobbingi isimsiz yaz, sahnede birlikte değerlendirelim. Psikolog veya avukat yorumuyla notwork kulis, 23 Ocak 2027'de İzmir Sosyal Sahne'de.",
       path: "/23-ocak",
     }),
-  component: () => <SoloTicketPage config={eventConfig} />,
+  component: () => <TicketTestPage config={eventConfig} />,
 });

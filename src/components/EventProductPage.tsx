@@ -79,6 +79,10 @@ export type EventProductConfig = {
   titleLines: string[];
   titleSubtitle?: string;
   description: string;
+  /** The description in one sentence, for the short version. */
+  lead?: string;
+  /** One photo, fewer labels, and the longer parts folded. */
+  short?: boolean;
   descriptionContent?: ReactNode;
   date: string;
   day: string;
@@ -191,7 +195,7 @@ export function EventProductPage({
               <EventGallery
                 german={config.german}
                 english={config.english}
-                gallery={config.gallery}
+                gallery={config.short ? config.gallery.slice(0, 1) : config.gallery}
                 imageTitle={config.imageTitle}
                 imageSubtitle={config.imageSubtitle}
                 activeImage={activeImage}
@@ -210,11 +214,23 @@ export function EventProductPage({
           </div>
         </section>
 
-        {config.night && <EventNight parts={config.night} demo={config.nightDemo} />}
-        {children}
+        {config.night && (
+          <Fold when={config.short} title="O akşam ne olacak?">
+            <EventNight parts={config.night} demo={config.nightDemo} />
+          </Fold>
+        )}
+        {children && (
+          <Fold when={config.short} title="Tek gelirsem?">
+            {children}
+          </Fold>
+        )}
         {config.interviews && <InterviewReels />}
         {config.flow.length > 0 && <EventFlow config={config} />}
-        {!config.english && !config.german && <EventMatch />}
+        {!config.english && !config.german && (
+          <Fold when={config.short} title="Match nasıl çalışıyor?">
+            <EventMatch />
+          </Fold>
+        )}
         <EventLocation
           query={
             config.venuePending
@@ -246,12 +262,25 @@ export function EventProductPage({
         />
       ) : null}
       {config.earlyCard && config.startsAt && (
-        <EarlyCard date={config.date.replace(/ \d{4}$/, "")} startsAt={config.startsAt}
+        <EarlyCard
+          date={config.date.replace(/ \d{4}$/, "")}
+          startsAt={config.startsAt}
           offer={config.tickets.find((option) => option.regularPrice)}
         />
       )}
       <SiteFooter german={config.german} />
     </div>
+  );
+}
+
+/** Puts a part of the page behind a tap in the short version; otherwise shows it as it is. */
+function Fold({ when, title, children }: { when?: boolean; title: string; children: ReactNode }) {
+  if (!when) return children;
+  return (
+    <details className="ep-fold">
+      <summary className="ev-in">{title}</summary>
+      {children}
+    </details>
   );
 }
 
@@ -355,48 +384,52 @@ function EventGallery({
               ) : null}
             </div>
           ) : null}
-          <div className="flex gap-2">
-            <GalleryButton
-              label={english ? "Previous image" : german ? "Vorheriges Bild" : "Önceki görsel"}
-              onClick={() => onMove(-1)}
-            >
-              <ArrowLeft size={18} />
-            </GalleryButton>
-            <GalleryButton
-              label={english ? "Next image" : german ? "Nächstes Bild" : "Sonraki görsel"}
-              onClick={() => onMove(1)}
-            >
-              <ArrowRight size={18} />
-            </GalleryButton>
-          </div>
+          {gallery.length > 1 && (
+            <div className="flex gap-2">
+              <GalleryButton
+                label={english ? "Previous image" : german ? "Vorheriges Bild" : "Önceki görsel"}
+                onClick={() => onMove(-1)}
+              >
+                <ArrowLeft size={18} />
+              </GalleryButton>
+              <GalleryButton
+                label={english ? "Next image" : german ? "Nächstes Bild" : "Sonraki görsel"}
+                onClick={() => onMove(1)}
+              >
+                <ArrowRight size={18} />
+              </GalleryButton>
+            </div>
+          )}
         </div>
       </div>
 
-      <div className="ep-thumbs mt-2 flex snap-x gap-1.5 overflow-x-auto pb-1 sm:mt-3 sm:gap-3">
-        {gallery.map((item, index) => (
-          <button
-            key={item.src}
-            type="button"
-            onClick={() => onSelect(index)}
-            aria-label={`${english ? "Open image" : german ? "Bild öffnen" : "Etkinlik görselini aç"} ${index + 1}`}
-            className={`relative aspect-[5/4] w-[22%] min-w-[4.25rem] flex-none snap-start overflow-hidden rounded-xl border-2 transition sm:aspect-[4/5] sm:w-24 sm:rounded-3xl ${
-              activeImage === index
-                ? "border-primary shadow-[0_10px_30px_rgba(77,175,184,0.24)]"
-                : "border-transparent opacity-65 hover:opacity-100"
-            }`}
-          >
-            <img
-              src={item.poster || item.src}
-              alt=""
-              className="h-full w-full object-cover"
-              style={{ objectPosition: item.position }}
-            />
-            <span className="absolute bottom-1 left-1 rounded-full bg-black/45 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-[0.12em] text-white backdrop-blur sm:bottom-2 sm:left-2 sm:px-2 sm:py-1 sm:text-[9px] sm:tracking-[0.14em]">
-              {String(index + 1).padStart(2, "0")}
-            </span>
-          </button>
-        ))}
-      </div>
+      {gallery.length > 1 && (
+        <div className="ep-thumbs mt-2 flex snap-x gap-1.5 overflow-x-auto pb-1 sm:mt-3 sm:gap-3">
+          {gallery.map((item, index) => (
+            <button
+              key={item.src}
+              type="button"
+              onClick={() => onSelect(index)}
+              aria-label={`${english ? "Open image" : german ? "Bild öffnen" : "Etkinlik görselini aç"} ${index + 1}`}
+              className={`relative aspect-[5/4] w-[22%] min-w-[4.25rem] flex-none snap-start overflow-hidden rounded-xl border-2 transition sm:aspect-[4/5] sm:w-24 sm:rounded-3xl ${
+                activeImage === index
+                  ? "border-primary shadow-[0_10px_30px_rgba(77,175,184,0.24)]"
+                  : "border-transparent opacity-65 hover:opacity-100"
+              }`}
+            >
+              <img
+                src={item.poster || item.src}
+                alt=""
+                className="h-full w-full object-cover"
+                style={{ objectPosition: item.position }}
+              />
+              <span className="absolute bottom-1 left-1 rounded-full bg-black/45 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-[0.12em] text-white backdrop-blur sm:bottom-2 sm:left-2 sm:px-2 sm:py-1 sm:text-[9px] sm:tracking-[0.14em]">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -480,27 +513,29 @@ function PurchasePanel({
             {config.venueAddress}
           </p>
         )}
-        <div
-          className={`flex items-center gap-1.5 ${config.tags ? "flex-wrap" : "flex-nowrap overflow-hidden"}`}
-        >
-          <span
-            lang="en"
-            className="whitespace-nowrap rounded-full bg-foreground px-2 py-1 text-[8px] font-black uppercase tracking-[0.04em] text-background sm:px-2.5 sm:text-[9px] sm:tracking-[0.12em]"
+        {!config.short && (
+          <div
+            className={`flex items-center gap-1.5 ${config.tags ? "flex-wrap" : "flex-nowrap overflow-hidden"}`}
           >
-            networking experience
-          </span>
-          <span className="whitespace-nowrap rounded-full bg-[#d8c6ff] px-2 py-1 text-[8px] font-black uppercase tracking-[0.04em] text-[#392263] sm:px-2.5 sm:text-[9px] sm:tracking-[0.12em]">
-            {config.capacityLabel || "limited capacity"}
-          </span>
-          {config.tags?.map((tag, index) => (
             <span
-              key={tag}
-              className={`whitespace-nowrap rounded-full px-2 py-1 text-[8px] font-black uppercase tracking-[0.04em] text-[#0d181d] sm:px-2.5 sm:text-[9px] sm:tracking-[0.12em] ${index % 2 ? "bg-[#ffe5a8]" : "bg-[#ffd1e5]"}`}
+              lang="en"
+              className="whitespace-nowrap rounded-full bg-foreground px-2 py-1 text-[8px] font-black uppercase tracking-[0.04em] text-background sm:px-2.5 sm:text-[9px] sm:tracking-[0.12em]"
             >
-              {tag}
+              networking experience
             </span>
-          ))}
-        </div>
+            <span className="whitespace-nowrap rounded-full bg-[#d8c6ff] px-2 py-1 text-[8px] font-black uppercase tracking-[0.04em] text-[#392263] sm:px-2.5 sm:text-[9px] sm:tracking-[0.12em]">
+              {config.capacityLabel || "limited capacity"}
+            </span>
+            {config.tags?.map((tag, index) => (
+              <span
+                key={tag}
+                className={`whitespace-nowrap rounded-full px-2 py-1 text-[8px] font-black uppercase tracking-[0.04em] text-[#0d181d] sm:px-2.5 sm:text-[9px] sm:tracking-[0.12em] ${index % 2 ? "bg-[#ffe5a8]" : "bg-[#ffd1e5]"}`}
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
 
         <h1
           className={`mt-3 font-display font-black leading-[0.9] tracking-[-0.075em] sm:mt-5 ${
@@ -659,7 +694,7 @@ function PurchasePanel({
             )}
           </div>
         )}
-        {!config.english && !config.german && <TicketMatchTeaser />}
+        {!config.english && !config.german && !config.short && <TicketMatchTeaser />}
       </div>
     </aside>
   );

@@ -27,6 +27,7 @@ export const eventConfig: EventProductConfig = {
   time: "20.00–23.00",
   city: "İzmir",
   capacityLabel: "İzmir",
+  lead: "3 başarısızlık hikayesi dinle, sonra Match ile grubunla tanış.",
   description:
     "Sahnede 3 başarısızlık hikayesi dinle. Ardından Match ile grubunu bul ve seni en çok etkileyen hikayeyle sohbete başla.",
   descriptionContent: undefined,

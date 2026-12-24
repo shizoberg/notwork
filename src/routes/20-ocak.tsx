@@ -31,6 +31,7 @@ export const eventConfig: EventProductConfig = {
   venuePending: false,
   city: "Ankara",
   capacityLabel: "Ankara",
+  lead: "3 başarısızlık hikayesi dinle, sonra Match ile grubunla tanış.",
   description:
     "Sahnede 3 başarısızlık hikayesi dinle. Ardından Match ile grubunu bul ve seni en çok etkileyen hikayeyle sohbete başla.",
   descriptionContent: undefined,

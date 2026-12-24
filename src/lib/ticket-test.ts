@@ -1,12 +1,12 @@
 import { hasAnalyticsConsent } from "./cookie-consent.ts";
 
-/** The ticket page test. Ended on 24 December 2026: everyone now sees version b.
-    While active, half the visitors see the part for people coming alone.
-    a = the page as it was, b = with "Tek geliyorsan hiç dert etme". */
+/** The ticket page test: does less text sell more tickets?
+    a = the page as it is, b = the same design with one sentence, one photo and
+    the longer parts folded. The earlier test, "tek-gelen", ended on 24 December 2026. */
 export const ticketTest = {
-  id: "tek-gelen",
-  active: false as boolean,
-  paths: ["/17-ocak", "/20-ocak"],
+  id: "kisa-metin",
+  active: true as boolean,
+  paths: ["/17-ocak", "/20-ocak", "/23-ocak"],
   /** Visitors each group needs before the result means anything (5% to 8%, 80% power). */
   target: 1060,
 };
