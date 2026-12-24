@@ -7014,3 +7014,13 @@ a.ev-card:focus-visible { outline: 3px solid #12303b; outline-offset: 5px; borde
 .ep-solo ol { margin: 18px 0 0; padding: 0; list-style: none; } .ep-solo li { padding: 14px 0; border-top: 1px solid #0d181d33; font-size: 18px; font-weight: 600; line-height: 1.35; }
 @media (min-width: 768px) { .ep-solo { padding: 90px 0; } .ep-solo .ev-in { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 60px; } .glass-site .event-page .ep-solo h2 { margin-top: 0; } }
 .ep-perk-icons { display: inline-flex; align-items: center; gap: 5px; } .ep-perk-icons small { font-size: 13px; font-weight: 500; }
+/* Countdown and early card on ticket pages */
+.ep-count { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 10px; font-size: 14px; line-height: 1.4; color: #33505b; }
+.ep-count > b { margin-right: auto; font-weight: 500; }
+.ep-count i { display: inline-block; min-width: 1.25em; margin-right: 2px; font-size: 16px; font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; color: #0d181d; animation: ep-tick .22s ease-out; }
+@keyframes ep-tick { from { opacity: .2; transform: translateY(-8px); } } @media (prefers-reduced-motion: reduce) { .ep-count i { animation: none; } }
+.ep-early { position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); left: 12px; z-index: 55; max-width: 400px; margin-left: auto; padding: 18px; border-radius: 20px; background: #ffd1e5; color: #0d181d; box-shadow: 0 18px 50px #0d181d59; animation: ep-pop .45s cubic-bezier(.2, 1.4, .4, 1); }
+.glass-site .ep-early h2, .ep-early h2 { margin: 0; padding-right: 48px; font-family: var(--font-brand); font-size: 36px; font-weight: 400; line-height: 1; } .ep-early p { margin: 8px 0 14px; font-size: 16px; line-height: 1.4; }
+.ep-early .np-close { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; background: transparent; color: #0d181d; }
+.ep-early-go { width: 100%; min-height: 50px; border-radius: 12px; background: #0d181d; color: #fff; font-size: 17px; font-weight: 600; } .ep-early button:focus-visible { outline: 3px solid #0d181d; outline-offset: 2px; }
+@keyframes ep-pop { from { opacity: 0; transform: translateY(40px) scale(.94); } } @media (prefers-reduced-motion: reduce) { .ep-early { animation: none; } }

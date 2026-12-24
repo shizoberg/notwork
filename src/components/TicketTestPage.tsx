@@ -17,6 +17,11 @@ export function TicketTestPage({ config }: { config: EventProductConfig }) {
     return () => window.removeEventListener(COOKIE_CONSENT_CHANGED_EVENT, sync);
   }, []);
   if ((forcedVariant(searchStr) ?? assigned) === "a") return <EventProductPage config={config} />;
+  return <SoloTicketPage config={config} />;
+}
+
+/** The ticket page with the part for people coming alone. */
+export function SoloTicketPage({ config }: { config: EventProductConfig }) {
   return (
     <EventProductPage
       config={{

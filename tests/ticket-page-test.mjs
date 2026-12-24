@@ -38,7 +38,12 @@ test("both versions render, the current page is the default", async () => {
     assert.ok(b.includes("ep-solo-note") && b.includes("tek geliyorsan hiç dert etme"));
     assert.ok(b.includes('id="primary-ticket-cta"'));
   }
-  assert.ok(!(await html("/23-ocak?v=b")).includes("ep-solo"));
+  assert.ok((await html("/23-ocak")).includes("ep-solo-note"));
+  for (const path of ["/17-ocak", "/20-ocak", "/23-ocak"]) {
+    const page = await html(path);
+    assert.ok(page.includes("Etkinliğe kalan süre") && page.includes("gelenler anlatıyor"));
+  }
+  assert.ok(!(await html("/9-ekim")).includes("Etkinliğe kalan süre"));
 });
 
 test("visitors split evenly and keep their group", () => {
