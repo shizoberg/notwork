@@ -58,7 +58,7 @@ function KulisWrite() {
 
   return (
     <main className="ku">
-      <img className="ku-logo" src="/brand/notwork-logo.png" alt="notwork" />
+      <div className="ku-logo">notwork</div>
       {open === undefined ? (
         <p role="status">{error || "Yükleniyor"}</p>
       ) : !open ? (

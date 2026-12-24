@@ -7033,7 +7033,7 @@ a.ev-card:focus-visible { outline: 3px solid #12303b; outline-offset: 5px; borde
 @media (min-width: 768px) { .ep-night { padding: 90px 0; } .ep-night li { display: grid; grid-template-columns: 1fr 1fr; align-items: baseline; gap: 60px; padding: 28px 0; } .ep-night p { margin: 0; font-size: 20px; } }
 /* notwork kulis: write, approve, stage */
 .ku { box-sizing: border-box; min-height: 100svh; max-width: 620px; margin: 0 auto; padding: 28px 18px 60px; color: #0d181d; font-size: 18px; line-height: 1.45; }
-body:has(.ku) { background: #f4f9fa; } .ku-logo { height: 26px; margin-bottom: 40px; }
+body:has(.ku) { background: #f4f9fa; } .ku-logo { margin-bottom: 40px; font-family: var(--font-brand); font-size: 30px; line-height: 1; }
 .glass-site .ku h1 { margin: 0; font-family: var(--font-brand); font-size: clamp(44px, 12.5vw, 76px); font-weight: 400; letter-spacing: 0; line-height: .95; text-wrap: balance; } .ku p { margin: 14px 0 0; }
 .ku :is(textarea, input) { box-sizing: border-box; display: block; width: 100%; margin-top: 18px; padding: 16px; border: 2px solid #0d181d; border-radius: 16px; background: #fff; color: #0d181d; font-size: 18px; line-height: 1.45; resize: vertical; } .ku ::placeholder { color: #54707b; }
 .ku-count { margin-top: 6px; font-size: 15px; font-variant-numeric: tabular-nums; text-align: right; } .ku .ku-rule { padding: 14px 16px; border-radius: 14px; background: #ffe5a8; font-size: 16px; }
