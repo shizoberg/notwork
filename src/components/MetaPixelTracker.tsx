@@ -1,3 +1,4 @@
+import { isKulisPath } from "@/lib/kulis";
 import { useLocation } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { eventPageContent } from "@/lib/event-ticket-content";
@@ -77,6 +78,7 @@ export function MetaPixelTracker() {
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("analyticsPreview") === "1") return;
+    if (isKulisPath(location.pathname)) return;
     if (!hasConsent) return;
     if (!window.fbq) {
       const fbq: FbqFunction = (...args: unknown[]) => {
@@ -126,6 +128,7 @@ export function MetaPixelTracker() {
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("analyticsPreview") === "1") return;
+    if (isKulisPath(location.pathname)) return;
     const trackMetaEvent = (event: MouseEvent) => {
       if (getCookieConsent() !== "accepted") return;
       if (!(event.target instanceof Element) || event.defaultPrevented) return;

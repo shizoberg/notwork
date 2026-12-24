@@ -1,5 +1,14 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { BrainCircuit, CheckCircle2, Eye, Mail, Network, ShieldCheck } from "lucide-react";
+import {
+  BrainCircuit,
+  CheckCircle2,
+  Cookie,
+  Eye,
+  Mail,
+  MessageSquareText,
+  Network,
+  ShieldCheck,
+} from "lucide-react";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
 import { createSeo } from "@/lib/seo";
 
@@ -37,6 +46,16 @@ const choices = [
     text: "Anonimleştirilmiş etkinlik cevaplarımın ve eşleşme sonuçlarının Notwork eşleştirme kurallarını değerlendirmek ve geliştirmek için kullanılmasına ayrıca izin verebilirim. Bu tercih isteğe bağlıdır; reddetmem etkinlik kaydını, Match veya Five kullanımını engellemez.",
   },
   {
+    icon: MessageSquareText,
+    title: "Kulis yazısının sahnede gösterilmesi",
+    text: "İsimsiz yazdığım metnin notwork ekibi tarafından okunmasını, gerekirse tanıtıcı bilgilerin çıkarılmasını, onaylanırsa sahnede gösterilip katılımcılar ve uzman tarafından yorumlanmasını kabul edebilirim. Yazmak isteğe bağlıdır; yazmamam etkinliğe katılmamı engellemez.",
+  },
+  {
+    icon: Cookie,
+    title: "Analiz ve pazarlama çerezleri",
+    text: "Çerez penceresinde “Kabul et” dersem site kullanımımın ölçülmesine ve Meta Pixel ile OpenAI Measurement Pixel’in çalışmasına izin veririm. “Sadece zorunlu” dersem bunlar çalışmaz, siteyi kullanmaya devam ederim. Seçimimi sayfanın altından değiştirebilirim.",
+  },
+  {
     icon: Mail,
     title: "Etkinlik ve topluluk duyuruları",
     text: "Adımın ve e-posta adresimin notwork etkinlik, bilet ve topluluk duyuruları için kullanılmasına ve bana e-posta ile ticari elektronik ileti gönderilmesine izin veriyorum. İzin isteğe bağlıdır; dilediğim zaman ücretsiz ayrılabilirim. Bu tercih üyelik veya etkinlik katılımının şartı değildir. Bu sayfayı okumak ya da formu göndermek tek başına duyuru izni vermez.",
@@ -64,7 +83,7 @@ function ExplicitConsentPage() {
             ise verilerin nasıl işlendiğine dair bilgilendirmedir; iki metin birbirinden ayrıdır.
           </p>
           <div className="mt-6 rounded-3xl border border-primary/20 bg-primary/10 p-5 text-sm leading-6 text-foreground/70">
-            <strong className="text-foreground">Son güncelleme:</strong> 17 Eylül 2026. Rıza;
+            <strong className="text-foreground">Son güncelleme:</strong> 24 Aralık 2026. Rıza;
             belirli bir işlem için, bilgilendirmeye dayalı ve özgür iradeyle verilir.
           </div>
         </section>

@@ -8,7 +8,7 @@ export const Route = createFileRoute("/kvkk")({
     createSeo({
       title: "KVKK Aydınlatma Metni | notwork",
       description:
-        "notwork profili, etkinlik kaydı, networking ağı, ntw.match.lab, ntw.five ve ntw.wordcloud süreçlerinde kişisel verilerin nasıl işlendiğini inceleyin.",
+        "notwork profili, etkinlik kaydı, networking ağı, ntw.match.lab, ntw.five, ntw.wordcloud ve notwork kulis süreçlerinde kişisel verilerin nasıl işlendiğini inceleyin.",
       path: "/kvkk",
       keywords: ["notwork KVKK", "networking veri politikası", "notwork profil gizlilik"],
     }),
@@ -37,9 +37,19 @@ const dataGroups = [
     text: "E-posta adresi, izin veya ret tercihi, tercih zamanı, kaynak ve gösterilen izin metninin sürümü; abonelikten çıkma kaydı ve gönderimle ilgili işlem kayıtları.",
   },
   {
+    icon: Database,
+    title: "Başvuru ve anketler",
+    text: "Sahne, ön başvuru, startup ve sunum formlarında yazdığın ad, iletişim, şirket ve proje bilgileri; etkinlik sonrası anket puanların ve yorumların.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "notwork kulis yazıları",
+    text: "Yalnızca yazdığın metin, gönderim zamanı ve onay durumu. Ad, telefon, e-posta veya profil istenmez, yazı bunlarla eşleştirilmez.",
+  },
+  {
     icon: Eye,
     title: "Teknik ve kullanım",
-    text: "Oturum bilgisi, işlem zamanı, cihaz/tarayıcı türü, sayfa görüntüleme, tıklama, form gönderimi, kaydırma, yönlendiren kaynak ve çerez tercihi.",
+    text: "Çerezlere izin verirsen: rastgele oturum numarası, işlem zamanı, cihaz türü, sayfa görüntüleme, tıklama ve tıklamanın sayfadaki yeri, form gönderimi, kaydırma, sayfada kalma süresi, yönlendiren site ve kampanya. İzninden bağımsız olarak çerez tercihin kendi tarayıcında saklanır.",
   },
 ];
 
@@ -85,23 +95,35 @@ const sections = [
     body: [
       "Ad, profil fotoğrafı, rol, yetenek ve kısa profil bilgileri tercih edilen görünürlük ayarına göre networking ağında veya business kartta gösterilebilir. E-posta ve telefon gibi doğrudan iletişim bilgileri yalnızca kullanıcının seçimi ve ürün erişim kuralları çerçevesinde görüntülenir.",
       "notwork match ve bağlantı önerileri, form cevapları ile profil etiketlerini karşılaştıran kurallı/otomatik sistemlerden yararlanabilir. Bu sistemler kişi hakkında hukuki sonuç doğuran veya benzer ölçüde önemli, yalnızca otomatik bir karar vermez; öneriler etkinlik deneyimini kolaylaştırmak içindir.",
+      "Networking sayfasındaki “sana kim iyi gelir?” aramasına yazdığın metin yalnızca tarayıcında karşılaştırılır; bize gönderilmez ve kaydedilmez.",
       "AI destekli Match/Five analizinde ad, e-posta, telefon, kullanıcı adı ve fotoğraf OpenAI API’ye gönderilmez. Yalnızca açık rıza veren katılımcıların katkı, ihtiyaç, kategori ve problem cevaplarının sınırlandırılmış bir kopyası aday sıralaması veya tek cümlelik grup analizi üretmek için işlenir. API yanıt vermediğinde kurallı eşleştirme sistemi çalışmaya devam eder.",
       "Referanslar yalnızca doğrulanmış notwork üyelerince yazılabilir; profil sahibi ve notwork ekibi uygunsuz içerikleri bildirebilir, gizleyebilir veya kaldırılmasını isteyebilir.",
     ],
   },
   {
+    id: "kulis",
+    title: "6. notwork kulis yazıları",
+    body: [
+      "Kulis gecesinde iş hayatında yaşadığın mobbingi isimsiz yazabilirsin. Yazmak isteğe bağlıdır. Yazını önce notwork ekibi okur; onaylanan yazılar sahne ekranında gösterilir, sahnede konuşulur ve etkinliğe katılan psikolog veya avukat tarafından yorumlanabilir. Bu yorum kişisel danışmanlık yerine geçmez.",
+      "Kendinin veya başkasının adını, şirketini, iletişim veya sağlık bilgisini yazma. Ekip, kişiyi tanıtabilecek ifadeleri yayından önce çıkarabilir veya yazıyı reddedebilir. Çok özel ayrıntılar, isim olmasa da seni tanıyan birine kim olduğunu düşündürebilir.",
+      "Gönderdikten sonra sayfayı kapatmadan yazını geri çekebilirsin. Sayfayı kapattıktan sonra hangi yazının sana ait olduğunu bilemeyiz; silinmesini istersen yazının metnini bize iletmen gerekir. Yazılar en geç 30 gün içinde otomatik silinir. Kulis yazma, onay ve sahne sayfalarında analiz veya reklam aracı çalışmaz.",
+    ],
+  },
+  {
     id: "aktarim",
-    title: "6. Aktarım ve hizmet sağlayıcılar",
+    title: "7. Aktarım ve hizmet sağlayıcılar",
     body: [
       "Veriler; barındırma ve veri saklama için Netlify/Netlify Blobs, kod ve dağıtım altyapısı için GitHub, e-posta iletişimi için Google/Gmail ve kullanıldığı ölçüde Resend ve güvenlik/yedekleme hizmeti veren teknik sağlayıcılarla amaçla sınırlı olarak paylaşılabilir.",
+      "Yeni etkinlik kaydı, sahne başvurusu, ön başvuru, duyuru kaydı ve anket yanıtı geldiğinde ekibimize Telegram üzerinden bildirim gider. Bu bildirim, formda yazdığın ad, iletişim bilgisi ve başvuru metnini içerebilir. Kulis yazıları Telegram’a gönderilmez.",
+      "Bilet satışı biletimGO üzerinden yapılır. Ödeme ve alıcı bilgilerini biletimGO kendi koşullarıyla işler; kart bilgilerin notwork.me’ye girilmez.",
       "AI destekli eşleştirme ve grup analizi açık olduğunda sınırlandırılmış katkı, ihtiyaç, kategori ve problem cevapları OpenAI API ile paylaşılabilir. İsteklerde doğrudan kimlik ve iletişim bilgileri yer almaz ve yanıt saklama seçeneği kapalı kullanılır. OpenAI’nin yurt dışındaki altyapısının kullanılması yurt dışına veri aktarımı doğurabilir; bu işlem kayıt ekranındaki ayrı açık rıza seçimine dayanır.",
-      "Analitik veya pazarlama çerezlerine izin verilirse Meta Pixel gibi ölçüm araçları çalışabilir. YouTube, Instagram, LinkedIn, WhatsApp ve harici bilet bağlantıları açıldığında ilgili platformların kendi gizlilik koşulları uygulanır.",
+      "Analitik veya pazarlama çerezlerine izin verilirse Meta Pixel ve OpenAI Measurement Pixel çalışır. Etkinlik sayfalarındaki Google Haritalar alanı yüklendiğinde Google, IP adresin gibi bağlantı bilgilerini alabilir. YouTube, Instagram, LinkedIn, WhatsApp ve harici bilet bağlantıları açıldığında ilgili platformların kendi gizlilik koşulları uygulanır.",
       "Bu hizmetlerin yurt dışındaki altyapılarının kullanılması, verilerin yurt dışına aktarılmasına yol açabilir. KVKK madde 9 kapsamında uygulanabilir bir aktarım şartı ve gerekli güvenceler sağlanmalıdır. Duyuru izni, tek başına yurt dışına veri aktarımı izni değildir. Kanuni zorunluluk halinde yetkili kurumlarla amaçla sınırlı paylaşım yapılabilir.",
     ],
   },
   {
     id: "saklama",
-    title: "7. Saklama ve silme",
+    title: "8. Saklama ve silme",
     body: [
       "Veriler, ilgili üyelik veya etkinlik süreci ve işleme amacı devam ettiği sürece; sonrasında ise yasal yükümlülükler, uyuşmazlık süreleri ve güvenli yedekleme gereksinimleriyle sınırlı olarak saklanır. Duyuru izni geri çekildiğinde adres yeni duyuru gönderimlerinden çıkarılır. Tekrar gönderimi önlemek için gerekli ret kaydı ile izin ve ret işlemlerinin ispatı için gerekli kayıtlar, ilgili yükümlülük ve hak arama süreleriyle sınırlı olarak tutulabilir; bunlar tanıtım göndermek için kullanılamaz. Abonelikten çıkma hesabı veya etkinlik kaydını silmez.",
       "İşleme sebebi ortadan kalktığında veriler periyodik kontrollerle veya talep üzerine silinir, yok edilir ya da anonim hale getirilir. Yayındaki profil, business kart, referans, yorum ve fotoğraflar için gizleme, düzeltme veya kaldırma talebi iletebilirsiniz.",
@@ -109,14 +131,14 @@ const sections = [
   },
   {
     id: "guvenlik",
-    title: "8. Güvenlik",
+    title: "9. Güvenlik",
     body: [
       "Yetkilendirme, oturum kontrolü, sınırlı admin erişimi, yedekleme ve kayıt takibi gibi teknik/idari tedbirler uygulanır. Şifreler açık metin olarak yayınlanmaz; hesap bilgilerinizi başkalarıyla paylaşmamanız gerekir.",
     ],
   },
   {
     id: "haklar",
-    title: "9. Haklarınız ve başvuru",
+    title: "10. Haklarınız ve başvuru",
     body: [
       "KVKK madde 11 kapsamında verilerinizin işlenip işlenmediğini öğrenme, bilgi ve aktarım yapılan tarafları isteme, amacına uygun kullanımı öğrenme, eksik/yanlış veriyi düzeltme, şartları varsa silme veya yok etme, bu işlemlerin üçüncü kişilere bildirilmesini isteme, yalnızca otomatik analiz sonucu aleyhinize çıkan sonuca itiraz etme ve zarar halinde giderim talep etme haklarına sahipsiniz.",
       "Talebinizi kimliğinizi doğrulamaya elverişli bilgilerle berk@notwork.me adresine iletebilirsiniz. Başvurular, niteliğine göre en kısa sürede ve en geç 30 gün içinde sonuçlandırılır.",
@@ -145,7 +167,7 @@ function KvkkPage() {
               </p>
             </div>
             <div className="rounded-3xl border border-primary/20 bg-primary/10 p-5 text-sm leading-6">
-              <p className="font-black">Son güncelleme · 9 Eylül 2026</p>
+              <p className="font-black">Son güncelleme · 24 Aralık 2026</p>
               <p className="mt-2 text-foreground/60">
                 Aydınlatma ve açık rıza birbirinden ayrıdır. Rıza gerektiren tercihler için{" "}
                 <Link to="/acik-riza" className="font-black text-primary-deep underline">

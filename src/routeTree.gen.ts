@@ -32,6 +32,9 @@ import { Route as LaunchSpaceSahneRouteImport } from './routes/launch-space-sahn
 import { Route as LaunchSpaceKontrolRouteImport } from './routes/launch-space-kontrol'
 import { Route as LaunchSpaceRouteImport } from './routes/launch-space'
 import { Route as KvkkRouteImport } from './routes/kvkk'
+import { Route as KulisSahneRouteImport } from './routes/kulis-sahne'
+import { Route as KulisPanelRouteImport } from './routes/kulis-panel'
+import { Route as KulisRouteImport } from './routes/kulis'
 import { Route as FiveRouteImport } from './routes/five'
 import { Route as EtkinliklerRouteImport } from './routes/etkinlikler'
 import { Route as EtkinlikDegerlendirmeRouteImport } from './routes/etkinlik-degerlendirme'
@@ -239,6 +242,21 @@ const LaunchSpaceRoute = LaunchSpaceRouteImport.update({
 const KvkkRoute = KvkkRouteImport.update({
   id: '/kvkk',
   path: '/kvkk',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KulisSahneRoute = KulisSahneRouteImport.update({
+  id: '/kulis-sahne',
+  path: '/kulis-sahne',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KulisPanelRoute = KulisPanelRouteImport.update({
+  id: '/kulis-panel',
+  path: '/kulis-panel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KulisRoute = KulisRouteImport.update({
+  id: '/kulis',
+  path: '/kulis',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FiveRoute = FiveRouteImport.update({
@@ -761,6 +779,9 @@ export interface FileRoutesByFullPath {
   '/etkinlik-degerlendirme': typeof EtkinlikDegerlendirmeRoute
   '/etkinlikler': typeof EtkinliklerRoute
   '/five': typeof FiveRoute
+  '/kulis': typeof KulisRoute
+  '/kulis-panel': typeof KulisPanelRoute
+  '/kulis-sahne': typeof KulisSahneRoute
   '/kvkk': typeof KvkkRoute
   '/launch-space': typeof LaunchSpaceRoute
   '/launch-space-kontrol': typeof LaunchSpaceKontrolRoute
@@ -879,6 +900,9 @@ export interface FileRoutesByTo {
   '/etkinlik-degerlendirme': typeof EtkinlikDegerlendirmeRoute
   '/etkinlikler': typeof EtkinliklerRoute
   '/five': typeof FiveRoute
+  '/kulis': typeof KulisRoute
+  '/kulis-panel': typeof KulisPanelRoute
+  '/kulis-sahne': typeof KulisSahneRoute
   '/kvkk': typeof KvkkRoute
   '/launch-space': typeof LaunchSpaceRoute
   '/launch-space-kontrol': typeof LaunchSpaceKontrolRoute
@@ -998,6 +1022,9 @@ export interface FileRoutesById {
   '/etkinlik-degerlendirme': typeof EtkinlikDegerlendirmeRoute
   '/etkinlikler': typeof EtkinliklerRoute
   '/five': typeof FiveRoute
+  '/kulis': typeof KulisRoute
+  '/kulis-panel': typeof KulisPanelRoute
+  '/kulis-sahne': typeof KulisSahneRoute
   '/kvkk': typeof KvkkRoute
   '/launch-space': typeof LaunchSpaceRoute
   '/launch-space-kontrol': typeof LaunchSpaceKontrolRoute
@@ -1118,6 +1145,9 @@ export interface FileRouteTypes {
     | '/etkinlik-degerlendirme'
     | '/etkinlikler'
     | '/five'
+    | '/kulis'
+    | '/kulis-panel'
+    | '/kulis-sahne'
     | '/kvkk'
     | '/launch-space'
     | '/launch-space-kontrol'
@@ -1236,6 +1266,9 @@ export interface FileRouteTypes {
     | '/etkinlik-degerlendirme'
     | '/etkinlikler'
     | '/five'
+    | '/kulis'
+    | '/kulis-panel'
+    | '/kulis-sahne'
     | '/kvkk'
     | '/launch-space'
     | '/launch-space-kontrol'
@@ -1354,6 +1387,9 @@ export interface FileRouteTypes {
     | '/etkinlik-degerlendirme'
     | '/etkinlikler'
     | '/five'
+    | '/kulis'
+    | '/kulis-panel'
+    | '/kulis-sahne'
     | '/kvkk'
     | '/launch-space'
     | '/launch-space-kontrol'
@@ -1473,6 +1509,9 @@ export interface RootRouteChildren {
   EtkinlikDegerlendirmeRoute: typeof EtkinlikDegerlendirmeRoute
   EtkinliklerRoute: typeof EtkinliklerRoute
   FiveRoute: typeof FiveRoute
+  KulisRoute: typeof KulisRoute
+  KulisPanelRoute: typeof KulisPanelRoute
+  KulisSahneRoute: typeof KulisSahneRoute
   KvkkRoute: typeof KvkkRoute
   LaunchSpaceRoute: typeof LaunchSpaceRoute
   LaunchSpaceKontrolRoute: typeof LaunchSpaceKontrolRoute
@@ -1668,6 +1707,27 @@ declare module '@tanstack/react-router' {
       path: '/kvkk'
       fullPath: '/kvkk'
       preLoaderRoute: typeof KvkkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kulis-sahne': {
+      id: '/kulis-sahne'
+      path: '/kulis-sahne'
+      fullPath: '/kulis-sahne'
+      preLoaderRoute: typeof KulisSahneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kulis-panel': {
+      id: '/kulis-panel'
+      path: '/kulis-panel'
+      fullPath: '/kulis-panel'
+      preLoaderRoute: typeof KulisPanelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kulis': {
+      id: '/kulis'
+      path: '/kulis'
+      fullPath: '/kulis'
+      preLoaderRoute: typeof KulisRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/five': {
@@ -2456,6 +2516,9 @@ const rootRouteChildren: RootRouteChildren = {
   EtkinlikDegerlendirmeRoute: EtkinlikDegerlendirmeRoute,
   EtkinliklerRoute: EtkinliklerRoute,
   FiveRoute: FiveRoute,
+  KulisRoute: KulisRoute,
+  KulisPanelRoute: KulisPanelRoute,
+  KulisSahneRoute: KulisSahneRoute,
   KvkkRoute: KvkkRoute,
   LaunchSpaceRoute: LaunchSpaceRoute,
   LaunchSpaceKontrolRoute: LaunchSpaceKontrolRoute,

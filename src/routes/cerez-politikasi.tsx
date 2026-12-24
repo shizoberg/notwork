@@ -18,11 +18,11 @@ export const Route = createFileRoute("/cerez-politikasi")({
 const cookieTypes = [
   {
     title: "Zorunlu çerezler",
-    text: "Siteyi güvenli ve düzgün çalıştırmak, çerez tercihinizi hatırlamak ve temel form akışlarını sürdürebilmek için kullanılır. Bu çerezler kapatılamaz.",
+    text: "Siteyi çalıştırmak, çerez tercihinizi hatırlamak, etkinlik girişinizi ve yarım kalan formunuzu korumak, kapattığınız kartı yeniden göstermemek için kullanılır. Bu kayıtlar kapatılamaz.",
   },
   {
     title: "Analitik çerezler",
-    text: "Sayfa görüntüleme, buton tıklama, form gönderimi, kaydırma derinliği ve cihaz tipi gibi ölçümlerle sitenin nasıl kullanıldığını anlamamıza yardımcı olur. Yalnızca onayınızla çalışır.",
+    text: "Sayfa görüntüleme, tıklama ve yeri, form gönderimi, kaydırma derinliği, sayfada kalma süresi ve cihaz tipi gibi ölçümlerle sitenin nasıl kullanıldığını anlamamıza yardımcı olur. Yalnızca onayınızla çalışır.",
   },
   {
     title: "Pazarlama çerezleri",
@@ -30,8 +30,39 @@ const cookieTypes = [
   },
   {
     title: "Üçüncü taraf içerikler",
-    text: "YouTube videosu, Instagram bağlantıları veya harici bilet/WhatsApp linkleri gibi servisler kendi sayfalarında veya oynatıcılarında ayrı çerezler kullanabilir.",
+    text: "Etkinlik sayfalarındaki Google Haritalar alanı ve YouTube videoları bu servislerden yüklenir. Instagram, biletimGO ve WhatsApp bağlantıları kendi sitelerini açar. Bu servisler kendi çerezlerini kullanabilir.",
   },
+];
+
+const records = [
+  ["notwork-cookie-consent-v1", "Çerez seçimini hatırlar", "Tarayıcıdan silinene kadar", "Zorunlu"],
+  [
+    "Etkinlik girişi ve form taslağı",
+    "Kaldığın yerden devam etmeni sağlar",
+    "Tarayıcıdan silinene kadar",
+    "Zorunlu",
+  ],
+  [
+    "notwork-early-card",
+    "Kapattığın bilet kartını tekrar göstermez",
+    "Sekme kapanana kadar",
+    "Zorunlu",
+  ],
+  [
+    "notwork_analytics_session",
+    "Aynı ziyaretteki sayfaları birlikte sayar",
+    "Sekme kapanana kadar",
+    "Analitik",
+  ],
+  [
+    "notwork-test",
+    "Sayfa denemesinde hep aynı sürümü gösterir",
+    "Tarayıcıdan silinene kadar",
+    "Analitik",
+  ],
+  ["_fbp, _fbc", "Meta reklam ölçümü", "90 gün", "Pazarlama"],
+  ["__oppref", "OpenAI reklam yönlendirmesi", "30 gün", "Pazarlama"],
+  ["__obref", "OpenAI tarayıcı referansı", "365 gün", "Pazarlama"],
 ];
 
 function CookiePolicyPage() {
@@ -84,6 +115,31 @@ function CookiePolicyPage() {
               </article>
             ))}
           </div>
+          <div className="mt-6 overflow-x-auto rounded-3xl border border-border bg-card p-6">
+            <h2 className="text-xl font-black tracking-tight">Kullandığımız kayıtlar</h2>
+            <table className="mt-3 w-full min-w-[520px] text-left text-sm">
+              <thead>
+                <tr>
+                  {["Ad", "Ne işe yarar", "Süre", "Tür"].map((head) => (
+                    <th key={head} className="py-2 pr-4">
+                      {head}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {records.map((row) => (
+                  <tr key={row[0]} className="border-t border-border align-top">
+                    {row.map((cell) => (
+                      <td key={cell} className="py-3 pr-4 leading-relaxed">
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <div className="mt-6 rounded-3xl border border-primary/20 bg-primary/10 p-6 text-sm leading-relaxed text-foreground/75">
             <h2 className="text-lg font-black text-foreground">Tarayıcı ayarları</h2>
             <p className="mt-2">
@@ -92,7 +148,7 @@ function CookiePolicyPage() {
               çalışmayabilir.
             </p>
             <p className="mt-3">
-              <strong className="text-foreground">Son güncelleme:</strong> 10 Kasım 2026.
+              <strong className="text-foreground">Son güncelleme:</strong> 24 Aralık 2026.
             </p>
           </div>
         </section>
