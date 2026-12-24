@@ -15,9 +15,9 @@ export function TicketTestReport({
     (value * 100).toLocaleString("tr-TR", { maximumFractionDigits: 1, signDisplay: "exceptZero" });
   return (
     <section className="rounded-2xl border border-border bg-card p-5">
-      <h2 className="text-xl font-bold">Bilet sayfası testi: az yazı</h2>
+      <h2 className="text-xl font-bold">Bilet sayfası testi: tek geliyorsan</h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        17, 20 ve 23 Ocak sayfaları, seçili tarih aralığı. Yalnızca çerezleri kabul edenler sayılır.
+        17 ve 20 Ocak sayfaları, seçili tarih aralığı. Yalnızca çerezleri kabul edenler sayılır.
       </p>
       <div className="mt-4 overflow-x-auto">
         <table className="w-full text-left text-sm tabular-nums">
@@ -33,7 +33,7 @@ export function TicketTestReport({
           <tbody>
             {[
               { name: "Şu anki", ...a },
-              { name: "Kısa", ...b },
+              { name: "Tek geliyorsan", ...b },
             ].map((row) => (
               <tr key={row.name} className="border-t border-border">
                 <td className="py-3 pr-4 font-semibold">{row.name}</td>
@@ -51,8 +51,8 @@ export function TicketTestReport({
       <p className="mt-4 font-semibold" role="status">
         {result === "wait" &&
           `Karar için erken. Her grupta ${ticketTest.target.toLocaleString("tr-TR")} oturum gerekiyor, az olan grupta ${missing.toLocaleString("tr-TR")} eksik.`}
-        {result === "b" && "Kısa sayfa daha iyi. Herkese gösterebiliriz."}
-        {result === "a" && "Şu anki sayfa daha iyi. Kısa sayfayı kaldıralım."}
+        {result === "b" && "“Tek geliyorsan” daha iyi. Herkese gösterebiliriz."}
+        {result === "a" && "Şu anki sayfa daha iyi. Yeni bölümü kaldıralım."}
         {result === "same" && "Belirgin bir fark yok."}
       </p>
       {result !== "wait" && (

@@ -2,11 +2,11 @@ import { useLocation } from "@tanstack/react-router";
 import { useLayoutEffect, useState } from "react";
 import { EventProductPage, type EventProductConfig } from "@/components/EventProductPage";
 import { COOKIE_CONSENT_CHANGED_EVENT } from "@/lib/cookie-consent";
-import { forcedVariant, ticketVariant, type TicketVariant } from "@/lib/ticket-test";
+import { forcedVariant, ticketTest, ticketVariant, type TicketVariant } from "@/lib/ticket-test";
 
 const useBrowserLayoutEffect = typeof window === "undefined" ? () => {} : useLayoutEffect;
 
-/** A January ticket page. While the test is active half its visitors see the short version. */
+/** A January ticket page. While the test is active it shows half its visitors the part for people coming alone. */
 export function TicketTestPage({ config }: { config: EventProductConfig }) {
   const { searchStr } = useLocation();
   const [assigned, setAssigned] = useState<TicketVariant>("a");
@@ -16,8 +16,9 @@ export function TicketTestPage({ config }: { config: EventProductConfig }) {
     window.addEventListener(COOKIE_CONSENT_CHANGED_EVENT, sync);
     return () => window.removeEventListener(COOKIE_CONSENT_CHANGED_EVENT, sync);
   }, []);
-  const short = (forcedVariant(searchStr) ?? assigned) === "b";
-  return <SoloTicketPage config={{ ...config, short }} />;
+  const variant = ticketTest.active ? assigned : "b";
+  if ((forcedVariant(searchStr) ?? variant) === "a") return <EventProductPage config={config} />;
+  return <SoloTicketPage config={config} />;
 }
 
 /** The ticket page with the part for people coming alone. */
@@ -28,7 +29,7 @@ export function SoloTicketPage({ config }: { config: EventProductConfig }) {
         ...config,
         descriptionContent: (
           <>
-            {(config.short && config.lead) || config.descriptionContent || config.description}
+            {config.descriptionContent || config.description}
             <span className="ep-solo-note">
               <b>Tek geliyorsan hiç dert etme</b>
               Match seni grubunla eşleştirir, ilk sohbet sorunu da biz hazırlarız.

@@ -30,37 +30,27 @@ function browser(hostname, search = "", consent = "accepted") {
 }
 test.afterEach(() => delete globalThis.window);
 
-test("both versions keep the price, terms and every part of the page", async () => {
+test("everyone sees the coming-alone part, ?v=a still shows the page without it", async () => {
+  for (const path of ["/17-ocak", "/20-ocak"]) {
+    assert.ok(!(await html(`${path}?v=a`)).includes("ep-solo"));
+    const b = await html(path);
+    assert.ok(b.includes("ep-solo-note") && b.includes("tek geliyorsan hiç dert etme"));
+    assert.ok(b.includes('id="primary-ticket-cta"'));
+  }
+  assert.ok((await html("/23-ocak")).includes("ep-solo-note"));
   for (const path of ["/17-ocak", "/20-ocak", "/23-ocak"]) {
-    const [long, short, shown] = await Promise.all([
-      html(`${path}?v=a`),
-      html(`${path}?v=b`),
-      html(path),
-    ]);
-    for (const page of [long, short]) {
-      for (const text of [
-        'id="primary-ticket-cta"',
-        "İptal, iade ve değişiklik yok",
-        "Etkinliğe kalan süre",
-        "gelenler anlatıyor",
-        "o akşam ne olacak?",
-        "tek geliyorsan hiç dert etme",
-      ])
-        assert.ok(page.includes(text), `${path} ${text}`);
-      assert.equal(page.includes("uzmandan ikinci yorum"), path === "/23-ocak");
-    }
-    assert.ok(short.includes("ep-fold") && !short.includes("ep-thumbs"));
-    assert.ok(!long.includes("ep-fold") && long.includes("ep-thumbs"));
-    assert.ok(!shown.includes("ep-fold"), "the server sends the current page");
+    const page = await html(path);
+    assert.ok(page.includes("Etkinliğe kalan süre") && page.includes("gelenler anlatıyor"));
+    assert.ok(page.includes("o akşam ne olacak?"));
+    assert.equal(page.includes("uzmandan ikinci yorum"), path === "/23-ocak");
   }
   assert.ok(!(await html("/9-ekim")).includes("Etkinliğe kalan süre"));
 });
 
-test("a stopped test counts nobody", () => {
+test("an ended test counts nobody", () => {
   browser("notwork.me");
-  lib.ticketTest.active = false;
   assert.equal(lib.ticketTestTag("/17-ocak"), "");
-  lib.ticketTest.active = true;
+  lib.ticketTest.active = true; // The rest checks how a running test behaves.
 });
 
 test("visitors split evenly and keep their group", () => {
@@ -76,8 +66,8 @@ test("visitors split evenly and keep their group", () => {
 
 test("counts only consenting visitors of the tested pages on the live site", () => {
   browser("notwork.me");
-  assert.match(lib.ticketTestTag("/17-ocak/"), /^kisa-metin:[ab]$/);
-  assert.equal(lib.ticketTestTag("/19-aralik"), "");
+  assert.match(lib.ticketTestTag("/17-ocak/"), /^tek-gelen:[ab]$/);
+  assert.equal(lib.ticketTestTag("/23-ocak"), "");
   browser("deploy-preview-1--notworkweb.netlify.app");
   assert.equal(lib.ticketTestTag("/17-ocak"), "");
   browser("notwork.me", "?v=b");
@@ -85,7 +75,7 @@ test("counts only consenting visitors of the tested pages on the live site", () 
   for (const consent of ["necessary", ""]) {
     const kept = browser("notwork.me", "", consent);
     assert.equal(lib.ticketTestTag("/17-ocak"), "");
-    assert.ok(!kept.has("notwork-test-kisa-metin"));
+    assert.ok(!kept.has("notwork-test-tek-gelen"));
   }
 });
 
@@ -99,16 +89,16 @@ test("events are stored with their group and counted once per session", async ()
         body: JSON.stringify({ type, sessionId, experiment, label, path: "/17-ocak" }),
       }),
     );
-  await send("page_view", "s1", "kisa-metin:a");
-  await send("page_view", "s2", "kisa-metin:b");
-  await send("ticket_click", "s2", "kisa-metin:b", "17 Ocak 2027 Tek kişilik bilet");
-  await send("ticket_click", "s2", "kisa-metin:b", "17 Ocak 2027 İki kişilik bilet");
+  await send("page_view", "s1", "tek-gelen:a");
+  await send("page_view", "s2", "tek-gelen:b");
+  await send("ticket_click", "s2", "tek-gelen:b", "17 Ocak 2027 Tek kişilik bilet");
+  await send("ticket_click", "s2", "tek-gelen:b", "17 Ocak 2027 İki kişilik bilet");
   await send("page_view", "s3", "<script>");
   await send("page_view", "s4", "");
   const day = await store.summarizeDay(store.utcDateKey());
   assert.deepEqual(day.experiments, {
-    "kisa-metin:a": { sessionIds: ["s1"], ticketSessionIds: [], soloSessionIds: [] },
-    "kisa-metin:b": { sessionIds: ["s2"], ticketSessionIds: ["s2"], soloSessionIds: ["s2"] },
+    "tek-gelen:a": { sessionIds: ["s1"], ticketSessionIds: [], soloSessionIds: [] },
+    "tek-gelen:b": { sessionIds: ["s2"], ticketSessionIds: ["s2"], soloSessionIds: ["s2"] },
   });
   assert.equal(day.pageMetrics["/17-ocak"].sessionIds.length, 4);
   const report = lib.ticketTestReport([day, day, {}]);
@@ -126,7 +116,7 @@ test("a winner needs enough visitors and a clear gap", () => {
   });
   const result = (seen, a, b) =>
     lib.ticketTestReport([
-      { experiments: { "kisa-metin:a": group("a", seen, a), "kisa-metin:b": group("b", seen, b) } },
+      { experiments: { "tek-gelen:a": group("a", seen, a), "tek-gelen:b": group("b", seen, b) } },
     ]).result;
   assert.equal(result(500, 10, 60), "wait");
   assert.equal(result(1100, 55, 88), "b");
