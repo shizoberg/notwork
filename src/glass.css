@@ -7040,7 +7040,7 @@ a.ev-card:focus-visible { outline: 3px solid #12303b; outline-offset: 5px; borde
 @media (prefers-reduced-motion: reduce) { .nd .nd-story, .ep-night .nd-replies li { animation: none; } }
 /* Privacy, consent and cookie pages */
 .lg { background: #f4f9fa; color: #0d181d; font-size: 17px; line-height: 1.55; }
-.lg-top { padding: 40px 0 34px; background: #0d181d; color: #fff; } .lg-in { box-sizing: border-box; width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 18px; }
+.lg-top { padding: 40px 0 34px; background: #0d181d; color: #fff; } .lg .lg-in { box-sizing: border-box; width: 100%; max-width: 1280px; margin: 0 auto; padding-inline: clamp(18px, 2.6vw, 34px); }
 .lg-tabs { display: flex; gap: 22px; overflow-x: auto; margin-bottom: 38px; } .lg-tabs a { flex: none; display: flex; align-items: center; min-height: 44px; border-bottom: 3px solid transparent; font-weight: 600; color: #d6e4e9; } .lg-tabs a[aria-current] { border-color: #7fe3dd; color: #fff; }
 .glass-site .lg h1 { margin: 0; font-family: var(--font-brand); font-size: clamp(48px, 13vw, 112px); font-weight: 400; letter-spacing: 0; line-height: .92; text-wrap: balance; } .lg-top p { max-width: 36em; margin: 18px 0 0; font-size: 18px; } .lg-top .lg-date { font-size: 16px; color: #d6e4e9; }
 .lg-short { padding: 34px 0; background: #7fe3dd; } .lg-short ul { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; font-size: 20px; font-weight: 600; line-height: 1.35; }
