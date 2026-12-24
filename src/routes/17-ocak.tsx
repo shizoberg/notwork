@@ -27,6 +27,7 @@ export const eventConfig: EventProductConfig = {
   description:
     "notwork sahne, başarısızlık hikayelerinin anlatıldığı gece. 3 hikaye dinle, network beklentini yaz, doğru kişiyle eşleş.",
   descriptionContent: undefined,
+  tags: ["Başarısızlık hikayeleri", "İlham verici"],
   gallery: photos.map(({ n, label, alt }) => ({
     src: `/community/${n}.jpg`,
     label,
@@ -34,7 +35,12 @@ export const eventConfig: EventProductConfig = {
     hideSubtitle: n !== 14,
   })),
   tickets: [
-    { id: "single", name: "Tek kişilik", note: "", price: 850 },
+    {
+      id: "single",
+      name: "Tek kişilik",
+      note: "Tek gel, ilham al, yeni iş veya arkadaşlık bağlantıları edin",
+      price: 850,
+    },
     {
       id: "duo",
       name: "İki kişilik",

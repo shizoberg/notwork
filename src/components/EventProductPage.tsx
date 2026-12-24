@@ -90,6 +90,8 @@ export type EventProductConfig = {
   ticketGift?: string;
   /** Included in every ticket, shown above the options. */
   ticketPerk?: string;
+  /** Extra labels next to the city, above the title. */
+  tags?: string[];
   ticketUrl?: string;
   flowEyebrow: string;
   flowTitleLines: string[];
@@ -409,13 +411,23 @@ function PurchasePanel({
         {config.venueAddress && (
           <p className="mb-3 text-sm leading-relaxed text-muted-foreground">{config.venueAddress}</p>
         )}
-        <div className="flex flex-nowrap items-center gap-1.5 overflow-hidden">
-          <span className="whitespace-nowrap rounded-full bg-foreground px-2 py-1 text-[8px] font-black uppercase tracking-[0.04em] text-background sm:px-2.5 sm:text-[9px] sm:tracking-[0.12em]">
+        <div
+          className={`flex items-center gap-1.5 ${config.tags ? "flex-wrap" : "flex-nowrap overflow-hidden"}`}
+        >
+          <span lang="en" className="whitespace-nowrap rounded-full bg-foreground px-2 py-1 text-[8px] font-black uppercase tracking-[0.04em] text-background sm:px-2.5 sm:text-[9px] sm:tracking-[0.12em]">
             networking experience
           </span>
           <span className="whitespace-nowrap rounded-full bg-[#d8c6ff] px-2 py-1 text-[8px] font-black uppercase tracking-[0.04em] text-[#392263] sm:px-2.5 sm:text-[9px] sm:tracking-[0.12em]">
             {config.capacityLabel || "limited capacity"}
           </span>
+          {config.tags?.map((tag, index) => (
+            <span
+              key={tag}
+              className={`whitespace-nowrap rounded-full px-2 py-1 text-[8px] font-black uppercase tracking-[0.04em] text-[#0d181d] sm:px-2.5 sm:text-[9px] sm:tracking-[0.12em] ${index % 2 ? "bg-[#ffe5a8]" : "bg-[#ffd1e5]"}`}
+            >
+              {tag}
+            </span>
+          ))}
         </div>
 
         <h1
