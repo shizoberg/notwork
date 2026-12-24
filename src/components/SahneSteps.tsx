@@ -26,10 +26,8 @@ export function SahneSteps() {
       {steps.map((step) => (
         <span key={step.title} className="ep-steps-row">
           <step.icon aria-hidden="true" />
-          <span>
-            <strong>{step.title}</strong>
-            {step.text}
-          </span>
+          <strong>{step.title}</strong>
+          <small>{step.text}</small>
         </span>
       ))}
     </span>
