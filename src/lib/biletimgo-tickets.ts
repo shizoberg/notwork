@@ -26,7 +26,7 @@ export function biletimgoTickets({
     {
       id: "duo",
       name: "İki kişilik",
-      note: `Çift kişilik bilet · Kişi başı ${formatLira(duo.price / 2)}`,
+      note: "Çift kişilik bilet",
       price: duo.price,
       badge: savings > 0 ? `${formatLira(savings)} avantaj` : undefined,
       comparison:

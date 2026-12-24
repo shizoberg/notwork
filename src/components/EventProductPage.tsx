@@ -574,6 +574,11 @@ function PurchasePanel({
                     {config.currency === "EUR"
                       ? `${option.price.toFixed(2)} €`
                       : formatLira(option.price)}
+                    {option.checkoutUrl && option.id === "duo" && (
+                      <span className="block font-sans text-xs font-medium">
+                        {`Kişi başı ${formatLira(option.price / 2)}`}
+                      </span>
+                    )}
                   </span>
                 </button>
               );
