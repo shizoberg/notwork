@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { sahneDemo } from "@/components/EventNight";
 import type { EventProductConfig } from "@/components/EventProductPage";
 import { TicketTestPage } from "@/components/TicketTestPage";
 import { biletimgoTickets } from "@/lib/biletimgo-tickets";
@@ -48,6 +49,7 @@ export const eventConfig: EventProductConfig = {
   startsAt: "2027-01-20T20:00:00+03:00",
   earlyCard: true,
   interviews: true,
+  nightDemo: sahneDemo,
   night: [
     {
       title: "sahnede 3 hikaye",
