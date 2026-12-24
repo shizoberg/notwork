@@ -1,12 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { Instagram, MessageCircle, ArrowRight } from "lucide-react";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
+import { statRows, type EventStats } from "@/lib/event-stats";
 
 export function PastEventPage({
   title,
   date,
   venue,
   photos,
+  stats,
   whatsappUrl = "https://chat.whatsapp.com/G096ufx4BgxLbqPfTnF0EE",
   german = false,
   english = false,
@@ -15,10 +17,12 @@ export function PastEventPage({
   date: string;
   venue: string;
   photos: string[];
+  stats?: EventStats;
   whatsappUrl?: string;
   german?: boolean;
   english?: boolean;
 }) {
+  const numbers = stats && statRows(stats, english ? "en" : german ? "de" : "tr");
   return (
     <div className="min-h-screen bg-background">
       <SiteNav german={german} />
@@ -61,6 +65,19 @@ export function PastEventPage({
             {english ? "Upcoming events" : german ? "Kommende Events" : "Yeni etkinlikler"} <ArrowRight size={16} />
           </Link>
         </div>
+        {numbers && (
+          <section className="pe-stats" aria-labelledby="pe-stats-title">
+            <h2 id="pe-stats-title">{numbers.heading}</h2>
+            <dl>
+              {numbers.rows.map(([value, label]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
         <h2 className="mb-4 mt-10 text-xl font-semibold">
           {english ? "Photos from notwork" : german ? "Impressionen von notwork" : "notwork gecelerinden"}
         </h2>

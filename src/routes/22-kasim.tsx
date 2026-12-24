@@ -1,5 +1,6 @@
+import { eventStats } from "@/lib/event-stats";
 import { PastEventPage } from "@/components/PastEventPage";
-import { novemberEventPhotos } from "@/lib/november-event-photos";
+import { communityPhotos } from "@/lib/community-photos";
 import { createFileRoute } from "@tanstack/react-router";
 import { EventProductPage, type EventProductConfig } from "@/components/EventProductPage";
 import { createSeo } from "@/lib/seo";
@@ -31,5 +32,5 @@ export const eventConfig: EventProductConfig = {
 
 export const Route = createFileRoute("/22-kasim")({
  head:()=>createSeo({title:"22 Kasım notwork Sahne · Geçmiş etkinlik",description:"22 Kasım 2026 Rene Lokal buluşmasından grup fotoğrafları, başarısızlık hikâyeleri ve networking anları.",path:"/22-kasim",type:"article"}),
- component:()=> <PastEventPage title="notwork sahne" date="22 Kasım 2026" venue="Rene Lokal · İzmir" photos={novemberEventPhotos} />,
+ component:()=> <PastEventPage stats={eventStats["2026-11-22"]} title="notwork sahne" date="22 Kasım 2026" venue="Rene Lokal · İzmir" photos={communityPhotos} />,
 });

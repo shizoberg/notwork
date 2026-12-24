@@ -56,7 +56,7 @@ const catalogEvents: EventCatalogItem[] = [
     venue: "Rene Lokal",
     title: "notwork sahne",
     summary: "Başarısızlık hikâyeleri, interaktif WordCloud ve notwork match ile networking.",
-    participants: "Geçmiş etkinlik",
+    participants: "109 katılımcı",
     tags: ["Rene Lokal", "WordCloud", "notwork match", "Networking"],
     href: "/22-kasim",
     accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]",
@@ -72,7 +72,7 @@ const catalogEvents: EventCatalogItem[] = [
     venue: "Sosyal Sahne | Bornova",
     title: "notwork fast",
     summary: "Match, Five ve DJ ile hızlı networking.",
-    participants: "Biletler satışta",
+    participants: "84 katılımcı",
     tags: ["Sosyal Sahne | Bornova", "Networking"],
     href: "/19-aralik",
     accent: "from-[#071416] via-[#245f66] to-[#d8c6ff]",
@@ -87,7 +87,7 @@ const catalogEvents: EventCatalogItem[] = [
     title: "notwork sahne",
     summary:
       "Dört ilham veren başarısızlık hikâyesi, canlı WordCloud ve iki networking arasında ntw.match.lab deneyimi.",
-    participants: "Sınırlı kontenjan",
+    participants: "94 katılımcı",
     tags: ["Rene Lokal", "WordCloud", "notwork match", "4 konuşmacı"],
     href: "/11-ekim",
     accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]",
@@ -103,7 +103,7 @@ const catalogEvents: EventCatalogItem[] = [
     title: "notwork fast",
     summary:
       "ntw.match.lab, ntw.five ve DJ deneyimini aynı lineer akışta birleştiren yeni nesil notwork gecesi.",
-    participants: "Sınırlı kontenjan",
+    participants: "90 katılımcı",
     tags: ["Köşk Alsancak", "notwork match", "ntw.five", "DJ"],
     href: "/17-eylul",
     accent: "from-[#071416] via-[#245f66] to-[#d8c6ff]",
@@ -238,7 +238,7 @@ const catalogEvents: EventCatalogItem[] = [
 export const germanCatalog: EventCatalogItem[] = [{id:munichEvent.id,dateIso:munichEvent.dateIso,date:"12 Aralık 2026 · 17.00",year:"2026",venue:"Kulturhaus Milbertshofen · Münih",title:"notwork sahne",summary:"Üç gerçek hikâye, interaktif Wordcloud ve notwork Match. Etkinlik Türkçe.",participants:"9,90 € / 13,90 €",tags:["Münih","Networking","Wordcloud"],href:munichEvent.path,image:munichEvent.image,accent:"from-[#071416] via-[#6b304e] to-[#d8c6ff]"}];
 
 export const englishCatalog: EventCatalogItem[] = [
-  { ...catalogEvents.find(event => event.id === "22-kasim-2026")!, date: "22 November 2026", title: "notwork Stage", summary: "Stories of failure, an interactive word cloud and networking with notwork Match.", participants: "Tickets on sale", href: "/en/22-november" },
+  { ...catalogEvents.find(event => event.id === "22-kasim-2026")!, date: "22 November 2026", title: "notwork Stage", summary: "Stories of failure, an interactive word cloud and networking with notwork Match.", participants: "109 attendees", href: "/en/22-november" },
   { ...catalogEvents.find(event => event.id === "19-aralik-2026")!, date: "19 December 2026 · 20:30", title: "notwork fast", summary: "Fast networking with Match and Five at Sosyal Sahne, İzmir.", href: "/19-aralik" },
   ...catalogEvents.filter((event) => englishArchive[event.id]).map((event) => ({
     ...event,

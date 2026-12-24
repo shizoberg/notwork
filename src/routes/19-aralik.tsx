@@ -1,3 +1,4 @@
+import { eventStats } from "@/lib/event-stats";
 import { createFileRoute } from "@tanstack/react-router";
 import type { EventProductConfig } from "@/components/EventProductPage";
 import { PastEventPage } from "@/components/PastEventPage";
@@ -26,5 +27,5 @@ export const eventConfig: EventProductConfig = {
 };
 export const Route = createFileRoute("/19-aralik")({
   head: () => createSeo({title:"19 Aralık notwork Fast · Geçmiş etkinlik",description:"19 Aralık 2026 Sosyal Sahne, Bornova. Match ve Five ile hızlı networking gecesi.",path:"/19-aralik",type:"article"}),
-  component: () => <PastEventPage title="notwork fast" date="19 Aralık 2026" venue="Sosyal Sahne · İzmir" photos={communityPhotos} />,
+  component: () => <PastEventPage stats={eventStats["2026-12-19"]} title="notwork fast" date="19 Aralık 2026" venue="Sosyal Sahne · İzmir" photos={communityPhotos} />,
 });
