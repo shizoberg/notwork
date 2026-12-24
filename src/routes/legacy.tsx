@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createSeo } from "@/lib/seo";
 
 const legacyMailUrl =
-  "mailto:berk@carewithki.com?subject=notwork%20legacy%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum";
+  "mailto:berk@notwork.me?subject=notwork%20legacy%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum";
 
 export const Route = createFileRoute("/legacy")({
   head: () =>

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { EventProductPage, type EventProductConfig } from "@/components/EventProductPage";
+import { SahneSteps } from "@/components/SahneSteps";
 import { createSeo } from "@/lib/seo";
 import { eventConfig as sahne } from "./22-kasim";
 
@@ -25,8 +26,8 @@ export const eventConfig: EventProductConfig = {
   city: "İzmir",
   capacityLabel: "İzmir",
   description:
-    "Başarısızlık hikayelerini sahneden dinle, Match ile yeni insanlarla tanış. ",
-  descriptionContent: undefined,
+    "Başarısızlık hikayelerinin anlatıldığı gece. 3 hikaye dinle, ilham al. Sonra beklentini yaz, doğru kişiyle eşleş.",
+  descriptionContent: <SahneSteps />,
   gallery: photos.map(({ n, label, alt }) => ({
     src: `/community/${n}.jpg`,
     label,
@@ -55,7 +56,7 @@ export const Route = createFileRoute("/17-ocak")({
     createSeo({
       title: "notwork sahne · 17 Ocak 2027, İzmir",
       description:
-        "notwork sahne 17 Ocak 2027 Pazar günü İzmir Rene Lokal'de. Tek kişilik 850 TL, iki kişilik 1500 TL, içecek dahil.",
+        "3 başarısızlık hikayesi dinle, doğru kişiyle eşleş. notwork sahne 17 Ocak 2027 Pazar günü İzmir Rene Lokal'de. Tek kişilik 850 TL, iki kişilik 1500 TL, içecek dahil.",
       path: "/17-ocak",
     }),
   component: () => <EventProductPage config={eventConfig} />,

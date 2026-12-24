@@ -1,7 +1,7 @@
 import type { FormEvent } from "react";
 
 const whatsapp = "905457210929";
-const email = "berk@carewithki.com";
+const email = "berk@notwork.me";
 
 /** Opens the filled-in answers in WhatsApp or as an e-mail draft, depending on the button used. */
 export function sendContactMessage(event: FormEvent, subject: string, lines: string[]) {

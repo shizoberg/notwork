@@ -855,6 +855,7 @@ export function NetworkingExperience({
           <NetworkPeople
             language={english ? "en" : german ? "de" : "tr"}
             people={visibleMembers}
+            everyone={scopedMembers}
             loading={loading}
             error={error}
             query={filter}

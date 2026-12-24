@@ -14,7 +14,7 @@ const faq = [
   },
   {
     q: "Sahnede kimler var?",
-    a: "Her event 4 konuşmacı ağırlıyor. Her biri 10 dakikada bir deneyimini, çıkardığı dersi ve dönüşümünü sunumla anlatıyor.",
+    a: "Her notwork sahne gecesinde 3 başarısızlık hikayesi dinliyoruz. Her konuşmacı 10 dakikada bir deneyimini, çıkardığı dersi ve dönüşümünü sunumla anlatıyor.",
   },
   {
     q: "Konu akışı nasıl seçiliyor?",

@@ -19,6 +19,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { NetworkFinder } from "@/components/NetworkFinder";
 import { RevealText } from "@/components/HomeMotion";
 import type { Member } from "@/lib/networking-api";
 
@@ -97,6 +98,8 @@ type Props = {
   language: "tr" | "en" | "de";
   /** People after search and field filters. */
   people: Member[];
+  /** Everyone, for finding a fit regardless of the filters. */
+  everyone: Member[];
   loading: boolean;
   error: string;
   query: string;
@@ -125,6 +128,21 @@ export function NetworkPeople(props: Props) {
           <p>{t.intro}</p>
         </div>
       </section>
+
+      {language === "tr" && (
+        <NetworkFinder
+          people={props.everyone}
+          loading={loading}
+          card={(member, why) => (
+            <PersonCard
+              member={member}
+              field={props.fieldOf(member)}
+              language={language}
+              why={why}
+            />
+          )}
+        />
+      )}
 
       <section className="np-body ev-in">
         <label className="np-search">
@@ -210,10 +228,13 @@ function PersonCard({
   member,
   field,
   language,
+  why,
 }: {
   member: Member;
   field: string;
   language: Props["language"];
+  /** Why this person was suggested. */
+  why?: string;
 }) {
   const [broken, setBroken] = useState(false);
   const t = copy[language];
@@ -238,6 +259,7 @@ function PersonCard({
         data-guest={member.name ? undefined : ""}
       >
         {art}
+        {why && <em>{why}</em>}
         <span className="np-text">
           <strong>{heading}</strong>
           <span>{member.name ? member.title : t.guest}</span>

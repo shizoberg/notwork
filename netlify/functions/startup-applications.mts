@@ -3,7 +3,7 @@ import { getStore } from "@netlify/blobs";
 import type { Config, Context } from "@netlify/functions";
 
 const passwordHash = "bffc46786cfaa3b08499a75d77b037dff9a14f362ab183f72e2ea7bcce0454ee";
-const notificationRecipients = ["berk@carewithki.com", "berkaktas@windowslive.com"];
+const notificationRecipients = ["berk@notwork.me", "berkaktas@windowslive.com"];
 
 type StartupApplicationInput = {
   name?: string;
