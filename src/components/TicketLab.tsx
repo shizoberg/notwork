@@ -33,13 +33,10 @@ const experiments: {
   },
   {
     id: "early",
-    title: "Erken dönem geri sayımı",
-    change: "Bitiş tarihi açıkça yazıyor, yanında kalan gün ve saat.",
-    study:
-      "Gerekçeli süre sınırında e-posta açılması %9,80’den %12,07’ye çıktı. Satış etkisi gösterilmedi. (Hmurovic ve ark., 2023)",
-    measure: "Son tarihten önceki günlerde bilet alanların oranı",
-    sample:
-      "5 Ocak örnek. 850 TL’nin altına inmeden, ancak fiyat o gün gerçekten artacaksa kullan.",
+    title: "Erken davran kartı",
+    change: "Sayfa açıldıktan kısa süre sonra alttan gelen küçük kart. Kapatınca geri gelmez.",
+    study: "Listedeki makaleler bunu ölçmüyor, bu bizim denememiz.",
+    measure: "Karttan bilet seçimine geçenlerin ve “Bileti al”a basanların oranı",
   },
   {
     id: "countdown",
@@ -50,25 +47,6 @@ const experiments: {
   },
 ];
 const everything = experiments.map(({ id }) => id);
-const earlyEnd = Date.parse("2027-01-05T23:59:00+03:00");
-
-function TimeLeft() {
-  // Counted in the browser only, so the server and the page agree on first paint.
-  const [now, setNow] = useState<number>();
-  useEffect(() => {
-    setNow(Date.now());
-    const timer = setInterval(() => setNow(Date.now()), 30_000);
-    return () => clearInterval(timer);
-  }, []);
-  if (now === undefined) return null;
-  const hours = Math.max(0, Math.floor((earlyEnd - now) / 3_600_000));
-  return (
-    <b>
-      {Math.floor(hours / 24)} gün {hours % 24} saat kaldı
-    </b>
-  );
-}
-
 const eventStart = Date.parse("2027-01-17T20:00:00+03:00");
 
 /** The real time left until the doors open. Gone once the event starts. */
@@ -83,9 +61,9 @@ function Countdown() {
   if (left !== undefined && left <= 0) return null;
   const parts = [
     ["gün", 86_400, Infinity],
-    ["saat", 3600, 24],
-    ["dakika", 60, 60],
-    ["saniye", 1, 60],
+    ["sa", 3600, 24],
+    ["dk", 60, 60],
+    ["sn", 1, 60],
   ] as const;
   return (
     <span className="tl-count" role="timer" aria-label="Etkinliğe kalan süre">
@@ -118,16 +96,36 @@ function configFor(on: Set<Id>): EventProductConfig {
             Match seni grubunla eşleştirir, ilk sohbet sorunu da biz hazırlarız.
           </span>
         )}
-        {on.has("early") && (
-          <span className="tl-note" data-tone="rose">
-            <TimeLeft />
-            Erken dönem biletleri 5 Ocak 23.59’da sona eriyor.
-          </span>
-        )}
         {on.has("countdown") && <Countdown />}
       </>
     ),
   };
+}
+
+/** Slides in once, after the visitor had a moment to look. Says nothing about price or stock. */
+function EarlyCard() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setOpen(true), 2500);
+    return () => clearTimeout(timer);
+  }, []);
+  if (!open) return null;
+  const choose = () => {
+    setOpen(false);
+    document.getElementById("biletler")?.scrollIntoView();
+  };
+  return (
+    <aside className="tl-early" aria-label="Erken bilet">
+      <button type="button" className="np-close" aria-label="Kapat" onClick={() => setOpen(false)}>
+        <X size={22} aria-hidden="true" />
+      </button>
+      <h2>erken davran</h2>
+      <p>17 Ocak biletleri satışta. Biletini şimdiden al, yerin hazır olsun.</p>
+      <button type="button" className="tl-early-go" onClick={choose}>
+        Biletimi seç
+      </button>
+    </aside>
+  );
 }
 
 function SoloSection() {
@@ -193,6 +191,7 @@ export function TicketLab() {
           {active.has("reels") && <InterviewReels />}
         </EventProductPage>
       </div>
+      {active.has("early") && <EarlyCard />}
       {notice && (
         <p className="tl-toast" role="status">
           Bu bir demo, burada bilet satılmıyor.
