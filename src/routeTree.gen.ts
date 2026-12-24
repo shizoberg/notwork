@@ -118,7 +118,6 @@ import { Route as DeCommunityRouteImport } from './routes/de.community'
 import { Route as De4DezemberRouteImport } from './routes/de.4-dezember'
 import { Route as De12AralikRouteImport } from './routes/de.12-aralik'
 import { Route as DeSplatRouteImport } from './routes/de.$'
-import { Route as BiletSadeEventRouteImport } from './routes/bilet-sade.$event'
 import { Route as R21AgustosWordcloudRouteImport } from './routes/21-agustos.wordcloud'
 import { Route as R21AgustosSonuclarRouteImport } from './routes/21-agustos.sonuclar'
 import { Route as R21AgustosNetworkRouteImport } from './routes/21-agustos.network'
@@ -675,11 +674,6 @@ const DeSplatRoute = DeSplatRouteImport.update({
   path: '/$',
   getParentRoute: () => DeRoute,
 } as any)
-const BiletSadeEventRoute = BiletSadeEventRouteImport.update({
-  id: '/bilet-sade/$event',
-  path: '/bilet-sade/$event',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const R21AgustosWordcloudRoute = R21AgustosWordcloudRouteImport.update({
   id: '/21-agustos/wordcloud',
   path: '/21-agustos/wordcloud',
@@ -815,7 +809,6 @@ export interface FileRoutesByFullPath {
   '/21-agustos/network': typeof R21AgustosNetworkRoute
   '/21-agustos/sonuclar': typeof R21AgustosSonuclarRoute
   '/21-agustos/wordcloud': typeof R21AgustosWordcloudRoute
-  '/bilet-sade/$event': typeof BiletSadeEventRoute
   '/de/$': typeof DeSplatRoute
   '/de/12-aralik': typeof De12AralikRoute
   '/de/4-dezember': typeof De4DezemberRoute
@@ -937,7 +930,6 @@ export interface FileRoutesByTo {
   '/21-agustos/network': typeof R21AgustosNetworkRoute
   '/21-agustos/sonuclar': typeof R21AgustosSonuclarRoute
   '/21-agustos/wordcloud': typeof R21AgustosWordcloudRoute
-  '/bilet-sade/$event': typeof BiletSadeEventRoute
   '/de/$': typeof DeSplatRoute
   '/de/12-aralik': typeof De12AralikRoute
   '/de/4-dezember': typeof De4DezemberRoute
@@ -1060,7 +1052,6 @@ export interface FileRoutesById {
   '/21-agustos/network': typeof R21AgustosNetworkRoute
   '/21-agustos/sonuclar': typeof R21AgustosSonuclarRoute
   '/21-agustos/wordcloud': typeof R21AgustosWordcloudRoute
-  '/bilet-sade/$event': typeof BiletSadeEventRoute
   '/de/$': typeof DeSplatRoute
   '/de/12-aralik': typeof De12AralikRoute
   '/de/4-dezember': typeof De4DezemberRoute
@@ -1184,7 +1175,6 @@ export interface FileRouteTypes {
     | '/21-agustos/network'
     | '/21-agustos/sonuclar'
     | '/21-agustos/wordcloud'
-    | '/bilet-sade/$event'
     | '/de/$'
     | '/de/12-aralik'
     | '/de/4-dezember'
@@ -1306,7 +1296,6 @@ export interface FileRouteTypes {
     | '/21-agustos/network'
     | '/21-agustos/sonuclar'
     | '/21-agustos/wordcloud'
-    | '/bilet-sade/$event'
     | '/de/$'
     | '/de/12-aralik'
     | '/de/4-dezember'
@@ -1428,7 +1417,6 @@ export interface FileRouteTypes {
     | '/21-agustos/network'
     | '/21-agustos/sonuclar'
     | '/21-agustos/wordcloud'
-    | '/bilet-sade/$event'
     | '/de/$'
     | '/de/12-aralik'
     | '/de/4-dezember'
@@ -1551,7 +1539,6 @@ export interface RootRouteChildren {
   R21AgustosNetworkRoute: typeof R21AgustosNetworkRoute
   R21AgustosSonuclarRoute: typeof R21AgustosSonuclarRoute
   R21AgustosWordcloudRoute: typeof R21AgustosWordcloudRoute
-  BiletSadeEventRoute: typeof BiletSadeEventRoute
   DemoEtkinlikIdRoute: typeof DemoEtkinlikIdRoute
   DemoMerchIdRoute: typeof DemoMerchIdRoute
   FiveLiveRoute: typeof FiveLiveRoute
@@ -2324,13 +2311,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DeSplatRouteImport
       parentRoute: typeof DeRoute
     }
-    '/bilet-sade/$event': {
-      id: '/bilet-sade/$event'
-      path: '/bilet-sade/$event'
-      fullPath: '/bilet-sade/$event'
-      preLoaderRoute: typeof BiletSadeEventRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/21-agustos/wordcloud': {
       id: '/21-agustos/wordcloud'
       path: '/21-agustos/wordcloud'
@@ -2566,7 +2546,6 @@ const rootRouteChildren: RootRouteChildren = {
   R21AgustosNetworkRoute: R21AgustosNetworkRoute,
   R21AgustosSonuclarRoute: R21AgustosSonuclarRoute,
   R21AgustosWordcloudRoute: R21AgustosWordcloudRoute,
-  BiletSadeEventRoute: BiletSadeEventRoute,
   DemoEtkinlikIdRoute: DemoEtkinlikIdRoute,
   DemoMerchIdRoute: DemoMerchIdRoute,
   FiveLiveRoute: FiveLiveRoute,

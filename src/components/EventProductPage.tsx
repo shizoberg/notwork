@@ -49,7 +49,6 @@ export type EventTicketOption = {
   /** What the same places cost as separate tickets; shown crossed out. */
   regularPrice?: number;
   checkoutUrl?: string;
-  comparison?: string;
 };
 
 export type EventFlowStep = {
@@ -617,13 +616,6 @@ function PurchasePanel({
             })}
           </div>
 
-          <div aria-live="polite">
-            {selectedOption.comparison && (
-              <p className="mt-3 text-sm font-medium text-primary-deep">
-                {selectedOption.comparison}
-              </p>
-            )}
-          </div>
           {config.ticketGift ? (
             <div className="mt-3 flex items-center gap-2 text-xs font-bold text-[#765c24]">
               <Gift size={16} aria-hidden="true" /> {config.ticketGift}
@@ -673,7 +665,7 @@ function PurchasePanel({
   );
 }
 
-export function TicketButton({
+function TicketButton({
   config,
   selectedOption,
   onTicketRedirect,
