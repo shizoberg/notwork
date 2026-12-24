@@ -97,6 +97,8 @@ export type EventProductConfig = {
   tickets: EventTicketOption[];
   /** When the doors open; shows the time left above the tickets. */
   startsAt?: string;
+  /** Only the demo turns the countdown off. */
+  hideCountdown?: boolean;
   /** Slides in a small card that leads to the tickets. Needs startsAt. */
   earlyCard?: boolean;
   /** Attendee interviews below the tickets. */
@@ -516,7 +518,7 @@ function PurchasePanel({
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg">
           {config.descriptionContent || config.description}
         </p>
-        {config.startsAt && <EventCountdown startsAt={config.startsAt} />}
+        {config.startsAt && !config.hideCountdown && <EventCountdown startsAt={config.startsAt} />}
 
         <div id="biletler" className="mt-4 scroll-mt-24 sm:mt-7">
           <div className="flex items-end justify-between gap-3">

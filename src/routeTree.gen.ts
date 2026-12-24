@@ -50,6 +50,7 @@ import { Route as DRouteImport } from './routes/d'
 import { Route as CreativeRouteImport } from './routes/creative'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as CerezPolitikasiRouteImport } from './routes/cerez-politikasi'
+import { Route as BiletTestiRouteImport } from './routes/bilet-testi'
 import { Route as AnketRouteImport } from './routes/anket'
 import { Route as Ankara19NotworkSonuclarRouteImport } from './routes/ankara-19-notwork-sonuclar'
 import { Route as Ankara19NotworkSahneRouteImport } from './routes/ankara-19-notwork-sahne'
@@ -329,6 +330,11 @@ const CommunityRoute = CommunityRouteImport.update({
 const CerezPolitikasiRoute = CerezPolitikasiRouteImport.update({
   id: '/cerez-politikasi',
   path: '/cerez-politikasi',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BiletTestiRoute = BiletTestiRouteImport.update({
+  id: '/bilet-testi',
+  path: '/bilet-testi',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AnketRoute = AnketRouteImport.update({
@@ -743,6 +749,7 @@ export interface FileRoutesByFullPath {
   '/ankara-19-notwork-sahne': typeof Ankara19NotworkSahneRoute
   '/ankara-19-notwork-sonuclar': typeof Ankara19NotworkSonuclarRoute
   '/anket': typeof AnketRoute
+  '/bilet-testi': typeof BiletTestiRoute
   '/cerez-politikasi': typeof CerezPolitikasiRoute
   '/community': typeof CommunityRoute
   '/creative': typeof CreativeRoute
@@ -861,6 +868,7 @@ export interface FileRoutesByTo {
   '/ankara-19-notwork-sahne': typeof Ankara19NotworkSahneRoute
   '/ankara-19-notwork-sonuclar': typeof Ankara19NotworkSonuclarRoute
   '/anket': typeof AnketRoute
+  '/bilet-testi': typeof BiletTestiRoute
   '/cerez-politikasi': typeof CerezPolitikasiRoute
   '/community': typeof CommunityRoute
   '/creative': typeof CreativeRoute
@@ -980,6 +988,7 @@ export interface FileRoutesById {
   '/ankara-19-notwork-sahne': typeof Ankara19NotworkSahneRoute
   '/ankara-19-notwork-sonuclar': typeof Ankara19NotworkSonuclarRoute
   '/anket': typeof AnketRoute
+  '/bilet-testi': typeof BiletTestiRoute
   '/cerez-politikasi': typeof CerezPolitikasiRoute
   '/community': typeof CommunityRoute
   '/creative': typeof CreativeRoute
@@ -1100,6 +1109,7 @@ export interface FileRouteTypes {
     | '/ankara-19-notwork-sahne'
     | '/ankara-19-notwork-sonuclar'
     | '/anket'
+    | '/bilet-testi'
     | '/cerez-politikasi'
     | '/community'
     | '/creative'
@@ -1218,6 +1228,7 @@ export interface FileRouteTypes {
     | '/ankara-19-notwork-sahne'
     | '/ankara-19-notwork-sonuclar'
     | '/anket'
+    | '/bilet-testi'
     | '/cerez-politikasi'
     | '/community'
     | '/creative'
@@ -1336,6 +1347,7 @@ export interface FileRouteTypes {
     | '/ankara-19-notwork-sahne'
     | '/ankara-19-notwork-sonuclar'
     | '/anket'
+    | '/bilet-testi'
     | '/cerez-politikasi'
     | '/community'
     | '/creative'
@@ -1455,6 +1467,7 @@ export interface RootRouteChildren {
   Ankara19NotworkSahneRoute: typeof Ankara19NotworkSahneRoute
   Ankara19NotworkSonuclarRoute: typeof Ankara19NotworkSonuclarRoute
   AnketRoute: typeof AnketRoute
+  BiletTestiRoute: typeof BiletTestiRoute
   CerezPolitikasiRoute: typeof CerezPolitikasiRoute
   CommunityRoute: typeof CommunityRoute
   CreativeRoute: typeof CreativeRoute
@@ -1794,6 +1807,13 @@ declare module '@tanstack/react-router' {
       path: '/cerez-politikasi'
       fullPath: '/cerez-politikasi'
       preLoaderRoute: typeof CerezPolitikasiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bilet-testi': {
+      id: '/bilet-testi'
+      path: '/bilet-testi'
+      fullPath: '/bilet-testi'
+      preLoaderRoute: typeof BiletTestiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/anket': {
@@ -2438,6 +2458,7 @@ const rootRouteChildren: RootRouteChildren = {
   Ankara19NotworkSahneRoute: Ankara19NotworkSahneRoute,
   Ankara19NotworkSonuclarRoute: Ankara19NotworkSonuclarRoute,
   AnketRoute: AnketRoute,
+  BiletTestiRoute: BiletTestiRoute,
   CerezPolitikasiRoute: CerezPolitikasiRoute,
   CommunityRoute: CommunityRoute,
   CreativeRoute: CreativeRoute,

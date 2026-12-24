@@ -14,7 +14,9 @@ export function OpenAIAdsPixelTracker() {
   const { pathname, searchStr } = useLocation();
   const [consent, setConsent] = useState(false);
   const lastPage = useRef("");
-  const preview = new URLSearchParams(searchStr).get("analyticsPreview") === "1";
+  const preview =
+    pathname.startsWith("/bilet-testi") ||
+    new URLSearchParams(searchStr).get("analyticsPreview") === "1";
   const allowed = Boolean(pixelId) && isOpenAIAdsMarketingPath(pathname) && !preview;
   useEffect(() => {
     const sync = () => setConsent(hasAnalyticsConsent());
