@@ -29,6 +29,8 @@ export type StoredAnalyticsEvent = {
   device: string;
   heatX?: number;
   heatY?: number;
+  /** Running page test and group, such as "tek-gelen:b". */
+  experiment?: string;
 };
 
 export type DailyAnalyticsSummary = {
@@ -59,6 +61,11 @@ export type DailyAnalyticsSummary = {
   buttonActions: Record<string, number>;
   heatmaps: Record<string, PageHeatmap>;
   legacyButtonActionsByPage: Record<string, Record<string, number>>;
+  /** Per test and group: who saw it, who clicked a ticket, who clicked a single one. */
+  experiments?: Record<
+    string,
+    { sessionIds: string[]; ticketSessionIds: string[]; soloSessionIds: string[] }
+  >;
   pageMetrics: Record<
     string,
     {
@@ -68,6 +75,7 @@ export type DailyAnalyticsSummary = {
       pageTimeTotal: number;
       pageTimeCount: number;
       sessionIds: string[];
+      ticketSessionIds?: string[];
       buttonActions: Record<string, number>;
     }
   >;
@@ -226,9 +234,11 @@ export function summarizeEvents(
       pageTimeTotal: number;
       pageTimeCount: number;
       sessionIds: Set<string>;
+      ticketSessionIds: Set<string>;
       buttonActions: Record<string, number>;
     }
   >();
+  const experiments = new Map<string, { seen: Set<string>; clicked: Set<string>; solo: Set<string> }>();
   const sessionIds = new Set<string>();
   let july14 = 0;
   let august21 = 0;
@@ -243,6 +253,19 @@ export function summarizeEvents(
 
   for (const event of events) {
     addHeatmapClick(heatmaps, event);
+    if (event.experiment && event.sessionId) {
+      const group = experiments.get(event.experiment) || {
+        seen: new Set<string>(),
+        clicked: new Set<string>(),
+        solo: new Set<string>(),
+      };
+      group.seen.add(event.sessionId);
+      if (event.type === "ticket_click") {
+        group.clicked.add(event.sessionId);
+        if (event.label.includes("Tek kişilik")) group.solo.add(event.sessionId);
+      }
+      experiments.set(event.experiment, group);
+    }
     const path = event.path || "/";
     const page = pageMetrics.get(path) || {
       pageViews: 0,
@@ -251,6 +274,7 @@ export function summarizeEvents(
       pageTimeTotal: 0,
       pageTimeCount: 0,
       sessionIds: new Set<string>(),
+      ticketSessionIds: new Set<string>(),
       buttonActions: {},
     };
     if (event.sessionId) page.sessionIds.add(event.sessionId);
@@ -264,7 +288,10 @@ export function summarizeEvents(
         legacyButtonActionsByPage[path] = legacyActions;
       }
     }
-    if (event.type === "ticket_click") page.ticketClicks += 1;
+    if (event.type === "ticket_click") {
+      page.ticketClicks += 1;
+      if (event.sessionId) page.ticketSessionIds.add(event.sessionId);
+    }
     if (event.type === "page_time" && event.value > 0) {
       page.pageTimeTotal += event.value;
       page.pageTimeCount += 1;
@@ -321,10 +348,20 @@ export function summarizeEvents(
     buttonActions,
     heatmaps,
     legacyButtonActionsByPage,
+    experiments: Object.fromEntries(
+      [...experiments].map(([key, group]) => [
+        key,
+        {
+          sessionIds: [...group.seen],
+          ticketSessionIds: [...group.clicked],
+          soloSessionIds: [...group.solo],
+        },
+      ]),
+    ),
     pageMetrics: Object.fromEntries(
       [...pageMetrics.entries()].map(([path, page]) => [
         path,
-        { ...page, sessionIds: [...page.sessionIds] },
+        { ...page, sessionIds: [...page.sessionIds], ticketSessionIds: [...page.ticketSessionIds] },
       ]),
     ),
   };

@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { EventProductPage, type EventProductConfig } from "@/components/EventProductPage";
+import type { EventProductConfig } from "@/components/EventProductPage";
+import { TicketTestPage } from "@/components/TicketTestPage";
+import { biletimgoTickets } from "@/lib/biletimgo-tickets";
 import { createSeo } from "@/lib/seo";
 import { eventConfig as sahne } from "./22-kasim";
 
@@ -21,7 +23,7 @@ export const eventConfig: EventProductConfig = {
   titleSubtitle: undefined,
   date: "20 Ocak 2027",
   day: "Çarşamba",
-  time: "20.00",
+  time: "20.00–23.00",
   venue: "El Paso Batıkent",
   venueUrl: "https://maps.app.goo.gl/t4Tpvwr1MRceYEKd7?g_st=iw",
   venueAddress: undefined,
@@ -29,24 +31,23 @@ export const eventConfig: EventProductConfig = {
   city: "Ankara",
   capacityLabel: "Ankara",
   description:
-    "Başarısızlık hikayelerini sahneden dinle, Match ile yeni insanlarla tanış. ",
+    "Sahnede 3 başarısızlık hikayesi dinle. Ardından Match ile grubunu bul ve seni en çok etkileyen hikayeyle sohbete başla.",
   descriptionContent: undefined,
+  tags: ["Başarısızlık hikayeleri", "İlham verici"],
   gallery: photos.map(({ n, label, alt }) => ({
     src: `/community/${n}.jpg`,
     label,
     alt,
     hideSubtitle: n !== 8,
   })),
-  tickets: [
-    { id: "single", name: "Tek kişilik", note: "", price: 600 },
-    {
-      id: "duo",
-      name: "İki kişilik",
-      note: "Birlikte gel, kişi başı 550 TL",
-      price: 1100,
-      badge: "100 TL avantaj",
-    },
-  ],
+  tickets: biletimgoTickets({
+    slug: "notwork-sahne-ankara-20-ocak",
+    single: { price: 600, id: 81170 },
+    duo: { price: 1100, id: 81173 },
+  }),
+  startsAt: "2027-01-20T20:00:00+03:00",
+  earlyCard: true,
+  interviews: true,
   ticketGift: undefined,
   ticketUrl: "https://www.biletimgo.com/etkinlik/notwork-sahne-ankara-20-ocak-35894",
   waitlist: undefined,
@@ -58,8 +59,8 @@ export const Route = createFileRoute("/20-ocak")({
     createSeo({
       title: "notwork sahne · 20 Ocak 2027, Ankara",
       description:
-        "notwork sahne 20 Ocak 2027 Çarşamba günü Ankara'da. Tek kişilik 600 TL, iki kişilik 1100 TL.",
+        "3 başarısızlık hikayesi dinle, doğru kişiyle eşleş. notwork sahne 20 Ocak 2027 Çarşamba günü Ankara'da. Tek kişilik 600 TL, iki kişilik 1100 TL.",
       path: "/20-ocak",
     }),
-  component: () => <EventProductPage config={eventConfig} />,
+  component: () => <TicketTestPage config={eventConfig} />,
 });

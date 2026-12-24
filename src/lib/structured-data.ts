@@ -25,7 +25,7 @@ export const notworkSiteStructuredData: StructuredData = {
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "community and event inquiries",
-        email: "berk@carewithki.com",
+        email: "berk@notwork.me",
         availableLanguage: ["Turkish", "English"],
       },
     },

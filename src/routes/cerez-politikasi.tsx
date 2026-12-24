@@ -64,7 +64,7 @@ function CookiePolicyPage() {
               Çerez tercihlerini yönet
             </button>
             <a
-              href="mailto:berk@carewithki.com?subject=notwork%20%C3%A7erez%20ve%20KVKK%20talebi"
+              href="mailto:berk@notwork.me?subject=notwork%20%C3%A7erez%20ve%20KVKK%20talebi"
               className="rounded-full border border-border bg-card px-5 py-3 text-sm font-bold text-foreground transition hover:bg-muted"
             >
               KVKK talebi gönder
