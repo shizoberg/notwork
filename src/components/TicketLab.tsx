@@ -5,7 +5,7 @@ import { EventProductPage, type EventProductConfig } from "@/components/EventPro
 import { InterviewReels } from "@/components/InterviewReels";
 import { eventConfig as current } from "@/routes/17-ocak";
 
-type Id = "solo" | "reels" | "price" | "returning" | "early" | "scarce";
+type Id = "solo" | "reels" | "price" | "early" | "scarce";
 
 const experiments: {
   id: Id;
@@ -41,22 +41,14 @@ const experiments: {
     measure: "İki kişilik bilet seçenlerin oranı",
   },
   {
-    id: "returning",
-    title: "Önceki katılımcıya özel",
-    change: "Davet linkiyle gelene karşılama ve 100 TL avantaj.",
-    study:
-      "70 saha deneyinde indirim teklifi harcamayı ortalama %37,2 artırdı. (Sahni, Zou ve Chintagunta)",
-    measure: "Davet gönderilenlerden bilet alanların oranı",
-    sample: "100 TL örnek, karar verilmiş bir indirim değil.",
-  },
-  {
     id: "early",
     title: "Erken dönem geri sayımı",
     change: "Bitiş tarihi açıkça yazıyor, yanında kalan gün ve saat.",
     study:
       "Gerekçeli süre sınırında e-posta açılması %9,80’den %12,07’ye çıktı. Satış etkisi gösterilmedi. (Hmurovic ve ark., 2023)",
     measure: "Son tarihten önceki günlerde bilet alanların oranı",
-    sample: "5 Ocak örnek. Yalnızca fiyat o gün gerçekten değişecekse kullan.",
+    sample:
+      "5 Ocak örnek. 850 TL’nin altına inmeden, ancak fiyat o gün gerçekten artacaksa kullan.",
   },
   {
     id: "scarce",
@@ -89,9 +81,8 @@ function TimeLeft() {
 }
 
 function configFor(on: Set<Id>): EventProductConfig {
-  const off = on.has("returning") ? 100 : 0;
   const [single, duo] = current.tickets;
-  const saved = 2 * (single.price - off) - duo.price;
+  const saved = 2 * single.price - duo.price;
   return {
     ...current,
     trackingId: "bilet-testi",
@@ -99,12 +90,6 @@ function configFor(on: Set<Id>): EventProductConfig {
     descriptionContent: (
       <>
         {current.description}
-        {on.has("returning") && (
-          <span className="tl-note" data-tone="lilac">
-            <b>Daha önce notwork’te buluşmuştuk</b>
-            Tek kişilik biletinde 100 TL avantajın hazır.
-          </span>
-        )}
         {on.has("solo") && (
           <span className="tl-note" data-tone="sand">
             <b>Tek geliyorsan doğru yerdesin</b>
@@ -128,8 +113,6 @@ function configFor(on: Set<Id>): EventProductConfig {
       if (ticket.id === "single")
         return {
           ...ticket,
-          price: ticket.price - off,
-          badge: off ? "100 TL avantaj" : ticket.badge,
           note: on.has("price") ? "İçecek ve Match dahil" : ticket.note,
         };
       if (ticket.id === "duo" && on.has("price"))
@@ -224,7 +207,8 @@ export function TicketLab() {
         </button>
         <Dialog.Root>
           <Dialog.Trigger className="tl-open">
-            <SlidersHorizontal size={19} aria-hidden="true" /> Deneyler {on.length}/6
+            <SlidersHorizontal size={19} aria-hidden="true" /> Deneyler {on.length}/
+            {experiments.length}
           </Dialog.Trigger>
           <Dialog.Portal>
             <Dialog.Overlay className="tl-shade" />
