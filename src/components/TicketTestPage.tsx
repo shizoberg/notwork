@@ -25,7 +25,7 @@ export function TicketTestPage({ config }: { config: EventProductConfig }) {
           <>
             {config.descriptionContent || config.description}
             <span className="ep-solo-note">
-              <b>Tek geliyorsan doğru yerdesin</b>
+              <b>Tek geliyorsan hiç dert etme</b>
               Match seni grubunla eşleştirir, ilk sohbet sorunu da biz hazırlarız.
             </span>
           </>
@@ -36,7 +36,7 @@ export function TicketTestPage({ config }: { config: EventProductConfig }) {
         <div className="ev-in">
           <img src="/community/3.jpg" alt="Etkinlikte sohbet eden katılımcılar" loading="lazy" />
           <div>
-            <h2>tek geliyorsan doğru yerdesin</h2>
+            <h2>tek geliyorsan hiç dert etme</h2>
             <p>Kapıdan girdiğinde kimseyi tanımak zorunda değilsin.</p>
             <ol>
               <li>Kiminle tanışmak istediğini yaz.</li>

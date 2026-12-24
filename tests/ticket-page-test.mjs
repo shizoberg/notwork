@@ -35,7 +35,7 @@ test("both versions render, the current page is the default", async () => {
     assert.ok(!(await html(path)).includes("ep-solo"));
     assert.ok(!(await html(`${path}?v=a`)).includes("ep-solo"));
     const b = await html(`${path}?v=b`);
-    assert.ok(b.includes("ep-solo-note") && b.includes("tek geliyorsan doğru yerdesin"));
+    assert.ok(b.includes("ep-solo-note") && b.includes("tek geliyorsan hiç dert etme"));
     assert.ok(b.includes('id="primary-ticket-cta"'));
   }
   assert.ok(!(await html("/23-ocak?v=b")).includes("ep-solo"));

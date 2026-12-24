@@ -1,7 +1,7 @@
 import { hasAnalyticsConsent } from "./cookie-consent.ts";
 
 /** The running ticket page test: half the visitors see the part for people coming alone.
-    a = the page as it was, b = with "Tek geliyorsan doğru yerdesin". */
+    a = the page as it was, b = with "Tek geliyorsan hiç dert etme". */
 export const ticketTest = {
   id: "tek-gelen",
   active: true,
