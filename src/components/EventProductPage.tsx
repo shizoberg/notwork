@@ -109,7 +109,14 @@ export type EventProductConfig = {
   communityGallery: string[];
 };
 
-export function EventProductPage({ config }: { config: EventProductConfig }) {
+export function EventProductPage({
+  config,
+  children,
+}: {
+  config: EventProductConfig;
+  /** Extra sections right below the tickets. */
+  children?: ReactNode;
+}) {
   const [activeImage, setActiveImage] = useState(0);
   const { pathname, searchStr } = useLocation();
   const [choice, setChoice] = useState<string>();
@@ -190,6 +197,7 @@ export function EventProductPage({ config }: { config: EventProductConfig }) {
           </div>
         </section>
 
+        {children}
         {config.flow.length > 0 && <EventFlow config={config} />}
         {!config.english && !config.german && <EventMatch />}
         <EventLocation

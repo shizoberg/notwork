@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { EventProductPage, type EventProductConfig } from "@/components/EventProductPage";
+import type { EventProductConfig } from "@/components/EventProductPage";
+import { TicketTestPage } from "@/components/TicketTestPage";
 import { biletimgoTickets } from "@/lib/biletimgo-tickets";
 import { createSeo } from "@/lib/seo";
 import { eventConfig as sahne } from "./22-kasim";
@@ -58,5 +59,5 @@ export const Route = createFileRoute("/20-ocak")({
         "3 başarısızlık hikayesi dinle, doğru kişiyle eşleş. notwork sahne 20 Ocak 2027 Çarşamba günü Ankara'da. Tek kişilik 600 TL, iki kişilik 1100 TL.",
       path: "/20-ocak",
     }),
-  component: () => <EventProductPage config={eventConfig} />,
+  component: () => <TicketTestPage config={eventConfig} />,
 });
