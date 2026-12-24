@@ -1,5 +1,5 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import type { Config, Context } from "@netlify/functions";
+import { denyAdmin } from "./_admin-auth.mjs";
 import { getEventReviewStore } from "./_event-review-store.mjs";
 
 type AdminInput = {
@@ -34,9 +34,12 @@ type ReviewRow = {
   hiddenAt?: string;
 };
 
-const passwordHash = "bffc46786cfaa3b08499a75d77b037dff9a14f362ab183f72e2ea7bcce0454ee";
-
 const allowedEvents: Record<string, string> = {
+  "19-aralik-2026": "19 Aralık notwork fast · Sosyal Sahne, İzmir",
+  "19-aralik-ankara-2026": "19 Aralık notwork · Ankara",
+  "14-aralik-2026": "14 Aralık notwork sahne · Atılım Üniversitesi, Ankara",
+  "12-aralik-2026-de": "12 Aralık notwork sahne · Kulturhaus, Münih",
+  "22-kasim-2026": "22 Kasım notwork sahne · Rene Lokal",
   "17-eylul-2026": "17 Eylül Chill & Chat · Köşk Alsancak",
   "9-ekim-2026": "11 Ekim notwork Classic · Rene Lokal",
   "21-agustos-2026": "21 Ağustos notwork · House of Rene Lokal",
@@ -48,13 +51,6 @@ const allowedEvents: Record<string, string> = {
   "16-ocak": "16 Ocak notwork · İstinyeArt İzmir",
   "8-aralik": "8 Aralık notwork · İstinyeArt İzmir",
 };
-
-function validPassword(password: unknown) {
-  if (typeof password !== "string") return false;
-  const actual = Buffer.from(createHash("sha256").update(password).digest("hex"));
-  const expected = Buffer.from(passwordHash);
-  return actual.length === expected.length && timingSafeEqual(actual, expected);
-}
 
 function clean(value: unknown, maxLength: number) {
   return typeof value === "string"
@@ -173,7 +169,8 @@ export default async (request: Request, _context: Context) => {
     const input = (await request.json()) as ReviewInput & AdminInput;
 
     if (input.action === "findByNames") {
-      if (!validPassword(input.password)) return new Response("Yetkisiz erişim", { status: 401 });
+      const denied = await denyAdmin(request, input.password);
+      if (denied) return denied;
       return Response.json(
         { matches: await findReviewsByNames(store, Array.isArray(input.names) ? input.names : []) },
         { headers: { "cache-control": "no-store" } },
@@ -186,7 +183,8 @@ export default async (request: Request, _context: Context) => {
       input.action === "hide" ||
       input.action === "unhide"
     ) {
-      if (!validPassword(input.password)) return new Response("Yetkisiz erişim", { status: 401 });
+      const denied = await denyAdmin(request, input.password);
+      if (denied) return denied;
       const reviewId = clean(input.reviewId, 80);
       if (!reviewId) return new Response("Yorum id gerekli", { status: 400 });
       const result =

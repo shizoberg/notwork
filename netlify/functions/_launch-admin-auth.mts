@@ -13,35 +13,35 @@ function equal(a: string, b: string) {
     y = Buffer.from(b);
   return x.length === y.length && timingSafeEqual(x, y);
 }
-const decemberOrganizers: Record<string, { username: string; passwordHash: string }> = {
-  "14-aralik-2026": { username: "notwork-ankara", passwordHash: "c184836071447ba7bfcda3053c2407fa6540a65f37257b836f9bc94786823d1e" },
-  "12-aralik-2026-de": { username: "notwork-munih", passwordHash: "fe3d2ac34294ea38b7ed8ede5a1526a733d9fe9a80a8fcdf654f49c0501a9d75" },
-  "19-aralik-2026": { username: "notwork-izmir-19", passwordHash: "8acef3a4242ba018e763db43b71b2e77fe4a2421a70a63eba536c01e38ad3d37" },
-  "19-aralik-ankara-2026": { username: "notwork-ankara-19", passwordHash: "8acef3a4242ba018e763db43b71b2e77fe4a2421a70a63eba536c01e38ad3d37" },
+const decemberOrganizers: Record<string, string> = {
+  "14-aralik-2026": "notwork-ankara",
+  "12-aralik-2026-de": "notwork-munih",
+  "19-aralik-2026": "notwork-izmir-19",
+  "19-aralik-ankara-2026": "notwork-ankara-19",
 };
+// ORGANIZER_PASSWORD_HASHES="14-aralik-2026=<sha256 hex>,19-aralik-2026=<sha256 hex>"
+// An event without an entry has no organizer login of its own.
+function organizerHash(eventSlug: string) {
+  for (const entry of (process.env.ORGANIZER_PASSWORD_HASHES || "").split(",")) {
+    const [event, hash] = entry.split("=").map((part) => part.trim());
+    if (event === eventSlug) return (hash || "").toLowerCase();
+  }
+  return "";
+}
+function passwordMatches(password: string, expected: string) {
+  return /^[a-f0-9]{64}$/.test(expected) && equal(createHash("sha256").update(password).digest("hex"), expected);
+}
 // Events where the shared notwork organizer account also works next to the event's own account.
 const sharedFallbackEvents = ["19-aralik-2026", "19-aralik-ankara-2026"];
 export function launchCredentials(username: unknown, password: unknown, eventSlug = slug): boolean {
-  if (sharedFallbackEvents.includes(eventSlug) && decemberOrganizers[eventSlug]) {
-    const own = decemberOrganizers[eventSlug];
-    if (typeof username === "string" && typeof password === "string" && equal(username, own.username)
-      && equal(createHash("sha256").update(password).digest("hex"), own.passwordHash)) return true;
-    return sharedCredentials(username, password, eventSlug);
-  }
-  return sharedCredentials(username, password, eventSlug);
-}
-function sharedCredentials(username: unknown, password: unknown, eventSlug: string) {
-  const organizer = sharedFallbackEvents.includes(eventSlug) ? undefined : decemberOrganizers[eventSlug];
-  const expected = organizer?.passwordHash ?? (eventSlug !== slug && isExperienceEvent(eventSlug) ? (process.env.NOTWORK_ADMIN_PASSWORD_HASH || "c230b2d9efd531e535f5a65ebb6cb54158e3f60fdd4213b0be5e62becc3653ce") : process.env.LAUNCH_ADMIN_PASSWORD_HASH || "");
-  const account = organizer?.username ?? (eventSlug !== slug && isExperienceEvent(eventSlug) ? (process.env.NOTWORK_ADMIN_USERNAME || "notwork") : process.env.LAUNCH_ADMIN_USERNAME || "");
-  return (
-    typeof username === "string" &&
-    typeof password === "string" &&
-    expected.length === 64 &&
-    account.length > 0 &&
-    equal(username, account) &&
-    equal(createHash("sha256").update(password).digest("hex"), expected)
-  );
+  if (typeof username !== "string" || typeof password !== "string") return false;
+  const organizer = decemberOrganizers[eventSlug];
+  if (organizer && equal(username, organizer) && passwordMatches(password, organizerHash(eventSlug))) return true;
+  if (organizer && !sharedFallbackEvents.includes(eventSlug)) return false;
+  const shared = eventSlug !== slug && isExperienceEvent(eventSlug);
+  const account = shared ? process.env.NOTWORK_ADMIN_USERNAME || "notwork" : process.env.LAUNCH_ADMIN_USERNAME || "";
+  const expected = (shared ? process.env.NOTWORK_ADMIN_PASSWORD_HASH : process.env.LAUNCH_ADMIN_PASSWORD_HASH) || "";
+  return account.length > 0 && equal(username, account) && passwordMatches(password, expected.trim().toLowerCase());
 }
 export function launchSession(eventId: string) {
   const secret = process.env.LAUNCH_ADMIN_SECRET;

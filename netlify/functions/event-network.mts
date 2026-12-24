@@ -16,7 +16,6 @@ import {
   editLaunchProfile,
   completeLaunchSignIn,
   requestLaunchSignIn,
-  launchEmailSignIn,
   normalizeEmail,
   hashToken,
   launchIntroductionReason,
@@ -35,6 +34,7 @@ import {
   resetDemoEventNetworkDataset,
   seedSampleRegistrations,
   updatePresenceByToken,
+  RegistrationExistsError,
   type NetworkInput,
 } from "./_event-network-store.mjs";
 import {
@@ -164,13 +164,6 @@ export default async (request: Request, _context: Context) => {
         return new Response("Bu cihazdaki oturum bulunamadı. Kayıt olduğun tarayıcıyı kullan veya etkinlik ekibinden mevcut kaydını geri açmasını iste. Yeniden kayıt oluşturma.", { status: 401 });
       }
 
-      if (action === "launchEmailSignIn") {
-        if (!isExperienceEvent(database.eventSlug)) return new Response("Geçersiz etkinlik", { status: 403 });
-        const registration = await launchEmailSignIn(store, clean(input.email, 120), _context.ip || "unknown");
-        return registration
-          ? json(registration, { headers: { "Set-Cookie": deviceCookie(registration.accessToken) } })
-          : new Response("Bu e-postayla bu etkinlikte kayıt bulunamadı. Kayıt olurken yazdığın e-postayı kontrol et veya yeni kayıt oluştur.", { status: 404 });
-      }
       if (action === "launchSignIn" || action === "launchSignInComplete") {
         if (!isExperienceEvent(database.eventSlug)) return new Response("Geçersiz etkinlik", { status: 403 });
         if (action === "launchSignIn") {
@@ -260,7 +253,7 @@ export default async (request: Request, _context: Context) => {
                 modelImprovementConsent: false,
               }
             : {}),
-        });
+        }, { member: memberSession?.profile });
         const membership = launchOnly ? undefined : await activateEventAttendeeMember(registration);
         return json({ ...registration, membership }, { status: 201 });
       }
@@ -269,8 +262,7 @@ export default async (request: Request, _context: Context) => {
         if (!memberSession) return new Response("Profil oturumu bulunamadı", { status: 401 });
         const registration = await resumeNetworkProfile(
           store,
-          memberSession.profile.email,
-          memberSession.profile.username,
+          memberSession.profile,
         );
         if (!registration)
           return new Response("Bu etkinlik için kayıt bulunamadı", { status: 404 });
@@ -398,7 +390,7 @@ export default async (request: Request, _context: Context) => {
     }, { allowDisabled: selectEntry, allowHidden: selectEntry });
   } catch (error) {
     return new Response(error instanceof Error ? error.message : "Kayıt alınamadı", {
-      status: 400,
+      status: error instanceof RegistrationExistsError ? 409 : 400,
     });
   }
 };

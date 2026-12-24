@@ -1,5 +1,5 @@
 import { hasLaunchSession } from "./_launch-admin-auth.mjs";
-import { createHash, timingSafeEqual } from "node:crypto";
+import { denyAdmin } from "./_admin-auth.mjs";
 import type { Config, Context } from "@netlify/functions";
 import {
   buildWordcloudResults,
@@ -21,15 +21,6 @@ import {
   eventIdentifierFromRequest,
   runWithEventRequestContext,
 } from "./_event-product-context.mjs";
-
-const passwordHash = "bffc46786cfaa3b08499a75d77b037dff9a14f362ab183f72e2ea7bcce0454ee";
-
-function validPassword(password: unknown) {
-  if (typeof password !== "string") return false;
-  const actual = Buffer.from(createHash("sha256").update(password).digest("hex"));
-  const expected = Buffer.from(passwordHash);
-  return actual.length === expected.length && timingSafeEqual(actual, expected);
-}
 
 async function adminPayload(
   store: ReturnType<typeof getWordcloudStore>,
@@ -67,7 +58,10 @@ export default async (request: Request, _context: Context) => {
   try {
     const input = (await request.json()) as AdminInput;
     const eventIdentifier = eventIdentifierFromRequest(request, input);
-    if (!validPassword(input.password) && !await hasLaunchSession(request, eventIdentifier)) return new Response("Yetkisiz erişim", { status: 401 });
+    if (!(await hasLaunchSession(request, eventIdentifier))) {
+      const denied = await denyAdmin(request, input.password);
+      if (denied) return denied;
+    }
     return runWithEventRequestContext(
       eventIdentifier,
       "wordcloud",

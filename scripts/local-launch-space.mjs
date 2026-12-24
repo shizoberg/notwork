@@ -227,7 +227,11 @@ const routes = {
 function send(res, response) {
   res.statusCode = response.status;
   for (const [k, v] of response.headers)
-    if (!["connection", "transfer-encoding", "content-length"].includes(k)) res.setHeader(k, v);
+    if (
+      !["connection", "transfer-encoding"].includes(k) &&
+      (k !== "content-length" || response.status === 206)
+    )
+       res.setHeader(k, v);
   if (response.body) Readable.fromWeb(response.body).pipe(res);
   else res.end();
 }
@@ -270,7 +274,11 @@ const server = http.createServer(async (req, res) => {
     send(
       res,
       await fetch(new URL(req.url || "/", upstream), {
-        headers: { accept: req.headers.accept || "*/*" },
+        // Safari plays a video only when the server answers its Range requests.
+        headers: {
+          accept: req.headers.accept || "*/*",
+          ...(req.headers.range ? { range: req.headers.range } : {}),
+        },
       }),
     );
   } catch (e) {

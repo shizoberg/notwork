@@ -2,6 +2,13 @@ import { useLocation } from "@tanstack/react-router";
 
 const germanCopy: Record<string, string> = {
   "notwork profilin": "Dein notwork Profil",
+  "Üyelerin iletişim bilgilerini görmek için e-posta adresini doğrula.":
+    "Bestätige deine E-Mail-Adresse, um Kontaktdaten anderer Mitglieder zu sehen.",
+  "Doğrulama bağlantısı gönder": "Bestätigungslink senden",
+  "Gönderiliyor…": "Wird gesendet…",
+  "Doğrulama bağlantısını e-posta adresine gönderdik.":
+    "Wir haben dir einen Bestätigungslink per E-Mail geschickt.",
+  "E-posta adresin doğrulandı.": "Deine E-Mail-Adresse ist bestätigt.",
   "Etkinlik katılımcısı olarak sana iletilen kullanıcı adı ve geçici şifreyle giriş yap.":
     "Melde dich mit deinem Benutzernamen oder deiner E-Mail-Adresse und deinem Passwort an.",
   "Kullanıcı adı veya e-posta": "Benutzername oder E-Mail-Adresse",
@@ -202,6 +209,14 @@ const germanCopy: Record<string, string> = {
 
 const englishCopy: Record<string, string> = {
   "notwork profilin": "Your notwork profile",
+  "Üyelerin iletişim bilgilerini görmek için e-posta adresini doğrula.": "Verify your email address to see other members' contact details.",
+  "Doğrulama bağlantısı gönder": "Send verification link",
+  "Doğrulama bağlantısı geçersiz veya süresi dolmuş": "This verification link is invalid or has expired.",
+  "Doğrulama e-postası servisi şu an hazır değil": "Verification emails are not available right now.",
+  "Doğrulama e-postası gönderilemedi. Biraz sonra tekrar dene.": "The verification email could not be sent. Please try again later.",
+  "Gönderiliyor…": "Sending…",
+  "Doğrulama bağlantısını e-posta adresine gönderdik.": "We sent a verification link to your email address.",
+  "E-posta adresin doğrulandı.": "Your email address is verified.",
   "Etkinlik katılımcısı olarak sana iletilen kullanıcı adı ve geçici şifreyle giriş yap.": "Sign in with your username or email and password.",
   "Kullanıcı adı veya e-posta": "Username or email",
   "Şifre": "Password",

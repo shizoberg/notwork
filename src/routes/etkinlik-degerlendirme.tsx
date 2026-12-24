@@ -6,7 +6,15 @@ import { SiteFooter, SiteNav } from "@/components/SiteNav";
 import { addEventReview } from "@/lib/event-reviews";
 import { createSeo } from "@/lib/seo";
 
+// Keep in step with allowedEvents in netlify/functions/event-reviews.mts. Newest first.
 const events = [
+  { id: "19-aralik-2026", title: "19 Aralık notwork fast", location: "Sosyal Sahne, İzmir" },
+  { id: "19-aralik-ankara-2026", title: "19 Aralık notwork", location: "Ankara" },
+  { id: "14-aralik-2026", title: "14 Aralık notwork sahne", location: "Atılım Üniversitesi, Ankara" },
+  { id: "12-aralik-2026-de", title: "12 Aralık notwork sahne", location: "Kulturhaus, Münih" },
+  { id: "22-kasim-2026", title: "22 Kasım notwork sahne", location: "Rene Lokal" },
+  { id: "9-ekim-2026", title: "11 Ekim notwork sahne", location: "Rene Lokal" },
+  { id: "17-eylul-2026", title: "17 Eylül notwork fast", location: "Köşk Alsancak" },
   { id: "21-agustos-2026", title: "21 Ağustos notwork", location: "House of Rene Lokal" },
   { id: "14-temmuz-2026", title: "14 Temmuz notwork İzmir", location: "Mahal Bomonti İzmir" },
   { id: "22-mayis", title: "22 Mayıs notwork", location: "İstinyeArt İzmir" },
@@ -44,14 +52,12 @@ async function imageToDataUrl(file: File) {
 
 function EventReviewPage() {
   const [eventId, setEventId] = useState(() => {
-    if (typeof window === "undefined") return "21-agustos-2026";
+    if (typeof window === "undefined") return events[0].id;
     const requestedEvent = new URLSearchParams(window.location.search).get("event");
-    return events.some((event) => event.id === requestedEvent)
-      ? requestedEvent || "21-agustos-2026"
-      : "21-agustos-2026";
+    return (events.find((event) => event.id === requestedEvent) || events[0]).id;
   });
   const [name, setName] = useState("");
-  const [rating, setRating] = useState(5);
+  const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
   const [privateNote, setPrivateNote] = useState("");
   const [photoDataUrl, setPhotoDataUrl] = useState("");
@@ -88,6 +94,10 @@ function EventReviewPage() {
     setError("");
     setNotice("");
     const cleanComment = comment.trim().replace(/\s+/g, " ");
+    if (!rating) {
+      setError("Yıldızlara dokunarak puanını seç.");
+      return;
+    }
     if (!cleanComment) {
       setError("Yorumunu yazmadan değerlendirme gönderemeyiz.");
       return;
@@ -112,7 +122,7 @@ function EventReviewPage() {
         "Değerlendirmen alındı. Yorumun etkinlik sayfasında görünecek, özel notun sadece ekibe iletildi.",
       );
       setName("");
-      setRating(5);
+      setRating(0);
       setComment("");
       setPrivateNote("");
       setPhotoDataUrl("");
@@ -154,9 +164,9 @@ function EventReviewPage() {
         <section className="mx-auto max-w-3xl px-5 pb-20">
           <form
             onSubmit={onSubmit}
-            className="grid gap-4 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] sm:p-7"
+            className="grid grid-cols-1 gap-4 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)] sm:p-7"
           >
-            <label className="grid gap-1.5">
+            <label className="grid grid-cols-1 gap-1.5">
               <span className="text-xs font-semibold text-foreground/60">Etkinlik*</span>
               <select
                 value={eventId}
@@ -172,7 +182,7 @@ function EventReviewPage() {
               </select>
             </label>
 
-            <label className="grid gap-1.5">
+            <label className="grid grid-cols-1 gap-1.5">
               <span className="text-xs font-semibold text-foreground/60">Adın</span>
               <input
                 value={name}
@@ -183,8 +193,10 @@ function EventReviewPage() {
             </label>
 
             <div className="grid gap-2">
-              <span className="text-xs font-semibold text-foreground/60">Puanın*</span>
-              <div className="flex gap-1">
+              <span id="puan" className="text-xs font-semibold text-foreground/60">
+                Puanın*
+              </span>
+              <div className="flex gap-1" role="group" aria-labelledby="puan">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
                     key={star}
@@ -194,6 +206,7 @@ function EventReviewPage() {
                       star <= rating ? "text-primary-deep" : "text-border"
                     }`}
                     aria-label={`${star} yıldız ver`}
+                    aria-pressed={star === rating}
                   >
                     ★
                   </button>
@@ -201,7 +214,7 @@ function EventReviewPage() {
               </div>
             </div>
 
-            <label className="grid gap-1.5">
+            <label className="grid grid-cols-1 gap-1.5">
               <span className="text-xs font-semibold text-foreground/60">Yorumun*</span>
               <textarea
                 value={comment}
@@ -216,7 +229,7 @@ function EventReviewPage() {
               </span>
             </label>
 
-            <label className="grid gap-1.5">
+            <label className="grid grid-cols-1 gap-1.5">
               <span className="text-xs font-semibold text-foreground/60">Fotoğraf</span>
               <input
                 type="file"
@@ -233,7 +246,7 @@ function EventReviewPage() {
               />
             )}
 
-            <label className="grid gap-1.5">
+            <label className="grid grid-cols-1 gap-1.5">
               <span className="text-xs font-semibold text-foreground/60">Ekibe özel notum</span>
               <textarea
                 value={privateNote}

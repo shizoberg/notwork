@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { functionSandbox } from "./helpers/function-sandbox.mjs";
 
-const sandbox = await functionSandbox();
+const sandbox = await functionSandbox({ adminPassword: "test-only" });
 const originalFetch = globalThis.fetch;
 const originalNow = Date.now;
 const originalEnabled = process.env.NTW_AI_ENABLED;

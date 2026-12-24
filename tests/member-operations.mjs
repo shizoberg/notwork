@@ -5,42 +5,28 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
 
+process.env.ADMIN_PASSWORD_HASH = "0".repeat(64);
 const temp = await fs.mkdtemp(path.join(os.tmpdir(), "notwork-member-test-"));
 try {
   await fs.mkdir(path.join(temp, "functions"));
   await fs.mkdir(path.join(temp, "data"));
   await fs.writeFile(path.join(temp, "data/networking-seed.json"), "[]");
   await fs.copyFile(new URL('./helpers/memory-blobs.mjs', import.meta.url), path.join(temp, 'functions/mock.mjs'));
-  const countryModule = await fs.readFile(new URL("../src/lib/member-country.ts", import.meta.url), "utf8");
-  await fs.writeFile(path.join(temp, "functions/member-country.mjs"), ts.transpileModule(countryModule, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
-  }).outputText);
-  for (const file of [
-    "_test-members",
-    "_atomic-state",
-    "_matchmaking",
-    "_participant-code",
-    "_match-chat",
-    "_match-group-name",
-    "_ntw-ai",
-    "_event-network-store",
-    "_event-review-store",
-    "_announcements",
-    "_gmail",
-    "gmail-callback",
-    "_email-verification",
-    "announcements-verify",
-    "announcements-unsubscribe",
-    "announcements-admin",
-    "announcements-subscribe",
-    "_member-profile-store",
-    "contacts-admin",
-    "member-profiles-admin",
-  ]) {
+  for (const file of await fs.readdir(new URL("../src/lib/", import.meta.url))) {
+    if (!file.endsWith(".ts")) continue;
+    const source = await fs.readFile(new URL(`../src/lib/${file}`, import.meta.url), "utf8");
+    await fs.writeFile(path.join(temp, `functions/${file.slice(0, -3)}.mjs`), ts.transpileModule(source, {
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+    }).outputText.replace(/"\.\/([\w-]+)\.ts"/g, '"./$1.mjs"'));
+  }
+  const functionFiles = (await fs.readdir(new URL("../netlify/functions/", import.meta.url)))
+    .filter((file) => file.endsWith(".mts"))
+    .map((file) => file.slice(0, -4));
+  for (const file of functionFiles) {
     const source = (
       await fs.readFile(new URL(`../netlify/functions/${file}.mts`, import.meta.url), "utf8")
     ).replaceAll('"@netlify/blobs"', '"./mock.mjs"')
-      .replace('"../../src/lib/member-country.ts"', '"./member-country.mjs"');
+      .replace(/"\.\.\/\.\.\/src\/lib\/([\w-]+)\.ts"/g, '"./$1.mjs"');
     const compiled = ts.transpileModule(source, {
       compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
     });
@@ -326,7 +312,7 @@ try {
   assert.equal((await network.listRegistrations(registrationLoadStore)).length, 100);
   const resumedRegistration = await network.resumeNetworkProfile(
     registrationLoadStore,
-    "load-0@example.invalid",
+    { id: "load-0", username: "", email: "load-0@example.invalid", emailVerifiedAt: "2026-01-01" },
   );
   assert.equal(
     resumedRegistration.participant.id,
@@ -354,6 +340,7 @@ try {
   assert.equal(optedIn.profile.marketingPreferenceVersion, "2026-09-09");
   const optedOut = await network.registerNetworkProfile(networkStore, {
     ...networkInput,
+    accessToken: optedIn.accessToken,
     marketingOptIn: false,
   });
   assert.equal(optedOut.profile.marketingOptIn, false, "explicit false replaces a previous true");

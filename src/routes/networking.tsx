@@ -23,7 +23,6 @@ import {
   listMembers,
   listPeople,
   parseSkills,
-  saveMember,
   type Member,
   updateMember,
 } from "@/lib/networking-api";
@@ -620,7 +619,9 @@ export function NetworkingExperience({
     };
   }, [english, german]);
 
-  const canViewContacts = Boolean(memberProfile?.verifiedMember || directoryPreview);
+  const canViewContacts = Boolean(
+    (memberProfile?.verifiedMember && memberProfile.emailVerifiedAt) || directoryPreview,
+  );
 
   const set =
     (key: keyof typeof form) =>
@@ -701,11 +702,13 @@ export function NetworkingExperience({
       });
       setEditingUsername("");
       setUsernameInput("");
-    } catch {
+    } catch (caught) {
       setError(
         editingUsername
           ? "Bilgiler güncellenemedi. Lütfen tekrar dene."
-          : "Kayıt eklenemedi. Lütfen tekrar dene.",
+          : caught instanceof Error
+            ? caught.message
+            : "Kayıt eklenemedi. Lütfen tekrar dene.",
       );
     } finally {
       setSubmitting(false);
@@ -769,11 +772,11 @@ export function NetworkingExperience({
 
     setCheckingIn(true);
     try {
-      await saveMember(withEventSource(match, config.eventSource));
+      await updateMember(match.username, withEventSource(match, config.eventSource));
       const nextMembers = await listMembers();
       setMembers(nextMembers);
       setCheckInQuery("");
-      setCheckInMessage(`${match.name} 14 Temmuz ağına eklendi. Hadi sahada bağ kurma zamanı.`);
+      setCheckInMessage(`${match.name} için 14 Temmuz ağı talebi admin onayına gönderildi.`);
     } catch {
       setCheckInMessage("Kayıt özel ağa eklenemedi. Bir kez daha dene.");
     } finally {
@@ -1250,6 +1253,11 @@ export function NetworkingExperience({
                   {english ? "Verified NTW members can see shared contact details." : german
                     ? "Verifizierte NTW-Mitglieder sehen auch die freigegebenen Kontaktmöglichkeiten."
                     : "Doğrulanmış NTW üyeleri profillerde paylaşılan iletişim yollarını da görebilir."}
+                  {memberProfile && !memberProfile.emailVerifiedAt && (
+                    <a href={english ? "/en/profile" : german ? "/de/profil" : "/profil"}>
+                      {english ? "Verify your e-mail" : german ? "E-Mail-Adresse bestätigen" : "E-postanı doğrula"}
+                    </a>
+                  )}
                 </div>
               )}
 

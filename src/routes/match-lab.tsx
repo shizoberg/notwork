@@ -167,7 +167,7 @@ function MatchLabPage() {
             </p>
           </div>
 
-          <div className="-mx-5 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:mt-8 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0">
+          <div className="-mx-5 mt-6 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:mt-8 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0">
             {principles.map((principle, index) => {
               const Icon = principle.icon;
               return (
@@ -212,7 +212,7 @@ function MatchLabPage() {
               </p>
             </div>
 
-            <div className="-mx-5 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:mt-9 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0 lg:pb-0">
+            <div className="-mx-5 mt-6 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:mt-9 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0 lg:pb-0">
               {steps.map((step) => {
                 const Icon = step.icon;
                 return (

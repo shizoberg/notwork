@@ -7,6 +7,8 @@ import ts from "typescript";
 
 // Run the real function handlers and storage logic against only in-memory data.
 export async function functionSandbox(options = {}) {
+  if (options.adminPassword)
+    process.env.ADMIN_PASSWORD_HASH = createHash("sha256").update(options.adminPassword).digest("hex");
   const root = fileURLToPath(new URL("../../", import.meta.url));
   const temp = await fs.mkdtemp(path.join(os.tmpdir(), "notwork-event-regression-"));
   await fs.writeFile(path.join(temp, "package.json"), '{"type":"module"}');
@@ -38,14 +40,9 @@ export async function functionSandbox(options = {}) {
     await fs.mkdir(path.join(temp, directory), { recursive: true });
     for (const name of await fs.readdir(path.join(root, directory))) {
       if (!/\.(mts|ts)$/.test(name)) continue;
-      let source = (await fs.readFile(path.join(root, directory, name), "utf8"))
+      const source = (await fs.readFile(path.join(root, directory, name), "utf8"))
         .replaceAll('"@netlify/blobs"', JSON.stringify(pathToFileURL(mock).href))
         .replace(/(from\s+["'][^"']+)\.ts(["'])/g, "$1.js$2");
-      if (options.adminPassword)
-        source = source.replaceAll(
-          "bffc46786cfaa3b08499a75d77b037dff9a14f362ab183f72e2ea7bcce0454ee",
-          createHash("sha256").update(options.adminPassword).digest("hex"),
-        );
       const compiled = ts.transpileModule(source, {
         compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
       });

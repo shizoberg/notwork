@@ -1,10 +1,10 @@
 import type { Config, Context } from "@netlify/functions";
+import { denyAdmin } from "./_admin-auth.mjs";
 import {
   isValidDateKey,
   saveDailySummary,
   summarizeDay,
   utcDateKey,
-  validAnalyticsPassword,
 } from "./_analytics-store.mjs";
 
 export default async (request: Request, _context: Context) => {
@@ -12,7 +12,8 @@ export default async (request: Request, _context: Context) => {
 
   try {
     const { password, day } = (await request.json()) as { password?: string; day?: string };
-    if (!validAnalyticsPassword(password)) return new Response("Yetkisiz erişim", { status: 401 });
+    const denied = await denyAdmin(request, password);
+    if (denied) return denied;
     if (!isValidDateKey(day) || day >= utcDateKey()) {
       return new Response("Yalnızca tamamlanmış bir gün özetlenebilir", { status: 400 });
     }

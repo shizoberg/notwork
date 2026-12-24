@@ -816,7 +816,7 @@ function EventFlow({ config }: { config: EventProductConfig }) {
         </div>
 
         <div
-          className={`relative -mx-3 mt-7 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-3 pb-2 [scrollbar-width:none] sm:mt-10 lg:mx-0 lg:grid lg:overflow-visible lg:px-0 lg:pb-0 ${
+          className={`relative -mx-3 mt-7 flex snap-x snap-mandatory scroll-px-3 gap-2.5 overflow-x-auto px-3 pb-2 [scrollbar-width:none] sm:mt-10 lg:mx-0 lg:grid lg:overflow-visible lg:px-0 lg:pb-0 ${
             config.flowLayoutClass || "lg:grid-cols-3"
           }`}
         >

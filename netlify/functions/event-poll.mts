@@ -1,7 +1,8 @@
 import { notifyEvent } from "./_telegram.mjs";
+import { denyAdmin } from "./_admin-auth.mjs";
 import { isExperienceEvent } from "./_event-experience.mjs";
 import { hasLaunchSession } from "./_launch-admin-auth.mjs";
-import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { getStore } from "@netlify/blobs";
 import type { Config } from "@netlify/functions";
 import { atomicState, readAtomicState } from "./_atomic-state.mjs";
@@ -61,15 +62,6 @@ const initial = (launch: boolean): State => ({
   },
   ballots: {},
 });
-function isAdmin(password: unknown) {
-  if (typeof password !== "string") return false;
-  const actual = Buffer.from(createHash("sha256").update(password).digest("hex"));
-  const expected = Buffer.from(
-    process.env.ADMIN_PASSWORD_HASH ||
-      "bffc46786cfaa3b08499a75d77b037dff9a14f362ab183f72e2ea7bcce0454ee",
-  );
-  return actual.length === expected.length && timingSafeEqual(actual, expected);
-}
 function questions(value: unknown, launch: boolean): PollQuestion[] {
   if (!Array.isArray(value) || value.length > 5 || value.length < (launch ? 1 : 5))
     throw Error(launch ? "1–5 soru ekle" : "Tam 5 soru gerekli");
@@ -104,8 +96,10 @@ export default async (request: Request) => {
     if (!event) return new Response("Etkinlik gerekli", { status: 400 });
     const action = input.action || "status";
     const admin = adminActions.includes(action);
-    if (admin && !isAdmin(input.password) && !(await hasLaunchSession(request, event)))
-      return new Response("Yetkisiz erişim", { status: 401 });
+    if (admin && !(await hasLaunchSession(request, event))) {
+      const denied = await denyAdmin(request, input.password);
+      if (denied) return denied;
+    }
     return await runWithEventRequestContext(
       event,
       "matchlab",

@@ -55,6 +55,8 @@ import {
   updateMyMemberProfile,
   uploadMemberPhoto,
   type EditableMemberProfile,
+  requestMemberEmailVerification,
+  verifyMemberEmail,
 } from "@/lib/member-profile-api";
 import type { NotworkMemberConnection, NotworkMemberProfile } from "@/lib/member-profile";
 import { createNoIndexSeo } from "@/lib/seo";
@@ -215,6 +217,8 @@ export function MemberProfilePage({ registration = false }: { registration?: boo
 
   function applyLoggedInProfile(memberProfile: NotworkMemberProfile) {
     setProfile(memberProfile);
+    // Stay here so the editor can use the mailed verification link.
+    if (new URLSearchParams(window.location.search).has("verify")) return;
     if (
       !memberProfile.mustChangePassword &&
       promptForAnnouncements(memberProfile, english ? "/en/profile" : german ? "/de/profil" : "/profil")
@@ -909,6 +913,10 @@ function ProfileEditor({
   const [draft, setDraft] = useState(() => profileDraft(profile));
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  const [emailNotice, setEmailNotice] = useState<{ tone: "error" | "success"; text: string } | null>(
+    null,
+  );
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
@@ -934,6 +942,40 @@ function ProfileEditor({
       active = false;
     };
   }, [profile.username]);
+
+  // The mailed link lands here once the owner is signed in.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const token = url.searchParams.get("verify");
+    if (!token) return;
+    url.searchParams.delete("verify");
+    window.history.replaceState(window.history.state, "", url);
+    verifyMemberEmail(token)
+      .then((nextProfile) => {
+        onProfileChange(nextProfile);
+        setEmailNotice({ tone: "success", text: t("E-posta adresin doğrulandı.") });
+      })
+      .catch((caught) =>
+        setEmailNotice({ tone: "error", text: t(errorMessage(caught, german)) }),
+      );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the token is read once, on arrival
+  }, []);
+
+  async function sendVerification() {
+    setVerifying(true);
+    setEmailNotice(null);
+    try {
+      await requestMemberEmailVerification(german ? "de" : "tr");
+      setEmailNotice({
+        tone: "success",
+        text: t("Doğrulama bağlantısını e-posta adresine gönderdik."),
+      });
+    } catch (caught) {
+      setEmailNotice({ tone: "error", text: t(errorMessage(caught, german)) });
+    } finally {
+      setVerifying(false);
+    }
+  }
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -997,6 +1039,17 @@ function ProfileEditor({
 
   return (
     <div className="member-profile-editor space-y-5">
+      {!profile.emailVerifiedAt && (
+        <section className="flex flex-wrap items-center gap-3 rounded-2xl border border-primary/30 bg-primary/10 p-4 text-sm">
+          <p className="min-w-0 flex-1">
+            {t("Üyelerin iletişim bilgilerini görmek için e-posta adresini doğrula.")}
+          </p>
+          <SmallButton type="button" onClick={sendVerification} disabled={verifying}>
+            {verifying ? t("Gönderiliyor…") : t("Doğrulama bağlantısı gönder")}
+          </SmallButton>
+        </section>
+      )}
+      {emailNotice && <StatusMessage tone={emailNotice.tone}>{emailNotice.text}</StatusMessage>}
       <section className="member-profile-hero rounded-[2rem] border border-border bg-card p-5 shadow-[var(--shadow-card)] sm:p-7">
         <div className="flex items-start gap-4 sm:items-center">
           <button
@@ -1057,7 +1110,7 @@ function ProfileEditor({
           </div>
         </div>
         {profile.attendedEvents.length ? (
-          <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-5 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-7 sm:pb-7">
+          <div className="flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-5 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:scroll-px-7 sm:px-7 sm:pb-7">
             {profile.attendedEvents.map((eventId) => {
               const event = getEventDetails(eventId);
               return (
@@ -1109,7 +1162,7 @@ function ProfileEditor({
             {t("Bağlantıların yükleniyor")}
           </div>
         ) : connections.length ? (
-          <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-5 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-7 sm:pb-7">
+          <div className="flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-5 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:scroll-px-7 sm:px-7 sm:pb-7">
             {connections.map((connection) => {
               const event = getEventDetails(connection.eventId);
               const instagramUrl = externalUrl(connection.instagram, "https://instagram.com/");

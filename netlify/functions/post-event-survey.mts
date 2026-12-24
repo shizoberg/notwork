@@ -1,5 +1,5 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import { getStore } from "@netlify/blobs";
+import { denyAdmin } from "./_admin-auth.mjs";
 import type { Config } from "@netlify/functions";
 import { getMemberProfileBySession } from "./_member-profile-store.mjs";
 import { notify } from "./_telegram.mjs";
@@ -21,10 +21,6 @@ type SurveyRow = {
 };
 
 const store = () => getStore({ name: "post-event-surveys", consistency: "strong" });
-const passwordHash =
-  process.env.ADMIN_PASSWORD_HASH ||
-  "bffc46786cfaa3b08499a75d77b037dff9a14f362ab183f72e2ea7bcce0454ee";
-
 const events: Record<string, string> = {
   "19-aralik-2026": "19 Aralık · notwork fast İzmir",
   "19-aralik-ankara-2026": "19 Aralık · notwork Ankara",
@@ -41,13 +37,6 @@ function clean(value: unknown, max: number) {
         .trim()
         .slice(0, max)
     : "";
-}
-
-function validPassword(value: unknown) {
-  if (typeof value !== "string") return false;
-  const actual = Buffer.from(createHash("sha256").update(value).digest("hex"));
-  const expected = Buffer.from(passwordHash);
-  return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
 function sessionToken(request: Request) {
@@ -92,7 +81,8 @@ export default async (request: Request) => {
   try {
     const input = (await request.json()) as Record<string, unknown>;
     if (input.action === "list") {
-      if (!validPassword(input.password)) return new Response("Yetkisiz erişim", { status: 401 });
+      const denied = await denyAdmin(request, input.password);
+      if (denied) return denied;
       const responses = await listRows();
       const meaningful = responses.filter((row) =>
         ["messaged", "met", "ongoing"].includes(row.followUp),

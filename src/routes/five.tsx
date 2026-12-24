@@ -340,9 +340,9 @@ function FiveHypePage() {
                       </span>
                     }
                   />
-                  <p className="text-xs leading-5 text-white/45">
+                  <p className="text-xs leading-5 text-foreground/70">
                     Veri işleme detayları için{" "}
-                    <Link to="/kvkk" className="font-bold text-white/70 underline">
+                    <Link to="/kvkk" className="font-bold text-primary-deep underline">
                       KVKK Aydınlatma Metni
                     </Link>
                     ’ni inceleyebilirsin.
@@ -378,11 +378,13 @@ function LiveSignalCard({ board, isLoading }: { board: FivePublicPayload | null;
     <div className="relative mx-auto w-full max-w-md overflow-hidden rounded-[2rem] border border-white/12 bg-white/[0.065] p-4 shadow-[0_35px_100px_rgba(0,0,0,0.34)] backdrop-blur-2xl sm:p-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-[#aef7f2]">
-          <CircleDot className="h-3.5 w-3.5 animate-pulse" /> ntw intelligence
+          <CircleDot className="h-3.5 w-3.5 animate-pulse" /> <span lang="en">ntw intelligence</span>
         </div>
-        <span className="rounded-full bg-[#78d9da]/12 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.14em] text-[#aef7f2]">
-          canlı
-        </span>
+        {total > 0 && (
+          <span className="rounded-full bg-[#78d9da]/12 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.14em] text-[#aef7f2]">
+            canlı
+          </span>
+        )}
       </div>
       <div className="mt-5 rounded-3xl border border-white/8 bg-[#0b1b1c]/82 p-5">
         <div className="flex items-center gap-3">
@@ -431,7 +433,7 @@ function ProblemBoard({ board, isLoading }: { board: FivePublicPayload | null; i
           </p>
         </div>
 
-        <div className="-mx-5 mt-7 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+        <div className="-mx-5 mt-7 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
           {isLoading ? (
             [0, 1, 2, 3].map((value) => <div key={value} className="h-64 w-[82vw] max-w-sm shrink-0 animate-pulse rounded-[1.7rem] bg-white/8 sm:w-auto" />)
           ) : rows.length ? (

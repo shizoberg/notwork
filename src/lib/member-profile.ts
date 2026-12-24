@@ -71,6 +71,7 @@ export type NotworkMemberProfile = {
   attendedEvents: string[];
   eventCodes: NotworkMemberEventCode[];
   verifiedMember: boolean;
+  emailVerifiedAt?: string;
   publicProfileEnabled: boolean;
   badge?: NotworkMemberBadge;
   membershipSource?: "event-qr" | "profile-application" | "event-import";

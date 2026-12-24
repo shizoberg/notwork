@@ -1,7 +1,4 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import { getStore } from "@netlify/blobs";
-
-const analyticsPasswordHash = "bffc46786cfaa3b08499a75d77b037dff9a14f362ab183f72e2ea7bcce0454ee";
 
 const rawStoreName = "site-analytics";
 const dailyStoreName = "site-analytics-daily";
@@ -175,13 +172,6 @@ function isDecember19Ticket(event: StoredAnalyticsEvent) {
 }
 function isDecember10Ticket(event: StoredAnalyticsEvent) {
  return !isDecember19Ticket(event) && (event.path.includes("/10-aralik") || event.target.includes("/10-aralik") || event.label.includes("10 Aralık") || event.target.includes("networking-eventi-32802"));
-}
-
-export function validAnalyticsPassword(password: unknown) {
-  if (typeof password !== "string") return false;
-  const actual = Buffer.from(createHash("sha256").update(password).digest("hex"));
-  const expected = Buffer.from(analyticsPasswordHash);
-  return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
 export function utcDateKey(date = new Date()) {

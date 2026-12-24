@@ -1,19 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { NetworkingExperience } from "@/routes/networking";
-import { createSeo } from "@/lib/seo";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
+// The live directory of that evening. The event is over, so old links open its past-event page.
 export const Route = createFileRoute("/14temmuznetworking")({
-  head: () =>
-    createSeo({
-      title: "14 Temmuz İzmir Networking Ağı | notwork",
-      description:
-        "14 Temmuz notwork İzmir etkinliğine özel networking ağında katılımcıları keşfet, yeteneklerini paylaş ve network club bağlantılarını büyüt.",
-      path: "/14temmuznetworking",
-      keywords: ["14 Temmuz notwork ağı", "etkinlik networking ağı", "İzmir topluluk ağı"],
-    }),
-  component: JulyNetworkingRoute,
+  beforeLoad: () => {
+    throw redirect({ to: "/14temmuz" });
+  },
 });
-
-function JulyNetworkingRoute() {
-  return <NetworkingExperience variant="july14" />;
-}

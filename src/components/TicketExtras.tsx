@@ -61,6 +61,7 @@ export function DrinkIcons() {
 }
 
 /** Slides in once the visitor had a moment to look, and stays away after it is closed.
+    It never covers the tickets: as soon as they are on screen the reminder is not needed.
     Shows the real days left; prices do not change, so it never mentions an early price. */
 export function EarlyCard({
   date,
@@ -73,6 +74,7 @@ export function EarlyCard({
   offer?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [ticketsSeen, setTicketsSeen] = useState(false);
   const key = `notwork-early-card-${startsAt.slice(0, 10)}`;
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -94,7 +96,18 @@ export function EarlyCard({
       window.removeEventListener(COOKIE_CONSENT_CHANGED_EVENT, wait);
     };
   }, [key, startsAt]);
-  if (!open) return null;
+  useEffect(() => {
+    const tickets = document.getElementById("biletler");
+    if (!tickets) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setTicketsSeen(true);
+      observer.disconnect();
+    });
+    observer.observe(tickets);
+    return () => observer.disconnect();
+  }, []);
+  if (!open || ticketsSeen) return null;
   const days = Math.floor((Date.parse(startsAt) - Date.now()) / 86_400_000);
   const close = () => {
     setOpen(false);

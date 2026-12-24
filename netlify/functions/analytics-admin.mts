@@ -1,4 +1,5 @@
 import type { Config, Context } from "@netlify/functions";
+import { denyAdmin } from "./_admin-auth.mjs";
 import {
   getDailySummary,
   getDateKeys,
@@ -6,7 +7,6 @@ import {
   loadRecentEvents,
   summarizeDay,
   utcDateKey,
-  validAnalyticsPassword,
 } from "./_analytics-store.mjs";
 
 export default async (request: Request, _context: Context) => {
@@ -14,7 +14,8 @@ export default async (request: Request, _context: Context) => {
 
   try {
     const { password, days = 30 } = (await request.json()) as { password?: string; days?: number };
-    if (!validAnalyticsPassword(password)) return new Response("Yetkisiz erişim", { status: 401 });
+    const denied = await denyAdmin(request, password);
+    if (denied) return denied;
 
     const safeDays = Math.max(1, Math.min(90, Number(days) || 30));
     const requestedDates = getDateKeys(safeDays);

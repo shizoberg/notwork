@@ -81,6 +81,8 @@ export function getEventNetworkTokenStorageKey(selection?: EventSelection) {
 
 export async function registerEventNetwork(
   input: {
+    /** Proves that an existing registration belongs to this browser. */
+    accessToken?: string;
     firstName: string;
     lastName: string;
     email: string;

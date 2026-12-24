@@ -1,7 +1,7 @@
 import { isKulisPath } from "@/lib/kulis";
 import { selectEvent } from "@/lib/select-event";
 import { decemberExperiences } from "@/lib/experience-events";
-import { isEnglishPath } from "@/lib/english-site";
+import { isEnglishPath, isGermanPath } from "@/lib/english-site";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -25,21 +25,54 @@ import { WhatsAppChannelCta } from "../components/WhatsAppChannelCta";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { notworkSiteStructuredData, serializeStructuredData } from "../lib/structured-data";
 
+const statusCopy = {
+  tr: {
+    missing: "Sayfa bulunamadı",
+    missingText: "Aradığın sayfa kaldırılmış veya taşınmış olabilir.",
+    failed: "Sayfa açılamadı",
+    failedText: "Bizden kaynaklanan bir sorun oldu. Tekrar dene veya ana sayfaya dön.",
+    retry: "Tekrar dene",
+    home: "Ana sayfaya dön",
+  },
+  en: {
+    missing: "Page not found",
+    missingText: "The page you're looking for doesn't exist or has been moved.",
+    failed: "This page didn't load",
+    failedText: "Something went wrong on our end. You can try refreshing or head back home.",
+    retry: "Try again",
+    home: "Go home",
+  },
+  de: {
+    missing: "Seite nicht gefunden",
+    missingText: "Diese Seite gibt es nicht mehr oder sie wurde verschoben.",
+    failed: "Die Seite konnte nicht geladen werden",
+    failedText: "Bei uns ist etwas schiefgelaufen. Versuche es erneut oder geh zur Startseite.",
+    retry: "Erneut versuchen",
+    home: "Zur Startseite",
+  },
+};
+
+function useStatusCopy() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  return statusCopy[isEnglishPath(pathname) ? "en" : isGermanPath(pathname) ? "de" : "tr"];
+}
+
 function NotFoundComponent() {
+  const copy = useStatusCopy();
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
+        <h2 className="mt-4 text-xl font-semibold text-foreground">{copy.missing}</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+          {copy.missingText}
         </p>
         <div className="mt-6">
           <Link
             to="/"
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Go home
+            {copy.home}
           </Link>
         </div>
       </div>
@@ -50,6 +83,7 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
+  const copy = useStatusCopy();
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
@@ -58,10 +92,10 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+          {copy.failed}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          {copy.failedText}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -71,13 +105,13 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Try again
+            {copy.retry}
           </button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            Go home
+            {copy.home}
           </a>
         </div>
       </div>
@@ -86,11 +120,15 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "notwork | Network Club ve Başarısızlık Hikâyeleri" },
+      {
+        title: match.globalNotFound
+          ? "Sayfa bulunamadı | notwork"
+          : "notwork | Network Club ve Başarısızlık Hikâyeleri",
+      },
       {
         name: "description",
         content:
@@ -141,7 +179,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   return (
-    <html lang={isEnglishPath(pathname) ? "en" : pathname === "/de" || pathname.startsWith("/de/") ? "de" : "tr"}>
+    <html lang={isEnglishPath(pathname) ? "en" : isGermanPath(pathname) ? "de" : "tr"}>
       <head>
         <HeadContent />
       </head>
@@ -156,7 +194,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const german = pathname === "/de" || pathname.startsWith("/de/");
+  const german = isGermanPath(pathname);
   const hideWhatsAppChannel = isEventExperiencePath(pathname);
   const publicPage = !pathname.startsWith("/admin");
   const eventApp = isEventAppPath(pathname);
@@ -192,7 +230,7 @@ function RootComponent() {
         ) : (
           <Outlet />
         )}
-        {!hideWhatsAppChannel && !demo && <WhatsAppChannelCta german={german} english={isEnglishPath(pathname)} />}
+        {!hideWhatsAppChannel && publicPage && !demo && <WhatsAppChannelCta german={german} english={isEnglishPath(pathname)} />}
       </div>
       {!isKulisPath(pathname) && <CookieConsent german={german} english={isEnglishPath(pathname)} />}
     </QueryClientProvider>
@@ -209,7 +247,6 @@ function isEventExperiencePath(pathname: string) {
     pathname === "/22-kasim" ||
     pathname === "/10-aralik" ||
     pathname === "/14temmuz" ||
-    pathname === "/14temmuznetworking" ||
     pathname === "/21agustos" ||
     pathname.startsWith("/21-agustos") ||
     pathname === "/linkler" ||

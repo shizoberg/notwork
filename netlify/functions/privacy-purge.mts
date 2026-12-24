@@ -1,5 +1,5 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import { getStore } from "@netlify/blobs";
+import { denyAdmin } from "./_admin-auth.mjs";
 import type { Config, Context } from "@netlify/functions";
 
 type PurgeInput = {
@@ -18,7 +18,6 @@ type PurgeInput = {
 
 type JsonRow = Record<string, unknown>;
 
-const fallbackPasswordHash = "bffc46786cfaa3b08499a75d77b037dff9a14f362ab183f72e2ea7bcce0454ee";
 const storeNames = [
   "networking-members",
   "networking-members-demo",
@@ -30,13 +29,6 @@ const storeNames = [
   "event-reviews-demo",
   "startup-applications",
 ];
-
-function validPassword(password: unknown) {
-  if (typeof password !== "string") return false;
-  const actual = Buffer.from(createHash("sha256").update(password).digest("hex"));
-  const expected = Buffer.from(process.env.ADMIN_PASSWORD_HASH || fallbackPasswordHash);
-  return actual.length === expected.length && timingSafeEqual(actual, expected);
-}
 
 function normalize(value: unknown) {
   return typeof value === "string"
@@ -183,7 +175,8 @@ export default async (request: Request, _context: Context) => {
 
   try {
     const input = (await request.json()) as PurgeInput;
-    if (!validPassword(input.password)) return new Response("Yetkisiz erişim", { status: 401 });
+    const denied = await denyAdmin(request, input.password);
+    if (denied) return denied;
     if (input.confirm !== "DELETE PERSON DATA") {
       return new Response("Silme onayı gerekli", { status: 400 });
     }

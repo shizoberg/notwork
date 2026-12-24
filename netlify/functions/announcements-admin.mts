@@ -1,5 +1,5 @@
 import { gmailStatus, startGmailConnection, mailStore, hash, sendGmailOnce } from "./_gmail.mjs";
-import { createHash, timingSafeEqual } from "node:crypto";
+import { denyAdmin } from "./_admin-auth.mjs";
 import type { Config } from "@netlify/functions";
 import { collectContacts } from "./contacts-admin.mjs";
 import {
@@ -35,17 +35,8 @@ export default async (request: Request) => {
       previewName?: string;
       operationId?: string;
     };
-    const actual = Buffer.from(
-      createHash("sha256")
-        .update(input.password || "")
-        .digest("hex"),
-    );
-    const expected = Buffer.from(
-      process.env.ADMIN_PASSWORD_HASH ||
-        "bffc46786cfaa3b08499a75d77b037dff9a14f362ab183f72e2ea7bcce0454ee",
-    );
-    if (actual.length !== expected.length || !timingSafeEqual(actual, expected))
-      return new Response("Yetkisiz erişim", { status: 401 });
+    const denied = await denyAdmin(request, input.password);
+    if (denied) return denied;
     const action = input.action || "load";
     if (!["load", "save", "consent", "connectGmail", "test", "send"].includes(action))
       return new Response("Geçersiz işlem. Bu ekran yalnızca taslak hazırlar; e-posta göndermez.", {

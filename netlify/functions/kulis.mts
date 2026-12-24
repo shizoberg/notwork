@@ -1,12 +1,10 @@
-import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import { denyAdmin } from "./_admin-auth.mjs";
 import { getStore } from "@netlify/blobs";
 import type { Config } from "@netlify/functions";
 
 // notwork kulis: guests write what they lived without a name, the team approves,
 // approved stories go on the stage screen. Nothing about the writer is stored.
-const passwordHash =
-  process.env.ADMIN_PASSWORD_HASH ||
-  "bffc46786cfaa3b08499a75d77b037dff9a14f362ab183f72e2ea7bcce0454ee";
 const maxStories = 500;
 
 type Story = {
@@ -16,13 +14,6 @@ type Story = {
   createdAt: string;
 };
 type State = { open: boolean; live: string | null };
-
-function validPassword(value: unknown) {
-  if (typeof value !== "string") return false;
-  const actual = Buffer.from(createHash("sha256").update(value).digest("hex"));
-  const expected = Buffer.from(passwordHash);
-  return actual.length === expected.length && timingSafeEqual(actual, expected);
-}
 
 const cleanText = (value: unknown) =>
   typeof value === "string"
@@ -94,7 +85,8 @@ export default async (request: Request) => {
       return reply({ ok: true });
     }
 
-    if (!validPassword(input.password)) return fail("Şifre hatalı", 401);
+    const denied = await denyAdmin(request, input.password);
+    if (denied) return denied;
 
     if (input.action === "list") {
       const { blobs } = await store.list({ prefix: "stories/" });

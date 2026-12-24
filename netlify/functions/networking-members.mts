@@ -6,6 +6,7 @@ import { isTestMemberEmail } from "./_test-members.mjs";
 import { listAttendees, publicMember, publicPerson } from "./_public-people.mjs";
 import seedMembers from "../data/networking-seed.json" with { type: "json" };
 import {
+  canSeeContacts,
   getMemberProfileBySession,
   getNetworkingDirectoryState,
 } from "./_member-profile-store.mjs";
@@ -239,7 +240,7 @@ export default async (request: Request, _context: Context) => {
       getMemberProfileBySession(readMemberSessionCookie(request)),
       getNetworkingDirectoryState(),
     ]);
-    const canViewContacts = Boolean(memberSession?.profile.verifiedMember);
+    const canViewContacts = Boolean(memberSession && canSeeContacts(memberSession.profile));
     const responseRows = rows.map((row) => {
       const photoVersion = photoVersions.get(row.username);
       return {
@@ -259,16 +260,28 @@ export default async (request: Request, _context: Context) => {
 
   if (request.method === "POST") {
     const input = (await request.json()) as MemberInput;
-    const member = normalizeMember(input);
+    // Anyone may add a new card. The id and dates are ours: sync trusts them to link a card to a profile.
+    const member = normalizeMember({ ...input, id: undefined, createdAt: undefined });
     if (!member.name || !member.title || !member.email || !member.username) {
       return new Response("Eksik kayıt bilgisi", { status: 400 });
     }
 
+    if (!/^[a-z0-9._-]+$/.test(member.username))
+      return new Response("Geçersiz kullanıcı adı", { status: 400 });
+
     await ensureSeeded(store);
-    await Promise.all([
-      store.setJSON(memberKey(member), member),
-      backupMember(store, member, "create"),
-    ]);
+    // Never replace a card from here; changes go through PATCH and admin approval.
+    const email = member.email.toLowerCase(); // Not tr-TR: it turns the "I" of an address into "ı".
+    const taken = (await getRows(store)).some(
+      (row) =>
+        row.username === member.username ||
+        row.email.trim().toLowerCase() === email,
+    );
+    const created =
+      !taken && (await store.setJSON(memberKey(member), member, { onlyIfNew: true })).modified;
+    if (!created)
+      return new Response("Bu kullanıcı adı veya e-posta ile kayıt zaten var", { status: 409 });
+    await backupMember(store, member, "create");
     if (input.marketingPreferenceVersion === "2026-09-09" && input.marketingOptIn === true)
       await recordMarketingPreference(member.email, true, undefined, "networking-registration");
     return Response.json({ ok: true }, { status: 201 });
@@ -282,7 +295,7 @@ export default async (request: Request, _context: Context) => {
     const existing = (await getRows(store)).find((row) => row.username === username);
     if (!existing) return new Response("Kayıt bulunamadı", { status: 404 });
 
-    const member = normalizeMember({ ...input, username }, existing);
+    const member = normalizeMember({ ...input, id: existing.id, username }, existing);
     const changeRequest: ChangeRequest = {
       id: crypto.randomUUID(),
       username,

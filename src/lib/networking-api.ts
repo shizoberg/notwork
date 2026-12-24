@@ -88,17 +88,10 @@ export async function addMember(input: Omit<Member, "id" | "createdAt">): Promis
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(member),
   });
+  if (response.status === 409)
+    throw new Error("Bu e-posta veya kullanıcı adıyla kayıt zaten var. Bilgilerini güncelleme alanından değiştir.");
   if (!response.ok) throw new Error("Networking kaydı eklenemedi");
   return member;
-}
-
-export async function saveMember(member: Member): Promise<void> {
-  const response = await fetch(API_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(member),
-  });
-  if (!response.ok) throw new Error("Networking kaydı güncellenemedi");
 }
 
 export async function updateMember(
