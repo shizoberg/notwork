@@ -143,7 +143,7 @@ export default async (request: Request, _context: Context) => {
     if (!result) return new Response("Profil bulunamadı", { status: 404 });
     return Response.json(
       { profile: result.profile },
-      { headers: { "cache-control": "public, max-age=60, stale-while-revalidate=300" } },
+      { headers: { "cache-control": "public, max-age=60, stale-while-revalidate=300", "x-robots-tag": "noindex" } },
     );
   }
 
@@ -156,6 +156,7 @@ export default async (request: Request, _context: Context) => {
       headers: {
         "content-type": photo.contentType,
         "cache-control": "public, max-age=86400, stale-while-revalidate=604800",
+        "x-robots-tag": "noindex",
       },
     });
   }
@@ -183,6 +184,7 @@ export default async (request: Request, _context: Context) => {
       headers: {
         "content-type": photo.contentType,
         "cache-control": "public, max-age=86400, stale-while-revalidate=604800",
+        "x-robots-tag": "noindex",
       },
     });
   }

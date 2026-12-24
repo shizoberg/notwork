@@ -16,7 +16,7 @@ import { SiteFooter, SiteNav } from "@/components/SiteNav";
 import { NetworkPeople } from "@/components/NetworkPeople";
 import { getMyMemberProfile, MemberProfileApiError } from "@/lib/member-profile-api";
 import type { NotworkMemberProfile } from "@/lib/member-profile";
-import { createSeo } from "@/lib/seo";
+import { createNoIndexSeo } from "@/lib/seo";
 import {
   addMember,
   createUsername,
@@ -30,12 +30,11 @@ import {
 
 export const Route = createFileRoute("/networking")({
   head: () =>
-    createSeo({
+    createNoIndexSeo({
       title: "İzmir Networking Ağı | notwork Network Club",
       description:
         "notwork İzmir networking ağına katıl; yeteneklerini ve aradığın bağlantıları paylaş, network club topluluğunda doğru insanlarla tanış.",
       path: "/networking",
-      keywords: ["İzmir iş ağı", "İzmir girişimci ağı", "İzmir profesyonel network"],
     }),
   component: NetworkingPage,
 });
