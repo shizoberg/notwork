@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { EventProductPage, type EventProductConfig } from "@/components/EventProductPage";
-import { SahneSteps } from "@/components/SahneSteps";
 import { createSeo } from "@/lib/seo";
 import { eventConfig as sahne } from "./22-kasim";
 
@@ -30,8 +29,8 @@ export const eventConfig: EventProductConfig = {
   city: "Ankara",
   capacityLabel: "Ankara",
   description:
-    "Başarısızlık hikayelerinin anlatıldığı gece. 3 hikaye dinle, ilham al. Sonra beklentini yaz, doğru kişiyle eşleş.",
-  descriptionContent: <SahneSteps />,
+    "notwork sahne, başarısızlık hikayelerinin anlatıldığı gece. 3 hikaye dinle, network beklentini yaz, doğru kişiyle eşleş.",
+  descriptionContent: undefined,
   gallery: photos.map(({ n, label, alt }) => ({
     src: `/community/${n}.jpg`,
     label,

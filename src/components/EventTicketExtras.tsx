@@ -34,7 +34,7 @@ export function EventLocation({
             target="_blank"
             rel="noopener noreferrer"
           >
-            {english ? "Open in Google Maps" : "Google Maps'te aç"}{" "}
+            {english ? "Open in Google Maps" : "Konuma git"}{" "}
             <ArrowUpRight size={18} aria-hidden="true" />
           </a>
         )}

@@ -163,6 +163,12 @@ const goals = new Set(
   "networking network notwork uyesi mentor fikir is musteri yatirim ekip".split(" "),
 );
 
+/** What someone does: their title, or their skills when the title is only a sign-up goal. */
+export const workOf = (person: FinderPerson) =>
+  wordsOf(person.title).every((word) => goals.has(word))
+    ? person.skills.slice(0, 2).join(", ")
+    : person.title;
+
 const has = (words: string[], entry: string) => {
   const parts = entry.split(" ");
   return words.some((_, at) =>

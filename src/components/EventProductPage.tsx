@@ -5,7 +5,7 @@ import {
   CalendarDays,
   Check,
   ExternalLink,
-  CupSoda,
+  Beer,
   Gift,
   MapPin,
   Sparkles,
@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { EventAppDemo, TicketAppTeaser } from "@/components/EventAppDemo";
+import { EventMatch, TicketMatchTeaser } from "@/components/EventMatch";
 import { EventLocation } from "@/components/EventTicketExtras";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
 
@@ -167,7 +167,7 @@ export function EventProductPage({ config }: { config: EventProductConfig }) {
         </section>
 
         {config.flow.length > 0 && <EventFlow config={config} />}
-        {!config.english && !config.german && <EventAppDemo />}
+        {!config.english && !config.german && <EventMatch />}
         <EventLocation
           query={config.venuePending ? config.city : [config.venue, config.venueAddress || config.city].filter(Boolean).join(" ")}
           title={config.venuePending ? config.city : config.venue}
@@ -396,7 +396,8 @@ function PurchasePanel({
           {config.venueUrl ? (
             <a href={config.venueUrl} target="_blank" rel="noreferrer">
               <MapPin size={14} aria-hidden="true" />
-              {config.venue}{config.city ? ` · ${config.city}` : ""} ↗
+              {config.venue}{config.city ? ` · ${config.city}` : ""}{" "}
+              {config.english || config.german ? "↗" : <u>Konuma git</u>}
             </a>
           ) : (
             <span>
@@ -451,7 +452,7 @@ function PurchasePanel({
 
           {config.ticketPerk && (
             <p className="ep-perk">
-              <CupSoda size={22} aria-hidden="true" /> {config.ticketPerk}
+              <Beer size={22} aria-hidden="true" /> {config.ticketPerk}
             </p>
           )}
           <div className="mt-3 grid grid-cols-1 gap-2 sm:mt-4 sm:gap-2.5">
@@ -509,7 +510,7 @@ function PurchasePanel({
           selectedOption={selectedOption}
           onTicketRedirect={onTicketRedirect}
         />
-        {!config.english && !config.german && <TicketAppTeaser />}
+        {!config.english && !config.german && <TicketMatchTeaser />}
       </div>
     </aside>
   );
