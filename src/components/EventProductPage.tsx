@@ -1,5 +1,6 @@
 import { useLocation } from "@tanstack/react-router";
 import "./EventProductPage.css";
+import { EventNight, type EventNightPart } from "@/components/EventNight";
 import { InterviewReels } from "@/components/InterviewReels";
 import { EarlyCard, EventCountdown } from "@/components/TicketExtras";
 import { formatLira } from "@/lib/biletimgo-tickets";
@@ -101,6 +102,8 @@ export type EventProductConfig = {
   earlyCard?: boolean;
   /** Attendee interviews below the tickets. */
   interviews?: boolean;
+  /** What happens on the night, right below the tickets. */
+  night?: EventNightPart[];
   ticketGift?: string;
   /** Included in every ticket, shown above the options. */
   ticketPerk?: string;
@@ -206,6 +209,7 @@ export function EventProductPage({
           </div>
         </section>
 
+        {config.night && <EventNight parts={config.night} />}
         {children}
         {config.interviews && <InterviewReels />}
         {config.flow.length > 0 && <EventFlow config={config} />}

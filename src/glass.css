@@ -7024,3 +7024,10 @@ a.ev-card:focus-visible { outline: 3px solid #12303b; outline-offset: 5px; borde
 .ep-early .np-close { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; background: transparent; color: #0d181d; }
 .ep-early-go { width: 100%; min-height: 50px; border-radius: 12px; background: #0d181d; color: #fff; font-size: 17px; font-weight: 600; } .ep-early button:focus-visible { outline: 3px solid #0d181d; outline-offset: 2px; }
 @keyframes ep-pop { from { opacity: 0; transform: translateY(40px) scale(.94); } } @media (prefers-reduced-motion: reduce) { .ep-early { animation: none; } }
+/* What happens on the night */
+.ep-night { padding: 52px 0; background: #0d181d; color: #fff; }
+.glass-site .event-page .ep-night h2 { margin: 0 0 26px; font-family: var(--font-brand); font-size: clamp(42px, 11.4vw, 84px); font-weight: 400; letter-spacing: 0; line-height: .95; text-wrap: balance; color: #fff; }
+.ep-night ul { margin: 0; padding: 0; list-style: none; } .ep-night li { padding: 20px 0; border-top: 1px solid #ffffff33; }
+.glass-site .event-page .ep-night h3 { margin: 0; font-family: var(--font-brand); font-size: clamp(30px, 8vw, 48px); font-weight: 400; letter-spacing: 0; line-height: 1; color: #7fe3dd; }
+.ep-night p { margin: 8px 0 0; max-width: 34em; font-size: 18px; line-height: 1.45; }
+@media (min-width: 768px) { .ep-night { padding: 90px 0; } .ep-night li { display: grid; grid-template-columns: 1fr 1fr; align-items: baseline; gap: 60px; padding: 28px 0; } .ep-night p { margin: 0; font-size: 20px; } }

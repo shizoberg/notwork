@@ -30,11 +30,10 @@ function browser(hostname, search = "", consent = "accepted") {
 }
 test.afterEach(() => delete globalThis.window);
 
-test("both versions render, the current page is the default", async () => {
+test("everyone sees the coming-alone part, ?v=a still shows the page without it", async () => {
   for (const path of ["/17-ocak", "/20-ocak"]) {
-    assert.ok(!(await html(path)).includes("ep-solo"));
     assert.ok(!(await html(`${path}?v=a`)).includes("ep-solo"));
-    const b = await html(`${path}?v=b`);
+    const b = await html(path);
     assert.ok(b.includes("ep-solo-note") && b.includes("tek geliyorsan hiç dert etme"));
     assert.ok(b.includes('id="primary-ticket-cta"'));
   }
@@ -42,8 +41,16 @@ test("both versions render, the current page is the default", async () => {
   for (const path of ["/17-ocak", "/20-ocak", "/23-ocak"]) {
     const page = await html(path);
     assert.ok(page.includes("Etkinliğe kalan süre") && page.includes("gelenler anlatıyor"));
+    assert.ok(page.includes("o akşam ne olacak?"));
+    assert.equal(page.includes("uzmandan ikinci yorum"), path === "/23-ocak");
   }
   assert.ok(!(await html("/9-ekim")).includes("Etkinliğe kalan süre"));
+});
+
+test("an ended test counts nobody", () => {
+  browser("notwork.me");
+  assert.equal(lib.ticketTestTag("/17-ocak"), "");
+  lib.ticketTest.active = true; // The rest checks how a running test behaves.
 });
 
 test("visitors split evenly and keep their group", () => {
