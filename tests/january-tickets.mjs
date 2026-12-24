@@ -115,5 +115,7 @@ test("the short ticket page sells the same tickets at the same prices", async ()
     assert.equal(short.match(checkout)[0], full.match(checkout)[0]);
     assert.ok(short.includes("iptal ve iade yok") && short.includes("noindex"));
   }
-  assert.equal((await render("/bilet-sade/olmayan")).status, 404);
+  const missing = await render("/bilet-sade/olmayan");
+  await missing.text(); // An unread page keeps the process open for two minutes.
+  assert.equal(missing.status, 404);
 });
