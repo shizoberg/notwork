@@ -90,6 +90,8 @@ function TimeLeft() {
 
 function configFor(on: Set<Id>): EventProductConfig {
   const off = on.has("returning") ? 100 : 0;
+  const [single, duo] = current.tickets;
+  const saved = 2 * (single.price - off) - duo.price;
   return {
     ...current,
     trackingId: "bilet-testi",
@@ -135,7 +137,10 @@ function configFor(on: Set<Id>): EventProductConfig {
           ...ticket,
           unitPrice: ticket.price / 2,
           badge: undefined,
-          note: `Toplam ${ticket.price} TL. İki ayrı bilete göre ${2 * (current.tickets[0].price - off) - ticket.price} TL tasarruf.`,
+          note:
+            saved > 0
+              ? `Toplam ${ticket.price} TL. İki ayrı bilete göre ${saved} TL tasarruf.`
+              : `Toplam ${ticket.price} TL.`,
         };
       return ticket;
     }),
