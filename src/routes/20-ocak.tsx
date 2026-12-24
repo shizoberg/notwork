@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { EventProductPage, type EventProductConfig } from "@/components/EventProductPage";
+import { biletimgoTickets } from "@/lib/biletimgo-tickets";
 import { createSeo } from "@/lib/seo";
 import { eventConfig as sahne } from "./22-kasim";
 
@@ -21,7 +22,7 @@ export const eventConfig: EventProductConfig = {
   titleSubtitle: undefined,
   date: "20 Ocak 2027",
   day: "Çarşamba",
-  time: "20.00",
+  time: "20.00–23.00",
   venue: "El Paso Batıkent",
   venueUrl: "https://maps.app.goo.gl/t4Tpvwr1MRceYEKd7?g_st=iw",
   venueAddress: undefined,
@@ -29,7 +30,7 @@ export const eventConfig: EventProductConfig = {
   city: "Ankara",
   capacityLabel: "Ankara",
   description:
-    "notwork sahne, başarısızlık hikayelerinin anlatıldığı gece. 3 hikaye dinle, network beklentini yaz, doğru kişiyle eşleş.",
+    "Sahnede 3 başarısızlık hikayesi dinle. Ardından Match ile grubunu bul ve seni en çok etkileyen hikayeyle sohbete başla.",
   descriptionContent: undefined,
   tags: ["Başarısızlık hikayeleri", "İlham verici"],
   gallery: photos.map(({ n, label, alt }) => ({
@@ -38,21 +39,11 @@ export const eventConfig: EventProductConfig = {
     alt,
     hideSubtitle: n !== 8,
   })),
-  tickets: [
-    {
-      id: "single",
-      name: "Tek kişilik",
-      note: "Tek gel, ilham al, yeni iş veya arkadaşlık bağlantıları edin",
-      price: 600,
-    },
-    {
-      id: "duo",
-      name: "İki kişilik",
-      note: "Birlikte gel, kişi başı 550 TL",
-      price: 1100,
-      badge: "100 TL avantaj",
-    },
-  ],
+  tickets: biletimgoTickets({
+    slug: "notwork-sahne-ankara-20-ocak",
+    single: { price: 600, id: 81170 },
+    duo: { price: 1100, id: 81173 },
+  }),
   ticketGift: undefined,
   ticketUrl: "https://www.biletimgo.com/etkinlik/notwork-sahne-ankara-20-ocak-35894",
   waitlist: undefined,

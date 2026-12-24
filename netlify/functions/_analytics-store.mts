@@ -68,6 +68,7 @@ export type DailyAnalyticsSummary = {
       pageTimeTotal: number;
       pageTimeCount: number;
       sessionIds: string[];
+      ticketSessionIds?: string[];
       buttonActions: Record<string, number>;
     }
   >;
@@ -226,6 +227,7 @@ export function summarizeEvents(
       pageTimeTotal: number;
       pageTimeCount: number;
       sessionIds: Set<string>;
+      ticketSessionIds: Set<string>;
       buttonActions: Record<string, number>;
     }
   >();
@@ -251,6 +253,7 @@ export function summarizeEvents(
       pageTimeTotal: 0,
       pageTimeCount: 0,
       sessionIds: new Set<string>(),
+      ticketSessionIds: new Set<string>(),
       buttonActions: {},
     };
     if (event.sessionId) page.sessionIds.add(event.sessionId);
@@ -264,7 +267,10 @@ export function summarizeEvents(
         legacyButtonActionsByPage[path] = legacyActions;
       }
     }
-    if (event.type === "ticket_click") page.ticketClicks += 1;
+    if (event.type === "ticket_click") {
+      page.ticketClicks += 1;
+      if (event.sessionId) page.ticketSessionIds.add(event.sessionId);
+    }
     if (event.type === "page_time" && event.value > 0) {
       page.pageTimeTotal += event.value;
       page.pageTimeCount += 1;
@@ -324,7 +330,7 @@ export function summarizeEvents(
     pageMetrics: Object.fromEntries(
       [...pageMetrics.entries()].map(([path, page]) => [
         path,
-        { ...page, sessionIds: [...page.sessionIds] },
+        { ...page, sessionIds: [...page.sessionIds], ticketSessionIds: [...page.ticketSessionIds] },
       ]),
     ),
   };

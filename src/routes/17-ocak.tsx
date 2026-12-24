@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { EventProductPage, type EventProductConfig } from "@/components/EventProductPage";
+import { biletimgoTickets } from "@/lib/biletimgo-tickets";
 import { createSeo } from "@/lib/seo";
 import { eventConfig as sahne } from "./22-kasim";
 
@@ -21,11 +22,11 @@ export const eventConfig: EventProductConfig = {
   titleSubtitle: undefined,
   date: "17 Ocak 2027",
   day: "Pazar",
-  time: "20.00",
+  time: "20.00–23.00",
   city: "İzmir",
   capacityLabel: "İzmir",
   description:
-    "notwork sahne, başarısızlık hikayelerinin anlatıldığı gece. 3 hikaye dinle, network beklentini yaz, doğru kişiyle eşleş.",
+    "Sahnede 3 başarısızlık hikayesi dinle. Ardından Match ile grubunu bul ve seni en çok etkileyen hikayeyle sohbete başla.",
   descriptionContent: undefined,
   tags: ["Başarısızlık hikayeleri", "İlham verici"],
   gallery: photos.map(({ n, label, alt }) => ({
@@ -34,23 +35,13 @@ export const eventConfig: EventProductConfig = {
     alt,
     hideSubtitle: n !== 14,
   })),
-  tickets: [
-    {
-      id: "single",
-      name: "Tek kişilik",
-      note: "Tek gel, ilham al, yeni iş veya arkadaşlık bağlantıları edin",
-      price: 850,
-    },
-    {
-      id: "duo",
-      name: "İki kişilik",
-      note: "Birlikte gel, kişi başı 750 TL",
-      price: 1500,
-      badge: "200 TL avantaj",
-    },
-  ],
+  tickets: biletimgoTickets({
+    slug: "notwork-sahne-izmir-17-ocak",
+    single: { price: 850, id: 81168 },
+    duo: { price: 1500, id: 81172 },
+  }),
   ticketGift: undefined,
-  ticketPerk: "Bilete içecek dahil",
+  ticketPerk: "Bir içecek dahil",
   ticketUrl: "https://www.biletimgo.com/etkinlik/notwork-sahne-izmir-17-ocak-35896",
   waitlist: undefined,
   flow: [],
