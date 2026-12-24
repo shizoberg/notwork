@@ -1,11 +1,14 @@
-import { Link } from "@tanstack/react-router";
+import { useLocation } from "@tanstack/react-router";
+import "./EventProductPage.css";
+import { formatLira } from "@/lib/biletimgo-tickets";
 import {
   ArrowLeft,
   ArrowRight,
   CalendarDays,
   Check,
   ExternalLink,
-  Beer,
+  Coffee,
+  Send,
   Gift,
   MapPin,
   Sparkles,
@@ -40,9 +43,9 @@ export type EventTicketOption = {
   name: string;
   note: string;
   price: number;
-  /** Shown instead of the total on the ticket, as a price per person. */
-  unitPrice?: number;
   badge?: string;
+  checkoutUrl?: string;
+  comparison?: string;
 };
 
 export type EventFlowStep = {
@@ -115,11 +118,17 @@ export function EventProductPage({
   children?: ReactNode;
 }) {
   const [activeImage, setActiveImage] = useState(0);
-  const [selectedTicket, setSelectedTicket] = useState(config.tickets[0]?.id || "");
+  const { pathname, searchStr } = useLocation();
+  const [choice, setChoice] = useState<string>();
+  const invited = new URLSearchParams(searchStr).get("bilet") === "duo";
+  const initialOption =
+    invited && config.tickets.find((item) => item.id === "duo" && item.checkoutUrl);
+  const selectedTicket = choice ?? (initialOption ? initialOption.id : config.tickets[0]?.id || "");
   const [ticketRedirectNotice, setTicketRedirectNotice] = useState(false);
-  const [primaryTicketVisible, setPrimaryTicketVisible] = useState(false);
+  const [panelPosition, setPanelPosition] = useState<"above" | "visible" | "below">("below");
   const selectedOption =
-    config.tickets.find((option) => option.id === selectedTicket) || config.tickets[0] ||
+    config.tickets.find((option) => option.id === selectedTicket) ||
+    config.tickets[0] ||
     (config.application || config.waitlist
       ? { id: "application", name: "Katılım başvurusu", note: "", price: 0 }
       : undefined);
@@ -139,7 +148,14 @@ export function EventProductPage({
     const primaryTicket = document.getElementById("primary-ticket-cta");
     if (!primaryTicket || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(
-      ([entry]) => setPrimaryTicketVisible(entry.isIntersecting),
+      ([entry]) =>
+        setPanelPosition(
+          entry.intersectionRatio >= 0.5
+            ? "visible"
+            : entry.boundingClientRect.top < 0
+              ? "above"
+              : "below",
+        ),
       { rootMargin: "0px 0px -135px 0px", threshold: 0.5 },
     );
     observer.observe(primaryTicket);
@@ -149,7 +165,10 @@ export function EventProductPage({
   if (!selectedOption) return null;
 
   return (
-    <div className="event-page min-h-screen text-foreground">
+    <div
+      className="event-page min-h-screen text-foreground"
+      data-direct-tickets={selectedOption.checkoutUrl ? "" : undefined}
+    >
       <SiteNav german={config.german} />
       <main>
         <section className="relative overflow-hidden border-b border-border/60">
@@ -170,7 +189,8 @@ export function EventProductPage({
                 config={config}
                 selectedTicket={selectedTicket}
                 selectedOption={selectedOption}
-                onTicketChange={setSelectedTicket}
+                onTicketChange={setChoice}
+                eventPath={pathname}
                 onTicketRedirect={showTicketRedirectNotice}
               />
             </div>
@@ -181,7 +201,11 @@ export function EventProductPage({
         {config.flow.length > 0 && <EventFlow config={config} />}
         {!config.english && !config.german && <EventMatch />}
         <EventLocation
-          query={config.venuePending ? config.city : [config.venue, config.venueAddress || config.city].filter(Boolean).join(" ")}
+          query={
+            config.venuePending
+              ? config.city
+              : [config.venue, config.venueAddress || config.city].filter(Boolean).join(" ")
+          }
           title={config.venuePending ? config.city : config.venue}
           address={config.venueAddress || config.city}
           known={!config.venuePending}
@@ -193,11 +217,14 @@ export function EventProductPage({
           role="status"
           className="fixed bottom-20 left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full border border-white/20 bg-[#071416]/95 px-4 py-2.5 text-center text-xs font-black text-white shadow-[0_18px_55px_rgba(5,22,24,0.34)] backdrop-blur-xl sm:bottom-24 sm:px-5 sm:text-sm"
         >
-          {config.english ? "Opening the ticket provider." : "Anlaşmalı bilet sayfamıza yönlendiriliyorsunuz."}
+          {config.english
+            ? "Opening the ticket provider."
+            : "Anlaşmalı bilet sayfamıza yönlendiriliyorsunuz."}
         </div>
       ) : null}
-      {!primaryTicketVisible ? (
+      {panelPosition !== "visible" ? (
         <FloatingTicketCta
+          showOptions={panelPosition === "below" && !choice && !!selectedOption.checkoutUrl}
           config={config}
           selectedOption={selectedOption}
           onTicketRedirect={showTicketRedirectNotice}
@@ -376,6 +403,7 @@ function GalleryButton({
 }
 
 function PurchasePanel({
+  eventPath,
   config,
   selectedTicket,
   selectedOption,
@@ -383,6 +411,7 @@ function PurchasePanel({
   onTicketRedirect,
 }: {
   config: EventProductConfig;
+  eventPath: string;
   selectedTicket: string;
   selectedOption: EventTicketOption;
   onTicketChange: (id: string) => void;
@@ -393,11 +422,18 @@ function PurchasePanel({
       <div className="ep-panel rounded-[1.55rem] border border-white/90 bg-white/85 p-4 shadow-[0_20px_60px_rgba(15,45,50,0.1)] backdrop-blur-xl sm:rounded-[2rem] sm:p-7 sm:shadow-[0_25px_80px_rgba(15,45,50,0.12)] lg:rounded-[2.5rem]">
         <div
           className="event-meta-line"
-          aria-label={config.english ? "Event information" : config.german ? "Eventinformationen" : "Etkinlik bilgileri"}
+          aria-label={
+            config.english
+              ? "Event information"
+              : config.german
+                ? "Eventinformationen"
+                : "Etkinlik bilgileri"
+          }
         >
           <span>
             <CalendarDays size={14} aria-hidden="true" />
-            {config.date} · {config.time}
+            {config.date}
+            {selectedOption.checkoutUrl && ` ${config.day}`} · {config.time}
           </span>
           {config.experienceLabel ? (
             <span>
@@ -408,7 +444,8 @@ function PurchasePanel({
           {config.venueUrl ? (
             <a href={config.venueUrl} target="_blank" rel="noreferrer">
               <MapPin size={14} aria-hidden="true" />
-              {config.venue}{config.city ? ` · ${config.city}` : ""}{" "}
+              {config.venue}
+              {config.city ? ` · ${config.city}` : ""}{" "}
               {config.english || config.german ? "↗" : <u>Konuma git</u>}
             </a>
           ) : (
@@ -419,12 +456,17 @@ function PurchasePanel({
           )}
         </div>
         {config.venueAddress && (
-          <p className="mb-3 text-sm leading-relaxed text-muted-foreground">{config.venueAddress}</p>
+          <p className="mb-3 text-sm leading-relaxed text-muted-foreground">
+            {config.venueAddress}
+          </p>
         )}
         <div
           className={`flex items-center gap-1.5 ${config.tags ? "flex-wrap" : "flex-nowrap overflow-hidden"}`}
         >
-          <span lang="en" className="whitespace-nowrap rounded-full bg-foreground px-2 py-1 text-[8px] font-black uppercase tracking-[0.04em] text-background sm:px-2.5 sm:text-[9px] sm:tracking-[0.12em]">
+          <span
+            lang="en"
+            className="whitespace-nowrap rounded-full bg-foreground px-2 py-1 text-[8px] font-black uppercase tracking-[0.04em] text-background sm:px-2.5 sm:text-[9px] sm:tracking-[0.12em]"
+          >
             networking experience
           </span>
           <span className="whitespace-nowrap rounded-full bg-[#d8c6ff] px-2 py-1 text-[8px] font-black uppercase tracking-[0.04em] text-[#392263] sm:px-2.5 sm:text-[9px] sm:tracking-[0.12em]">
@@ -466,7 +508,15 @@ function PurchasePanel({
           <div className="flex items-end justify-between gap-3">
             <div>
               <div className="text-xs font-black uppercase tracking-[0.2em] text-primary-deep">
-                {config.waitlist ? config.waitlist.heading : config.application ? "Başvuru ile katılım" : config.english ? "Ticket options" : config.german ? "Ticketoptionen" : "biletini seç"}
+                {config.waitlist
+                  ? config.waitlist.heading
+                  : config.application
+                    ? "Başvuru ile katılım"
+                    : config.english
+                      ? "Ticket options"
+                      : config.german
+                        ? "Ticketoptionen"
+                        : "biletini seç"}
               </div>
             </div>
             <Ticket className="text-primary-deep" size={24} />
@@ -474,7 +524,7 @@ function PurchasePanel({
 
           {config.ticketPerk && (
             <p className="ep-perk">
-              <Beer size={22} aria-hidden="true" /> {config.ticketPerk}
+              <Coffee size={20} aria-hidden="true" /> {config.ticketPerk}
             </p>
           )}
           <div className="mt-3 grid grid-cols-1 gap-2 sm:mt-4 sm:gap-2.5">
@@ -485,6 +535,9 @@ function PurchasePanel({
                   key={option.id}
                   type="button"
                   onClick={() => onTicketChange(option.id)}
+                  data-analytics-label={
+                    option.checkoutUrl ? `${config.date} seçim · ${option.name}` : undefined
+                  }
                   aria-pressed={selected}
                   className={`ep-ticket relative flex min-h-16 w-full items-center gap-3 rounded-2xl border p-3 text-left transition sm:min-h-0 sm:p-4 ${
                     selected
@@ -514,19 +567,31 @@ function PurchasePanel({
                       </span>
                     ) : null}
                   </span>
-                  <span className="ep-price shrink-0 text-lg font-black">{option.unitPrice ? (
-                      <>
-                        {option.unitPrice} TL
-                        <small className="block font-sans text-sm font-semibold">kişi başı</small>
-                      </>
-                    ) : (
-                      <>
-{option.price.toFixed(config.currency === "EUR" ? 2 : 0)} {config.currency === "EUR" ? "€" : "TL"}</>)}</span>
+                  <span className="ep-price shrink-0 text-lg font-black">
+                    {option.checkoutUrl && option.id === "duo" && (
+                      <span className="block font-sans text-xs font-medium">Toplam</span>
+                    )}
+                    {config.currency === "EUR"
+                      ? `${option.price.toFixed(2)} €`
+                      : formatLira(option.price)}
+                    {option.checkoutUrl && option.id === "duo" && (
+                      <span className="block font-sans text-xs font-medium">
+                        {`Kişi başı ${formatLira(option.price / 2)}`}
+                      </span>
+                    )}
+                  </span>
                 </button>
               );
             })}
           </div>
 
+          <div aria-live="polite">
+            {selectedOption.comparison && (
+              <p className="mt-3 text-sm font-medium text-primary-deep">
+                {selectedOption.comparison}
+              </p>
+            )}
+          </div>
           {config.ticketGift ? (
             <div className="mt-3 flex items-center gap-2 text-xs font-bold text-[#765c24]">
               <Gift size={16} aria-hidden="true" /> {config.ticketGift}
@@ -539,6 +604,37 @@ function PurchasePanel({
           selectedOption={selectedOption}
           onTicketRedirect={onTicketRedirect}
         />
+        {selectedOption.checkoutUrl && config.ticketUrl && (
+          <div className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">
+            <p>Ödeme biletimGO’da · Biletin SMS ve e-posta ile gelir</p>
+            18+ · İptal, iade ve değişiklik yok ·{" "}
+            <a
+              className="underline underline-offset-2"
+              href={config.ticketUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Etkinlik kuralları
+            </a>
+            {selectedOption.id === "duo" && (
+              <a
+                className="mx-auto mt-1 flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-primary-deep"
+                href={`https://wa.me/?text=${encodeURIComponent(
+                  [
+                    `${config.date} ${config.day} · ${config.venue} · ${config.city}`,
+                    `${config.imageTitle} etkinliğine beraber gidelim mi? İki kişilik bilet alırsak kişi başı ${formatLira(selectedOption.price / 2)}.`,
+                    `https://notwork.me${eventPath}?bilet=duo&utm_source=whatsapp&utm_campaign=ikili_bilet#biletler`,
+                  ].join("\n"),
+                )}`}
+                data-analytics-label={`${config.date} WhatsApp davetini aç`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Send size={16} aria-hidden="true" /> Arkadaşına WhatsApp’tan gönder
+              </a>
+            )}
+          </div>
+        )}
         {!config.english && !config.german && <TicketMatchTeaser />}
       </div>
     </aside>
@@ -556,20 +652,49 @@ function TicketButton({
 }) {
   if (config.waitlist)
     return (
-      <a id="primary-ticket-cta" className="ep-buy" href={config.waitlist.url} target="_blank" rel="noopener noreferrer" data-analytics="click" data-analytics-label={`${config.date} haber al`}>
+      <a
+        id="primary-ticket-cta"
+        className="ep-buy"
+        href={config.waitlist.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-analytics="click"
+        data-analytics-label={`${config.date} haber al`}
+      >
         {config.waitlist.label} <ArrowRight size={18} />
       </a>
     );
   if (config.application) {
-    const style = "mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#173e4c] px-5 py-3 font-semibold text-white";
-    return config.application.url ? <a id="primary-ticket-cta" href={config.application.url} target="_blank" rel="noreferrer" className={style} data-analytics="application_click">Katılım için başvur <ArrowRight size={18}/></a> :
-      <details id="primary-ticket-cta" className="mt-4"><summary className={style + " cursor-pointer list-none"}>Katılım için başvur <ArrowRight size={18}/></summary><p className="mt-3 text-sm leading-relaxed text-muted-foreground" role="status">{config.application.notice}</p></details>;
+    const style =
+      "mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#173e4c] px-5 py-3 font-semibold text-white";
+    return config.application.url ? (
+      <a
+        id="primary-ticket-cta"
+        href={config.application.url}
+        target="_blank"
+        rel="noreferrer"
+        className={style}
+        data-analytics="application_click"
+      >
+        Katılım için başvur <ArrowRight size={18} />
+      </a>
+    ) : (
+      <details id="primary-ticket-cta" className="mt-4">
+        <summary className={style + " cursor-pointer list-none"}>
+          Katılım için başvur <ArrowRight size={18} />
+        </summary>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground" role="status">
+          {config.application.notice}
+        </p>
+      </details>
+    );
   }
-  if (config.ticketUrl) {
+  const checkoutUrl = selectedOption.checkoutUrl || config.ticketUrl;
+  if (checkoutUrl) {
     return (
       <a
         id="primary-ticket-cta"
-        href={config.ticketUrl}
+        href={checkoutUrl}
         target="_blank"
         rel="noreferrer"
         data-analytics="ticket_click"
@@ -589,7 +714,12 @@ function TicketButton({
         onClick={onTicketRedirect}
         className="ep-buy mt-5 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-5 py-4 text-base font-black text-background transition hover:-translate-y-0.5 hover:bg-primary-deep"
       >
-        {config.english ? "Get tickets" : "Bileti al"} <ArrowRight size={18} />
+        {selectedOption.checkoutUrl
+          ? `Bileti al · ${formatLira(selectedOption.price)}`
+          : config.english
+            ? "Get tickets"
+            : "Bileti al"}{" "}
+        <ArrowRight size={18} />
       </a>
     );
   }
@@ -737,6 +867,7 @@ function EventFlow({ config }: { config: EventProductConfig }) {
 }
 
 function FloatingTicketCta({
+  showOptions,
   config,
   selectedOption,
   onTicketRedirect,
@@ -744,24 +875,59 @@ function FloatingTicketCta({
   config: EventProductConfig;
   selectedOption: EventTicketOption;
   onTicketRedirect: () => void;
+  showOptions: boolean;
 }) {
   const className =
     "ep-float fixed bottom-3 z-40 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/20 bg-[#071416]/94 px-3 py-2 text-xs font-bold text-white shadow-[0_18px_55px_rgba(5,22,24,0.3)] backdrop-blur-xl transition hover:-translate-y-0.5 hover:bg-primary-deep sm:bottom-5 sm:min-h-12 sm:px-4";
-  if (config.waitlist) return <a href={config.waitlist.url} target="_blank" rel="noopener noreferrer" className={className}>{config.waitlist.label} <ArrowRight size={16}/></a>;
-  if (config.application) return <a href="#biletler" className={className}>Katılım için başvur <ArrowRight size={16}/></a>;
+  if (config.waitlist)
+    return (
+      <a href={config.waitlist.url} target="_blank" rel="noopener noreferrer" className={className}>
+        {config.waitlist.label} <ArrowRight size={16} />
+      </a>
+    );
+  if (config.application)
+    return (
+      <a href="#biletler" className={className}>
+        Katılım için başvur <ArrowRight size={16} />
+      </a>
+    );
+  if (showOptions) {
+    return (
+      <a
+        href="#biletler"
+        className={className}
+        data-analytics-label={`${config.date} biletleri gör`}
+      >
+        <Ticket size={16} aria-hidden="true" /> Biletleri gör
+        <span className="px-2 py-1">{formatLira(selectedOption.price)}</span>
+      </a>
+    );
+  }
   const content = (
     <>
-      <Ticket size={15} /> {config.comingSoon ? "Coming Soon" : config.english ? "Get tickets" : "Bilet al"}
+      <Ticket size={15} />{" "}
+      {config.comingSoon
+        ? "Coming Soon"
+        : config.english
+          ? "Get tickets"
+          : selectedOption.checkoutUrl
+            ? selectedOption.id === "duo"
+              ? "2 kişilik al"
+              : "1 kişilik al"
+            : "Bilet al"}
       <span className="rounded-full bg-white/12 px-2 py-1 text-[10px] text-white/75">
-        {selectedOption.price.toFixed(config.currency === "EUR" ? 2 : 0)} {config.currency === "EUR" ? "€" : "TL"}
+        {config.currency === "EUR"
+          ? `${selectedOption.price.toFixed(2)} €`
+          : formatLira(selectedOption.price)}
       </span>
     </>
   );
 
-  if (config.ticketUrl) {
+  const checkoutUrl = selectedOption.checkoutUrl || config.ticketUrl;
+  if (checkoutUrl) {
     return (
       <a
-        href={config.ticketUrl}
+        href={checkoutUrl}
         target="_blank"
         rel="noreferrer"
         data-analytics="ticket_click"
@@ -773,6 +939,11 @@ function FloatingTicketCta({
         data-meta-event-id={config.trackingId}
         data-meta-event-title={config.trackingName}
         data-meta-event-date={config.date}
+        aria-label={
+          selectedOption.checkoutUrl
+            ? `${selectedOption.name} bilet al · ${formatLira(selectedOption.price)}`
+            : undefined
+        }
         data-meta-button-location="floating_cta"
         data-meta-ticket-option={selectedOption.id}
         data-meta-ticket-price={selectedOption.price}
@@ -790,7 +961,13 @@ function FloatingTicketCta({
     <a
       href="#biletler"
       className={className}
-      aria-label={config.english ? "Go to ticket options" : config.german ? "Zu den Ticketoptionen" : "Bilet seçeneklerine git"}
+      aria-label={
+        config.english
+          ? "Go to ticket options"
+          : config.german
+            ? "Zu den Ticketoptionen"
+            : "Bilet seçeneklerine git"
+      }
     >
       {content}
     </a>

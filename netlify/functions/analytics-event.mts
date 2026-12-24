@@ -25,6 +25,7 @@ type AnalyticsEvent = {
   device?: string;
   heatX?: number;
   heatY?: number;
+  experiment?: string;
 };
 
 function cleanText(value: unknown, maxLength: number) {
@@ -63,6 +64,9 @@ export default async (request: Request, _context: Context) => {
         ? Math.max(0, Math.min(1_000, Math.round(Number(input.heatY))))
         : -1,
     };
+
+    const experiment = cleanText(input.experiment, 40);
+    if (/^[a-z-]+:[ab]$/.test(experiment)) Object.assign(event, { experiment });
 
     const day = now.toISOString().slice(0, 10);
     const store = getStore({ name: "site-analytics", consistency: "strong" });

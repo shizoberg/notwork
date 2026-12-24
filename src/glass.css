@@ -7036,3 +7036,12 @@ a.ev-card:focus-visible { outline: 3px solid #12303b; outline-offset: 5px; borde
 .tl-sheet summary { display: inline-block; min-height: 40px; padding-top: 9px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; } .tl-sheet details p + p { margin-top: 6px; }
 .tl-sheet :focus-visible { outline: 3px solid #1b7f86; outline-offset: 2px; }
 @media (min-width: 768px) { .tl-sheet { top: 0; left: auto; width: 440px; max-height: none; padding: 30px 28px; border-radius: 0; } .tl-solo { padding: 90px 0; } .tl-solo .ev-in { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 60px; } .glass-site .event-page .tl-solo h2 { margin-top: 0; } }
+
+/* Ticket page test: for people coming alone */
+.ep-solo-note { display: block; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: #ffe5a8; font-size: 15px; line-height: 1.4; color: #0d181d; } .ep-solo-note b { display: block; font-size: 17px; font-weight: 600; line-height: 1.3; }
+.ep-solo { padding: 48px 0; background: #ffe5a8; color: #0d181d; }
+.ep-solo img { width: 100%; aspect-ratio: 5 / 4; border-radius: 20px; object-fit: cover; }
+.glass-site .event-page .ep-solo h2 { margin: 24px 0 0; font-family: var(--font-brand); font-size: clamp(42px, 11.4vw, 84px); font-weight: 400; letter-spacing: 0; line-height: .95; text-wrap: balance; }
+.ep-solo p { margin: 14px 0 0; font-size: 18px; line-height: 1.45; }
+.ep-solo ol { margin: 18px 0 0; padding: 0; list-style: none; } .ep-solo li { padding: 14px 0; border-top: 1px solid #0d181d33; font-size: 18px; font-weight: 600; line-height: 1.35; }
+@media (min-width: 768px) { .ep-solo { padding: 90px 0; } .ep-solo .ev-in { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 60px; } .glass-site .event-page .ep-solo h2 { margin-top: 0; } }

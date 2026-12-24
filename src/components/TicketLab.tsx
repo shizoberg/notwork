@@ -5,7 +5,7 @@ import { EventProductPage, type EventProductConfig } from "@/components/EventPro
 import { InterviewReels } from "@/components/InterviewReels";
 import { eventConfig as current } from "@/routes/17-ocak";
 
-type Id = "solo" | "reels" | "price" | "early" | "countdown";
+type Id = "solo" | "reels" | "early" | "countdown";
 
 const experiments: {
   id: Id;
@@ -32,15 +32,6 @@ const experiments: {
     measure: "Video açanların ve “Bileti al”a basanların oranı",
   },
   {
-    id: "price",
-    title: "Kişi başı fiyat",
-    change:
-      "İki kişilikte 750 TL kişi başı öne çıkıyor, toplam ve tasarruf altında açıkça yazıyor.",
-    study:
-      "Fiyatın sunuluşu satışı değiştiriyor. Araştırmadaki gizli ücret yöntemini kullanmıyoruz. (Blake ve ark., 2021)",
-    measure: "İki kişilik bilet seçenlerin oranı",
-  },
-  {
     id: "early",
     title: "Erken dönem geri sayımı",
     change: "Bitiş tarihi açıkça yazıyor, yanında kalan gün ve saat.",
@@ -58,7 +49,7 @@ const experiments: {
     measure: "“Bileti al”a basanların oranı",
   },
 ];
-const suggested: Id[] = ["solo", "reels", "price", "countdown"];
+const everything = experiments.map(({ id }) => id);
 const earlyEnd = Date.parse("2027-01-05T23:59:00+03:00");
 
 function TimeLeft() {
@@ -114,8 +105,6 @@ function Countdown() {
 }
 
 function configFor(on: Set<Id>): EventProductConfig {
-  const [single, duo] = current.tickets;
-  const saved = 2 * single.price - duo.price;
   return {
     ...current,
     trackingId: "bilet-testi",
@@ -138,25 +127,6 @@ function configFor(on: Set<Id>): EventProductConfig {
         {on.has("countdown") && <Countdown />}
       </>
     ),
-    tickets: current.tickets.map((ticket) => {
-      if (ticket.id === "single")
-        return {
-          ...ticket,
-          note: on.has("price") ? "İçecek ve Match dahil" : ticket.note,
-        };
-      if (ticket.id === "duo" && on.has("price"))
-        return {
-          ...ticket,
-          unitPrice: ticket.price / 2,
-          badge: undefined,
-          note:
-            saved > 0
-              ? `Çift kişilik bilet. Toplam ${ticket.price} TL. İki ayrı bilete göre ${saved} TL tasarruf.`
-              : `Çift kişilik bilet. Toplam ${ticket.price} TL.`,
-        };
-      if (ticket.id === "duo") return { ...ticket, note: `Çift kişilik bilet. ${ticket.note}` };
-      return ticket;
-    }),
   };
 }
 
@@ -180,9 +150,9 @@ function SoloSection() {
 }
 
 export function TicketLab() {
-  const [on, setOn] = useState<Id[]>(suggested);
+  const [on, setOn] = useState<Id[]>(everything);
   const [notice, setNotice] = useState(false);
-  // ?d=solo,price opens the page with exactly those ideas, so a version can be shared as a link.
+  // ?d=solo,reels opens the page with exactly those ideas, so a version can be shared as a link.
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search).get("d");
     if (wanted !== null)
@@ -205,7 +175,7 @@ export function TicketLab() {
   const toggle = (id: Id) =>
     choose(on.includes(id) ? on.filter((item) => item !== id) : [...on, id]);
   const active = new Set(on);
-  const isSuggested = on.length === suggested.length && suggested.every((id) => active.has(id));
+  const isEverything = on.length === everything.length;
 
   // This page sells nothing: ticket buttons only say so.
   const holdTickets = (event: MouseEvent) => {
@@ -232,8 +202,8 @@ export function TicketLab() {
         <button type="button" aria-pressed={on.length === 0} onClick={() => choose([])}>
           Şu anki
         </button>
-        <button type="button" aria-pressed={isSuggested} onClick={() => choose(suggested)}>
-          Önerilen
+        <button type="button" aria-pressed={isEverything} onClick={() => choose(everything)}>
+          Hepsi
         </button>
         <Dialog.Root>
           <Dialog.Trigger className="tl-open">

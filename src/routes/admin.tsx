@@ -1,3 +1,4 @@
+import { TicketTestReport } from "@/components/TicketTestReport";
 import { MatchQualityPanel } from "@/components/MatchQualityPanel";
 import { EventPollAdmin } from "@/components/EventPollAdmin";
 import type { MatchLaunchProgress } from "@/lib/event-network";
@@ -142,6 +143,10 @@ type AnalyticsDailySummary = {
   buttonActions: Record<string, number>;
   heatmaps?: Record<string, AnalyticsPageHeatmap>;
   legacyButtonActionsByPage?: Record<string, Record<string, number>>;
+  experiments?: Record<
+    string,
+    { sessionIds: string[]; ticketSessionIds: string[]; soloSessionIds: string[] }
+  >;
   pageMetrics?: Record<
     string,
     {
@@ -151,6 +156,7 @@ type AnalyticsDailySummary = {
       pageTimeTotal: number;
       pageTimeCount: number;
       sessionIds: string[];
+      ticketSessionIds?: string[];
       buttonActions: Record<string, number>;
     }
   >;
@@ -279,6 +285,9 @@ const adminTabs: Array<{ id: AdminTab; label: string; description: string }> = [
 const adminUiVersion = "Admin v3 · etkinlik platformu";
 
 const eventPageAnalyticsOptions = [
+  { path: "/17-ocak", label: "17 Ocak · İzmir Sahne" },
+  { path: "/20-ocak", label: "20 Ocak · Ankara Sahne" },
+  { path: "/23-ocak", label: "23 Ocak · İzmir Kulis" },
   {path:"/de/12-aralik", label:"🇩🇪 12 Aralık · Münih"},
   {path:"/de/en/12-december", label:"🇩🇪 Munich · English"},
   { path: "/22-kasim", label: "22 Kasım · Sahne" },
@@ -480,8 +489,8 @@ function AdminPage() {
   const [eventDataProduct, setEventDataProduct] = useState<EventProductKey>("matchlab");
   const [eventToolsLoading, setEventToolsLoading] = useState(false);
   const [selectedToolsEventSlug, setSelectedToolsEventSlug] = useState("21-agustos-2026");
-  const [selectedEventAnalyticsPath, setSelectedEventAnalyticsPath] = useState("/19-aralik");
-  const [selectedHeatmapPath, setSelectedHeatmapPath] = useState("/19-aralik");
+  const [selectedEventAnalyticsPath, setSelectedEventAnalyticsPath] = useState(eventPageAnalyticsOptions[0].path);
+  const [selectedHeatmapPath, setSelectedHeatmapPath] = useState(eventPageAnalyticsOptions[0].path);
   const [selectedHeatmapDevice, setSelectedHeatmapDevice] = useState<HeatmapDevice>("mobile");
   const backfillRunningRef = useRef(false);
   const eventToolsRequestIdRef = useRef(0);
@@ -1462,8 +1471,8 @@ function AdminPage() {
             <Metric icon={Ticket} label="Bilet tıklaması" value={report.ticketClicks} highlight />
             <Metric
               icon={BarChart3}
-              label="Bilet dönüşümü"
-              value={`%${report.conversion}`}
+              label="100 oturum başına bilet tıklaması"
+              value={report.conversion}
               highlight
             />
             <Metric icon={MousePointerClick} label="Toplam tıklama" value={report.clicks} />
@@ -1527,7 +1536,7 @@ function AdminPage() {
                 Sayfa ve bilet performansı
               </h2>
               <p className="mt-1 text-sm text-foreground/55">
-                Etkinliği değiştir; grafikler ve buton verileri seçilen sayfaya göre güncellensin.
+                Bilet bağlantısına tıklayan oturumların oranını gösterir. Tamamlanan satışlar için biletimGO siparişlerine bak.
               </p>
             </div>
             <div className="flex max-w-full gap-2 overflow-x-auto pb-1">
@@ -1555,6 +1564,11 @@ function AdminPage() {
             <div className="mt-3 flex flex-wrap gap-3"><a href="/19-aralik" target="_blank" rel="noreferrer" className="font-bold underline">Bilet sayfasını aç ↗</a><button type="button" className="font-bold underline" onClick={() => { setSelectedHeatmapPath("/19-aralik"); setAnalyticsSection("heatmap"); }}>19 Aralık ısı haritası</button></div>
             <p className="mt-2 text-xs text-foreground/55">Bu veriler bilet butonuna yönlenmeyi ölçer. BiletimGO’da tamamlanan satış sayısı değildir.</p>
           </div>}
+          {["/17-ocak", "/20-ocak"].includes(selectedEventAnalyticsPath) && (
+            <div className="mt-5">
+              <TicketTestReport summaries={dailySummaries} />
+            </div>
+          )}
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <Metric icon={Eye} label="Sayfa görüntüleme" value={eventPageReport.pageViews} />
             <Metric icon={Users} label="Tekil oturum" value={eventPageReport.sessions} />
@@ -1566,13 +1580,18 @@ function AdminPage() {
             />
             <Metric
               icon={BarChart3}
-              label="Bilet dönüşümü"
-              value={`%${eventPageReport.conversion}`}
+              label="Bilete tıklayan oturum oranı"
+              value={eventPageReport.conversion === null ? "—" : `%${eventPageReport.conversion}`}
               highlight
             />
             <Metric icon={Activity} label="Ort. süre" value={`${eventPageReport.averageTime} sn`} />
           </div>
 
+          {eventPageReport.legacyClicks && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              Eski kayıtlarda tekil tıklama bilgisi eksik olduğu için bu dönem için oran hesaplanamadı.
+            </p>
+          )}
           <div className="mt-5 grid gap-5 xl:grid-cols-[1.35fr_0.65fr]">
             <ChartCard
               title="Etkinlik sayfası trafik grafiği"
@@ -4792,6 +4811,8 @@ function buildEventPageReport(
 ) {
   const normalizedPath = normalizeAnalyticsPath(selectedPath);
   const sessions = new Set<string>();
+  const ticketSessions = new Set<string>();
+  let legacyClicks = false;
   const buttonActions: Record<string, number> = {};
   let pageViews = 0;
   let ticketClicks = 0;
@@ -4808,6 +4829,8 @@ function buildEventPageReport(
       pageTimeTotal: 0,
       pageTimeCount: 0,
       sessionIds: [] as string[],
+      ticketSessionIds: [] as string[],
+      legacyClicks: false,
       buttonActions: {} as Record<string, number>,
     };
     for (const [, page] of matching) {
@@ -4816,6 +4839,8 @@ function buildEventPageReport(
       metric.pageTimeTotal += page.pageTimeTotal || 0;
       metric.pageTimeCount += page.pageTimeCount || 0;
       metric.sessionIds.push(...(page.sessionIds || []));
+      metric.ticketSessionIds.push(...(page.ticketSessionIds || []));
+      if (page.ticketClicks && !page.ticketSessionIds?.length) metric.legacyClicks = true;
       for (const [label, value] of Object.entries(page.buttonActions || {})) {
         metric.buttonActions[label] = (metric.buttonActions[label] || 0) + value;
       }
@@ -4830,6 +4855,8 @@ function buildEventPageReport(
     pageTimeTotal += metric.pageTimeTotal;
     pageTimeCount += metric.pageTimeCount;
     metric.sessionIds.forEach((sessionId) => sessions.add(sessionId));
+    metric.ticketSessionIds.forEach((sessionId) => ticketSessions.add(sessionId));
+    legacyClicks ||= metric.legacyClicks;
     for (const [label, value] of Object.entries(metric.buttonActions)) {
       buttonActions[label] = (buttonActions[label] || 0) + value;
     }
@@ -4857,7 +4884,10 @@ function buildEventPageReport(
     pageViews,
     sessions: sessions.size,
     ticketClicks,
-    conversion: sessions.size ? ((ticketClicks / sessions.size) * 100).toFixed(1) : "0.0",
+    legacyClicks,
+    conversion: legacyClicks || !sessions.size
+      ? null
+      : ((ticketSessions.size / sessions.size) * 100).toFixed(1),
     averageTime: pageTimeCount ? Math.round(pageTimeTotal / pageTimeCount) : 0,
     buttonActions: topRows(buttonActions),
     timeline,

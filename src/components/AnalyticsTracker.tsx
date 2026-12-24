@@ -6,6 +6,8 @@ import {
   hasAnalyticsConsent,
 } from "@/lib/cookie-consent";
 
+import { ticketTestTag } from "@/lib/ticket-test";
+
 type EventPayload = {
   type:
     | "session_start"
@@ -41,6 +43,7 @@ function sendEvent(payload: EventPayload, beacon = false) {
     ...payload,
     path: payload.path || window.location.pathname,
     sessionId: sessionId(),
+    experiment: ticketTestTag(payload.path || window.location.pathname),
     referrer: document.referrer ? new URL(document.referrer).hostname : "",
     source: search.get("utm_source") || "",
     campaign: search.get("utm_campaign") || "",

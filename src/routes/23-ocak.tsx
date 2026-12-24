@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { EventProductPage, type EventProductConfig } from "@/components/EventProductPage";
+import { biletimgoTickets } from "@/lib/biletimgo-tickets";
 import { createSeo } from "@/lib/seo";
 import { eventConfig as sahne } from "./22-kasim";
 
@@ -23,23 +24,29 @@ export const eventConfig: EventProductConfig = {
   titleSubtitle: undefined,
   date: "23 Ocak 2027",
   day: "Cumartesi",
-  time: "20.30",
+  time: "20.30–23.30",
   venue: "Sosyal Sahne · Folkart Time",
-  venueUrl: undefined,
+  venueUrl: "https://maps.app.goo.gl/ALwUqua3dqexbD6t6",
   venueAddress: undefined,
   city: "İzmir",
   venuePending: false,
   capacityLabel: "İzmir",
   description:
-    "notwork kulis 23 Ocak Cumartesi günü İzmir'de. Sosyal Sahne’de saat 20.30’da buluşuyoruz.",
+    "Şu sıralar neyi çözmeye çalışıyorsun? Fikrini masaya getir, benzer bir sorunu başkalarının nasıl çözdüğünü dinle.",
   descriptionContent: undefined,
+  tags: ["Fikir paylaşımı", "Serbest sohbet"],
   gallery: stagePhotos.map(({ n, label, alt }) => ({
     src: `/community/${n}.jpg`,
     label,
     alt,
     hideSubtitle: n !== 22,
   })),
-  tickets: [{id:"single",name:"Tek kişilik",note:"",price:600},{id:"duo",name:"İki kişilik",note:"Birlikte gel, kişi başı 550 TL",price:1100}],
+  tickets: biletimgoTickets({
+    slug: "notwork-kulis-izmir-23-ocak",
+    single: { price: 600, id: 81169 },
+    duo: { price: 1100, id: 81171 },
+    soloNote: "Tek gelebilirsin. Bir sohbet konusu yeter.",
+  }),
   ticketGift: undefined,
   ticketUrl: "https://www.biletimgo.com/etkinlik/notwork-kulis-izmir-23-ocak-35895",
   waitlist: undefined,
