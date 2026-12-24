@@ -2,7 +2,7 @@ import { getStore } from "@netlify/blobs";
 import type { Config } from "@netlify/functions";
 
 // Kulis stories are kept for at most 30 days, as /kvkk says. The team can delete them sooner.
-export const keepDays = 30;
+export const keepDays = 29; // Runs once a day, so nothing passes 30 days.
 
 export default async () => {
   const oldest = new Date(Date.now() - keepDays * 86_400_000).toISOString();
