@@ -225,6 +225,7 @@ export default async (request: Request, _context: Context) => {
     return Response.json(people, {
       headers: {
         "cache-control": "public, max-age=60",
+        "x-robots-tag": "noindex",
         // Same list for everyone, without contacts: serve the last copy at once, refresh it behind the scenes.
         "netlify-cdn-cache-control":
           "public, durable, s-maxage=300, stale-while-revalidate=3600",
@@ -253,7 +254,7 @@ export default async (request: Request, _context: Context) => {
       };
     });
     return Response.json(responseRows, {
-      headers: { "cache-control": "no-store, private", vary: "Cookie" },
+      headers: { "cache-control": "no-store, private", vary: "Cookie", "x-robots-tag": "noindex" },
     });
   }
 
