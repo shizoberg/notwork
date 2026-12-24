@@ -1,129 +1,125 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
-import type { Language } from "@/components/HomeAgenda";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { useState } from "react";
 import { RevealText } from "@/components/HomeMotion";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
+import { merch, type MerchProduct } from "@/lib/merch";
 
-const copy = {
-  tr: {
-    title: "geceyi üstünde taşı",
-    intro: "Etkinliklerde gördüğün notwork ürünleri. Hepsi yakında satışta.",
-    notify: "Satışa çıkınca haber ver",
-    subject: "Satışa çıkınca haber ver",
-    end: "önce etkinlikte gör",
-    events: "Etkinlikleri gör",
-    names: ["tişört", "sticker + anahtarlık", "anahtarlık"],
-    texts: [
-      "Önünde küçük, sırtında büyük notwork baskısı var.",
-      "notwork çizimleri ve anahtarlık bir arada.",
-      "Çantana ya da anahtarına tak.",
-    ],
-    alts: [
-      "Masaya serilmiş, sırtı notwork baskılı beyaz tişört",
-      "notwork sticker sayfaları ve anahtarlık",
-      "Mavi notwork anahtarlık",
-    ],
-  },
-  en: {
-    title: "wear the night",
-    intro: "The notwork pieces you see at our events. All of them go on sale soon.",
-    notify: "Tell me when it's on sale",
-    subject: "Tell me when it's on sale",
-    end: "see them at an event first",
-    events: "See events",
-    names: ["t-shirt", "stickers + keychain", "keychain"],
-    texts: [
-      "Small notwork print on the front, big one on the back.",
-      "notwork drawings and a keychain in one set.",
-      "For your bag or your keys.",
-    ],
-    alts: [
-      "White t-shirt with a notwork back print laid over a table",
-      "Sheets of notwork stickers and a keychain",
-      "Blue notwork keychain",
-    ],
-  },
-  de: {
-    title: "trag den abend",
-    intro: "Die notwork Stücke, die du auf unseren Events siehst. Bald erhältlich.",
-    notify: "Sag mir Bescheid",
-    subject: "Sag mir Bescheid, wenn es erhältlich ist",
-    end: "sieh sie zuerst beim event",
-    events: "Events ansehen",
-    names: ["t-shirt", "sticker + anhänger", "anhänger"],
-    texts: [
-      "Kleiner notwork Print vorne, großer auf dem Rücken.",
-      "notwork Zeichnungen und Anhänger im Set.",
-      "Für deine Tasche oder deine Schlüssel.",
-    ],
-    alts: [
-      "Weißes T-Shirt mit notwork Rückenprint auf einem Tisch",
-      "notwork Stickerbögen und ein Anhänger",
-      "Blauer notwork Anhänger",
-    ],
-  },
-} as const;
+const photoSrc = (n: number) => `/community/${n}.jpg`;
 
-// `zoom` crops the set photo to the keychain, which has no photo of its own.
-const products = [
-  { id: "tshirt", photos: [11, 1], tone: "lilac" },
-  { id: "set", photos: [12], tone: "sand" },
-  { id: "keychain", photos: [12], tone: "mint", zoom: true },
-];
+function ProductCard({ product }: { product: MerchProduct }) {
+  const photo = product.photos[0];
+  return (
+    <li data-tone={product.tone}>
+      <Link to="/merch/$id" params={{ id: product.id }}>
+        <span className="ms-photo" data-zoom={photo.zoom}>
+          <img src={photoSrc(photo.n)} alt={photo.alt} loading="lazy" />
+        </span>
+        <span className="ms-text">
+          <strong>{product.name}</strong>
+          <span>{product.short}</span>
+          <ArrowUpRight size={26} aria-hidden="true" />
+        </span>
+      </Link>
+    </li>
+  );
+}
 
-export function MerchShop({ language }: { language: Language }) {
-  const t = copy[language];
-  const events =
-    language === "en" ? "/en/events" : language === "de" ? "/de/events" : "/etkinlikler";
+export function MerchShop() {
   return (
     <div className="min-h-screen">
-      <SiteNav german={language === "de"} />
+      <SiteNav />
       <main className="home ms">
         <section className="ab-top ms-top">
-          <img src="/community/9.jpg" alt="" fetchPriority="high" />
+          <img src={photoSrc(9)} alt="" fetchPriority="high" />
           <div className="ev-in">
-            <h1>{t.title}</h1>
-            <p>{t.intro}</p>
+            <h1>geceyi üstünde taşı</h1>
+            <p>Etkinliklerde gördüğün notwork ürünleri. Hepsi yakında satışta.</p>
           </div>
         </section>
         <ul className="ms-list ev-in">
-          {products.map((product, index) => (
-            <li key={product.id} data-tone={product.tone}>
-              <div className="ms-photos">
-                {product.photos.map((n, photo) => (
-                  <span key={n} data-zoom={product.zoom ? "" : undefined}>
-                    <img
-                      src={`/community/${n}.jpg`}
-                      alt={photo === 0 ? t.alts[index] : ""}
-                      loading="lazy"
-                    />
-                  </span>
-                ))}
-              </div>
-              <div className="ms-text">
-                <h2>{t.names[index]}</h2>
-                <p>{t.texts[index]}</p>
-                <a
-                  href={`mailto:berk@notwork.me?subject=${encodeURIComponent(`notwork merch, ${t.names[index]}: ${t.subject}`)}`}
-                >
-                  {t.notify} <ArrowUpRight size={20} aria-hidden="true" />
-                </a>
-              </div>
-            </li>
+          {merch.map((product) => (
+            <ProductCard key={product.id} product={product} />
           ))}
         </ul>
         <section className="np-join">
           <div className="ev-in">
             <h2>
-              <RevealText text={t.end} effect="rise" />
+              <RevealText text="önce etkinlikte gör" effect="rise" />
             </h2>
-            <Link to={events}>
-              {t.events} <ArrowUpRight size={20} aria-hidden="true" />
+            <Link to="/etkinlikler">
+              Etkinlikleri gör <ArrowUpRight size={20} aria-hidden="true" />
             </Link>
           </div>
         </section>
       </main>
-      <SiteFooter german={language === "de"} />
+      <SiteFooter />
+    </div>
+  );
+}
+
+export function MerchProductPage({ product }: { product: MerchProduct }) {
+  const [size, setSize] = useState("");
+  const subject = `notwork merch: ${product.name}${size ? `, ${size} beden` : ""}`;
+  return (
+    <div className="min-h-screen">
+      <SiteNav />
+      <main className="home ms mp" data-tone={product.tone}>
+        <section className="mp-main ev-in">
+          <Link to="/merch" className="mp-back">
+            <ArrowLeft size={20} aria-hidden="true" /> Merch
+          </Link>
+          <ul className="mp-photos" tabIndex={0} aria-label="Ürün fotoğrafları">
+            {product.photos.map((photo) => (
+              <li key={photo.n} className="ms-photo" data-zoom={photo.zoom}>
+                <img src={photoSrc(photo.n)} alt={photo.alt} />
+              </li>
+            ))}
+          </ul>
+          <div className="mp-info">
+            <h1>{product.name}</h1>
+            <p>{product.text}</p>
+            <ul>
+              {product.details.map((detail) => (
+                <li key={detail}>{detail}</li>
+              ))}
+            </ul>
+            {product.sizes && (
+              <fieldset className="sp-choice">
+                <legend>Hangi beden giyiyorsun?</legend>
+                {product.sizes.map((option) => (
+                  <label key={option}>
+                    <input
+                      type="radio"
+                      name="size"
+                      checked={size === option}
+                      onChange={() => setSize(option)}
+                    />
+                    {option}
+                  </label>
+                ))}
+              </fieldset>
+            )}
+            <a
+              className="mp-buy"
+              href={`mailto:berk@notwork.me?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent("Merhaba, bu ürün satışa çıkınca haber verir misiniz?")}`}
+            >
+              Satışa çıkınca haber ver <ArrowUpRight size={20} aria-hidden="true" />
+            </a>
+          </div>
+        </section>
+        <section className="mp-more ev-in">
+          <h2>diğer ürünler</h2>
+          <ul className="ms-list">
+            {merch
+              .filter((other) => other.id !== product.id)
+              .map((other) => (
+                <ProductCard key={other.id} product={other} />
+              ))}
+          </ul>
+        </section>
+      </main>
+      <SiteFooter />
     </div>
   );
 }

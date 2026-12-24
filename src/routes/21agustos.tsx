@@ -173,11 +173,7 @@ function AugustTwentyFirst() {
         </section>
 
         <AugustReviews reviews={reviews} />
-        <InterviewReels
-          title="21 Ağustos etkinlik röportajları"
-          eyebrow="etkinlik röportajları"
-          description="Rene Lokal gecesinden kısa katılımcı yorumları. Sessiz döner; tıklayınca sesli ve büyük açılır."
-        />
+        <InterviewReels />
 
         <section className="mx-auto max-w-6xl px-5 pb-20 mt-16 sm:mt-24">
           <div className="overflow-hidden rounded-3xl border border-primary/25 bg-[radial-gradient(circle_at_top_left,rgba(143,203,208,0.25),transparent_34%),linear-gradient(135deg,hsl(var(--card)),hsl(var(--background)))] p-6 shadow-[var(--shadow-card)] sm:p-10">

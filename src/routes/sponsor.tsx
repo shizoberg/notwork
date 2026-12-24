@@ -1,10 +1,11 @@
-import { germanPageText } from "@/lib/german-page-text";
 import { createFileRoute } from "@tanstack/react-router";
+import { ArrowDown } from "lucide-react";
+import { useState } from "react";
+import { FormField, SendButtons } from "@/components/FormField";
+import { RevealText } from "@/components/HomeMotion";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
+import { phoneField, sendContactMessage } from "@/lib/contact-message";
 import { createSeo } from "@/lib/seo";
-
-const sponsorMailUrl =
-  "mailto:berk@carewithki.com?subject=notwork%20sponsorlu%C4%9Fu%20hakk%C4%B1nda%20g%C3%B6r%C3%BC%C5%9Fmek%20istiyorum";
 
 export const Route = createFileRoute("/sponsor")({
   head: () =>
@@ -18,170 +19,136 @@ export const Route = createFileRoute("/sponsor")({
   component: SponsorPage,
 });
 
-const sponsorBenefits = [
-  {
-    title: "Etkinlik içi çekim hizmeti",
-    text: "Markanızın etkinlikteki görünürlüğünü fotoğraf ve video içeriklerle destekliyoruz. Etkinlik sonrası kullanılabilir içerik havuzu oluşturuyoruz.",
-  },
-  {
-    title: "Marka-konsept eşleşmesi",
-    text: "Ürününüzü veya hizmetinizi notwork ruhuna uygun bir deneyimle buluşturuyoruz; sahne, networking ve topluluk akışına doğal şekilde yerleştiriyoruz.",
-  },
-  {
-    title: "Ürün deneyimi",
-    text: "Katılımcıların markanızla temas edeceği tadım, demo, hediye, deneyim alanı veya interaktif aktivite kurguları tasarlıyoruz.",
-  },
+const ways = [
+  { photo: 22, title: "gecenin adı", text: "Markan etkinliğin adında yer alır." },
+  { photo: 2, title: "ürün deneyimi", text: "Tadım, demo, hediye. Ürününü gecede denerler." },
+  { photo: 11, title: "etkinlik alanı", text: "Stand ya da karşılama masası kurarız." },
+  { photo: 8, title: "sahne", text: "Markanı sahnede kısa bir anonsla anlatırız." },
+  { photo: 18, title: "fotoğraf ve video", text: "Geceden markan için içerik çekeriz." },
 ];
 
-const sponsorshipTypes = [
-  {
-    title: "Etkinlik isim sponsorluğu",
-    tag: "not...marka / marka...notwork",
-    text: "Etkinlik ismini marka ile birlikte kurgularız. Örneğin not...marka veya marka...notwork formatıyla markanız etkinliğin ana hikâyesine yerleşir.",
-  },
-  {
-    title: "Etkinlik alanında sponsorluk",
-    tag: "mekân içi görünürlük",
-    text: "Etkinlik alanında stand, deneyim noktası, karşılama alanı veya networking içi marka görünürlüğü oluştururuz.",
-  },
-  {
-    title: "Ürün yerleştirme",
-    tag: "doğal deneyim",
-    text: "Ürününüzü sahne, masa, networking alanı veya içerik akışı içinde doğal ve dikkat çekici bir şekilde konumlandırırız.",
-  },
-  {
-    title: "Ürünü tanıtma",
-    tag: "demo / tadım / deneyim",
-    text: "Katılımcıların ürünü denediği, gördüğü veya kısa bir demo ile tanıdığı kontrollü bir deneyim akışı tasarlarız.",
-  },
-  {
-    title: "Markayı tanıtma",
-    tag: "hikâye ve bağlam",
-    text: "Markanızın kimliğini notwork kitlesine uygun bir hikâye, sahne anonsu, içerik veya etkinlik içi temas noktasıyla anlatırız.",
-  },
+const professions = [
+  { name: "notpharmacy", text: "Eczacılar ve sağlık perakendesi" },
+  { name: "notdoctor", text: "Doktorlar ve sağlık girişimleri" },
+  { name: "notarchitecture", text: "Mimarlar ve tasarımcılar" },
 ];
 
-const verticalEvents = [
-  {
-    name: "notpharmacy",
-    text: "Eczacılık, sağlık perakendesi ve wellness çevresini aynı mesleki bağlamda buluşturan özel format.",
-  },
-  {
-    name: "notdoctor",
-    text: "Doktorlar, sağlık profesyonelleri ve sağlık girişimleri için meslek odaklı deneyim ve networking alanı.",
-  },
-  {
-    name: "notarchitecture",
-    text: "Mimarlar, tasarımcılar, yapı ve yaratıcı endüstri profesyonelleri için kategori bazlı notwork buluşması.",
-  },
-];
+function SponsorPage() {
+  const [chosen, setChosen] = useState<string[]>([]);
+  const toggle = (title: string) =>
+    setChosen((list) =>
+      list.includes(title) ? list.filter((item) => item !== title) : [...list, title],
+    );
+  const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    const data = new FormData(event.currentTarget);
+    const value = (name: string) => String(data.get(name) ?? "").trim();
+    sendContactMessage(event, `notwork | Sponsorluk | ${value("brand")}`, [
+      "Merhaba, notwork sponsorluğu hakkında görüşmek istiyorum.\n",
+      `Marka: ${value("brand")}`,
+      `İsim: ${value("name")}`,
+      `Telefon: ${value("phone")}`,
+      value("email") && `E-posta: ${value("email")}`,
+      chosen.length > 0 ? `İlgilendiğimiz: ${chosen.join(", ")}` : "",
+      value("note") && `\n${value("note")}`,
+    ]);
+  };
 
-export function SponsorPage({ german = false }: { german?: boolean } = {}) {
-  const t = germanPageText(german);
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <SiteNav german={german} />
-      <main>
-        <section className="mx-auto max-w-6xl px-5 pb-12 pt-12 sm:pb-16 sm:pt-20">
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary-deep">
-            <span className="h-2 w-2 rounded-full bg-primary blink" />
-            {t("markalar için notwork")}
-          </div>
-          <div className="mt-7 grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
-            <div>
-              <h1 className="max-w-4xl font-display text-5xl font-black leading-[0.9] tracking-[-0.05em] sm:text-7xl">
-                {t("notwork’e")} <span className="text-primary-deep">{t("sponsor olun")}</span>
-              </h1>
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-foreground/65 sm:text-xl">
-                {t(
-                  "notwork olarak etkinliklerimizde markanız için çekim hizmeti sağlıyor, markanızla uygun konsepti buluşturuyor ve katılımcılara gerçek bir ürün deneyimi sunuyoruz.",
-                )}
-              </p>
-            </div>
-            <div className="rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-card)]">
-              <div className="text-sm font-bold uppercase tracking-[0.2em] text-primary-deep">
-                {t("sponsor görüşmesi")}
-              </div>
-              <p className="mt-4 text-foreground/65">
-                {t("Markanız için doğru etkinlik formatını birlikte tasarlamak üzere bize ulaşın.")}
-              </p>
-              <a
-                href={sponsorMailUrl}
-                className="mt-6 inline-flex rounded-full bg-primary px-5 py-3 font-semibold text-primary-foreground transition hover:opacity-90"
-              >
-                {t("Sponsor olmak istiyorum")}
-              </a>
-            </div>
+    <div className="min-h-screen">
+      <SiteNav />
+      <main className="home sp so">
+        <section className="ab-top so-top">
+          <img
+            src="/community/26.jpg"
+            alt="notwork gecesinde salonu dolduran katılımcılar"
+            fetchPriority="high"
+          />
+          <div className="ev-in">
+            <h1>markanı geceye getir</h1>
+            <p>İnsanların gerçekten tanıştığı bir gecede markanı anlat, ürününü denet.</p>
+            <a href="#gorusme">
+              Sponsor ol <ArrowDown size={20} aria-hidden="true" />
+            </a>
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-5 pb-14">
-          <div className="mb-5 max-w-3xl">
-            <div className="text-sm font-bold uppercase tracking-[0.2em] text-primary-deep">
-              {t("sponsorluk türleri")}
-            </div>
-            <h2 className="mt-3 text-3xl font-black tracking-[-0.03em] sm:text-5xl">
-              {t("Markanız için doğru görünürlük modelini birlikte seçiyoruz.")}
-            </h2>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
-            {sponsorshipTypes.map((type) => (
-              <article
-                key={t(type.title)}
-                className="rounded-2xl border border-border bg-card p-5 shadow-sm"
-              >
-                <div className="mb-4 inline-flex rounded-full bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary-deep">
-                  {t(type.tag)}
-                </div>
-                <h3 className="text-xl font-black leading-tight">{t(type.title)}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-foreground/60">{t(type.text)}</p>
-              </article>
+        <section className="so-ways">
+          <h2 className="ev-in">
+            <RevealText text="nasıl yer alırsın?" effect="rise" />
+          </h2>
+          <ul>
+            {ways.map((way) => (
+              <li key={way.title}>
+                <img src={`/community/${way.photo}.jpg`} alt="" loading="lazy" />
+                <h3>{way.title}</h3>
+                <p>{way.text}</p>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
 
-        <section className="mx-auto grid max-w-6xl gap-4 px-5 pb-14 md:grid-cols-3">
-          {sponsorBenefits.map((benefit) => (
-            <article
-              key={t(benefit.title)}
-              className="rounded-2xl border border-border bg-card p-6"
-            >
-              <h2 className="text-2xl font-bold">{t(benefit.title)}</h2>
-              <p className="mt-4 leading-relaxed text-foreground/60">{t(benefit.text)}</p>
-            </article>
-          ))}
-        </section>
-
-        <section className="mx-auto max-w-6xl px-5 pb-20">
-          <div className="rounded-3xl border border-primary/25 bg-primary/10 p-6 sm:p-8">
-            <div className="max-w-3xl">
-              <div className="text-sm font-bold uppercase tracking-[0.2em] text-primary-deep">
-                {t("meslek bazlı özel etkinlikler")}
-              </div>
-              <h2 className="mt-4 text-3xl font-black tracking-[-0.03em] sm:text-5xl">
-                {t("Markanızı doğru meslek topluluğuyla buluşturuyoruz.")}
-              </h2>
-              <p className="mt-4 leading-relaxed text-foreground/65">
-                {t(
-                  "notpharmacy, notdoctor, notarchitecture gibi meslek bazlı spesifik eventler host ediyoruz. Buradaki temel amaç etkinliğin net bir meslek kategorisine odaklanması ve markanızın doğru bağlamda deneyimlenmesi.",
-                )}
-              </p>
-            </div>
-            <div className="mt-7 grid gap-3 md:grid-cols-3">
-              {verticalEvents.map((event) => (
-                <article
-                  key={event.name}
-                  className="rounded-2xl border border-border bg-background p-5"
-                >
-                  <div className="font-brand text-2xl text-primary-deep">{event.name}</div>
-                  <p className="mt-3 text-sm leading-relaxed text-foreground/60">{t(event.text)}</p>
-                </article>
+        <section className="so-jobs">
+          <div className="ev-in">
+            <h2>
+              <RevealText text="tek meslek, tek gece" effect="rise" />
+            </h2>
+            <p>Markanı doğrudan bir meslekle buluşturan özel geceler de düzenliyoruz.</p>
+            <ul>
+              {professions.map((item) => (
+                <li key={item.name}>
+                  <strong>{item.name}</strong>
+                  <span>{item.text}</span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
+        </section>
+
+        <section className="sp-form ev-in" id="gorusme">
+          <h2>
+            <RevealText text="konuşalım" effect="rise" />
+          </h2>
+          <form onSubmit={onSubmit}>
+            <fieldset className="sp-choice">
+              <legend>Neyle ilgileniyorsun?</legend>
+              {ways.map((way) => (
+                <label key={way.title}>
+                  <input
+                    type="checkbox"
+                    checked={chosen.includes(way.title)}
+                    onChange={() => toggle(way.title)}
+                  />
+                  {way.title[0].toLocaleUpperCase("tr") + way.title.slice(1)}
+                </label>
+              ))}
+            </fieldset>
+            <div className="sp-pair">
+              <FormField label="Markan">
+                <input required name="brand" autoComplete="organization" placeholder="Marka adı" />
+              </FormField>
+              <FormField label="Adın soyadın">
+                <input required name="name" autoComplete="name" placeholder="Ad Soyad" />
+              </FormField>
+              <FormField label="Telefon numaran">
+                <input required name="phone" {...phoneField} />
+              </FormField>
+              <FormField label="E-postan (isteğe bağlı)">
+                <input
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="ornek@marka.com"
+                />
+              </FormField>
+            </div>
+            <FormField label="Aklındaki fikir (isteğe bağlı)">
+              <textarea name="note" rows={3} placeholder="Ne yapmak istersin?" />
+            </FormField>
+            <SendButtons />
+          </form>
         </section>
       </main>
-      <SiteFooter german={german} />
+      <SiteFooter />
     </div>
   );
 }

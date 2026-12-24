@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowDown, ArrowUpRight, BriefcaseBusiness, Heart, Mountain } from "lucide-react";
+import { ArrowDown, BriefcaseBusiness, Heart, Mountain, Plus } from "lucide-react";
 import { useState } from "react";
 import { RevealText } from "@/components/HomeMotion";
+import { FormField, SendButtons } from "@/components/FormField";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
+import { phoneField, sendContactMessage } from "@/lib/contact-message";
 import { createSeo } from "@/lib/seo";
 import { splitSiteEvents } from "@/lib/site-events";
 
@@ -17,9 +19,6 @@ export const Route = createFileRoute("/sunum-yukle")({
     }),
   component: PresentationUpload,
 });
-
-const WHATSAPP_NUMBER = "905457210929";
-const CONTACT_EMAIL = "berk@carewithki.com";
 
 function PresentationUpload() {
   // Only notwork sahne takes speakers for now; its upcoming nights come from the site calendar.
@@ -44,31 +43,19 @@ function PresentationUpload() {
     (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  const onSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const subject = `notwork | Sunum talebi | ${form.name}`;
-    const body = `Merhaba,
-
-notwork etkinliğinde sunum yapmak için bilgilerimi iletiyorum.
-
-İsim: ${form.name}
-Telefon: ${form.phone}
-E-posta: ${form.email || "(belirtilmedi)"}
-Ne anlatmak istiyor: ${form.kind}
-Etkinlik: notwork sahne, ${form.event}
-Konu kolu: ${form.track}
-Sunum başlığı: ${form.title}
-
-Hikâye:
-${form.story}
-
-Sunum linki: ${form.slidesUrl || "(henüz yok)"}
-
-İyi çalışmalar.`;
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  };
-
-  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Merhaba, sunum göndermek istiyorum.")}`;
+  const onSubmit = (event: React.FormEvent) =>
+    sendContactMessage(event, `notwork | Sunum talebi | ${form.name}`, [
+      "Merhaba, notwork sahnesinde anlatmak istiyorum.\n",
+      `İsim: ${form.name}`,
+      `Telefon: ${form.phone}`,
+      form.email && `E-posta: ${form.email}`,
+      `Ne anlatmak istiyor: ${form.kind}`,
+      `Etkinlik: notwork sahne, ${form.event}`,
+      `Konu: ${form.track}`,
+      `Başlık: ${form.title}\n`,
+      form.story,
+      form.slidesUrl && `\nSunum: ${form.slidesUrl}`,
+    ]);
 
   return (
     <div className="min-h-screen">
@@ -132,7 +119,7 @@ Sunum linki: ${form.slidesUrl || "(henüz yok)"}
                 </label>
               ))}
             </fieldset>
-            <Field label="Sunum başlığı">
+            <FormField label="Sunum başlığı">
               <input
                 required
                 name="title"
@@ -140,8 +127,8 @@ Sunum linki: ${form.slidesUrl || "(henüz yok)"}
                 onChange={set("title")}
                 placeholder="Üç ayda kurduğum şirketi nasıl batırdım"
               />
-            </Field>
-            <Field label="Kısaca hikayen">
+            </FormField>
+            <FormField label="Kısaca hikayen">
               <textarea
                 required
                 name="story"
@@ -150,50 +137,54 @@ Sunum linki: ${form.slidesUrl || "(henüz yok)"}
                 onChange={set("story")}
                 placeholder="Ne denedin, ne olmadı, ne öğrendin?"
               />
-            </Field>
+            </FormField>
             <div className="sp-pair">
-              <Field label="Adın soyadın">
+              <FormField label="Adın soyadın">
                 <input
                   required
                   name="name"
                   autoComplete="name"
+                  placeholder="Ad Soyad"
                   value={form.name}
                   onChange={set("name")}
                 />
-              </Field>
-              <Field label="Telefonun">
+              </FormField>
+              <FormField label="Telefon numaran">
                 <input
                   required
                   name="phone"
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
+                  {...phoneField}
                   value={form.phone}
                   onChange={set("phone")}
                 />
-              </Field>
-              <Field label="E-postan (isteğe bağlı)">
-                <input
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  value={form.email}
-                  onChange={set("email")}
-                />
-              </Field>
-              <Field label="Sunum bağlantısı (isteğe bağlı)">
-                <input name="slidesUrl" value={form.slidesUrl} onChange={set("slidesUrl")} />
-              </Field>
+              </FormField>
             </div>
-            <div className="sp-send">
-              <button type="submit">
-                E-posta ile gönder <ArrowUpRight size={20} aria-hidden="true" />
-              </button>
-              <a href={whatsappUrl} target="_blank" rel="noreferrer">
-                WhatsApp'tan yaz
-              </a>
-            </div>
-            <p>Düğme, cevaplarını hazır bir e-posta olarak açar. Göndermek için onu yolla.</p>
+            <details className="sp-extra">
+              <summary>
+                <Plus size={20} aria-hidden="true" /> E-posta veya sunum bağlantısı ekle
+              </summary>
+              <div className="sp-pair">
+                <FormField label="E-postan">
+                  <input
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="ornek@email.com"
+                    value={form.email}
+                    onChange={set("email")}
+                  />
+                </FormField>
+                <FormField label="Sunum bağlantısı">
+                  <input
+                    name="slidesUrl"
+                    placeholder="Google Slides, Drive, PDF"
+                    value={form.slidesUrl}
+                    onChange={set("slidesUrl")}
+                  />
+                </FormField>
+              </div>
+            </details>
+            <SendButtons />
           </form>
         </section>
       </main>
@@ -235,12 +226,3 @@ const tracks = [
   { value: "kariyer", label: "Kariyer", icon: BriefcaseBusiness },
   { value: "macera", label: "Macera", icon: Mountain },
 ];
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="sp-field">
-      <span>{label}</span>
-      {children}
-    </label>
-  );
-}

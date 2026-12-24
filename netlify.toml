@@ -39,12 +39,12 @@
 
 [[redirects]]
   from = "/de/live"
-  to = "/de/events"
+  to = "/etkinlikler"
   status = 301
   force = true
 
 [[redirects]]
   from = "/en/live"
-  to = "/en/events"
+  to = "/etkinlikler"
   status = 301
   force = true

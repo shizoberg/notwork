@@ -17,5 +17,5 @@ export const Route = createFileRoute("/merch")({
         "notwork ürünleri",
       ],
     }),
-  component: () => <MerchShop language="tr" />,
+  component: MerchShop,
 });

@@ -1,13 +1,6 @@
-import { englishPath, englishPaths, isEnglishPath } from "@/lib/english-site";
-import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import {
-  type ComponentPropsWithoutRef,
-  forwardRef,
-  type MouseEvent,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { englishPath, isEnglishPath } from "@/lib/english-site";
+import { Link, useLocation } from "@tanstack/react-router";
+import { type ComponentPropsWithoutRef, forwardRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   CalendarDays,
@@ -59,173 +52,16 @@ const linkLabels: Record<SiteLink, { tr: string; de: string; en: string }> = {
 };
 
 const regionalPages: Record<string, string> = {
-  "/notwork-nedir": "/de/ueber-notwork",
-  "/etkinlikler": "/de/events",
-  "/22-kasim": "/de/4-dezember",
-  "/11-ekim": "/de/archiv/11-ekim-2026",
-  "/17-eylul": "/de/archiv/17-eylul-2026",
-  "/21agustos": "/de/archiv/21-agustos-2026",
-  "/14temmuz": "/de/archiv/14-temmuz-2026",
-  "/networking": "/de/networking",
   "/profil": "/de/profil",
-  "/sunum-yukle": "/de/vortrag",
-  "/sponsor": "/de/sponsor",
-  "/merch": "/de/merch",
   "/duyurular": "/de/mitteilungen",
-  "/dokumantasyon": "/de/dokumentation",
   "/kvkk": "/de/datenschutz",
   "/acik-riza": "/de/einwilligung",
   "/cerez-politikasi": "/de/cookies",
 };
 
+/** German address where one is still kept, otherwise the Turkish page. */
 export function regionalPath(path: string, german: boolean) {
-  return german ? (regionalPages[path] ?? "/de") : path;
-}
-
-export function RegionSwitch({
-  german = false,
-  className = "",
-}: {
-  german?: boolean;
-  className?: string;
-}) {
-  const { pathname, searchStr } = useLocation();
-  const navigate = useNavigate();
-  const [pendingRegion, setPendingRegion] = useState<"de" | "tr" | "en">();
-  const transitionTimer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(transitionTimer.current), []);
-
-  function changeRegion(
-    event: MouseEvent<HTMLAnchorElement>,
-    region: "de" | "tr" | "en",
-    to: string,
-    search?: { mode: string },
-  ) {
-    if (
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.altKey ||
-      region === (english ? "en" : german ? "de" : "tr") ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-    event.preventDefault();
-    window.clearTimeout(transitionTimer.current);
-    setPendingRegion(region);
-    transitionTimer.current = window.setTimeout(() => {
-      void navigate({ to, search }).finally(() => setPendingRegion(undefined));
-    }, 155);
-  }
-
-  const english = isEnglishPath(pathname);
-  const source =
-    Object.keys(regionalPages).find((key) => regionalPages[key] === pathname) ??
-    Object.keys(englishPaths).find((key) => englishPaths[key] === pathname) ??
-    (pathname.startsWith("/de/u/") || pathname.startsWith("/en/u/") ? pathname.slice(3) : pathname);
-  const registration =
-    pathname === "/de/registrieren" ||
-    pathname === "/en/register" ||
-    (pathname === "/profil" && new URLSearchParams(searchStr).get("mode") === "register");
-  const turkeySearch = registration ? { mode: "register" } : undefined;
-  const inGermany = pathname === "/de" || pathname.startsWith("/de/");
-  const germany = registration
-    ? "/de/registrieren"
-    : (regionalPages[source] ?? (source.startsWith("/u/") ? `/de${source}` : "/de"));
-  const turkey = registration
-    ? "/profil"
-    : source === "/de/4-dezember"
-      ? "/22-kasim"
-      : source.startsWith("/de") || source.startsWith("/en")
-        ? "/"
-        : source;
-  const englishTarget = inGermany
-    ? pathname.includes("12-aralik")
-      ? "/de/en/12-december"
-      : "/de/en"
-    : registration
-      ? "/en/register"
-      : englishPath(source);
-  if (inGermany)
-    return (
-      <nav aria-label="Ülke ve dil" className="flex items-center gap-2 text-xs">
-        <Link to="/" title="Türkiye">
-          Türkiye
-        </Link>
-        <Link to="/de" title="Almanya">
-          Almanya
-        </Link>
-        <Link
-          to={
-            pathname.includes("12-")
-              ? "/de/12-aralik"
-              : pathname.includes("events")
-                ? "/de/events"
-                : "/de"
-          }
-          className={!english ? "font-black underline" : ""}
-        >
-          TR
-        </Link>
-        <Link
-          to={
-            pathname.includes("12-")
-              ? "/de/en/12-december"
-              : pathname.includes("events")
-                ? "/de/en/events"
-                : "/de/en"
-          }
-          className={english ? "font-black underline" : ""}
-        >
-          EN
-        </Link>
-      </nav>
-    );
-  return (
-    <nav
-      className={`site-region-toggle ${className}`}
-      data-region={pendingRegion ?? (english ? "en" : german ? "de" : "tr")}
-      aria-label={english ? "Country / region" : german ? "Land / Region" : "Ülke / bölge"}
-    >
-      <span className="site-region-thumb" aria-hidden="true" />
-      <Link
-        to={turkey}
-        search={turkeySearch}
-        lang="tr"
-        aria-label="Türkiye"
-        title="Türkiye · Türkçe"
-        activeOptions={{ exact: true }}
-        aria-current={german || english ? undefined : "true"}
-        onClick={(event) => changeRegion(event, "tr", turkey, turkeySearch)}
-      >
-        TR
-      </Link>
-      <Link
-        to={germany}
-        lang="de"
-        aria-label="Deutschland"
-        title="Deutschland · Deutsch"
-        activeOptions={{ exact: true }}
-        aria-current={german ? "true" : undefined}
-        onClick={(event) => changeRegion(event, "de", germany)}
-      >
-        DE
-      </Link>
-      <Link
-        to={englishTarget}
-        lang="en"
-        aria-label="International English"
-        title="International · English"
-        activeOptions={{ exact: true }}
-        aria-current={english ? "true" : undefined}
-        onClick={(event) => changeRegion(event, "en", englishTarget)}
-      >
-        EN
-      </Link>
-    </nav>
-  );
+  return german ? (regionalPages[path] ?? path) : path;
 }
 
 export function SiteNav({
@@ -262,7 +98,6 @@ export function SiteNav({
           </DropdownMenuContent>
         </DropdownMenu>
       </nav>
-      <RegionSwitch german={german} className="site-bar-region" />
       <MobileSiteMenu german={german} />
     </header>
   );
@@ -271,29 +106,23 @@ export function SiteNav({
 function useSiteLink(to: SiteLink, german: boolean) {
   const { pathname } = useLocation();
   const english = isEnglishPath(pathname);
-  const target =
-    pathname.startsWith("/de") && to === "/etkinlikler"
-      ? english
-        ? "/de/en/events"
-        : "/de/events"
-      : english
-        ? englishPath(to)
-        : regionalPath(to, german);
   return {
-    target,
-    active: pathname === target,
+    active: pathname === to,
     label: linkLabels[to][english ? "en" : german ? "de" : "tr"],
   };
 }
 
 const SiteBarLink = forwardRef<
   HTMLAnchorElement,
-  { to: SiteLink; german: boolean; withIcon?: boolean } & Omit<ComponentPropsWithoutRef<"a">, "href">
+  { to: SiteLink; german: boolean; withIcon?: boolean } & Omit<
+    ComponentPropsWithoutRef<"a">,
+    "href"
+  >
 >(function SiteBarLink({ to, german, withIcon, ...props }, ref) {
-  const { target, active, label } = useSiteLink(to, german);
+  const { active, label } = useSiteLink(to, german);
   const Icon = linkIcons[to];
   return (
-    <Link ref={ref} {...props} to={target} aria-current={active ? "page" : undefined}>
+    <Link ref={ref} {...props} to={to} aria-current={active ? "page" : undefined}>
       {withIcon && (
         <span className="site-link-icon" aria-hidden="true">
           <Icon />
@@ -316,7 +145,7 @@ function BrandLink({
   const english = isEnglishPath(useLocation().pathname);
   return (
     <Link
-      to={english ? "/en" : german ? "/de" : "/"}
+      to="/"
       className={`notwork-logo-link ${className}`}
       onClick={onClick}
       aria-label={english ? "notwork home" : german ? "notwork Startseite" : "notwork ana sayfa"}
@@ -396,7 +225,6 @@ function MobileSiteMenu({ german = false }: { german?: boolean } = {}) {
                 WhatsApp Ankara
               </a>
             </div>
-            <RegionSwitch german={german} />
           </div>
         </Dialog.Content>
       </Dialog.Portal>
