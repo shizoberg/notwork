@@ -33,9 +33,9 @@ export const eventConfig: EventProductConfig = {
   venuePending: false,
   capacityLabel: "İzmir",
   description:
-    "Şu sıralar neyi çözmeye çalışıyorsun? Fikrini masaya getir, benzer bir sorunu başkalarının nasıl çözdüğünü dinle.",
+    "İşte yaşadığın mobbingi sisteme yaz, sahnede birlikte değerlendirelim. Bir psikolog veya avukat da ikinci yorumu yapsın.",
   descriptionContent: undefined,
-  tags: ["Fikir paylaşımı", "Serbest sohbet"],
+  tags: ["Mobbing hikayeleri", "Uzman yorumu"],
   gallery: stagePhotos.map(({ n, label, alt }) => ({
     src: `/community/${n}.jpg`,
     label,
@@ -46,11 +46,28 @@ export const eventConfig: EventProductConfig = {
     slug: "notwork-kulis-izmir-23-ocak",
     single: { price: 600, id: 81169 },
     duo: { price: 1100, id: 81171 },
-    soloNote: "Tek gelebilirsin. Bir sohbet konusu yeter.",
   }),
   startsAt: "2027-01-23T20:30:00+03:00",
   earlyCard: true,
   interviews: true,
+  night: [
+    {
+      title: "yaşadığını yaz",
+      text: "İşte yaşadığın mobbingi etkinlikte sisteme yaz.",
+    },
+    {
+      title: "sahnede konuşalım",
+      text: "Yazılanları sahneye taşıyıp birlikte değerlendiriyoruz.",
+    },
+    {
+      title: "uzmandan ikinci yorum",
+      text: "Bir psikolog veya avukat da aynı hikayeyi kendi alanından yorumlar.",
+    },
+    {
+      title: "Match ile tanış",
+      text: "Match seni grubunla eşleştirir, sohbet sahneden sonra da sürer.",
+    },
+  ],
   ticketGift: undefined,
   ticketUrl: "https://www.biletimgo.com/etkinlik/notwork-kulis-izmir-23-ocak-35895",
   waitlist: undefined,
@@ -62,7 +79,7 @@ export const Route = createFileRoute("/23-ocak")({
     createSeo({
       title: "notwork kulis · 23 Ocak 2027, İzmir",
       description:
-        "notwork kulis 23 Ocak 2027 Cumartesi günü İzmir'de. Sosyal Sahne · Folkart Time, saat 20.30.",
+        "İşte yaşadığın mobbingi yaz, sahnede birlikte değerlendirelim. Psikolog veya avukat yorumuyla notwork kulis, 23 Ocak 2027'de İzmir Sosyal Sahne'de.",
       path: "/23-ocak",
     }),
   component: () => <SoloTicketPage config={eventConfig} />,

@@ -48,6 +48,20 @@ export const eventConfig: EventProductConfig = {
   startsAt: "2027-01-20T20:00:00+03:00",
   earlyCard: true,
   interviews: true,
+  night: [
+    {
+      title: "sahnede 3 hikaye",
+      text: "Üç kişi sahneye çıkar, başarısızlık hikayesini kendi ağzından anlatır.",
+    },
+    {
+      title: "mikrofon sende",
+      text: "Mikrofonu salona uzatıyoruz. Soru sor, yorum yap ya da kendi hikayeni anlat.",
+    },
+    {
+      title: "Match ile tanış",
+      text: "Match grubunu bulur. Seni en çok etkileyen hikayeyle sohbete başlarsınız.",
+    },
+  ],
   ticketGift: undefined,
   ticketUrl: "https://www.biletimgo.com/etkinlik/notwork-sahne-ankara-20-ocak-35894",
   waitlist: undefined,

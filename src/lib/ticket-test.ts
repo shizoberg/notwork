@@ -1,14 +1,15 @@
 import { hasAnalyticsConsent } from "./cookie-consent.ts";
 
-/** The running ticket page test: half the visitors see the part for people coming alone.
+/** The ticket page test. Ended on 24 December 2026: everyone now sees version b.
+    While active, half the visitors see the part for people coming alone.
     a = the page as it was, b = with "Tek geliyorsan hiç dert etme". */
 export const ticketTest = {
   id: "tek-gelen",
-  active: true,
+  active: false as boolean,
   paths: ["/17-ocak", "/20-ocak"],
   /** Visitors each group needs before the result means anything (5% to 8%, 80% power). */
   target: 1060,
-} as const;
+};
 
 export type TicketVariant = "a" | "b";
 const storageKey = `notwork-test-${ticketTest.id}`;
@@ -36,7 +37,7 @@ export function ticketVariant(): TicketVariant | null {
 /** Added to analytics events from the tested pages, on the live site only. */
 export function ticketTestTag(path: string) {
   const page = path.replace(/\/+$/, "");
-  if (!(ticketTest.paths as readonly string[]).includes(page)) return "";
+  if (!ticketTest.paths.includes(page)) return "";
   if (!/^(www\.)?notwork\.me$/.test(window.location.hostname)) return "";
   if (forcedVariant(window.location.search)) return "";
   const variant = ticketVariant();

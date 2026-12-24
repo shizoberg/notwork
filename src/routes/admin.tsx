@@ -1,3 +1,4 @@
+import { ticketTest } from "@/lib/ticket-test";
 import { TicketTestReport } from "@/components/TicketTestReport";
 import { MatchQualityPanel } from "@/components/MatchQualityPanel";
 import { EventPollAdmin } from "@/components/EventPollAdmin";
@@ -1564,7 +1565,7 @@ function AdminPage() {
             <div className="mt-3 flex flex-wrap gap-3"><a href="/19-aralik" target="_blank" rel="noreferrer" className="font-bold underline">Bilet sayfasını aç ↗</a><button type="button" className="font-bold underline" onClick={() => { setSelectedHeatmapPath("/19-aralik"); setAnalyticsSection("heatmap"); }}>19 Aralık ısı haritası</button></div>
             <p className="mt-2 text-xs text-foreground/55">Bu veriler bilet butonuna yönlenmeyi ölçer. BiletimGO’da tamamlanan satış sayısı değildir.</p>
           </div>}
-          {["/17-ocak", "/20-ocak"].includes(selectedEventAnalyticsPath) && (
+          {ticketTest.active && ticketTest.paths.includes(selectedEventAnalyticsPath) && (
             <div className="mt-5">
               <TicketTestReport summaries={dailySummaries} />
             </div>
