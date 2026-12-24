@@ -5,7 +5,7 @@ import { EventProductPage, type EventProductConfig } from "@/components/EventPro
 import { InterviewReels } from "@/components/InterviewReels";
 import { eventConfig as current } from "@/routes/17-ocak";
 
-type Id = "solo" | "reels" | "price" | "early" | "scarce";
+type Id = "solo" | "reels" | "price" | "early" | "countdown";
 
 const experiments: {
   id: Id;
@@ -17,7 +17,7 @@ const experiments: {
 }[] = [
   {
     id: "solo",
-    title: "Tek geliyorsan doğru yerdesin",
+    title: "Tek geliyorsan hiç dert etme",
     change: "Bilet seçiminin üstünde kısa bir cümle, altında tek gelenlere özel bir bölüm.",
     study:
       "Yalnız gidecekler etkinlikten 4,76 keyif bekledi, sonra 5,25 aldı. Çekince gerçekten büyük. (Ratner ve Hamilton, 2015)",
@@ -51,16 +51,14 @@ const experiments: {
       "5 Ocak örnek. 850 TL’nin altına inmeden, ancak fiyat o gün gerçekten artacaksa kullan.",
   },
   {
-    id: "scarce",
-    title: "Kalan bilet sayısı",
-    change: "Bilet seçiminin üstünde kalan yer bilgisi.",
-    study:
-      "Opera biletinde bu mesaj satın alma niyetini 3,14’ten 2,90’a düşürdü. En sona bırak. (Fenko ve ark., 2017)",
-    measure: "“Bileti al”a basanların oranı, düşerse hemen kapat",
-    sample: "8 bilet örnek. Yalnızca gerçek stokla kullan.",
+    id: "countdown",
+    title: "Etkinliğe geri sayım",
+    change: "Kapı açılışına kalan gerçek süre, saniye saniye.",
+    study: "Listedeki makaleler bunu ölçmüyor, bu bizim denememiz.",
+    measure: "“Bileti al”a basanların oranı",
   },
 ];
-const suggested: Id[] = ["solo", "reels", "price"];
+const suggested: Id[] = ["solo", "reels", "price", "countdown"];
 const earlyEnd = Date.parse("2027-01-05T23:59:00+03:00");
 
 function TimeLeft() {
@@ -80,6 +78,41 @@ function TimeLeft() {
   );
 }
 
+const eventStart = Date.parse("2027-01-17T20:00:00+03:00");
+
+/** The real time left until the doors open. Gone once the event starts. */
+function Countdown() {
+  const [now, setNow] = useState<number>();
+  useEffect(() => {
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const left = now === undefined ? undefined : Math.floor((eventStart - now) / 1000);
+  if (left !== undefined && left <= 0) return null;
+  const parts = [
+    ["gün", 86_400, Infinity],
+    ["saat", 3600, 24],
+    ["dakika", 60, 60],
+    ["saniye", 1, 60],
+  ] as const;
+  return (
+    <span className="tl-count" role="timer" aria-label="Etkinliğe kalan süre">
+      <b>Etkinliğe kalan süre</b>
+      {parts.map(([label, size, wrap]) => {
+        const value =
+          left === undefined ? "--" : String(Math.floor(left / size) % wrap).padStart(2, "0");
+        return (
+          <span key={label}>
+            <i key={value}>{value}</i>
+            {label}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
 function configFor(on: Set<Id>): EventProductConfig {
   const [single, duo] = current.tickets;
   const saved = 2 * single.price - duo.price;
@@ -92,7 +125,7 @@ function configFor(on: Set<Id>): EventProductConfig {
         {current.description}
         {on.has("solo") && (
           <span className="tl-note" data-tone="sand">
-            <b>Tek geliyorsan doğru yerdesin</b>
+            <b>Tek geliyorsan hiç dert etme</b>
             Match seni grubunla eşleştirir, ilk sohbet sorunu da biz hazırlarız.
           </span>
         )}
@@ -102,11 +135,7 @@ function configFor(on: Set<Id>): EventProductConfig {
             Erken dönem biletleri 5 Ocak 23.59’da sona eriyor.
           </span>
         )}
-        {on.has("scarce") && (
-          <span className="tl-note" data-tone="rose">
-            <b>Son 8 bilet</b>
-          </span>
-        )}
+        {on.has("countdown") && <Countdown />}
       </>
     ),
     tickets: current.tickets.map((ticket) => {
@@ -122,9 +151,10 @@ function configFor(on: Set<Id>): EventProductConfig {
           badge: undefined,
           note:
             saved > 0
-              ? `Toplam ${ticket.price} TL. İki ayrı bilete göre ${saved} TL tasarruf.`
-              : `Toplam ${ticket.price} TL.`,
+              ? `Çift kişilik bilet. Toplam ${ticket.price} TL. İki ayrı bilete göre ${saved} TL tasarruf.`
+              : `Çift kişilik bilet. Toplam ${ticket.price} TL.`,
         };
+      if (ticket.id === "duo") return { ...ticket, note: `Çift kişilik bilet. ${ticket.note}` };
       return ticket;
     }),
   };
@@ -136,7 +166,7 @@ function SoloSection() {
       <div className="ev-in">
         <img src="/community/3.jpg" alt="Etkinlikte sohbet eden katılımcılar" loading="lazy" />
         <div>
-          <h2>tek geliyorsan doğru yerdesin</h2>
+          <h2>tek geliyorsan hiç dert etme</h2>
           <p>Kapıdan girdiğinde kimseyi tanımak zorunda değilsin.</p>
           <ol>
             <li>Kiminle tanışmak istediğini yaz.</li>
