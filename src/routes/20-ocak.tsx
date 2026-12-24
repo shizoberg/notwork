@@ -3,6 +3,7 @@ import { sahneDemo } from "@/components/EventNight";
 import type { EventProductConfig } from "@/components/EventProductPage";
 import { TicketTestPage } from "@/components/TicketTestPage";
 import { biletimgoTickets } from "@/lib/biletimgo-tickets";
+import { interviewSlide } from "@/lib/interview-slide";
 import { createSeo } from "@/lib/seo";
 import { eventConfig as sahne } from "./22-kasim";
 
@@ -35,12 +36,18 @@ export const eventConfig: EventProductConfig = {
     "Sahnede 3 başarısızlık hikayesi dinle. Ardından Match ile grubunu bul ve seni en çok etkileyen hikayeyle sohbete başla.",
   descriptionContent: undefined,
   tags: ["Başarısızlık hikayeleri", "İlham verici"],
-  gallery: photos.map(({ n, label, alt }) => ({
-    src: `/community/${n}.jpg`,
-    label,
-    alt,
-    hideSubtitle: n !== 8,
-  })),
+  gallery: [
+    ...photos.map(({ n, label, alt }) => ({
+      src: `/community/${n}.jpg`,
+      label,
+      alt,
+      hideSubtitle: n !== 8,
+    })),
+    interviewSlide(
+      1,
+      "Röportaj: Bir katılımcı başarısızlık hikayelerini dinledikten sonra konuşuyor",
+    ),
+  ],
   tickets: biletimgoTickets({
     slug: "notwork-sahne-ankara-20-ocak",
     single: { price: 600, id: 81170 },
