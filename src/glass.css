@@ -6244,7 +6244,6 @@ html[data-notwork-entry-ready="true"] .event-entry-dock {
 @media (min-width: 768px) {
   .site-bar { min-height: 72px; }
   .site-bar-links { display: flex; }
-  .site-bar-region.site-region-toggle { display: grid; }
   .site-bar-region { display: flex; }
   .site-bar > .site-menu-button { display: none; }
 }
@@ -6958,6 +6957,7 @@ button.app-button:disabled { background: #2a2b30; color: #b4bac3; }
 .ms-list a:hover svg { transform: translate(3px, -3px); }
 .ms .np-join a { margin-top: 24px; }
 .mp { --tone: #d6c1ff; }
+.site-bar:has(+ .mp) { background: #0d181d; animation: none; }
 .site-bar + .mp { padding-top: 64px; }
 .mp-back { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; font-size: 16px; font-weight: 600; color: #12303b; }
 .mp-photos { display: flex; gap: 8px; margin: 0 -16px; padding: 0 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 16px; scrollbar-width: none; list-style: none; }
