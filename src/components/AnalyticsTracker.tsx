@@ -6,6 +6,7 @@ import {
   hasAnalyticsConsent,
 } from "@/lib/cookie-consent";
 
+import { isKulisPath } from "@/lib/kulis";
 import { ticketTestTag } from "@/lib/ticket-test";
 
 type EventPayload = {
@@ -75,7 +76,7 @@ export function AnalyticsTracker() {
 
   useEffect(() => {
     if (!hasConsent) return;
-    if (location.pathname.startsWith("/admin")) return;
+    if (location.pathname.startsWith("/admin") || isKulisPath(location.pathname)) return;
     if (new URLSearchParams(window.location.search).get("analyticsPreview") === "1") return;
     if (!sessionStarted.current) {
       sendEvent({ type: "session_start" });
@@ -86,7 +87,7 @@ export function AnalyticsTracker() {
 
   useEffect(() => {
     if (!hasConsent) return;
-    if (location.pathname.startsWith("/admin")) return;
+    if (location.pathname.startsWith("/admin") || isKulisPath(location.pathname)) return;
     if (new URLSearchParams(window.location.search).get("analyticsPreview") === "1") return;
     const startedAt = Date.now();
     const scrollMarks = new Set<number>();

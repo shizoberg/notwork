@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { kulisDemo } from "@/components/EventNight";
 import type { EventProductConfig } from "@/components/EventProductPage";
 import { SoloTicketPage } from "@/components/TicketTestPage";
 import { biletimgoTickets } from "@/lib/biletimgo-tickets";
@@ -33,7 +34,7 @@ export const eventConfig: EventProductConfig = {
   venuePending: false,
   capacityLabel: "İzmir",
   description:
-    "İşte yaşadığın mobbingi sisteme yaz, sahnede birlikte değerlendirelim. Bir psikolog veya avukat da ikinci yorumu yapsın.",
+    "İşte yaşadığın mobbingi isimsiz yaz, sahnede birlikte değerlendirelim. Bir psikolog veya avukat da ikinci yorumu yapsın.",
   descriptionContent: undefined,
   tags: ["Mobbing hikayeleri", "Uzman yorumu"],
   gallery: stagePhotos.map(({ n, label, alt }) => ({
@@ -50,14 +51,15 @@ export const eventConfig: EventProductConfig = {
   startsAt: "2027-01-23T20:30:00+03:00",
   earlyCard: true,
   interviews: true,
+  nightDemo: kulisDemo,
   night: [
     {
       title: "yaşadığını yaz",
-      text: "İşte yaşadığın mobbingi etkinlikte sisteme yaz.",
+      text: "İşte yaşadığın mobbingi telefonundan isimsiz yaz. Önce ekibimiz okur.",
     },
     {
       title: "sahnede konuşalım",
-      text: "Yazılanları sahneye taşıyıp birlikte değerlendiriyoruz.",
+      text: "Onaylanan yazıları sahneye taşıyıp birlikte değerlendiriyoruz.",
     },
     {
       title: "uzmandan ikinci yorum",
@@ -79,7 +81,7 @@ export const Route = createFileRoute("/23-ocak")({
     createSeo({
       title: "notwork kulis · 23 Ocak 2027, İzmir",
       description:
-        "İşte yaşadığın mobbingi yaz, sahnede birlikte değerlendirelim. Psikolog veya avukat yorumuyla notwork kulis, 23 Ocak 2027'de İzmir Sosyal Sahne'de.",
+        "İşte yaşadığın mobbingi isimsiz yaz, sahnede birlikte değerlendirelim. Psikolog veya avukat yorumuyla notwork kulis, 23 Ocak 2027'de İzmir Sosyal Sahne'de.",
       path: "/23-ocak",
     }),
   component: () => <SoloTicketPage config={eventConfig} />,

@@ -1,3 +1,4 @@
+import { isKulisPath } from "@/lib/kulis";
 import { selectEvent } from "@/lib/select-event";
 import { decemberExperiences } from "@/lib/experience-events";
 import { isEnglishPath } from "@/lib/english-site";
@@ -172,6 +173,7 @@ function RootComponent() {
     pathname.startsWith("/launch-space") ||
     pathname.startsWith("/notwork-etkinlik") ||
     pathname.startsWith("/notwork-sahne") ||
+    isKulisPath(pathname) ||
     pathname === "/adminnotwork" ||
     pathname === "/adminlaunch" ||
     pathname === "/adminalaunch";
@@ -192,7 +194,7 @@ function RootComponent() {
         )}
         {!hideWhatsAppChannel && !demo && <WhatsAppChannelCta german={german} english={isEnglishPath(pathname)} />}
       </div>
-      <CookieConsent german={german} english={isEnglishPath(pathname)} />
+      {!isKulisPath(pathname) && <CookieConsent german={german} english={isEnglishPath(pathname)} />}
     </QueryClientProvider>
   );
 }
