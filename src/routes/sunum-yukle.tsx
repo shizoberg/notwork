@@ -21,14 +21,14 @@ export const Route = createFileRoute("/sunum-yukle")({
 
 const nightDate = new Intl.DateTimeFormat("tr", { day: "numeric", month: "long", timeZone: "UTC" });
 const tracks = [
-  { value: "ilişki", label: "İlişki", emoji: "💔" },
-  { value: "kariyer", label: "Kariyer", emoji: "💼" },
-  { value: "macera", label: "Macera", emoji: "🏔️" },
+  { value: "girişim", label: "Girişim", emoji: "🚀" },
+  { value: "iş hayatı", label: "İş hayatı", emoji: "💼" },
+  { value: "freelance", label: "Freelance", emoji: "💻" },
 ];
 const titles = [
   "Üç ayda kurduğum şirketi nasıl batırdım",
-  "Herkese evet dedim, kendime hayır",
-  "Yanlış uçağa bindim, doğru yere gittim",
+  "Her işe evet dedim, hiçbirini bitiremedim",
+  "Yanlış bölümü okudum, doğru işi buldum",
   "Terfi aldım, ertesi gün istifa ettim",
   "Hayalimdeki işten altı haftada kaçtım",
 ];
@@ -48,7 +48,7 @@ function PresentationUpload() {
     email: "",
     kind: "Başarısızlık hikayesi",
     event: nights[0],
-    track: "ilişki",
+    track: tracks[0].value,
     title: "",
     story: "",
     slidesUrl: "",

@@ -6895,7 +6895,7 @@ body:has(.ku) { background: #f4f9fa; } .ku-logo { margin-bottom: 40px; font-fami
 .st-stage { position: relative; overflow: hidden; container-type: inline-size; height: 52svh; min-height: 330px; background: #0d181d; }
 .st-stage img { position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 4 / 5; max-width: none; }
 .st-stage i { position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 4 / 5; background: #7fe3dd; clip-path: polygon(36.2% 0, 100% 0, 100% 45.2%, 36.6% 49.4%); mix-blend-mode: color; opacity: 0; transition: opacity .5s, background-color .5s; }
-.st-stage[data-track="ilişki"] i { background: #ff6ea8; opacity: .8; } .st-stage[data-track="kariyer"] i { background: #a77bff; opacity: .8; }
+.st-stage[data-track="girişim"] i { background: #ff6ea8; opacity: .8; } .st-stage[data-track="iş hayatı"] i { background: #a77bff; opacity: .8; }
 .st-stage p { position: absolute; top: 15cqw; left: 41cqw; width: 56cqw; margin: 0; font-family: var(--font-brand); font-size: 7.4cqw; line-height: 1; color: #f3fffd; text-wrap: balance; overflow-wrap: anywhere; rotate: -1.5deg; opacity: .94; text-shadow: 0 0 2.4cqw #ffffff70; } .st-stage p[data-long="true"] { font-size: 5.8cqw; }
 .st-stage small { position: absolute; top: 47cqw; left: 70cqw; max-width: 28cqw; font-size: 3cqw; font-weight: 600; color: #0d181dcc; rotate: -2.5deg; }
 .st-form { padding: 28px 16px 40px; background: #f4f9fa; color: #12303b; }
