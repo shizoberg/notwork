@@ -870,7 +870,6 @@ export function NetworkingExperience({
             field={activeGroupId}
             onField={setActiveGroupId}
             fieldOf={(member) => getRoleGroup(member).id}
-            signedIn={Boolean(viewerUsername)}
           />
         </main>
         <SiteFooter german={german} />

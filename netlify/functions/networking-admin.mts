@@ -1,7 +1,7 @@
 import { memberCountry, type MemberCountry } from "../../src/lib/member-country.ts";
-import { denyAdmin } from "./_admin-auth.mjs";
+import { adminError, adminRequest } from "./_admin-auth.mjs";
 import { getStore } from "@netlify/blobs";
-import type { Config, Context } from "@netlify/functions";
+import type { Config } from "@netlify/functions";
 
 type MemberRow = {
   country?: MemberCountry;
@@ -34,7 +34,6 @@ type ChangeRequest = {
 };
 
 type AdminInput = {
-  password?: string;
   action?: "list" | "create" | "update" | "delete" | "approve" | "reject";
   member?: MemberInput;
   username?: string;
@@ -138,12 +137,13 @@ async function jsonResponse(store: ReturnType<typeof getStore>) {
   );
 }
 
-export default async (request: Request, _context: Context) => {
-  if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
-
-  const input = (await request.json()) as AdminInput;
-  const denied = await denyAdmin(request, input.password);
-  if (denied) return denied;
+async function handle(request: Request) {
+  const input = await adminRequest<AdminInput>(
+    request,
+    ({ action, username }) =>
+      action === "delete" && `Networking üyesi silindi: ${String(username).slice(0, 80)}`,
+  );
+  if (input instanceof Response) return input;
 
   const store = getStore({ name: "networking-members", consistency: "strong" });
   const action = input.action || "list";
@@ -211,6 +211,14 @@ export default async (request: Request, _context: Context) => {
   }
 
   return new Response("Geçersiz işlem", { status: 400 });
+}
+
+export default async (request: Request) => {
+  try {
+    return await handle(request);
+  } catch (error) {
+    return adminError(error, "Üye kayıtları alınamadı");
+  }
 };
 
 export const config: Config = { path: "/api/networking/admin" };

@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { AdminGate } from "@/components/AdminGate";
+import { adminRequest, adminSession } from "@/lib/admin-api";
+import { csvCell } from "@/lib/csv";
 import { createNoIndexSeo } from "@/lib/seo";
 
 export const Route = createFileRoute("/on-basvuru-admin")({
@@ -17,22 +20,33 @@ const show = (r: Row, k: keyof Row) =>
   k === "createdAt" ? new Date(r.createdAt).toLocaleString("tr-TR") : k === "stage" ? stageLabel[r.stage] || r.stage : k === "marketing" ? (r.marketing ? "Evet" : "Hayır") : String(r[k] ?? "");
 
 function Admin() {
+  return (
+    <AdminGate>
+      <Applications />
+    </AdminGate>
+  );
+}
+
+function Applications() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState("");
   const [q, setQ] = useState("");
 
-  async function load(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function load() {
     setError("");
-    const res = await fetch("/api/pre-application", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "list", password: new FormData(e.currentTarget).get("password") }) });
-    if (!res.ok) return setError(res.status === 401 ? "Şifre hatalı" : "Liste alınamadı");
-    const data = (await res.json()) as { rows: Row[] };
-    setRows(data.rows.sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+    try {
+      const data = await adminRequest<{ rows: Row[] }>("/api/pre-application", { action: "list" }, "Liste alınamadı.");
+      setRows(data.rows.sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Liste alınamadı.");
+    }
   }
+  useEffect(() => {
+    void load();
+  }, []);
 
   function csv() {
-    const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
-    const text = [cols.map((c) => esc(c[1])).join(","), ...(rows || []).map((r) => cols.map(([k]) => esc(show(r, k))).join(","))].join("\n");
+    const text = [cols.map((c) => csvCell(c[1])).join(","), ...(rows || []).map((r) => cols.map(([k]) => csvCell(show(r, k))).join(","))].join("\n");
     const url = URL.createObjectURL(new Blob(["\ufeff" + text], { type: "text/csv;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
@@ -45,47 +59,95 @@ function Admin() {
   const byStage = (rows || []).reduce<Record<string, number>>((m, r) => ((m[r.stage] = (m[r.stage] || 0) + 1), m), {});
 
   return (
-    <main className="min-h-[100svh] bg-[#eef7f8] px-4 pb-36 pt-6 text-foreground">
-      <div className="mx-auto max-w-6xl">
-        <h1 className="font-display text-3xl font-black tracking-[-.04em]">Ön başvurular</h1>
-        {!rows ? (
-          <form onSubmit={load} className="mt-6 flex max-w-sm gap-2">
-            <input name="password" type="password" required placeholder="Admin şifresi" className="flex-1 rounded-full border border-foreground/10 bg-white px-4 py-3 text-sm" />
-            <button className="rounded-full bg-foreground px-5 text-sm font-bold text-white">Aç</button>
-            {error && <p role="alert" className="self-center text-sm text-red-700">{error}</p>}
-          </form>
-        ) : (
+    <div className="adm adm-single">
+      <main className="adm-main">
+        <header className="adm-head">
+          <div>
+            <h1>Ön başvurular</h1>
+            <p>{rows ? `${rows.length} başvuru` : error ? "" : "Yükleniyor"}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={csv} disabled={!rows?.length} className="adm-go">
+              CSV indir
+            </button>
+            <button
+              type="button"
+              className="adm-quiet"
+              onClick={() => void adminSession.logout().catch(() => setError("Çıkış yapılamadı. Tekrar dene."))}
+            >
+              Çıkış yap
+            </button>
+          </div>
+        </header>
+        {error && (
+          <div role="alert" className="adm-alert">
+            <span>{error}</span>
+            <button type="button" onClick={() => void load()}>
+              Tekrar dene
+            </button>
+          </div>
+        )}
+        {rows && (
           <>
-            <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
-              <span className="rounded-full bg-white px-4 py-2 font-bold">{rows.length} başvuru</span>
+            <div className="mt-6 flex flex-wrap items-end gap-3">
+              <label className="grow text-sm font-semibold sm:max-w-xs">
+                Başvurularda ara
+                <input
+                  type="search"
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  className="mt-1.5 block w-full rounded-xl bg-white px-4"
+                />
+              </label>
               {Object.entries(byStage).map(([k, n]) => (
-                <span key={k} className="rounded-full bg-white/70 px-3 py-2">{stageLabel[k] || k}: {n}</span>
+                <span key={k} className="rounded-full bg-muted px-3 py-2 text-sm">
+                  {stageLabel[k] || k || "Aşama yok"}: <b>{n}</b>
+                </span>
               ))}
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ara…" className="ml-auto rounded-full border border-foreground/10 bg-white px-4 py-2" />
-              <button onClick={csv} className="rounded-full bg-foreground px-4 py-2 font-bold text-white">CSV indir</button>
             </div>
-            <div className="mt-4 overflow-x-auto rounded-2xl border border-foreground/10 bg-white">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-foreground/5">
-                  <tr>{cols.map(([k, l]) => <th key={k} className="whitespace-nowrap px-3 py-2 font-bold">{l}</th>)}</tr>
+            <div className="mt-5 overflow-x-auto rounded-2xl border border-border bg-card">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-muted">
+                  <tr>
+                    {cols.map(([k, l]) => (
+                      <th key={k} className="whitespace-nowrap px-4 py-3 font-semibold">
+                        {l}
+                      </th>
+                    ))}
+                  </tr>
                 </thead>
                 <tbody>
                   {list.map((r) => (
-                    <tr key={r.id} className="border-t border-foreground/5 align-top">
+                    <tr key={r.id} className="border-t border-border align-top">
                       {cols.map(([k]) => (
-                        <td key={k} className={`px-3 py-2 ${k === "work" || k === "need" ? "min-w-[260px]" : "whitespace-nowrap"}`}>
-                          {k === "link" && /^https?:\/\//.test(r.link) ? <a href={r.link} target="_blank" rel="noreferrer" className="underline">{r.link}</a> : show(r, k)}
+                        <td
+                          key={k}
+                          className={`px-4 py-3 ${k === "work" || k === "need" ? "min-w-[260px]" : "whitespace-nowrap"}`}
+                        >
+                          {k === "link" && /^https?:\/\//.test(r.link) ? (
+                            <a href={r.link} target="_blank" rel="noreferrer" className="underline">
+                              {r.link}
+                            </a>
+                          ) : (
+                            show(r, k)
+                          )}
                         </td>
                       ))}
                     </tr>
                   ))}
-                  {!list.length && <tr><td colSpan={cols.length} className="px-3 py-6 text-center text-foreground/50">Henüz başvuru yok.</td></tr>}
+                  {!list.length && (
+                    <tr>
+                      <td colSpan={cols.length} className="px-4 py-8 text-center">
+                        {rows.length ? "Aramana uyan başvuru yok." : "Henüz başvuru yok."}
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
           </>
         )}
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

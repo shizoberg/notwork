@@ -42,6 +42,8 @@ export async function functionSandbox(options = {}) {
       if (!/\.(mts|ts)$/.test(name)) continue;
       const source = (await fs.readFile(path.join(root, directory, name), "utf8"))
         .replaceAll('"@netlify/blobs"', JSON.stringify(pathToFileURL(mock).href))
+        .replaceAll('"@netlify/database"', JSON.stringify(import.meta.resolve("@netlify/database")))
+        .replaceAll('"@resvg/resvg-wasm"', JSON.stringify(import.meta.resolve("@resvg/resvg-wasm")))
         .replace(/(from\s+["'][^"']+)\.ts(["'])/g, "$1.js$2");
       const compiled = ts.transpileModule(source, {
         compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
@@ -62,9 +64,24 @@ export async function functionSandbox(options = {}) {
     path.join(root, "netlify/data/21-agustos-network-sample.json"),
     path.join(temp, "netlify/data/21-agustos-network-sample.json"),
   );
+  const load = (name) =>
+    import(pathToFileURL(path.join(temp, "netlify/functions", `${name}.mjs`)));
+  // Signs in like the panel does. The headers go on every admin request to the same address.
+  const adminHeaders = async (password, origin = "http://127.0.0.1") => {
+    const response = await (await load("admin-session")).default(
+      new Request(`${origin}/api/admin/session`, {
+        method: "POST",
+        headers: { origin },
+        body: JSON.stringify({ action: "login", password }),
+      }),
+    );
+    if (!response.ok) throw new Error(await response.text());
+    return { origin, cookie: response.headers.get("set-cookie").split(";")[0] };
+  };
   return {
+    adminHeaders,
     loadLib: (name) => import(pathToFileURL(path.join(temp, "src/lib", `${name}.js`))),
-    load: (name) => import(pathToFileURL(path.join(temp, "netlify/functions", `${name}.mjs`))),
+    load,
     blobs: await import(pathToFileURL(mock)),
     cleanup: () => fs.rm(temp, { recursive: true, force: true }),
   };

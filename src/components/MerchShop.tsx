@@ -1,123 +1,231 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Mail } from "lucide-react";
-import { useState } from "react";
+import { ChevronDown, Plus } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { MerchCart } from "@/components/MerchCart";
+import { ProductPhoto } from "@/components/ProductPhoto";
+import { Quantity } from "@/components/Quantity";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
-import { merch, type MerchProduct } from "@/lib/merch";
+import { StickerBoard } from "@/components/StickerBoard";
+import { formatLira } from "@/lib/biletimgo-tickets";
+import { merch, merchLooks, type MerchProduct } from "@/lib/merch";
+import { addToCart } from "@/lib/merch-cart";
+import { shortDay } from "@/lib/night-card";
+import { splitSiteEvents } from "@/lib/site-events";
 
-function Photo({ photo }: { photo: MerchProduct["photos"][number] }) {
-  return (
-    <span className="ms-photo" data-zoom={photo.zoom}>
-      <img src={`/community/${photo.n}.jpg`} alt={photo.alt} />
-    </span>
-  );
-}
+const priceOf = (product: MerchProduct) =>
+  product.price ? formatLira(product.price) : "Fiyat için sor";
 
 function ProductCard({ product }: { product: MerchProduct }) {
   return (
-    <li>
+    <li className="mc">
       <Link to="/merch/$id" params={{ id: product.id }}>
-        <span className="ms-frame">
-          {product.photos.slice(0, 2).map((photo) => (
-            <Photo key={photo.n} photo={photo} />
-          ))}
-          <em>Yakında</em>
+        <span className="mc-photo">
+          <ProductPhoto photo={product.photos[0]} />
+          <span aria-hidden="true">
+            <ProductPhoto photo={product.photos[1]} />
+          </span>
         </span>
         <strong>{product.name}</strong>
-        <span>{product.sizes ? product.sizes.join(", ") : "Tek beden"}</span>
+        <span className="mc-price">{priceOf(product)}</span>
+        {product.sizes && <small>{product.sizes.join(", ")}</small>}
       </Link>
     </li>
   );
 }
 
 export function MerchShop() {
+  const [cartOpen, setCartOpen] = useState(false);
   return (
     <div className="min-h-screen">
       <SiteNav />
       <main className="home ms">
-        <div className="ev-in">
-          <h1>merch</h1>
-          <p>Etkinliklerde gördüğün ürünler, yakında satışta.</p>
-          <ul className="ms-grid">
+        <section className="ev-in ms-shop">
+          <div className="ms-head">
+            <h1>merch</h1>
+            <MerchCart open={cartOpen} onOpen={setCartOpen} />
+          </div>
+          <ul className="ms-shelf">
             {merch.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
-            <li className="ms-tile">
-              <Link to="/etkinlikler">
-                önce etkinlikte gör <ArrowUpRight aria-hidden="true" />
-              </Link>
-            </li>
           </ul>
-        </div>
+        </section>
+        <Looks />
       </main>
       <SiteFooter />
     </div>
   );
 }
 
+/** Photos from the nights; a dot opens the product it sits on. */
+function Looks() {
+  const [open, setOpen] = useState("");
+  return (
+    <section className="ml-looks">
+      <div className="ev-in">
+        <h2>gecede nasıl duruyor?</h2>
+        <ul tabIndex={0} aria-label="Gecelerden fotoğraflar">
+          {merchLooks.map((look) => (
+            <li key={look.photo}>
+              <img src={`/community/${look.photo}.jpg`} alt={look.alt} loading="lazy" />
+              {look.spots.map((spot) => {
+                const product = merch.find((item) => item.id === spot.id)!;
+                const key = `${look.photo}-${spot.id}`;
+                return (
+                  <span
+                    key={key}
+                    className="lk"
+                    data-side={spot.x > 50 ? "left" : "right"}
+                    style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={open === key}
+                      aria-label={`Fotoğraftaki ürün: ${product.name}`}
+                      onClick={() => setOpen(open === key ? "" : key)}
+                    >
+                      <Plus size={20} aria-hidden="true" />
+                    </button>
+                    {open === key && (
+                      <Link to="/merch/$id" params={{ id: product.id }}>
+                        <strong>{product.name}</strong>
+                        Ürüne git
+                      </Link>
+                    )}
+                  </span>
+                );
+              })}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 export function MerchProductPage({ product }: { product: MerchProduct }) {
-  const [size, setSize] = useState("");
   const [shown, setShown] = useState(0);
-  const subject = `notwork merch: ${product.name}${size ? `, ${size} beden` : ""}`;
+  const [size, setSize] = useState("");
+  const [count, setCount] = useState(1);
+  const [missing, setMissing] = useState(false);
+  const [added, setAdded] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+  const add = (event: { preventDefault: () => void }, buyNow: boolean) => {
+    event.preventDefault();
+    if (product.sizes && !size) return setMissing(true);
+    addToCart(product.id, size || undefined, count);
+    setCount(1);
+    setAdded(true);
+    if (buyNow) setCartOpen(true);
+  };
   return (
     <div className="min-h-screen">
       <SiteNav />
       <main className="home ms">
-        <div className="ev-in">
-          <nav className="mp-path" aria-label="Konum">
-            <Link to="/merch">Merch</Link> / <span aria-current="page">{product.name}</span>
-          </nav>
+        <div className="ev-in ms-shop">
+          <div className="mp-top">
+            <nav className="mp-path" aria-label="Konum">
+              <Link to="/merch">Merch</Link> / <span aria-current="page">{product.name}</span>
+            </nav>
+            <MerchCart open={cartOpen} onOpen={setCartOpen} />
+          </div>
           <section className="mp-main">
             <div className="mp-gallery">
-              <Photo photo={product.photos[shown]} />
+              <ProductPhoto key={shown} photo={product.photos[shown]} />
               <div role="group" aria-label="Ürün fotoğrafları">
                 {product.photos.map((photo, index) => (
                   <button
-                    key={photo.n}
+                    key={photo.view}
                     type="button"
-                    aria-label={`${index + 1}. fotoğraf`}
+                    aria-label={`Fotoğraf: ${photo.view}`}
                     aria-pressed={shown === index}
                     onClick={() => setShown(index)}
                   >
-                    <Photo photo={photo} />
+                    <ProductPhoto photo={photo} />
                   </button>
                 ))}
               </div>
             </div>
-            <div className="mp-info">
+            <form
+              className="mp-info"
+              onSubmit={(event) => add(event, false)}
+              aria-label="Sepete ekle"
+            >
               <h1>{product.name}</h1>
-              <p className="mp-status">Yakında satışta</p>
+              <p className="mp-price">{priceOf(product)}</p>
+              <p>{product.text}</p>
               {product.sizes && (
-                <fieldset className="sp-choice">
-                  <legend>Beden</legend>
-                  {product.sizes.map((option) => (
-                    <label key={option}>
-                      <input
-                        type="radio"
-                        name="size"
-                        checked={size === option}
-                        onChange={() => setSize(option)}
-                      />
-                      {option}
-                    </label>
-                  ))}
+                <fieldset data-missing={missing}>
+                  <legend>Beden{size && `: ${size}`}</legend>
+                  <div className="ma-sizes">
+                    {product.sizes.map((option) => (
+                      <button
+                        key={option}
+                        type="button"
+                        aria-pressed={size === option}
+                        onClick={() => {
+                          setSize(option);
+                          setMissing(false);
+                          setAdded(false);
+                        }}
+                      >
+                        {option}
+                      </button>
+                    ))}
+                  </div>
+                  <p role="alert">{missing ? "Önce bedenini seç." : ""}</p>
                 </fieldset>
               )}
-              <a
-                className="mp-buy"
-                href={`mailto:berk@notwork.me?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent("Merhaba, bu ürün satışa çıkınca haber verir misiniz?")}`}
-              >
-                <Mail size={20} aria-hidden="true" /> Satışa çıkınca haber ver
-              </a>
-              <p>{product.text}</p>
-              <ul>
-                {product.details.map((detail) => (
-                  <li key={detail}>{detail}</li>
-                ))}
-              </ul>
-            </div>
+              <div className="mp-buy">
+                <Quantity of={product.name} count={count} onCount={setCount} />
+                <button type="submit" className="ma-add">
+                  Sepete ekle
+                </button>
+                <button type="button" className="ma-buy" onClick={(event) => add(event, true)}>
+                  Hemen al
+                </button>
+              </div>
+              <p role="status" className="mp-added">
+                {added && (
+                  <>
+                    Sepetine eklendi.{" "}
+                    <button type="button" onClick={() => setCartOpen(true)}>
+                      Sepete git
+                    </button>
+                  </>
+                )}
+              </p>
+              <Details title="Ürün bilgisi" open>
+                <ul>
+                  {product.details.map((detail) => (
+                    <li key={detail}>{detail}</li>
+                  ))}
+                </ul>
+              </Details>
+              <Details title="Ödeme ve teslimat">
+                <p>
+                  Siparişin WhatsApp ya da e-posta ile bize gelir. Ödemeyi ve teslimatı o mesajda
+                  konuşuruz.
+                </p>
+              </Details>
+              <Details title="Almadan önce gör">
+                <p>
+                  Sıradaki geceler:{" "}
+                  {splitSiteEvents().upcoming.map((event, index) => (
+                    <span key={event.id}>
+                      {index > 0 && ", "}
+                      <Link to={event.href ?? "/etkinlikler"}>
+                        {shortDay(event.dateIso)} {event.city}
+                      </Link>
+                    </span>
+                  ))}
+                  . Gelmeden önce ürünün masada olup olmayacağını sor.
+                </p>
+              </Details>
+            </form>
           </section>
-          <h2>bunlar da var</h2>
-          <ul className="ms-grid">
+          <h2>Diğer ürünler</h2>
+          <ul className="ms-shelf">
             {merch
               .filter((other) => other.id !== product.id)
               .map((other) => (
@@ -125,8 +233,28 @@ export function MerchProductPage({ product }: { product: MerchProduct }) {
               ))}
           </ul>
         </div>
+        {product.id === "sticker-seti" && <StickerBoard />}
       </main>
       <SiteFooter />
     </div>
+  );
+}
+
+function Details({
+  title,
+  open,
+  children,
+}: {
+  title: string;
+  open?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <details className="mp-details" open={open}>
+      <summary>
+        {title} <ChevronDown size={20} aria-hidden="true" />
+      </summary>
+      {children}
+    </details>
   );
 }

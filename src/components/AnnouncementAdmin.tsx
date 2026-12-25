@@ -1,3 +1,4 @@
+import { adminRequest } from "@/lib/admin-api";
 import { useRef, useState } from "react";
 type Draft = {
   id: string;
@@ -31,7 +32,7 @@ type Payload = {
   campaignLocked: boolean;
   updatedAt: string | null;
 };
-export function AnnouncementAdmin({ password }: { password: string }) {
+export function AnnouncementAdmin() {
   const stopSending = useRef(false);
   const [data, setData] = useState<Payload | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -49,21 +50,10 @@ export function AnnouncementAdmin({ password }: { password: string }) {
       const operationId = crypto.randomUUID();
       let more = false;
       do {
-        const response = await fetch("/api/admin/announcements", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            password,
-            action,
-            draft,
-            email,
-            evidence,
-            previewName,
-            operationId,
-          }),
-        });
-        if (!response.ok) throw new Error(await response.text());
-        const result = (await response.json()) as Payload & { authorizeUrl?: string };
+        const result = await adminRequest<Payload & { authorizeUrl?: string }>(
+          "/api/admin/announcements",
+          { action, draft, email, evidence, previewName, operationId },
+        );
         if (result.authorizeUrl) {
           window.location.assign(result.authorizeUrl);
           return;
@@ -145,7 +135,7 @@ export function AnnouncementAdmin({ password }: { password: string }) {
               disabled={busy || dirty || !data.gmail.configured}
               onClick={() => void run("connectGmail")}
             >
-              Google hesabını bağla / yenile
+              Google hesabını bağla / Yenile
             </button>
             <button
               className={button}
@@ -246,7 +236,7 @@ export function AnnouncementAdmin({ password }: { password: string }) {
             disabled={busy || data.campaignLocked}
             onClick={() => void run("save")}
           >
-            Taslağı kaydet ve önizlemeyi yenile
+            Taslağı kaydet ve önizlemeyi Yenile
           </button>
           <p className="text-xs text-foreground/60">
             {dirty

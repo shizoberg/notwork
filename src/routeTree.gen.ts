@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as WrappedRouteImport } from './routes/wrapped'
 import { Route as SunumYukleRouteImport } from './routes/sunum-yukle'
 import { Route as StartupRouteImport } from './routes/startup'
 import { Route as SponsorRouteImport } from './routes/sponsor'
@@ -35,6 +36,7 @@ import { Route as KvkkRouteImport } from './routes/kvkk'
 import { Route as KulisSahneRouteImport } from './routes/kulis-sahne'
 import { Route as KulisPanelRouteImport } from './routes/kulis-panel'
 import { Route as KulisRouteImport } from './routes/kulis'
+import { Route as KartRouteImport } from './routes/kart'
 import { Route as FiveRouteImport } from './routes/five'
 import { Route as EtkinliklerRouteImport } from './routes/etkinlikler'
 import { Route as EtkinlikDegerlendirmeRouteImport } from './routes/etkinlik-degerlendirme'
@@ -88,8 +90,10 @@ import { Route as R12AralikEventRouteImport } from './routes/12-aralik-event'
 import { Route as R11EkimRouteImport } from './routes/11-ekim'
 import { Route as R10AralikRouteImport } from './routes/10-aralik'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as WrappedCodeRouteImport } from './routes/wrapped_.$code'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
 import { Route as MerchIdRouteImport } from './routes/merch_.$id'
+import { Route as KartCodeRouteImport } from './routes/kart_.$code'
 import { Route as GecmisEventIdRouteImport } from './routes/gecmis.$eventId'
 import { Route as FiveLiveRouteImport } from './routes/five_.live'
 import { Route as EnRegisterRouteImport } from './routes/en.register'
@@ -130,6 +134,11 @@ import { Route as DeEnEventsRouteImport } from './routes/de.en.events'
 import { Route as DeEn12DecemberRouteImport } from './routes/de.en.12-december'
 import { Route as DeArchivEventIdRouteImport } from './routes/de.archiv.$eventId'
 
+const WrappedRoute = WrappedRouteImport.update({
+  id: '/wrapped',
+  path: '/wrapped',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SunumYukleRoute = SunumYukleRouteImport.update({
   id: '/sunum-yukle',
   path: '/sunum-yukle',
@@ -258,6 +267,11 @@ const KulisPanelRoute = KulisPanelRouteImport.update({
 const KulisRoute = KulisRouteImport.update({
   id: '/kulis',
   path: '/kulis',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KartRoute = KartRouteImport.update({
+  id: '/kart',
+  path: '/kart',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FiveRoute = FiveRouteImport.update({
@@ -525,6 +539,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WrappedCodeRoute = WrappedCodeRouteImport.update({
+  id: '/wrapped_/$code',
+  path: '/wrapped/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UUsernameRoute = UUsernameRouteImport.update({
   id: '/u/$username',
   path: '/u/$username',
@@ -533,6 +552,11 @@ const UUsernameRoute = UUsernameRouteImport.update({
 const MerchIdRoute = MerchIdRouteImport.update({
   id: '/merch_/$id',
   path: '/merch/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KartCodeRoute = KartCodeRouteImport.update({
+  id: '/kart_/$code',
+  path: '/kart/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GecmisEventIdRoute = GecmisEventIdRouteImport.update({
@@ -785,6 +809,7 @@ export interface FileRoutesByFullPath {
   '/etkinlik-degerlendirme': typeof EtkinlikDegerlendirmeRoute
   '/etkinlikler': typeof EtkinliklerRoute
   '/five': typeof FiveRoute
+  '/kart': typeof KartRoute
   '/kulis': typeof KulisRoute
   '/kulis-panel': typeof KulisPanelRoute
   '/kulis-sahne': typeof KulisSahneRoute
@@ -811,6 +836,7 @@ export interface FileRoutesByFullPath {
   '/sponsor': typeof SponsorRoute
   '/startup': typeof StartupRoute
   '/sunum-yukle': typeof SunumYukleRoute
+  '/wrapped': typeof WrappedRoute
   '/21-agustos/eslesme': typeof R21AgustosEslesmeRoute
   '/21-agustos/network': typeof R21AgustosNetworkRoute
   '/21-agustos/sonuclar': typeof R21AgustosSonuclarRoute
@@ -844,8 +870,10 @@ export interface FileRoutesByFullPath {
   '/en/register': typeof EnRegisterRoute
   '/five/live': typeof FiveLiveRoute
   '/gecmis/$eventId': typeof GecmisEventIdRoute
+  '/kart/$code': typeof KartCodeRoute
   '/merch/$id': typeof MerchIdRoute
   '/u/$username': typeof UUsernameRoute
+  '/wrapped/$code': typeof WrappedCodeRoute
   '/de/archiv/$eventId': typeof DeArchivEventIdRoute
   '/de/en/12-december': typeof DeEn12DecemberRoute
   '/de/en/events': typeof DeEnEventsRoute
@@ -907,6 +935,7 @@ export interface FileRoutesByTo {
   '/etkinlik-degerlendirme': typeof EtkinlikDegerlendirmeRoute
   '/etkinlikler': typeof EtkinliklerRoute
   '/five': typeof FiveRoute
+  '/kart': typeof KartRoute
   '/kulis': typeof KulisRoute
   '/kulis-panel': typeof KulisPanelRoute
   '/kulis-sahne': typeof KulisSahneRoute
@@ -933,6 +962,7 @@ export interface FileRoutesByTo {
   '/sponsor': typeof SponsorRoute
   '/startup': typeof StartupRoute
   '/sunum-yukle': typeof SunumYukleRoute
+  '/wrapped': typeof WrappedRoute
   '/21-agustos/eslesme': typeof R21AgustosEslesmeRoute
   '/21-agustos/network': typeof R21AgustosNetworkRoute
   '/21-agustos/sonuclar': typeof R21AgustosSonuclarRoute
@@ -966,8 +996,10 @@ export interface FileRoutesByTo {
   '/en/register': typeof EnRegisterRoute
   '/five/live': typeof FiveLiveRoute
   '/gecmis/$eventId': typeof GecmisEventIdRoute
+  '/kart/$code': typeof KartCodeRoute
   '/merch/$id': typeof MerchIdRoute
   '/u/$username': typeof UUsernameRoute
+  '/wrapped/$code': typeof WrappedCodeRoute
   '/de/archiv/$eventId': typeof DeArchivEventIdRoute
   '/de/en/12-december': typeof DeEn12DecemberRoute
   '/de/en/events': typeof DeEnEventsRoute
@@ -1030,6 +1062,7 @@ export interface FileRoutesById {
   '/etkinlik-degerlendirme': typeof EtkinlikDegerlendirmeRoute
   '/etkinlikler': typeof EtkinliklerRoute
   '/five': typeof FiveRoute
+  '/kart': typeof KartRoute
   '/kulis': typeof KulisRoute
   '/kulis-panel': typeof KulisPanelRoute
   '/kulis-sahne': typeof KulisSahneRoute
@@ -1056,6 +1089,7 @@ export interface FileRoutesById {
   '/sponsor': typeof SponsorRoute
   '/startup': typeof StartupRoute
   '/sunum-yukle': typeof SunumYukleRoute
+  '/wrapped': typeof WrappedRoute
   '/21-agustos/eslesme': typeof R21AgustosEslesmeRoute
   '/21-agustos/network': typeof R21AgustosNetworkRoute
   '/21-agustos/sonuclar': typeof R21AgustosSonuclarRoute
@@ -1089,8 +1123,10 @@ export interface FileRoutesById {
   '/en/register': typeof EnRegisterRoute
   '/five_/live': typeof FiveLiveRoute
   '/gecmis/$eventId': typeof GecmisEventIdRoute
+  '/kart_/$code': typeof KartCodeRoute
   '/merch_/$id': typeof MerchIdRoute
   '/u/$username': typeof UUsernameRoute
+  '/wrapped_/$code': typeof WrappedCodeRoute
   '/de/archiv/$eventId': typeof DeArchivEventIdRoute
   '/de/en/12-december': typeof DeEn12DecemberRoute
   '/de/en/events': typeof DeEnEventsRoute
@@ -1154,6 +1190,7 @@ export interface FileRouteTypes {
     | '/etkinlik-degerlendirme'
     | '/etkinlikler'
     | '/five'
+    | '/kart'
     | '/kulis'
     | '/kulis-panel'
     | '/kulis-sahne'
@@ -1180,6 +1217,7 @@ export interface FileRouteTypes {
     | '/sponsor'
     | '/startup'
     | '/sunum-yukle'
+    | '/wrapped'
     | '/21-agustos/eslesme'
     | '/21-agustos/network'
     | '/21-agustos/sonuclar'
@@ -1213,8 +1251,10 @@ export interface FileRouteTypes {
     | '/en/register'
     | '/five/live'
     | '/gecmis/$eventId'
+    | '/kart/$code'
     | '/merch/$id'
     | '/u/$username'
+    | '/wrapped/$code'
     | '/de/archiv/$eventId'
     | '/de/en/12-december'
     | '/de/en/events'
@@ -1276,6 +1316,7 @@ export interface FileRouteTypes {
     | '/etkinlik-degerlendirme'
     | '/etkinlikler'
     | '/five'
+    | '/kart'
     | '/kulis'
     | '/kulis-panel'
     | '/kulis-sahne'
@@ -1302,6 +1343,7 @@ export interface FileRouteTypes {
     | '/sponsor'
     | '/startup'
     | '/sunum-yukle'
+    | '/wrapped'
     | '/21-agustos/eslesme'
     | '/21-agustos/network'
     | '/21-agustos/sonuclar'
@@ -1335,8 +1377,10 @@ export interface FileRouteTypes {
     | '/en/register'
     | '/five/live'
     | '/gecmis/$eventId'
+    | '/kart/$code'
     | '/merch/$id'
     | '/u/$username'
+    | '/wrapped/$code'
     | '/de/archiv/$eventId'
     | '/de/en/12-december'
     | '/de/en/events'
@@ -1398,6 +1442,7 @@ export interface FileRouteTypes {
     | '/etkinlik-degerlendirme'
     | '/etkinlikler'
     | '/five'
+    | '/kart'
     | '/kulis'
     | '/kulis-panel'
     | '/kulis-sahne'
@@ -1424,6 +1469,7 @@ export interface FileRouteTypes {
     | '/sponsor'
     | '/startup'
     | '/sunum-yukle'
+    | '/wrapped'
     | '/21-agustos/eslesme'
     | '/21-agustos/network'
     | '/21-agustos/sonuclar'
@@ -1457,8 +1503,10 @@ export interface FileRouteTypes {
     | '/en/register'
     | '/five_/live'
     | '/gecmis/$eventId'
+    | '/kart_/$code'
     | '/merch_/$id'
     | '/u/$username'
+    | '/wrapped_/$code'
     | '/de/archiv/$eventId'
     | '/de/en/12-december'
     | '/de/en/events'
@@ -1521,6 +1569,7 @@ export interface RootRouteChildren {
   EtkinlikDegerlendirmeRoute: typeof EtkinlikDegerlendirmeRoute
   EtkinliklerRoute: typeof EtkinliklerRoute
   FiveRoute: typeof FiveRoute
+  KartRoute: typeof KartRoute
   KulisRoute: typeof KulisRoute
   KulisPanelRoute: typeof KulisPanelRoute
   KulisSahneRoute: typeof KulisSahneRoute
@@ -1547,6 +1596,7 @@ export interface RootRouteChildren {
   SponsorRoute: typeof SponsorRoute
   StartupRoute: typeof StartupRoute
   SunumYukleRoute: typeof SunumYukleRoute
+  WrappedRoute: typeof WrappedRoute
   R21AgustosEslesmeRoute: typeof R21AgustosEslesmeRoute
   R21AgustosNetworkRoute: typeof R21AgustosNetworkRoute
   R21AgustosSonuclarRoute: typeof R21AgustosSonuclarRoute
@@ -1555,12 +1605,21 @@ export interface RootRouteChildren {
   DemoMerchIdRoute: typeof DemoMerchIdRoute
   FiveLiveRoute: typeof FiveLiveRoute
   GecmisEventIdRoute: typeof GecmisEventIdRoute
+  KartCodeRoute: typeof KartCodeRoute
   MerchIdRoute: typeof MerchIdRoute
   UUsernameRoute: typeof UUsernameRoute
+  WrappedCodeRoute: typeof WrappedCodeRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/wrapped': {
+      id: '/wrapped'
+      path: '/wrapped'
+      fullPath: '/wrapped'
+      preLoaderRoute: typeof WrappedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sunum-yukle': {
       id: '/sunum-yukle'
       path: '/sunum-yukle'
@@ -1741,6 +1800,13 @@ declare module '@tanstack/react-router' {
       path: '/kulis'
       fullPath: '/kulis'
       preLoaderRoute: typeof KulisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kart': {
+      id: '/kart'
+      path: '/kart'
+      fullPath: '/kart'
+      preLoaderRoute: typeof KartRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/five': {
@@ -2114,6 +2180,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/wrapped_/$code': {
+      id: '/wrapped_/$code'
+      path: '/wrapped/$code'
+      fullPath: '/wrapped/$code'
+      preLoaderRoute: typeof WrappedCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/u/$username': {
       id: '/u/$username'
       path: '/u/$username'
@@ -2126,6 +2199,13 @@ declare module '@tanstack/react-router' {
       path: '/merch/$id'
       fullPath: '/merch/$id'
       preLoaderRoute: typeof MerchIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kart_/$code': {
+      id: '/kart_/$code'
+      path: '/kart/$code'
+      fullPath: '/kart/$code'
+      preLoaderRoute: typeof KartCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gecmis/$eventId': {
@@ -2536,6 +2616,7 @@ const rootRouteChildren: RootRouteChildren = {
   EtkinlikDegerlendirmeRoute: EtkinlikDegerlendirmeRoute,
   EtkinliklerRoute: EtkinliklerRoute,
   FiveRoute: FiveRoute,
+  KartRoute: KartRoute,
   KulisRoute: KulisRoute,
   KulisPanelRoute: KulisPanelRoute,
   KulisSahneRoute: KulisSahneRoute,
@@ -2562,6 +2643,7 @@ const rootRouteChildren: RootRouteChildren = {
   SponsorRoute: SponsorRoute,
   StartupRoute: StartupRoute,
   SunumYukleRoute: SunumYukleRoute,
+  WrappedRoute: WrappedRoute,
   R21AgustosEslesmeRoute: R21AgustosEslesmeRoute,
   R21AgustosNetworkRoute: R21AgustosNetworkRoute,
   R21AgustosSonuclarRoute: R21AgustosSonuclarRoute,
@@ -2570,8 +2652,10 @@ const rootRouteChildren: RootRouteChildren = {
   DemoMerchIdRoute: DemoMerchIdRoute,
   FiveLiveRoute: FiveLiveRoute,
   GecmisEventIdRoute: GecmisEventIdRoute,
+  KartCodeRoute: KartCodeRoute,
   MerchIdRoute: MerchIdRoute,
   UUsernameRoute: UUsernameRoute,
+  WrappedCodeRoute: WrappedCodeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,5 +1,5 @@
 import { notifyEvent } from "./_telegram.mjs";
-import { denyAdmin } from "./_admin-auth.mjs";
+import { adminError, denyAdmin } from "./_admin-auth.mjs";
 import { isExperienceEvent } from "./_event-experience.mjs";
 import { hasLaunchSession } from "./_launch-admin-auth.mjs";
 import { randomUUID } from "node:crypto";
@@ -97,7 +97,7 @@ export default async (request: Request) => {
     const action = input.action || "status";
     const admin = adminActions.includes(action);
     if (admin && !(await hasLaunchSession(request, event))) {
-      const denied = await denyAdmin(request, input.password);
+      const denied = await denyAdmin(request);
       if (denied) return denied;
     }
     return await runWithEventRequestContext(
@@ -266,9 +266,7 @@ export default async (request: Request) => {
       { allowDisabled: true, allowHidden: true },
     );
   } catch (error) {
-    return new Response(error instanceof Error ? error.message : "Anket işlemi başarısız", {
-      status: 400,
-    });
+    return adminError(error, "Anket işlemi başarısız");
   }
 };
 export const config: Config = { path: "/api/event-products/poll" };

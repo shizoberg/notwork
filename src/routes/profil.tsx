@@ -99,7 +99,7 @@ const eventDetails: Record<string, { title: string; venue: string; href: string 
     href: "/etkinlikler",
   },
   "8-mart-2026": {
-    title: "8 Mart 2026",
+    title: "13 Mart 2026",
     venue: "İstinye Art · İzmir",
     href: "/etkinlikler",
   },
@@ -114,7 +114,7 @@ const eventDetails: Record<string, { title: string; venue: string; href: string 
     href: "/etkinlikler",
   },
   "8-aralik-2025": {
-    title: "8 Aralık 2025",
+    title: "4 Aralık 2025",
     venue: "İstinye Art · İzmir",
     href: "/etkinlikler",
   },
@@ -128,10 +128,10 @@ const registrationEventOptions = [
   { value: "14-temmuz-2026", label: "14 Temmuz 2026 · Mahall Bomonti" },
   { value: "22-mayis-2026", label: "22 Mayıs 2026 · İstinye Art" },
   { value: "10-nisan-2026", label: "10 Nisan 2026 · İstinye Art" },
-  { value: "8-mart-2026", label: "8 Mart 2026 · İstinye Art" },
+  { value: "8-mart-2026", label: "13 Mart 2026 · İstinye Art" },
   { value: "10-subat-2026", label: "10 Şubat 2026 · İstinye Art" },
   { value: "16-ocak-2026", label: "16 Ocak 2026 · İstinye Art" },
-  { value: "8-aralik-2025", label: "8 Aralık 2025 · İstinye Art" },
+  { value: "8-aralik-2025", label: "4 Aralık 2025 · İstinye Art" },
   { value: "referral", label: "Bir Notwork üyesinin referansıyla başvuruyorum" },
 ];
 
@@ -265,6 +265,9 @@ export function MemberProfilePage({ registration = false }: { registration?: boo
   );
 }
 
+// Set once profiles move to the shared database: new ones are then created on that page, not here.
+const sharedProfilesPage: string = import.meta.env.VITE_SHARED_PROFILES_PAGE?.trim() || "";
+
 function LoginPanel({
   registration,
   onLoggedIn,
@@ -307,7 +310,7 @@ function LoginPanel({
     }
   }
 
-  if (mode === "register") {
+  if (mode === "register" && !sharedProfilesPage) {
     return <RegisterPanel onBack={() => setMode("login")} onRegistered={onRegistered} />;
   }
 
@@ -376,9 +379,15 @@ function LoginPanel({
           {submitting ? <LoaderCircle className="h-5 w-5 animate-spin" /> : null}
           {t("Güvenli giriş")}
         </button>
-        <button type="button" onClick={() => setMode("register")} className="pf-second">
-          <Plus className="h-5 w-5" /> {t("Yeni profil oluştur")}
-        </button>
+        {sharedProfilesPage ? (
+          <a href={sharedProfilesPage} className="pf-second">
+            <Plus className="h-5 w-5" /> {t("Yeni profil oluştur")}
+          </a>
+        ) : (
+          <button type="button" onClick={() => setMode("register")} className="pf-second">
+            <Plus className="h-5 w-5" /> {t("Yeni profil oluştur")}
+          </button>
+        )}
         <Link
           to={english ? "/en/networking" : german ? "/de/networking" : "/networking"}
           className="pf-link justify-self-start"

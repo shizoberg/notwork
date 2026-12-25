@@ -1,5 +1,5 @@
 import {hasLaunchSession} from "./_launch-admin-auth.mjs";
-import { denyAdmin } from "./_admin-auth.mjs";
+import { adminError, denyAdmin } from "./_admin-auth.mjs";
 import {getFivePrefix} from "./_five-store.mjs";
 import {readAtomicState,atomicState} from "./_atomic-state.mjs";
 import {emptyTables} from "../../src/lib/five-table-model.js";
@@ -24,7 +24,6 @@ export default async (request: Request, _context: Context) => {
   try {
     const input = (await request.json()) as {
       id?: string; displayName?: string; discussion?: string;
-      password?: string;
       action?: string;
       event?: string;
       eventId?: string;
@@ -34,7 +33,7 @@ export default async (request: Request, _context: Context) => {
     if(input.action==="tableNames"||input.action==="renameTable"){
       const event="19-aralik-2026";
       if(eventIdentifierFromRequest(request,input)!==event)return new Response("Yetkisiz erişim",{status:401});
-      const denied=await hasLaunchSession(request,event)?null:await denyAdmin(request,input.password);
+      const denied=await hasLaunchSession(request,event)?null:await denyAdmin(request);
       if(denied)return denied;
       return await runWithEventRequestContext(event,"five",async()=>{
         const store=getFiveStore(),key=getFivePrefix()+"/tables-v1.json";
@@ -52,10 +51,10 @@ export default async (request: Request, _context: Context) => {
         return Response.json(Object.values(state.tables).filter(t=>t.phase!=="finished").map(({id,code,title,displayName,discussion})=>({id,code,title,displayName,discussion})),{headers:{"cache-control":"no-store"}});
       });
     }
-    const denied = await denyAdmin(request, input.password);
+    const denied = await denyAdmin(request);
     if (denied) return denied;
     const eventIdentifier = eventIdentifierFromRequest(request, input);
-    return runWithEventRequestContext(
+    return await runWithEventRequestContext(
       eventIdentifier,
       "five",
       async () => {
@@ -79,9 +78,7 @@ export default async (request: Request, _context: Context) => {
       { allowDisabled: true, allowHidden: true, modeOverride: input.mode },
     );
   } catch (error) {
-    return new Response(error instanceof Error ? error.message : "ntw.five verisi alınamadı", {
-      status: 400,
-    });
+    return adminError(error, "ntw.five verisi alınamadı");
   }
 };
 

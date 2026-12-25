@@ -1,5 +1,5 @@
 import { hasLaunchSession } from "./_launch-admin-auth.mjs";
-import { denyAdmin } from "./_admin-auth.mjs";
+import { adminError, denyAdmin } from "./_admin-auth.mjs";
 import type { Config, Context } from "@netlify/functions";
 import {
   buildWordcloudResults,
@@ -59,10 +59,10 @@ export default async (request: Request, _context: Context) => {
     const input = (await request.json()) as AdminInput;
     const eventIdentifier = eventIdentifierFromRequest(request, input);
     if (!(await hasLaunchSession(request, eventIdentifier))) {
-      const denied = await denyAdmin(request, input.password);
+      const denied = await denyAdmin(request);
       if (denied) return denied;
     }
-    return runWithEventRequestContext(
+    return await runWithEventRequestContext(
       eventIdentifier,
       "wordcloud",
       async () => {
@@ -162,9 +162,7 @@ export default async (request: Request, _context: Context) => {
       { allowDisabled: true, allowHidden: true, modeOverride: input.mode },
     );
   } catch (error) {
-    return new Response(error instanceof Error ? error.message : "İşlem yapılamadı", {
-      status: 400,
-    });
+    return adminError(error, "İşlem yapılamadı");
   }
 };
 

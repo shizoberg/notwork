@@ -1,3 +1,4 @@
+import { adminRequest } from "./admin-api.ts";
 import type { LaunchAnnouncement } from "./launch-dataset";
 
 export type PollQuestion = { id: string; title: string; options: string[] };
@@ -116,12 +117,9 @@ export async function pollRequest(
   event: string,
   input: Record<string, unknown> = {},
 ): Promise<PollPayload> {
-  const response = await fetch("/api/event-products/poll", {
-    method: "POST",
-    credentials: "same-origin",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ event, ...input }),
-  });
-  if (!response.ok) throw new Error((await response.text()) || "Anket yüklenemedi");
-  return response.json();
+  return adminRequest<PollPayload>(
+    "/api/event-products/poll",
+    { event, ...input },
+    "Anket yüklenemedi",
+  );
 }

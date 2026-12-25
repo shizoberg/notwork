@@ -580,10 +580,22 @@ try {
       });
     assert.equal(await verification.verificationToken(expiryToken), null);
     process.env.ADMIN_PASSWORD_HASH = gmail.hash("test-admin-password");
+    const signIn = await (await load("admin-session")).default(
+      new Request("https://notwork.me/api/admin/session", {
+        method: "POST",
+        headers: { origin: "https://notwork.me" },
+        body: JSON.stringify({ action: "login", password: "test-admin-password" }),
+      }),
+    );
+    const adminHeaders = {
+      origin: "https://notwork.me",
+      cookie: signIn.headers.get("set-cookie").split(";")[0],
+    };
     const adminRequest = (action) =>
       new Request("https://notwork.me/api/admin/announcements", {
         method: "POST",
-        body: JSON.stringify({ password: "test-admin-password", action }),
+        headers: adminHeaders,
+        body: JSON.stringify({ action }),
       });
     // The existing verified profile recipient is the only eligible contact in this fixture.
     await sourceStore.setJSON("members/campaign-recipient.json", {

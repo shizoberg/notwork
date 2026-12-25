@@ -1,5 +1,5 @@
 import type { Config, Context } from "@netlify/functions";
-import { denyAdmin } from "./_admin-auth.mjs";
+import { adminError, adminRequest } from "./_admin-auth.mjs";
 import {
   createAdminMemberProfile,
   type AdminMemberInput,
@@ -17,7 +17,6 @@ import {
 } from "./_member-profile-store.mjs";
 
 type AdminInput = {
-  password?: string;
   action?:
     | "create"
     | "list"
@@ -36,12 +35,15 @@ type AdminInput = {
 };
 
 export default async (request: Request, _context: Context) => {
-  if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
-
   try {
-    const input = (await request.json()) as AdminInput;
-    const denied = await denyAdmin(request, input.password);
-    if (denied) return denied;
+    const input = await adminRequest<AdminInput>(request, ({ action, targetUsername }) =>
+      action === "issueCredentials"
+        ? "Üyelere geçici şifre üretildi"
+        : action === "resetCredential"
+          ? `Üye şifresi sıfırlandı: ${String(targetUsername).slice(0, 80)}`
+          : action === "importCredentials" && "Geçici şifre paketi yüklendi",
+    );
+    if (input instanceof Response) return input;
     const store = getMemberProfileStore();
     const action = input.action || "list";
 
@@ -149,9 +151,7 @@ export default async (request: Request, _context: Context) => {
       { headers: { "cache-control": "no-store, private" } },
     );
   } catch (error) {
-    return new Response(error instanceof Error ? error.message : "Profil kayıtları alınamadı", {
-      status: 500,
-    });
+    return adminError(error, "Profil kayıtları alınamadı");
   }
 };
 

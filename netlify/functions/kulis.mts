@@ -85,7 +85,10 @@ export default async (request: Request) => {
       return reply({ ok: true });
     }
 
-    const denied = await denyAdmin(request, input.password);
+    const denied = await denyAdmin(
+      request,
+      input.action === "clear" && input.confirm === "SİL" ? "Kulis yazıları silindi" : undefined,
+    );
     if (denied) return denied;
 
     if (input.action === "list") {

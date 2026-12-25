@@ -113,8 +113,8 @@ export const germanArchive: Record<string, { date: string; title: string; text: 
     text: "Ein Abend über Kommunikation, Zusammenarbeit und das, was wir aus Fehlern lernen.",
   },
   "8-mart": {
-    date: "8. März",
-    title: "notwork zum 8. März",
+    date: "13. März",
+    title: "notwork im März",
     text: "Persönliche Geschichten über Mut, Wendepunkte und Neuanfänge.",
   },
   "10-subat": {
@@ -128,7 +128,7 @@ export const germanArchive: Record<string, { date: string; title: string; text: 
     text: "Geschichten über Pläne, die scheitern, und die Möglichkeiten, die sich danach ergeben.",
   },
   "8-aralik": {
-    date: "8. Dezember",
+    date: "4. Dezember",
     title: "notwork im Dezember",
     text: "Eines der ersten notwork Treffen, bei dem Geschichten vom Scheitern den Einstieg ins Gespräch erleichterten.",
   },
@@ -197,8 +197,8 @@ export const englishArchive: typeof germanArchive = Object.fromEntries([
   ["14-temmuz-2026", "14 July 2026", "notwork İzmir in July", "An interactive programme with four talks and time to meet new people."],
   ["22-mayis", "22 May", "notwork in May", "A networking evening about career detours, setbacks and new paths."],
   ["10-nisan", "10 April", "notwork Stage in April", "An evening about communication, teamwork and learning from mistakes."],
-  ["8-mart", "8 March", "notwork on 8 March", "Personal stories of courage, turning points and new beginnings."],
+  ["8-mart", "13 March", "notwork in March", "Personal stories of courage, turning points and new beginnings."],
   ["10-subat", "10 February", "notwork in February", "Stories of difficult decisions and unfinished projects."],
   ["16-ocak", "16 January", "notwork in January", "Stories of failed plans and the opportunities that followed."],
-  ["8-aralik", "8 December", "notwork in December", "An early notwork meetup where stories of failure opened up conversations."],
+  ["8-aralik", "4 December", "notwork in December", "An early notwork meetup where stories of failure opened up conversations."],
 ].map(([id, date, title, text]) => [id, { date, title, text }]));

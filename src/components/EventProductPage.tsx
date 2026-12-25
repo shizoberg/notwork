@@ -120,14 +120,7 @@ export type EventProductConfig = {
   communityGallery: string[];
 };
 
-export function EventProductPage({
-  config,
-  children,
-}: {
-  config: EventProductConfig;
-  /** Extra sections right below the tickets. */
-  children?: ReactNode;
-}) {
+export function EventProductPage({ config }: { config: EventProductConfig }) {
   const [activeImage, setActiveImage] = useState(0);
   const { pathname, searchStr } = useLocation();
   const [choice, setChoice] = useState<string>();
@@ -167,7 +160,11 @@ export function EventProductPage({
               ? "above"
               : "below",
         ),
-      { rootMargin: "0px 0px -135px 0px", threshold: 0.5 },
+      {
+        // On phones the bottom of the screen is covered by the floating button.
+        rootMargin: window.innerWidth >= 1024 ? "0px" : "0px 0px -135px 0px",
+        threshold: 0.5,
+      },
     );
     observer.observe(primaryTicket);
     return () => observer.disconnect();
@@ -209,10 +206,9 @@ export function EventProductPage({
         </section>
 
         {config.night && <EventNight parts={config.night} demo={config.nightDemo} />}
-        {children}
-        {config.interviews && <InterviewReels />}
-        {config.flow.length > 0 && <EventFlow config={config} />}
         {!config.english && !config.german && <EventMatch />}
+        {config.flow.length > 0 && <EventFlow config={config} />}
+        {config.interviews && <InterviewReels />}
         <EventLocation
           query={
             config.venuePending
@@ -244,7 +240,9 @@ export function EventProductPage({
         />
       ) : null}
       {config.earlyCard && config.startsAt && (
-        <EarlyCard date={config.date.replace(/ \d{4}$/, "")} startsAt={config.startsAt}
+        <EarlyCard
+          date={config.date.replace(/ \d{4}$/, "")}
+          startsAt={config.startsAt}
           offer={config.tickets.find((option) => option.badge)?.badge}
         />
       )}
@@ -479,14 +477,16 @@ function PurchasePanel({
           </p>
         )}
         <div
-          className={`flex items-center gap-1.5 ${config.tags ? "flex-wrap" : "flex-nowrap overflow-hidden"}`}
+          className={`ep-tags flex items-center gap-1.5 ${config.tags ? "flex-wrap" : "flex-nowrap overflow-hidden"}`}
         >
-          <span
-            lang="en"
-            className="whitespace-nowrap rounded-full bg-foreground px-2 py-1 text-[8px] font-black uppercase tracking-[0.04em] text-background sm:px-2.5 sm:text-[9px] sm:tracking-[0.12em]"
-          >
-            networking experience
-          </span>
+          {!config.tags && (
+            <span
+              lang="en"
+              className="whitespace-nowrap rounded-full bg-foreground px-2 py-1 text-[8px] font-black uppercase tracking-[0.04em] text-background sm:px-2.5 sm:text-[9px] sm:tracking-[0.12em]"
+            >
+              networking experience
+            </span>
+          )}
           <span className="whitespace-nowrap rounded-full bg-[#d8c6ff] px-2 py-1 text-[8px] font-black uppercase tracking-[0.04em] text-[#392263] sm:px-2.5 sm:text-[9px] sm:tracking-[0.12em]">
             {config.capacityLabel || "limited capacity"}
           </span>
@@ -521,6 +521,7 @@ function PurchasePanel({
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg">
           {config.descriptionContent || config.description}
         </p>
+        {!config.english && !config.german && <TicketMatchTeaser />}
         {config.startsAt && <EventCountdown startsAt={config.startsAt} />}
 
         <div id="biletler" className="mt-4 scroll-mt-24 sm:mt-7">
@@ -646,7 +647,6 @@ function PurchasePanel({
             )}
           </div>
         )}
-        {!config.english && !config.german && <TicketMatchTeaser />}
       </div>
     </aside>
   );

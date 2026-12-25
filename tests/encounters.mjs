@@ -320,12 +320,13 @@ try {
     console.log("PASS guided: 60 people, three rounds, private notes, approval, author, votes");
   }
   const event = "19-aralik-2026";
-  async function api(fn, body) {
+  const signedIn = await sandbox.adminHeaders(password);
+  async function api(fn, body, headers = {}) {
     const handler = (await sandbox.load(fn)).default;
     return handler(
       new Request("http://127.0.0.1/api/test", {
         method: "POST",
-        headers: { origin: "http://127.0.0.1", "content-type": "application/json" },
+        headers: { origin: "http://127.0.0.1", "content-type": "application/json", ...headers },
         body: JSON.stringify({ event, ...body }),
       }),
       {},
@@ -341,8 +342,8 @@ try {
   const body = { action: "encounters", accessToken: guest.accessToken };
   assert.equal((await api("event-network", body)).status, 200);
   assert.equal((await api("event-network", { ...body, op: "collect" })).status, 400);
-  assert.equal((await api("event-network-admin", { action: "encounters", password })).status, 200);
-  assert.equal((await api("five-admin", { action: "tableNames", password })).status, 200);
+  assert.equal((await api("event-network-admin", { action: "encounters" }, signedIn)).status, 200);
+  assert.equal((await api("five-admin", { action: "tableNames" }, signedIn)).status, 200);
   console.log(
     "PASS: handlers, moderation, 60 concurrent participants, 12 tables, check-in, ratings, rotation, stale requests",
   );

@@ -4,6 +4,7 @@ import { getStore } from "@netlify/blobs";
 import type { Config, Context } from "@netlify/functions";
 import { isTestMemberEmail } from "./_test-members.mjs";
 import { listAttendees, publicMember, publicPerson } from "./_public-people.mjs";
+import { listSharedProfiles, sharedProfilesUrl } from "./_shared-profiles.mjs";
 import seedMembers from "../data/networking-seed.json" with { type: "json" };
 import {
   canSeeContacts,
@@ -198,10 +199,28 @@ const photoUrlOf = (username: string, version?: string) =>
     ? `/api/member-profile?networkPhoto=${encodeURIComponent(username)}&v=${encodeURIComponent(version)}`
     : "";
 
+const publicListHeaders = {
+  "cache-control": "public, max-age=60",
+  // Same list for everyone, without contacts: serve the last copy at once, refresh it behind the scenes.
+  "netlify-cdn-cache-control": "public, durable, s-maxage=300, stale-while-revalidate=3600",
+};
+
 export default async (request: Request, _context: Context) => {
   const store = getStore({ name: "networking-members", consistency: "strong" });
 
   if (request.method === "GET" && new URL(request.url).searchParams.get("view") === "people") {
+    if (sharedProfilesUrl()) {
+      try {
+        return Response.json(await listSharedProfiles(), { headers: publicListHeaders });
+      } catch (error) {
+        // Only the error code: the message can hold the address of the database.
+        console.error("shared profiles unavailable", (error as { code?: string }).code ?? "");
+        return new Response("Profiller şu an alınamıyor", {
+          status: 503,
+          headers: { "cache-control": "no-store" },
+        });
+      }
+    }
     const [rows, { photoVersions, verification }] = await Promise.all([
       getRows(store, "eventual"),
       getNetworkingDirectoryState(),
@@ -223,14 +242,7 @@ export default async (request: Request, _context: Context) => {
       ...members.map((row, index) => publicMember(`uye-${index + 1}`, row)),
       ...attendees.map((row, index) => publicPerson(`kisi-${index + 1}`, row)),
     ].filter(Boolean);
-    return Response.json(people, {
-      headers: {
-        "cache-control": "public, max-age=60",
-        // Same list for everyone, without contacts: serve the last copy at once, refresh it behind the scenes.
-        "netlify-cdn-cache-control":
-          "public, durable, s-maxage=300, stale-while-revalidate=3600",
-      },
-    });
+    return Response.json(people, { headers: publicListHeaders });
   }
 
   if (request.method === "GET") {

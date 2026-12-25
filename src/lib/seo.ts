@@ -18,6 +18,8 @@ type SeoOptions = {
   keywords?: string[];
   image?: string;
   imageAlt?: string;
+  /** Width and height of `image`; the default picture is 1080 × 1350. */
+  imageSize?: [number, number];
   canonicalPath?: string;
   robots?: string;
   type?: "website" | "article";
@@ -34,6 +36,7 @@ export function createSeo({
   imageAlt = locale === "de_DE"
     ? "Teilnehmende eines notwork Events"
     : "notwork İzmir network club etkinliğinden katılımcılar",
+  imageSize = [1080, 1350],
   canonicalPath,
   robots = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   type = "website",
@@ -60,8 +63,8 @@ export function createSeo({
       { property: "og:description", content: description },
       { property: "og:url", content: canonical },
       { property: "og:image", content: image },
-      { property: "og:image:width", content: "1080" },
-      { property: "og:image:height", content: "1350" },
+      { property: "og:image:width", content: String(imageSize[0]) },
+      { property: "og:image:height", content: String(imageSize[1]) },
       { property: "og:image:alt", content: imageAlt },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: title },

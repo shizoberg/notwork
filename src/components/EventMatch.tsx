@@ -5,11 +5,11 @@ import { findPeople, workOf } from "@/lib/network-finder";
 import { listPeople, type Member } from "@/lib/networking-api";
 
 const needs = [
-  { label: "Yazılımcı", query: "yazılımcı arıyorum" },
-  { label: "Tasarımcı", query: "tasarımcı arıyorum" },
-  { label: "Pazarlamacı", query: "pazarlama arıyorum" },
-  { label: "Girişimci", query: "girişimci arıyorum" },
-  { label: "Yatırımcı", query: "yatırımcı arıyorum" },
+  { emoji: "💻", label: "Yazılımcı", query: "yazılımcı arıyorum" },
+  { emoji: "🎨", label: "Tasarımcı", query: "tasarımcı arıyorum" },
+  { emoji: "📣", label: "Pazarlamacı", query: "pazarlama arıyorum" },
+  { emoji: "🚀", label: "Girişimci", query: "girişimci arıyorum" },
+  { emoji: "💸", label: "Yatırımcı", query: "yatırımcı arıyorum" },
 ];
 const openers = [
   "Yarım bıraktığın hangi projeye geri dönmek isterdin?",
@@ -38,7 +38,7 @@ function Face({ person }: { person: Member }) {
 
 type Round = { id: number; reel: Member[]; why: string };
 
-/** Ticket page: pick who you look for and get matched with someone registered in notwork.
+/** Pick who you look for, or roll the dice, and get matched with someone registered in notwork.
     Runs in the browser; nothing the visitor writes is sent. */
 export function EventMatch() {
   const [people, setPeople] = useState<Member[]>([]);
@@ -88,7 +88,7 @@ export function EventMatch() {
   const person = round?.reel.at(-1);
 
   const spinTo = (target: Member, why: string) => {
-    const passing = withPhoto
+    const passing = (withPhoto.length > 3 ? withPhoto : people)
       .filter((other) => other.id !== target.id && other.id !== person?.id)
       .sort(() => Math.random() - 0.5)
       .slice(0, 7);
@@ -123,6 +123,17 @@ export function EventMatch() {
     };
   }, [round]);
 
+  const surprise = () => {
+    const shuffled = people
+      .filter((other) => other.id !== person?.id)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 24);
+    if (!shuffled.length) return;
+    setNeed("sürpriz");
+    setFound(shuffled.map((other) => ({ person: other, why: "" })));
+    setTurn(0);
+    spinTo(shuffled[0], "");
+  };
   const look = (label: string, query: string) => {
     const results = findPeople(query, people, 24);
     // People with a photo first, otherwise in order of fit.
@@ -149,139 +160,142 @@ export function EventMatch() {
   const loading = people.length === 0;
 
   return (
-    <section ref={section} className="ep-app em" id="uygulama">
-      <div className="em-ask">
-        <h2>Kiminle tanışacaksın?</h2>
-        <p>Kimi aradığını seç ya da yaz, notwork seni biriyle eşleştirsin.</p>
-        <div className="em-needs" role="group" aria-label="Kimi arıyorsun?">
-          {needs.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              disabled={loading}
-              aria-pressed={need === item.label}
-              onClick={() => look(item.label, item.query)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-        <form onSubmit={onSubmit}>
-          <input
-            aria-label="Kimi arıyorsun?"
-            placeholder="Örneğin avukat, mimar"
-            required
-            minLength={2}
-            maxLength={80}
-            autoComplete="off"
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-          />
-          <button type="submit" disabled={loading}>
-            Eşleş
-          </button>
-        </form>
-      </div>
-
-      <div ref={stage} className="em-stage" data-matched={matched}>
-        <div className="em-pair">
-          <div className="em-card em-you">
-            <b>sen</b>
-            <span>
-              <strong>{need ? need : "?"}</strong>
-              {need ? "arıyorsun" : "Kimi arıyorsun?"}
-            </span>
-          </div>
-          <div className="em-card em-them" aria-hidden={!matched}>
-            {round && person ? (
-              <>
-                <div
-                  ref={reel}
-                  key={round.id}
-                  className="em-reel"
-                  style={{ transform: `translateY(${-100 * (round.reel.length - 1)}%)` }}
-                >
-                  {round.reel.map((item, index) => (
-                    <div key={`${item.id}-${index}`}>
-                      <Face person={item} />
-                    </div>
-                  ))}
-                </div>
-                {matched && (
-                  <span>
-                    <strong>{person.name.toLocaleLowerCase("tr")}</strong>
-                    {workOf(person)}
-                  </span>
-                )}
-              </>
-            ) : (
-              <b>?</b>
-            )}
-          </div>
-          {matched && <p className="em-stamp">eşleştiniz!</p>}
-        </div>
-        <div className="em-talk" role="status">
-          {failed ? (
-            <p>Kişiler şu an yüklenemedi. Sayfayı yenileyip tekrar dene.</p>
-          ) : missed ? (
-            <p>Bu alanda kimse çıkmadı. Bir meslek yaz, örneğin avukat.</p>
-          ) : matched && round && person ? (
-            <>
-              <p>
-                Aradığın alan: <strong>{round.why}</strong>
-              </p>
-              <p>İlk soru hazır: {openers[round.id % openers.length]}</p>
-            </>
-          ) : round ? (
-            <p>Sana uygun kişi aranıyor</p>
-          ) : (
-            <p>Bir seçim yap, kartın açılsın.</p>
-          )}
-        </div>
-        {matched && found.length > 1 && (
-          <button type="button" className="em-next" onClick={next}>
-            <Shuffle size={19} aria-hidden="true" /> Başka biriyle eşleş
-          </button>
-        )}
-      </div>
-
-      {withPhoto.length > 0 && (
-        <div className="em-people">
-          <h3>notwork'te kayıtlı kişiler</h3>
-          <ul tabIndex={0} aria-label="Kayıtlı kişiler">
-            {withPhoto.map((item) => (
-              <li key={item.id} data-on={matched && item.id === person?.id}>
-                <Face person={item} />
-                <span>{item.name.split(" ")[0]}</span>
-              </li>
-            ))}
-          </ul>
+    <section ref={section} className="em" id="uygulama">
+      <div className="em-in">
+        <div className="em-ask">
+          <h2>tek geldiğin için üzülme</h2>
           <p>
-            Etkinlik gecesi Match, seni o gece gelenlerle eşleştirir.{" "}
-            <Link to="/networking">Herkesi gör</Link>
+            Kapıda kimseyi tanımak zorunda değilsin. Kimi aradığını seç, notwork seni eşleştirsin.
+          </p>
+          <div className="em-needs" role="group" aria-label="Kimi arıyorsun?">
+            {needs.map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                disabled={loading}
+                aria-pressed={need === item.label}
+                onClick={() => look(item.label, item.query)}
+              >
+                <span className="emoji" aria-hidden="true">
+                  {item.emoji}
+                </span>
+                {item.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="em-dice"
+              disabled={loading}
+              aria-pressed={need === "sürpriz"}
+              onClick={surprise}
+            >
+              <span className="emoji" aria-hidden="true">
+                🎲
+              </span>
+              Şaşırt beni
+            </button>
+          </div>
+          <form onSubmit={onSubmit}>
+            <input
+              aria-label="Kimi arıyorsun?"
+              placeholder="Örneğin avukat, mimar"
+              required
+              minLength={2}
+              maxLength={80}
+              autoComplete="off"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+            />
+            <button type="submit" disabled={loading}>
+              Eşleş
+            </button>
+          </form>
+          <p className="em-note">
+            Kartlar notwork&apos;e kayıtlı kişilerden gelir. Gecede Match, seni o akşam gelenlerle
+            eşleştirir. <Link to="/networking">Herkesi gör</Link>
           </p>
         </div>
-      )}
+
+        <div ref={stage} className="em-stage" data-matched={matched}>
+          <div className="em-pair">
+            <div className="em-card em-you">
+              <b>sen</b>
+              <span>
+                <strong>{need ? need : "?"}</strong>
+                {need ? "arıyorsun" : "Kimi arıyorsun?"}
+              </span>
+            </div>
+            <div className="em-card em-them" aria-hidden={!matched}>
+              {round && person ? (
+                <>
+                  <div
+                    ref={reel}
+                    key={round.id}
+                    className="em-reel"
+                    style={{ transform: `translateY(${-100 * (round.reel.length - 1)}%)` }}
+                  >
+                    {round.reel.map((item, index) => (
+                      <div key={`${item.id}-${index}`}>
+                        <Face person={item} />
+                      </div>
+                    ))}
+                  </div>
+                  {matched && (
+                    <span>
+                      <strong>{person.name.toLocaleLowerCase("tr")}</strong>
+                      {workOf(person)}
+                    </span>
+                  )}
+                </>
+              ) : (
+                <b>?</b>
+              )}
+            </div>
+            {matched && <p className="em-stamp">eşleştiniz!</p>}
+          </div>
+          <div className="em-talk" role="status">
+            {failed ? (
+              <p>Kişiler şu an yüklenemedi. Sayfayı yenileyip tekrar dene.</p>
+            ) : missed ? (
+              <p>Bu alanda kimse çıkmadı. Bir meslek yaz, örneğin avukat.</p>
+            ) : matched && round && person ? (
+              <>
+                {round.why && (
+                  <p>
+                    Aradığın alan: <strong>{round.why}</strong>
+                  </p>
+                )}
+                <p>İlk soru hazır: {openers[round.id % openers.length]}</p>
+              </>
+            ) : round ? (
+              <p>Sana uygun kişi aranıyor</p>
+            ) : (
+              <p>Bir seçim yap, kartın açılsın.</p>
+            )}
+          </div>
+          {matched && found.length > 1 && (
+            <button type="button" className="em-next" onClick={next}>
+              <Shuffle size={19} aria-hidden="true" /> Başka biriyle eşleş
+            </button>
+          )}
+        </div>
+      </div>
     </section>
   );
 }
 
-/** Sits under the ticket button: the ticket also gets you matched. */
+/** Above the tickets, so it is on screen before any scrolling. */
 export function TicketMatchTeaser() {
   return (
     <a className="ep-teaser" href="#uygulama">
-      <span className="ep-teaser-phone" aria-hidden="true">
-        <small>Eşleştiniz</small>
-        <span>
-          <img src="/brand/route-demo-ece.jpg" alt="" />
-          <i>Sen</i>
-        </span>
+      <span className="emoji" aria-hidden="true">
+        🤝
       </span>
       <span>
-        <strong>Match biletinle geliyor</strong>
-        Kimi aradığını yaz, etkinlikte doğru kişiyle tanış.
-        <u>Eşleşmeyi dene</u>
+        <strong>Tek mi geliyorsun? Üzülme</strong>
+        Match biletinle geliyor, grubunu o bulur.
       </span>
+      <b>Eşleş</b>
     </a>
   );
 }

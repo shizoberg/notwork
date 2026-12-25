@@ -1,9 +1,8 @@
 import { getStore } from "@netlify/blobs";
-import { denyAdmin } from "./_admin-auth.mjs";
+import { adminError, adminRequest } from "./_admin-auth.mjs";
 import type { Config, Context } from "@netlify/functions";
 
 type PurgeInput = {
-  password?: string;
   confirm?: string;
   dryRun?: boolean;
   stores?: string[];
@@ -171,12 +170,12 @@ async function purgeStore(storeName: string, initialTokens: Set<string>, dryRun:
 }
 
 export default async (request: Request, _context: Context) => {
-  if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
-
   try {
-    const input = (await request.json()) as PurgeInput;
-    const denied = await denyAdmin(request, input.password);
-    if (denied) return denied;
+    const input = await adminRequest<PurgeInput>(
+      request,
+      ({ dryRun }) => dryRun === false && "Kişi verileri kalıcı silindi",
+    );
+    if (input instanceof Response) return input;
     if (input.confirm !== "DELETE PERSON DATA") {
       return new Response("Silme onayı gerekli", { status: 400 });
     }
@@ -221,9 +220,7 @@ export default async (request: Request, _context: Context) => {
       headers: { "cache-control": "no-store, private", "content-type": "application/json" },
     });
   } catch (error) {
-    return new Response(error instanceof Error ? error.message : "Kişi verileri temizlenemedi", {
-      status: 500,
-    });
+    return adminError(error, "Kişi verileri temizlenemedi");
   }
 };
 

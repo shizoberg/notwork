@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { adminFetch } from "./helpers/admin-fetch.mjs";
 const base = process.env.LAUNCH_SPACE_URL || "http://127.0.0.1:5211";
 if (!["127.0.0.1", "localhost"].includes(new URL(base).hostname))
   throw Error("This test is local only");
@@ -13,25 +14,16 @@ async function newContext() {
   return c;
 }
 try {
-  const initialPoll = await fetch(base + "/api/event-products/poll", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      event: "14-kasim-2026",
-      action: "admin",
-      password: "LaunchSpaceDemo2026!",
-    }),
+  const asAdmin = await adminFetch(base, "LaunchSpaceDemo2026!");
+  const initialPoll = await asAdmin("/api/event-products/poll", {
+    event: "14-kasim-2026",
+    action: "admin",
   }).then((r) => r.json());
   assert.equal(initialPoll.database.mode, "demo");
-  await fetch(base + "/api/event-products/poll", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      event: "14-kasim-2026",
-      action: "reset",
-      revision: initialPoll.config.revision,
-      password: "LaunchSpaceDemo2026!",
-    }),
+  await asAdmin("/api/event-products/poll", {
+    event: "14-kasim-2026",
+    action: "reset",
+    revision: initialPoll.config.revision,
   });
   const c = await newContext();
   const p = await c.newPage();
@@ -65,14 +57,9 @@ try {
   await p.getByRole("button", { name: "Match", exact: true }).click();
   await p.locator(".ls-center, .ls-match-heading").first().waitFor();
   // Fill any remainder with reserved local fixtures so this walkthrough always has a full group.
-  const list = await fetch(base + "/api/admin/event-products/network", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      event: "14-kasim-2026",
-      action: "list",
-      password: "LaunchSpaceDemo2026!",
-    }),
+  const list = await asAdmin("/api/admin/event-products/network", {
+    event: "14-kasim-2026",
+    action: "list",
   }).then((r) => r.json());
   for (let i = 0; i < (3 - (list.registrations.length % 3)) % 3; i++) {
     const resp = await fetch(base + "/api/event-products/network", {
@@ -99,8 +86,8 @@ try {
     admin = await adminContext.newPage();
   admin.on("pageerror", (e) => errors.push(e.message));
   await admin.goto(base + "/launch-space-kontrol");
-  await admin.getByLabel("Admin şifresi").fill("LaunchSpaceDemo2026!");
-  await admin.getByRole("button", { name: "Kontrol panelini aç" }).click();
+  await admin.getByLabel("Şifre", { exact: true }).fill("LaunchSpaceDemo2026!");
+  await admin.getByRole("button", { name: "Giriş yap", exact: true }).click();
   await admin.getByRole("button", { name: "Herkes hazır · eşleştir" }).click();
   await admin.getByRole("button", { name: "Anketi aç", exact: true }).waitFor();
   await admin.getByRole("button", { name: "Anketi aç", exact: true }).click();
@@ -164,19 +151,10 @@ try {
     );
   const general = await adminContext.newPage();
   await general.goto(base + "/admin");
-  await general.waitForLoadState("networkidle");
-  await general.getByLabel("Şifre", { exact: true }).fill("LaunchSpaceDemo2026!");
-  await general.getByRole("button", { name: "giriş yap", exact: true }).click();
-  await general
-    .getByRole("button", { name: /Etkinlikler/ })
-    .first()
-    .waitFor();
-  await general
-    .getByRole("button", { name: /Etkinlikler/ })
-    .first()
-    .click();
+  // The same browser is still signed in.
+  await general.getByRole("button", { name: "Etkinlik akışı", exact: true }).click();
   await general.getByRole("region", { name: "Canlı anket yönetimi" }).waitFor();
-  await general.getByRole("link", { name: "Launch Space demosunu aç ↗" }).waitFor();
+  await general.getByRole("link", { name: "launchspace demosunu aç" }).waitFor();
   await general.screenshot({ path: "/tmp/launch-space-general-admin.png" });
   assert.deepEqual(errors, []);
   console.log(

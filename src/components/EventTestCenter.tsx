@@ -24,7 +24,7 @@ const productDescriptions: Record<EventProductKey, string> = {
   five: "Örnek problemler, başvurular ve görüşmeler",
 };
 
-export function EventTestCenter({ event, password }: { event: NotworkEvent; password: string }) {
+export function EventTestCenter({ event }: { event: NotworkEvent }) {
   const [snapshots, setSnapshots] = useState<ProductSnapshots>({});
   const [busy, setBusy] = useState<EventProductKey | null>(null);
   const [message, setMessage] = useState("");
@@ -39,15 +39,15 @@ export function EventTestCenter({ event, password }: { event: NotworkEvent; pass
       const data =
         product === "matchlab"
           ? seed
-            ? await seedEventNetworkDemo(password, selection)
-            : await getEventNetworkAdmin(password, selection, "demo")
+            ? await seedEventNetworkDemo(selection)
+            : await getEventNetworkAdmin(selection, "demo")
           : product === "wordcloud"
             ? seed
-              ? await updateWordcloudAdmin(password, { action: "seedLoadTest" }, selection, "demo")
-              : await getWordcloudAdmin(password, selection, "demo")
+              ? await updateWordcloudAdmin({ action: "seedLoadTest" }, selection, "demo")
+              : await getWordcloudAdmin(selection, "demo")
             : seed
-              ? await updateFiveAdmin(password, "seedDemo", selection, "demo")
-              : await getFiveAdmin(password, selection, "demo");
+              ? await updateFiveAdmin("seedDemo", selection, "demo")
+              : await getFiveAdmin(selection, "demo");
       if (data.database?.mode !== "demo")
         throw new Error("Demo veri alanı doğrulanamadı. Sonuç gösterilmedi.");
       setSnapshots((current) => ({ ...current, [product]: data }));
@@ -72,11 +72,8 @@ export function EventTestCenter({ event, password }: { event: NotworkEvent; pass
 
   return (
     <section className="mt-6 space-y-4" aria-label="Etkinlik test merkezi">
-      <div className="rounded-[1.8rem] border border-primary/30 bg-[linear-gradient(135deg,hsl(var(--card)),hsl(var(--primary)/0.10))] p-5 shadow-[var(--shadow-card)]">
-        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-primary-deep">
-          <FlaskConical size={16} /> Sanal test alanı
-        </div>
-        <h3 className="mt-2 text-2xl font-black tracking-tight">
+      <div className="rounded-2xl border border-primary/30 bg-card p-5">
+        <h3 className="mt-2 text-2xl font-semibold tracking-tight">
           {event.shortTitle} test sonuçları
         </h3>
         <p className="mt-2 max-w-2xl text-sm text-foreground/65">
@@ -87,19 +84,19 @@ export function EventTestCenter({ event, password }: { event: NotworkEvent; pass
           <button
             type="button"
             onClick={() => openPreview("registration")}
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
           >
             <ExternalLink size={15} /> Kayıt akışını dene
           </button>
           <button
             type="button"
             onClick={() => openPreview("apps")}
-            className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-background px-4 py-2 text-sm font-bold"
+            className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-background px-4 py-2 text-sm font-bold"
           >
             <ExternalLink size={15} /> Uygulama ekranını dene
           </button>
         </div>
-        <p className="mt-3 text-xs text-foreground/50">
+        <p className="mt-3 text-xs text-foreground/65">
           Ekran önizlemesi bu tarayıcıda çalışır. Aşağıdaki sonuçlar ise sunucudaki ayrı demo veri
           alanından okunur.
         </p>
@@ -130,20 +127,20 @@ export function EventTestCenter({ event, password }: { event: NotworkEvent; pass
           return (
             <article
               key={product}
-              className="rounded-[1.6rem] border border-border bg-card p-5 shadow-[var(--shadow-card)]"
+              className="rounded-2xl border border-border bg-card p-5"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h4 className="text-xl font-black">{event.products[product].label}</h4>
+                  <h4 className="text-xl font-semibold">{event.products[product].label}</h4>
                   <p className="mt-1 text-sm text-foreground/60">{productDescriptions[product]}</p>
                 </div>
                 <span
-                  className={`rounded-full px-3 py-1 text-xs font-bold ${enabled ? "bg-primary/15 text-primary-deep" : "bg-muted text-foreground/50"}`}
+                  className={`rounded-full px-3 py-1 text-xs font-bold ${enabled ? "bg-primary/15 text-primary-deep" : "bg-muted text-foreground/65"}`}
                 >
                   {enabled ? "Etkinlikte açık" : "Etkinlikte kapalı"}
                 </span>
               </div>
-              <p className="mt-3 break-all text-xs text-foreground/45">
+              <p className="mt-3 break-all text-xs text-foreground/65">
                 Demo veri yolu: {namespace.keyPrefix}
               </p>
               {enabled ? (
@@ -152,7 +149,7 @@ export function EventTestCenter({ event, password }: { event: NotworkEvent; pass
                     type="button"
                     disabled={busy !== null}
                     onClick={() => void inspect(product)}
-                    className="inline-flex items-center gap-2 rounded-full border border-primary/30 px-4 py-2 text-sm font-bold disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-xl border border-primary/30 px-4 py-2 text-sm font-bold disabled:opacity-50"
                   >
                     <RefreshCcw size={15} />{" "}
                     {busy === product ? "Yükleniyor..." : "Demo sonuçlarını gör"}
@@ -161,7 +158,7 @@ export function EventTestCenter({ event, password }: { event: NotworkEvent; pass
                     type="button"
                     disabled={busy !== null}
                     onClick={() => void inspect(product, true)}
-                    className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50"
+                    className="rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50"
                   >
                     {product === "matchlab"
                       ? "12 kişiyle eşleşmeyi test et"
@@ -171,13 +168,13 @@ export function EventTestCenter({ event, password }: { event: NotworkEvent; pass
                   </button>
                 </div>
               ) : (
-                <p className="mt-4 text-sm text-foreground/50">
+                <p className="mt-4 text-sm text-foreground/65">
                   Bu uygulama etkinlik akışında kapalı. Test etmek için önce etkinlik ayarlarından
                   aç.
                 </p>
               )}
               {enabled && product !== "five" ? (
-                <p className="mt-2 text-xs text-foreground/50">
+                <p className="mt-2 text-xs text-foreground/65">
                   Sanal veri oluşturma bu uygulamanın önceki demo sonuçlarının yerini alır.
                 </p>
               ) : null}
@@ -189,7 +186,7 @@ export function EventTestCenter({ event, password }: { event: NotworkEvent; pass
               ) : null}
               {product === "five" && snapshots.five ? <FiveResults data={snapshots.five} /> : null}
               {enabled && !snapshot ? (
-                <p className="mt-4 text-sm text-foreground/50">
+                <p className="mt-4 text-sm text-foreground/65">
                   Sonuçları görmek için demo verilerini yükle.
                 </p>
               ) : null}
@@ -204,7 +201,7 @@ export function EventTestCenter({ event, password }: { event: NotworkEvent; pass
 function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-2xl border border-border bg-background/70 px-4 py-3">
-      <div className="text-2xl font-black">{value}</div>
+      <div className="text-2xl font-semibold">{value}</div>
       <div className="text-xs text-foreground/60">{label}</div>
     </div>
   );
@@ -228,14 +225,14 @@ function MatchResults({ data }: { data: EventNetworkAdminPayload }) {
               className="rounded-xl border border-border bg-background/60 p-3 text-sm"
             >
               <strong>{group.groupName}</strong>
-              <span className="ml-2 text-xs text-foreground/50">Tur {group.round}</span>
+              <span className="ml-2 text-xs text-foreground/65">Tur {group.round}</span>
               <p className="mt-1 text-foreground/65">{group.memberNames.join(" · ")}</p>
-              <p className="mt-1 text-xs text-foreground/50">{group.reason}</p>
+              <p className="mt-1 text-xs text-foreground/65">{group.reason}</p>
             </div>
           ))}
         </div>
       ) : (
-        <p className="text-sm text-foreground/55">Henüz demo grubu oluşmadı.</p>
+        <p className="text-sm text-foreground/65">Henüz demo grubu oluşmadı.</p>
       )}
     </div>
   );
@@ -280,7 +277,7 @@ function FiveResults({ data }: { data: FiveAdminPayload }) {
           className="rounded-xl border border-border bg-background/60 p-3 text-sm"
         >
           <strong>{problem.title}</strong>
-          <p className="mt-1 text-xs text-foreground/55">
+          <p className="mt-1 text-xs text-foreground/65">
             {problem.category} · {problem.requestCount} başvuru
           </p>
         </div>

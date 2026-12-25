@@ -1,5 +1,5 @@
 import type { Config, Context } from "@netlify/functions";
-import { denyAdmin } from "./_admin-auth.mjs";
+import { adminRequest } from "./_admin-auth.mjs";
 import {
   getDailySummary,
   getDateKeys,
@@ -10,12 +10,10 @@ import {
 } from "./_analytics-store.mjs";
 
 export default async (request: Request, _context: Context) => {
-  if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
-
   try {
-    const { password, days = 30 } = (await request.json()) as { password?: string; days?: number };
-    const denied = await denyAdmin(request, password);
-    if (denied) return denied;
+    const input = await adminRequest<{ days?: number }>(request);
+    if (input instanceof Response) return input;
+    const { days = 30 } = input;
 
     const safeDays = Math.max(1, Math.min(90, Number(days) || 30));
     const requestedDates = getDateKeys(safeDays);

@@ -14,7 +14,7 @@ export default async (request: Request) => {
   try {
     const input = (await request.json()) as Record<string, unknown>;
     if (input.action === "list") {
-      const denied = await denyAdmin(request, input.password);
+      const denied = await denyAdmin(request);
       if (denied) return denied;
       const { blobs } = await store().list({ prefix: "applications/" });
       const rows = (await Promise.all(blobs.map((b) => store().get(b.key, { type: "json" })))).filter(Boolean);

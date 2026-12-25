@@ -1,3 +1,4 @@
+import { isAdminPath } from "@/lib/admin-path";
 import { isKulisPath } from "@/lib/kulis";
 import { selectEvent } from "@/lib/select-event";
 import { decemberExperiences } from "@/lib/experience-events";
@@ -21,6 +22,7 @@ import { AnalyticsTracker } from "../components/AnalyticsTracker";
 import { CookieConsent } from "../components/CookieConsent";
 import { OpenAIAdsPixelTracker } from "../components/OpenAIAdsPixelTracker";
 import { MetaPixelTracker } from "../components/MetaPixelTracker";
+import { WrappedInvite } from "../components/WrappedInvite";
 import { WhatsAppChannelCta } from "../components/WhatsAppChannelCta";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { notworkSiteStructuredData, serializeStructuredData } from "../lib/structured-data";
@@ -196,7 +198,8 @@ function RootComponent() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const german = isGermanPath(pathname);
   const hideWhatsAppChannel = isEventExperiencePath(pathname);
-  const publicPage = !pathname.startsWith("/admin");
+  const adminPage = isAdminPath(pathname);
+  const publicPage = !pathname.startsWith("/admin") && pathname !== "/on-basvuru-admin";
   const eventApp = isEventAppPath(pathname);
   const standaloneExperience = decemberExperiences.some(({ path, admin, stage, results, five, tables }) =>
     [path, admin, stage, results, five, tables].includes(pathname.replace(/\/$/, "")),
@@ -218,9 +221,14 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AnalyticsTracker />
-      <MetaPixelTracker />
-      <OpenAIAdsPixelTracker />
+      {/* Admin pages show people's records: no analytics, ad pixels or consent banner there. */}
+      {!adminPage && (
+        <>
+          <AnalyticsTracker />
+          <MetaPixelTracker />
+          <OpenAIAdsPixelTracker />
+        </>
+      )}
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <div className={publicPage ? (demo ? "glass-site demo-site" : "glass-site") : undefined}>
         {eventApp ? (
@@ -232,7 +240,8 @@ function RootComponent() {
         )}
         {!hideWhatsAppChannel && publicPage && !demo && <WhatsAppChannelCta german={german} english={isEnglishPath(pathname)} />}
       </div>
-      {!isKulisPath(pathname) && <CookieConsent german={german} english={isEnglishPath(pathname)} />}
+      <WrappedInvite pathname={pathname} />
+      {!adminPage && !isKulisPath(pathname) && <CookieConsent german={german} english={isEnglishPath(pathname)} />}
     </QueryClientProvider>
   );
 }
@@ -250,6 +259,7 @@ function isEventExperiencePath(pathname: string) {
     pathname === "/21agustos" ||
     pathname.startsWith("/21-agustos") ||
     pathname === "/linkler" ||
+    pathname.startsWith("/wrapped") ||
     pathname === "/match-lab" ||
     pathname === "/five" ||
     pathname.startsWith("/five/") ||

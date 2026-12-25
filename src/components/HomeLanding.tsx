@@ -100,6 +100,7 @@ function Hero() {
 const formats = [
   {
     name: "sahne",
+    emoji: "🎤",
     event: "notwork sahne",
     items: [
       {
@@ -114,6 +115,7 @@ const formats = [
   },
   {
     name: "fast",
+    emoji: "⚡️",
     event: "notwork fast",
     items: [
       {
@@ -126,6 +128,17 @@ const formats = [
       { photo: 19, title: "Müzik ve sohbet", text: "Kartvizit yok, rahat bir ortam var." },
     ],
   },
+  {
+    name: "kulis",
+    emoji: "🎭",
+    event: "notwork kulis",
+    items: [
+      { photo: 5, title: "İsimsiz yaz", text: "İşte yaşadığın mobbingi telefonundan gönder." },
+      { photo: 22, title: "Sahnede okunsun", text: "Yazın ekrana gelir, adın gelmez." },
+      { photo: 7, title: "Salon cevap versin", text: "Aynısını yaşayanlar ne yaptığını anlatır." },
+      { photo: 23, title: "Uzman yorumu", text: "Psikolog veya avukat ikinci yorumu yapar." },
+    ],
+  },
 ];
 const nightDate = new Intl.DateTimeFormat("tr", { day: "numeric", month: "long", timeZone: "UTC" });
 
@@ -136,39 +149,44 @@ function Experience() {
     (event) => event.title === format.event && event.href,
   );
   return (
-    <section id="nedir" className="xp">
-      <div className="xp-head">
-        <h2>
-          <RevealText text="seni ne bekliyor?" effect="rise" />
-        </h2>
-        <div className="xp-tabs" role="group" aria-label="Gece türü">
-          {formats.map((item, index) => (
-            <button
-              key={item.name}
-              type="button"
-              aria-pressed={active === index}
-              onClick={() => setActive(index)}
-            >
-              {item.name}
-            </button>
-          ))}
+    <section id="nedir" className="xp" data-night={format.name}>
+      <div className="ev-in">
+        <div className="xp-head">
+          <h2>
+            <RevealText text="seni ne bekliyor?" effect="rise" />
+          </h2>
+          <div className="xp-tabs" role="group" aria-label="Gece türü">
+            {formats.map((item, index) => (
+              <button
+                key={item.name}
+                type="button"
+                aria-pressed={active === index}
+                onClick={() => setActive(index)}
+              >
+                <span className="emoji" aria-hidden="true">
+                  {item.emoji}
+                </span>
+                {item.name}
+              </button>
+            ))}
+          </div>
+          <Link to={next?.href ?? "/etkinlikler"} className="xp-next">
+            {next
+              ? `${nightDate.format(new Date(next.dateIso))}, ${next.city}`
+              : "Etkinlikleri gör"}
+            <ArrowUpRight size={20} aria-hidden="true" />
+          </Link>
         </div>
+        <ul key={format.name} className="xp-cards" tabIndex={0} aria-label={format.name}>
+          {format.items.map((item) => (
+            <li key={item.title}>
+              <img src={`/community/${item.photo}.jpg`} alt="" loading="lazy" />
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </li>
+          ))}
+        </ul>
       </div>
-      <ul key={format.name} className="xp-cards" tabIndex={0} aria-label={format.name}>
-        {format.items.map((item) => (
-          <li key={item.title}>
-            <img src={`/community/${item.photo}.jpg`} alt="" loading="lazy" />
-            <h3>{item.title}</h3>
-            <p>{item.text}</p>
-          </li>
-        ))}
-      </ul>
-      <Link to={next?.href ?? "/etkinlikler"} className="xp-next">
-        {next
-          ? `Sıradaki: ${nightDate.format(new Date(next.dateIso))}, ${next.city}`
-          : "Etkinlikleri gör"}
-        <ArrowUpRight size={20} aria-hidden="true" />
-      </Link>
     </section>
   );
 }

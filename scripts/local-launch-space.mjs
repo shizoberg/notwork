@@ -33,6 +33,12 @@ await registry.setPrimaryEvent(event.id);
 const members = await sandbox.load("_member-profile-store");
 const handlers = {};
 for (const name of [
+  "share-image",
+  "admin-session",
+  "announcements-admin",
+  "contacts-admin",
+  "pre-application",
+  "kulis",
   "event-registry",
   "event-registry-admin",
   "event-network",
@@ -178,12 +184,21 @@ if (process.argv.includes("--populate")) {
       }),
     );
   }
+  const signedIn = await handlers["admin-session"](
+    new Request(origin + "/api/admin/session", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin },
+      body: JSON.stringify({ action: "login", password }),
+    }),
+  );
+  if (!signedIn.ok) throw Error(await signedIn.text());
+  const adminCookie = signedIn.headers.get("set-cookie").split(";")[0];
   const call = async (name, input) => {
     const r = await handlers[name](
       new Request(origin + "/api/local", {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ event: novemberEventSlug, password, ...input }),
+        headers: { "content-type": "application/json", origin, cookie: adminCookie },
+        body: JSON.stringify({ event: novemberEventSlug, ...input }),
       }),
       {},
     );
@@ -226,8 +241,14 @@ if (process.argv.includes("--populate")) {
   );
 }
 const routes = {
+  "/api/admin/session": "admin-session",
+  "/api/admin/announcements": "announcements-admin",
+  "/api/admin/contacts": "contacts-admin",
+  "/api/pre-application": "pre-application",
+  "/api/kulis": "kulis",
   "/api/launch-admin": "launch-admin",
   "/api/event-products/five": "five", "/api/event-products/wordcloud": "event-wordcloud",
+  "/api/share-image": "share-image",
   "/api/events/context": "event-registry",
   "/api/admin/events": "event-registry-admin",
   "/api/event-products/network": "event-network",
@@ -259,7 +280,9 @@ function send(res, response) {
 const fastDemo = process.argv.includes('--fast') && await (await import('./fast-preview.mjs')).preview({sandbox,registry,ctx,network,handlers,origin})
 const server = http.createServer(async (req, res) => {
   try {
-    const url = new URL(req.url || "/", origin);
+    // Both local names work; the address must match the page's Origin or sign-in is refused.
+    const host = req.headers.host === `localhost:${port}` ? `http://localhost:${port}` : origin;
+    const url = new URL(req.url || "/", host);
     if (fastDemo && url.pathname === "/__fast") {
       res.writeHead(302,{"Set-Cookie":"launch_device_19-aralik-2026="+fastDemo+"; Path=/api/event-products/network; HttpOnly; SameSite=Lax",Location:"/19-aralik-event"+url.search})
       return res.end()

@@ -2,6 +2,14 @@
   command = "npm run build"
   publish = "dist"
 
+# The shared card picture is drawn on the server and needs its font, photos and renderer.
+[functions."share-image"]
+  included_files = [
+    "node_modules/@resvg/resvg-wasm/index_bg.wasm",
+    "src/assets/SwellTR-Regular.otf",
+    "public/community/*.jpg",
+  ]
+
 # Nodes moved to its own domain. Keep deep links and avoid duplicate copies.
 [[redirects]]
   from = "/nodes2"

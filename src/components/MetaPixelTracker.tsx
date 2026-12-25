@@ -1,4 +1,5 @@
 import { isKulisPath } from "@/lib/kulis";
+import { measuredPath } from "@/lib/share-code";
 import { useLocation } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { eventPageContent } from "@/lib/event-ticket-content";
@@ -79,6 +80,8 @@ export function MetaPixelTracker() {
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("analyticsPreview") === "1") return;
     if (isKulisPath(location.pathname)) return;
+    // The pixel reports the full address, and a shared card has a name in it.
+    if (measuredPath(location.pathname) !== location.pathname) return;
     if (!hasConsent) return;
     if (!window.fbq) {
       const fbq: FbqFunction = (...args: unknown[]) => {

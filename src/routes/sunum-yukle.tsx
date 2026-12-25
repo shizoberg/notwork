@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowDown, BriefcaseBusiness, Heart, Mountain, Plus } from "lucide-react";
-import { useState } from "react";
-import { RevealText } from "@/components/HomeMotion";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { FormField, SendButtons } from "@/components/FormField";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
 import { phoneField, sendContactMessage } from "@/lib/contact-message";
@@ -19,6 +18,21 @@ export const Route = createFileRoute("/sunum-yukle")({
     }),
   component: PresentationUpload,
 });
+
+const nightDate = new Intl.DateTimeFormat("tr", { day: "numeric", month: "long", timeZone: "UTC" });
+const tracks = [
+  { value: "ilişki", label: "İlişki", emoji: "💔" },
+  { value: "kariyer", label: "Kariyer", emoji: "💼" },
+  { value: "macera", label: "Macera", emoji: "🏔️" },
+];
+const titles = [
+  "Üç ayda kurduğum şirketi nasıl batırdım",
+  "Herkese evet dedim, kendime hayır",
+  "Yanlış uçağa bindim, doğru yere gittim",
+  "Terfi aldım, ertesi gün istifa ettim",
+  "Hayalimdeki işten altı haftada kaçtım",
+];
+const steps = ["Başlık", "Hikaye", "Sen"];
 
 function PresentationUpload() {
   // Only notwork sahne takes speakers for now; its upcoming nights come from the site calendar.
@@ -39,11 +53,31 @@ function PresentationUpload() {
     story: "",
     slidesUrl: "",
   });
+  const [step, setStep] = useState(0);
+  const [example, setExample] = useState(0);
+  const panel = useRef<HTMLFormElement>(null);
+  const moved = useRef(false);
   const set =
     (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       setForm((f) => ({ ...f, [k]: e.target.value }));
+  const go = (to: number) => {
+    moved.current = true;
+    setStep(to);
+  };
 
-  const onSubmit = (event: React.FormEvent) =>
+  // A new step starts at its first field, except on the first load.
+  useEffect(() => {
+    if (moved.current)
+      panel.current?.querySelector<HTMLElement>("input:not([type=radio]), textarea")?.focus();
+  }, [step]);
+
+  // The browser checks the fields of the visible step before this runs.
+  const onSubmit = (event: React.FormEvent) => {
+    if (step < steps.length - 1) {
+      event.preventDefault();
+      go(step + 1);
+      return;
+    }
     sendContactMessage(event, `notwork | Sunum talebi | ${form.name}`, [
       "Merhaba, notwork sahnesinde anlatmak istiyorum.\n",
       `İsim: ${form.name}`,
@@ -56,144 +90,189 @@ function PresentationUpload() {
       form.story,
       form.slidesUrl && `\nSunum: ${form.slidesUrl}`,
     ]);
+  };
 
   return (
     <div className="min-h-screen">
       <SiteNav />
-      <main className="home sp">
-        <section className="ab-top sp-top">
-          <img
-            src="/community/22.jpg"
-            alt="Sahnede tek başına duran mikrofon ve notwork afişi"
-            fetchPriority="high"
-          />
-          <div className="ev-in">
-            <h1>mikrofon sende</h1>
-            <p>Denedin, olmadı, bir şey öğrendin. Gel, sahnede anlat.</p>
-            <a href="#basvuru">
-              Hikayeni gönder <ArrowDown size={20} aria-hidden="true" />
-            </a>
+      <main className="home st">
+        <section className="st-top">
+          <div className="st-stage" data-track={form.track}>
+            <img src="/sahne/perde.jpg" alt="" fetchPriority="high" />
+            <i aria-hidden="true" />
+            <p aria-hidden="true" data-long={form.title.length > 45}>
+              {form.title || titles[example]}
+            </p>
+            {form.name && <small aria-hidden="true">{form.name}</small>}
           </div>
+
+          <form ref={panel} className="st-form" id="basvuru" onSubmit={onSubmit}>
+            <h1>mikrofon sende</h1>
+            <p>Denedin, olmadı, bir şey öğrendin. Başlığını yaz, perdede gör.</p>
+            <ol className="st-steps" aria-label="Adımlar">
+              {steps.map((name, index) => (
+                <li key={name} aria-current={index === step ? "step" : undefined}>
+                  <button type="button" disabled={index >= step} onClick={() => go(index)}>
+                    {name}
+                  </button>
+                </li>
+              ))}
+            </ol>
+
+            {step === 0 && (
+              <div className="st-step" key="title">
+                <fieldset className="st-tracks">
+                  <legend>Hikayen neyle ilgili?</legend>
+                  <div>
+                    {tracks.map((track) => (
+                      <label key={track.value}>
+                        <input
+                          type="radio"
+                          name="track"
+                          value={track.value}
+                          checked={form.track === track.value}
+                          onChange={set("track")}
+                        />
+                        <span className="emoji" aria-hidden="true">
+                          {track.emoji}
+                        </span>
+                        {track.label}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <FormField label="Sunum başlığın">
+                  <input
+                    required
+                    name="title"
+                    maxLength={80}
+                    autoComplete="off"
+                    value={form.title}
+                    onChange={set("title")}
+                    placeholder={titles[example]}
+                  />
+                </FormField>
+                <button
+                  type="button"
+                  className="st-dice"
+                  onClick={() => {
+                    const next = (example + 1) % titles.length;
+                    setExample(next);
+                    setForm((f) => ({ ...f, title: "" }));
+                  }}
+                >
+                  <span className="emoji" aria-hidden="true">
+                    🎲
+                  </span>
+                  Başka örnek başlık göster
+                </button>
+              </div>
+            )}
+
+            {step === 1 && (
+              <div className="st-step" key="story">
+                <FormField label="Hikayen ne?">
+                  <textarea
+                    required
+                    name="story"
+                    rows={4}
+                    value={form.story}
+                    onChange={set("story")}
+                    placeholder="Ne denedin, ne olmadı, ne öğrendin?"
+                  />
+                </FormField>
+                <Choice
+                  legend="Ne anlatmak istiyorsun?"
+                  name="kind"
+                  options={["Başarısızlık hikayesi", "Başka bir konu"]}
+                  value={form.kind}
+                  onChange={set("kind")}
+                />
+                <Choice
+                  legend="Hangi gecede?"
+                  name="event"
+                  options={nights}
+                  value={form.event}
+                  onChange={set("event")}
+                />
+              </div>
+            )}
+
+            {step === 2 && (
+              <div className="st-step" key="you">
+                <div className="st-pair">
+                  <FormField label="Adın soyadın">
+                    <input
+                      required
+                      name="name"
+                      autoComplete="name"
+                      placeholder="Ad Soyad"
+                      value={form.name}
+                      onChange={set("name")}
+                    />
+                  </FormField>
+                  <FormField label="Telefon numaran">
+                    <input
+                      required
+                      name="phone"
+                      {...phoneField}
+                      value={form.phone}
+                      onChange={set("phone")}
+                    />
+                  </FormField>
+                  <FormField label="E-postan (isteğe bağlı)">
+                    <input
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      placeholder="ornek@email.com"
+                      value={form.email}
+                      onChange={set("email")}
+                    />
+                  </FormField>
+                  <FormField label="Sunum bağlantın (isteğe bağlı)">
+                    <input
+                      name="slidesUrl"
+                      placeholder="Google Slides, Drive, PDF"
+                      value={form.slidesUrl}
+                      onChange={set("slidesUrl")}
+                    />
+                  </FormField>
+                </div>
+                <SendButtons />
+              </div>
+            )}
+
+            <div className="st-go">
+              {step > 0 && (
+                <button type="button" onClick={() => go(step - 1)}>
+                  <ArrowLeft size={20} aria-hidden="true" /> Geri
+                </button>
+              )}
+              {step < steps.length - 1 && (
+                <button type="submit">
+                  Devam <ArrowRight size={20} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </form>
         </section>
 
-        <ul className="sp-stage" aria-label="Sahnede anlatanlar">
-          {[24, 8, 14, 21].map((n) => (
-            <li key={n}>
-              <img src={`/community/${n}.jpg`} alt="" loading="lazy" />
-            </li>
-          ))}
-        </ul>
-
-        <section className="sp-form ev-in" id="basvuru">
-          <h2>
-            <RevealText text="hikayen ne?" effect="rise" />
-          </h2>
-          <form onSubmit={onSubmit}>
-            <Choice
-              legend="Ne anlatmak istiyorsun?"
-              name="kind"
-              options={["Başarısızlık hikayesi", "Başka bir konu"]}
-              value={form.kind}
-              onChange={set("kind")}
-            />
-            <Choice
-              legend="Hangi notwork sahne gecesinde?"
-              name="event"
-              options={nights}
-              value={form.event}
-              onChange={set("event")}
-            />
-            <fieldset className="sp-tracks">
-              <legend>Konu</legend>
-              {tracks.map((track) => (
-                <label key={track.value}>
-                  <input
-                    type="radio"
-                    name="track"
-                    value={track.value}
-                    checked={form.track === track.value}
-                    onChange={set("track")}
-                  />
-                  <track.icon aria-hidden="true" />
-                  {track.label}
-                </label>
-              ))}
-            </fieldset>
-            <FormField label="Sunum başlığı">
-              <input
-                required
-                name="title"
-                value={form.title}
-                onChange={set("title")}
-                placeholder="Üç ayda kurduğum şirketi nasıl batırdım"
-              />
-            </FormField>
-            <FormField label="Kısaca hikayen">
-              <textarea
-                required
-                name="story"
-                rows={5}
-                value={form.story}
-                onChange={set("story")}
-                placeholder="Ne denedin, ne olmadı, ne öğrendin?"
-              />
-            </FormField>
-            <div className="sp-pair">
-              <FormField label="Adın soyadın">
-                <input
-                  required
-                  name="name"
-                  autoComplete="name"
-                  placeholder="Ad Soyad"
-                  value={form.name}
-                  onChange={set("name")}
-                />
-              </FormField>
-              <FormField label="Telefon numaran">
-                <input
-                  required
-                  name="phone"
-                  {...phoneField}
-                  value={form.phone}
-                  onChange={set("phone")}
-                />
-              </FormField>
-            </div>
-            <details className="sp-extra">
-              <summary>
-                <Plus size={20} aria-hidden="true" /> E-posta veya sunum bağlantısı ekle
-              </summary>
-              <div className="sp-pair">
-                <FormField label="E-postan">
-                  <input
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="ornek@email.com"
-                    value={form.email}
-                    onChange={set("email")}
-                  />
-                </FormField>
-                <FormField label="Sunum bağlantısı">
-                  <input
-                    name="slidesUrl"
-                    placeholder="Google Slides, Drive, PDF"
-                    value={form.slidesUrl}
-                    onChange={set("slidesUrl")}
-                  />
-                </FormField>
-              </div>
-            </details>
-            <SendButtons />
-          </form>
+        <section className="st-past">
+          <h2>onlar anlattı</h2>
+          <ul>
+            {[24, 8, 14, 21].map((n) => (
+              <li key={n}>
+                <img src={`/community/${n}.jpg`} alt="" loading="lazy" />
+              </li>
+            ))}
+          </ul>
         </section>
       </main>
       <SiteFooter />
     </div>
   );
 }
-
-const nightDate = new Intl.DateTimeFormat("tr", { day: "numeric", month: "long", timeZone: "UTC" });
 
 function Choice(props: {
   legend: string;
@@ -220,9 +299,3 @@ function Choice(props: {
     </fieldset>
   );
 }
-
-const tracks = [
-  { value: "ilişki", label: "İlişki", icon: Heart },
-  { value: "kariyer", label: "Kariyer", icon: BriefcaseBusiness },
-  { value: "macera", label: "Macera", icon: Mountain },
-];

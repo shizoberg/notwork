@@ -58,7 +58,7 @@ const signUp = (name, email) =>
   });
 const directory = async (cookie) => (await call(members, undefined, { cookie }, "GET")).data;
 
-// --- Admin password: one check for every endpoint, limited per address, closed without configuration.
+// --- Admin endpoints answer nobody without a session; admin-security.mjs tests signing in.
 const adminEndpoints = [
   "event-registry-admin",
   "privacy-purge",
@@ -82,7 +82,7 @@ const adminEndpoints = [
 const adminAction = { "event-poll": "admin", "event-reviews": "findByNames" };
 for (const [i, name] of adminEndpoints.entries()) {
   const fn = await load(name),
-    body = { action: adminAction[name] || "list", event: "19-aralik-2026", password: "wrong" };
+    body = { action: adminAction[name] || "list", event: "19-aralik-2026", password: "RightAdminTest27!" };
   assert.equal(
     (await call(fn, body, { "x-nf-client-connection-ip": "10.1.0." + i })).status,
     401,
@@ -95,34 +95,13 @@ assert.equal(
     await startup(
       new Request("https://notwork.test/api/x?action=list", {
         method: "POST",
-        body: '{"password":"wrong"}',
+        body: '{"password":"RightAdminTest27!"}',
       }),
       {},
     )
   ).status,
   401,
 );
-const admin = await load("networking-admin");
-const tryAdmin = async (password, ip = "10.2.0.1") =>
-  (await call(admin, { password }, { "x-nf-client-connection-ip": ip })).status;
-assert.equal(await tryAdmin("RightAdminTest27!"), 200);
-for (let i = 0; i < 10; i++) assert.equal(await tryAdmin("wrong" + i), 401);
-assert.equal(await tryAdmin("wrong"), 429);
-assert.equal(
-  await tryAdmin("RightAdminTest27!"),
-  429,
-  "a lucky guess during the block is refused too",
-);
-assert.equal(
-  await tryAdmin("RightAdminTest27!", "10.2.0.2"),
-  200,
-  "other addresses are unaffected",
-);
-const configured = process.env.ADMIN_PASSWORD_HASH;
-delete process.env.ADMIN_PASSWORD_HASH;
-assert.equal(await tryAdmin("RightAdminTest27!", "10.2.0.3"), 503);
-process.env.ADMIN_PASSWORD_HASH = configured;
-
 // --- Member cards: anyone may add one, nobody may replace one.
 const victim = await signUp("Asil Uye", "asil@example.org");
 assert.equal(victim.status, 201);

@@ -1,5 +1,5 @@
 import { getStore } from "@netlify/blobs";
-import { denyAdmin } from "./_admin-auth.mjs";
+import { adminRequest } from "./_admin-auth.mjs";
 import type { Config, Context } from "@netlify/functions";
 
 const notificationRecipients = ["berk@notwork.me", "berkaktas@windowslive.com"];
@@ -182,9 +182,8 @@ export default async (request: Request, _context: Context) => {
     const action = url.searchParams.get("action");
 
     if (action === "list") {
-      const { password } = (await request.json()) as { password?: string };
-      const denied = await denyAdmin(request, password);
-      if (denied) return denied;
+      const input = await adminRequest(request);
+      if (input instanceof Response) return input;
 
       const store = getStore({ name: "startup-applications", consistency: "strong" });
       return Response.json(

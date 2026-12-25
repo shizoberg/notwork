@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { kulisDemo } from "@/components/EventNight";
-import type { EventProductConfig } from "@/components/EventProductPage";
-import { SoloTicketPage } from "@/components/TicketTestPage";
+import { EventProductPage, type EventProductConfig } from "@/components/EventProductPage";
 import { biletimgoTickets } from "@/lib/biletimgo-tickets";
 import { interviewSlide } from "@/lib/interview-slide";
 import { createSeo } from "@/lib/seo";
@@ -87,5 +86,5 @@ export const Route = createFileRoute("/23-ocak")({
         "İşte yaşadığın mobbingi isimsiz yaz, sahnede birlikte değerlendirelim. Psikolog veya avukat yorumuyla notwork kulis, 23 Ocak 2027'de İzmir Sosyal Sahne'de.",
       path: "/23-ocak",
     }),
-  component: () => <SoloTicketPage config={eventConfig} />,
+  component: () => <EventProductPage config={eventConfig} />,
 });

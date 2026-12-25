@@ -1,12 +1,11 @@
 import type { Config, Context } from "@netlify/functions";
-import { denyAdmin } from "./_admin-auth.mjs";
+import { adminError, adminRequest } from "./_admin-auth.mjs";
 import type { EventFlowStep } from "../../src/lib/event-flow.ts";
 import { mutateEventFlow, readEventFlow } from "./_event-flow-store.mjs";
 import { probeNtwAi } from "./_ntw-ai.mjs";
 import { probeStorageLoad } from "./_load-diagnostic.mjs";
 
 type AdminInput = {
-  password?: string;
   event?: string;
   action?:
     | "get"
@@ -26,11 +25,9 @@ type AdminInput = {
 };
 
 export default async (request: Request, _context: Context) => {
-  if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
   try {
-    const input = (await request.json()) as AdminInput;
-    const denied = await denyAdmin(request, input.password);
-    if (denied) return denied;
+    const input = await adminRequest<AdminInput>(request);
+    if (input instanceof Response) return input;
     if (!input.event?.trim()) return new Response("Etkinlik seçimi gerekli", { status: 400 });
     const action = input.action || "get";
     if (action === "diagnoseAi") {
@@ -53,9 +50,7 @@ export default async (request: Request, _context: Context) => {
         : await mutateEventFlow(input.event, action, input);
     return Response.json(flow, { headers: { "cache-control": "no-store, private" } });
   } catch (error) {
-    return new Response(error instanceof Error ? error.message : "Etkinlik akışı güncellenemedi", {
-      status: 400,
-    });
+    return adminError(error, "Etkinlik akışı güncellenemedi");
   }
 };
 

@@ -1,5 +1,5 @@
 import { gmailStatus, startGmailConnection, mailStore, hash, sendGmailOnce } from "./_gmail.mjs";
-import { denyAdmin } from "./_admin-auth.mjs";
+import { adminError, adminRequest } from "./_admin-auth.mjs";
 import type { Config } from "@netlify/functions";
 import { collectContacts } from "./contacts-admin.mjs";
 import {
@@ -17,26 +17,20 @@ import {
 } from "./_announcements.mjs";
 
 export default async (request: Request) => {
-  if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
-  if (Number(request.headers.get("content-length") || 0) > 20000)
-    return new Response("Payload too large", { status: 413 });
   try {
-    const raw = await request.text();
-    if (raw.length > 20000) return new Response("Payload too large", { status: 413 });
-    const origin = request.headers.get("origin");
-    if (origin && origin !== new URL(request.url).origin)
-      return new Response("Geçersiz kaynak", { status: 403 });
-    const input = JSON.parse(raw) as {
-      password?: string;
+    const input = await adminRequest<{
       action?: string;
       draft?: Partial<AnnouncementDraft>;
       email?: string;
       evidence?: string;
       previewName?: string;
       operationId?: string;
-    };
-    const denied = await denyAdmin(request, input.password);
-    if (denied) return denied;
+    }>(request, ({ action }) =>
+      action === "send"
+        ? "E-posta duyurusu gönderildi"
+        : action === "connectGmail" && "Gmail bağlantısı başlatıldı",
+    );
+    if (input instanceof Response) return input;
     const action = input.action || "load";
     if (!["load", "save", "consent", "connectGmail", "test", "send"].includes(action))
       return new Response("Geçersiz işlem. Bu ekran yalnızca taslak hazırlar; e-posta göndermez.", {
@@ -175,9 +169,7 @@ export default async (request: Request) => {
       { headers: { "cache-control": "no-store, private" } },
     );
   } catch (error) {
-    return new Response(error instanceof Error ? error.message : "Taslak yüklenemedi", {
-      status: 400,
-    });
+    return adminError(error, "Taslak yüklenemedi");
   }
 };
 export const config: Config = { path: "/api/admin/announcements" };

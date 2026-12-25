@@ -8,24 +8,25 @@ const password = "local-test-only";
 const sandbox = await functionSandbox({ adminPassword: password });
 test.after(() => sandbox.cleanup());
 const { default: kulis } = await sandbox.load("kulis");
-const call = async (body, host = "https://notwork.me") => {
+const live = await sandbox.adminHeaders(password, "https://notwork.me");
+const call = async (body, host = "https://notwork.me", headers = {}) => {
   const response = await kulis(
     new Request(`${host}/api/kulis`, {
       method: "POST",
-      headers: { "user-agent": "phone", "x-nf-client-connection-ip": "1.2.3.4" },
+      headers: { "user-agent": "phone", "x-nf-client-connection-ip": "1.2.3.4", ...headers },
       body: JSON.stringify(body),
     }),
   );
   const text = await response.text();
   return { status: response.status, data: response.ok ? JSON.parse(text) : text };
 };
-const admin = (body) => call({ ...body, password });
+const admin = (body) => call(body, undefined, live);
 const story = "Toplantılarda sözüm sürekli kesiliyordu.";
 
 test("writing opens only when the team opens it", async () => {
   assert.equal((await call({ action: "submit", text: story })).status, 403);
   assert.equal((await call({ action: "open", open: true })).status, 401);
-  assert.equal((await call({ action: "list", password: "yanlış" })).status, 401);
+  assert.equal((await call({ action: "list", password })).status, 401);
   assert.equal((await admin({ action: "open", open: true })).status, 200);
 });
 
@@ -64,7 +65,7 @@ test("short, long and contact details are refused", async () => {
 test("previews never touch the real stories", async () => {
   const preview = "https://deploy-preview-1--notworkweb.netlify.app";
   assert.equal((await call({ action: "submit", text: story }, preview)).status, 403);
-  await call({ action: "open", open: true, password }, preview);
+  await call({ action: "open", open: true }, preview, await sandbox.adminHeaders(password, preview));
   await call({ action: "submit", text: story }, preview);
   assert.equal((await admin({ action: "list" })).data.stories.length, 1);
 });

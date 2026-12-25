@@ -4,7 +4,6 @@ import { rankNetworkRoute } from "../../src/lib/network-route.ts";
 import { selectEvent } from "../../src/lib/select-event.js";
 import { isExperienceEvent } from "./_event-experience.mjs";
 import type { Config, Context } from "@netlify/functions";
-import { readFile } from "node:fs/promises";
 import {
   clean,
   advanceAutomaticMatchLaunch,
@@ -31,8 +30,6 @@ import {
   registerNetworkProfile,
   rotateActiveMatchByToken,
   resumeNetworkProfile,
-  resetDemoEventNetworkDataset,
-  seedSampleRegistrations,
   updatePresenceByToken,
   RegistrationExistsError,
   type NetworkInput,
@@ -64,10 +61,6 @@ function isLocalRequest(request: Request) {
   );
 }
 
-function isDemoSeedAllowed(request: Request) {
-  return isLocalRequest(request) || process.env.DISABLE_EVENT_DEMO_SEED !== "true";
-}
-
 function readMemberSessionCookie(request: Request) {
   const cookie = request.headers.get("cookie") || "";
   const row = cookie
@@ -80,18 +73,6 @@ function readMemberSessionCookie(request: Request) {
 function validOrigin(request: Request) {
   const origin = request.headers.get("origin");
   return !origin || origin === new URL(request.url).origin;
-}
-
-async function readSampleData() {
-  const fileUrl = new URL("../data/21-agustos-network-sample.json", import.meta.url);
-  return JSON.parse(await readFile(fileUrl, "utf8")) as Array<{
-    firstName: string;
-    lastName: string;
-    email: string;
-    offers: string[];
-    needs: string;
-    needTag: string;
-  }>;
 }
 
 export default async (request: Request, _context: Context) => {
@@ -371,19 +352,6 @@ export default async (request: Request, _context: Context) => {
             clean(input.groupId, 100),
           ),
         );
-      }
-
-      if (action === "seedSamples") {
-        // Public demo access must never authorize resetting the hosted event dataset.
-        if (isExperienceEvent(database.eventSlug) && !isLocalRequest(request))
-          return new Response("Canlı etkinlik demosu buradan sıfırlanamaz", { status: 403 });
-        if (!isDemoSeedAllowed(request))
-          return new Response("Demo seed şu anda kapalı", { status: 403 });
-        if (getEventNetworkDatasetInfo().mode !== "demo")
-          return new Response("Seed sadece demo database üzerinde çalışır", { status: 403 });
-        await resetDemoEventNetworkDataset(store);
-        const registrations = await seedSampleRegistrations(store, await readSampleData());
-        return json({ registrations }, { status: 201 });
       }
 
       return new Response("Geçersiz işlem", { status: 400 });

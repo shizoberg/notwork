@@ -1,3 +1,4 @@
+import { adminRequest } from "./admin-api.ts";
 import type {
   EventNetworkAdminPayload,
   MatchLaunchProgress,
@@ -260,74 +261,36 @@ export async function rotateEventNetworkMatch(
   return response.json() as Promise<{ ok: true; released: boolean }>;
 }
 
-export async function seedEventNetworkSamples(selection?: EventSelection) {
+export async function getEventNetworkAdmin(selection?: EventSelection, mode?: "demo" | "live") {
   const activeSelection = resolvedSelection(selection);
-  const response = await fetch(apiUrl(activeSelection), {
-    method: "POST",
-    credentials: "same-origin",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(withEventSelectionInput({ action: "seedSamples" }, activeSelection)),
-  });
-  if (!response.ok) throw new Error(await response.text());
-  return response.json() as Promise<{ registrations: EventNetworkRegistration[] }>;
+  return adminRequest<EventNetworkAdminPayload>(
+    adminUrl(activeSelection),
+    withEventSelectionInput({ action: "list", mode }, activeSelection),
+    "Etkinlik kayıtları alınamadı.",
+  );
 }
 
-export async function getEventNetworkAdmin(
-  password: string,
-  selection?: EventSelection,
-  mode?: "demo" | "live",
-) {
+export async function resetEventNetworkDemo(selection?: EventSelection, mode?: "demo" | "live") {
   const activeSelection = resolvedSelection(selection);
-  const response = await fetch(adminUrl(activeSelection), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(
-      withEventSelectionInput({ password, action: "list", mode }, activeSelection),
-    ),
-  });
-  if (!response.ok) throw new Error("21 Ağustos network kayıtları alınamadı.");
-  return response.json() as Promise<EventNetworkAdminPayload>;
+  return adminRequest<EventNetworkAdminPayload>(
+    adminUrl(activeSelection),
+    withEventSelectionInput({ action: "resetDemo", mode }, activeSelection),
+  );
 }
 
-export async function resetEventNetworkDemo(
-  password: string,
-  selection?: EventSelection,
-  mode?: "demo" | "live",
-) {
-  const activeSelection = resolvedSelection(selection);
-  const response = await fetch(adminUrl(activeSelection), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(
-      withEventSelectionInput({ password, action: "resetDemo", mode }, activeSelection),
-    ),
-  });
-  if (!response.ok) throw new Error(await response.text());
-  return response.json() as Promise<EventNetworkAdminPayload>;
-}
-
-export async function seedEventNetworkDemo(password: string, selection: EventSelection) {
-  const response = await fetch(adminUrl(selection), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(
-      withEventSelectionInput({ password, action: "seedSamples", mode: "demo" }, selection),
-    ),
-  });
-  if (!response.ok) throw new Error(await response.text());
-  return response.json() as Promise<EventNetworkAdminPayload>;
+export async function seedEventNetworkDemo(selection: EventSelection) {
+  return adminRequest<EventNetworkAdminPayload>(
+    adminUrl(selection),
+    withEventSelectionInput({ action: "seedSamples", mode: "demo" }, selection),
+  );
 }
 
 export async function updateMatchLaunch(
-  password: string,
   action: "startMatching" | "processMatching",
   selection: EventSelection,
 ) {
-  const response = await fetch(adminUrl(selection), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(withEventSelectionInput({ password, action }, selection)),
-  });
-  if (!response.ok) throw new Error(await response.text());
-  return response.json() as Promise<{ matching: MatchLaunchProgress }>;
+  return adminRequest<{ matching: MatchLaunchProgress }>(
+    adminUrl(selection),
+    withEventSelectionInput({ action }, selection),
+  );
 }

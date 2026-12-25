@@ -54,6 +54,8 @@ export function launchSession(eventId: string) {
 export async function hasLaunchSession(request: Request, identifier: string) {
   const secret = process.env.LAUNCH_ADMIN_SECRET;
   if (!secret || secret.length < 32) return false;
+  const origin = request.headers.get("origin");
+  if (origin && origin !== new URL(request.url).origin) return false;
   const tokens = (request.headers.get("cookie") || "").split(";").map(part => part.trim())
     .filter(part => part.startsWith(launchCookie + "=") || part.startsWith(launchCookie + "_"))
     .map(part => part.slice(part.indexOf("=") + 1));

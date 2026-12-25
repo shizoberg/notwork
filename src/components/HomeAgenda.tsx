@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Instagram } from "lucide-react";
 import { useState } from "react";
+import { CityFilter } from "@/components/CityFilter";
 import { splitSiteEvents, todayInTurkey, type SiteEvent } from "@/lib/site-events";
 
 export type Language = "tr" | "en" | "de";
@@ -49,7 +50,7 @@ const copy = {
   },
 } as const;
 
-/** Compact agenda: one short row per event, so several events fit on a phone screen at once. */
+/** Everything on one screen: city filter, the next tickets side by side, then a strip of past nights. */
 export function HomeAgenda({
   language,
   initialCity = null,
@@ -62,98 +63,92 @@ export function HomeAgenda({
   const [city, setCity] = useState<string | null>(initialCity);
   const cities = [...new Set([...upcoming, ...past].map((event) => event.city))];
   const inCity = (event: SiteEvent) => !city || event.city === city;
-  const next = upcoming.filter(inCity);
-  const recent = past.filter(inCity).slice(0, Math.max(3, 5 - next.length));
+  const next = upcoming.filter(inCity).slice(0, 3);
+  const recent = past.filter(inCity).slice(0, 5);
 
   return (
-    <div className="home-agenda">
+    <div className="ag">
       {cities.length > 1 && (
-        <div className="home-agenda-cities" role="group" aria-label={t.filter}>
-          {[null, ...cities].map((name) => (
-            <button
-              key={name ?? "all"}
-              type="button"
-              aria-pressed={city === name}
-              onClick={() => setCity(name)}
-            >
-              {name ?? t.all}
-            </button>
-          ))}
-        </div>
+        <CityFilter cities={cities} city={city} onCity={setCity} label={t.filter} all={t.all} />
       )}
-      <h2>{t.upcoming}</h2>
+      <h2 className="sr-only">{t.upcoming}</h2>
       {next.length > 0 ? (
-        <ul>
+        <ul
+          key={city}
+          className="ag-next"
+          data-count={next.length}
+          tabIndex={0}
+          aria-label={t.upcoming}
+        >
           {next.map((event) => (
             <UpcomingCard key={event.id} event={event} language={language} />
           ))}
         </ul>
       ) : (
         <a
-          className="home-agenda-soon"
+          className="ag-soon"
           href="https://www.instagram.com/notwork.ntw/"
           target="_blank"
           rel="noopener noreferrer"
           data-analytics="click"
           data-analytics-label="Yeni tarihler Instagram"
         >
-          <Instagram size={20} aria-hidden="true" />
+          <Instagram size={34} aria-hidden="true" />
           <span>
             <strong>{t.soon}</strong>
-            <small>{t.soonNote}</small>
+            {t.soonNote}
           </span>
-          <ArrowUpRight size={18} aria-hidden="true" />
+          <ArrowUpRight size={24} aria-hidden="true" />
         </a>
       )}
       {recent.length > 0 && (
-        <>
+        <div className="ag-past">
           <h2>{t.past}</h2>
-          <ul>
+          <ul key={city} tabIndex={0} aria-label={t.past}>
             {recent.map((event) => (
-              <AgendaRow key={event.id} event={event} language={language} />
+              <PastNight key={event.id} event={event} language={language} />
             ))}
+            <li className="ag-all">
+              <Link to={t.events}>
+                {t.every} <ArrowUpRight size={18} aria-hidden="true" />
+              </Link>
+            </li>
           </ul>
-        </>
+        </div>
       )}
-      <Link to={t.events} className="home-agenda-all">
-        {t.every} <ArrowUpRight size={16} aria-hidden="true" />
-      </Link>
     </div>
   );
 }
 
-function AgendaRow({ event, language }: { event: SiteEvent; language: Language }) {
-  const date = new Date(`${event.dateIso}T12:00:00Z`);
-  const part = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(copy[language].locale, { timeZone: "UTC", ...options }).format(date);
+function PastNight({ event, language }: { event: SiteEvent; language: Language }) {
+  const date = new Intl.DateTimeFormat(copy[language].locale, {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "short",
+  }).format(new Date(`${event.dateIso}T12:00:00Z`));
   const body = (
     <>
-      <time dateTime={event.dateIso}>
-        <b>{part({ day: "numeric" })}</b>
-        <span>{part({ month: "short" })}</span>
-      </time>
-      <img src={event.image} alt="" loading="lazy" width={48} height={48} />
-      <span className="home-agenda-text">
+      <img src={event.image} alt="" loading="lazy" width={52} height={52} />
+      <span>
         <strong>{event.title}</strong>
-        <small>{[event.city, event.venue, event.time].filter(Boolean).join(" · ")}</small>
+        <time dateTime={event.dateIso}>
+          {date}, {event.city}
+        </time>
       </span>
-      {event.href && <ArrowUpRight size={18} aria-hidden="true" />}
     </>
   );
-  const className = "home-agenda-row";
   return (
     <li>
       {event.href ? (
         <Link
           to={event.href}
-          className={className}
           data-analytics="click"
           data-analytics-label={`${event.dateIso} ${event.title}`}
         >
           {body}
         </Link>
       ) : (
-        <div className={className}>{body}</div>
+        <div>{body}</div>
       )}
     </li>
   );
@@ -182,7 +177,11 @@ export function UpcomingCard({ event, language }: { event: SiteEvent; language: 
         <span className="next-card-foot">
           <span>
             {days === 0 ? t.today : t.days(days)}
-            {event.price && <span className="next-card-price">{[t.from(event.price), event.perk].filter(Boolean).join(", ")}</span>}
+            {event.price && (
+              <span className="next-card-price">
+                {[t.from(event.price), event.perk].filter(Boolean).join(", ")}
+              </span>
+            )}
           </span>
           {event.href && <ArrowUpRight size={20} aria-hidden="true" />}
         </span>

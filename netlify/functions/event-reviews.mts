@@ -4,7 +4,6 @@ import { getEventReviewStore } from "./_event-review-store.mjs";
 
 type AdminInput = {
   action?: "delete" | "removePhoto" | "hide" | "unhide" | "findByNames";
-  password?: string;
   reviewId?: string;
   names?: string[];
 };
@@ -46,10 +45,10 @@ const allowedEvents: Record<string, string> = {
   "14-temmuz-2026": "14 Temmuz notwork İzmir",
   "22-mayis": "22 Mayıs notwork · İstinyeArt İzmir",
   "10-nisan": "10 Nisan notwork · İstinyeArt İzmir",
-  "8-mart": "8 Mart notwork · İstinyeArt İzmir",
+  "8-mart": "13 Mart notwork · İstinyeArt İzmir",
   "10-subat": "10 Şubat notwork · İstinyeArt İzmir",
   "16-ocak": "16 Ocak notwork · İstinyeArt İzmir",
-  "8-aralik": "8 Aralık notwork · İstinyeArt İzmir",
+  "8-aralik": "4 Aralık notwork · İstinyeArt İzmir",
 };
 
 function clean(value: unknown, maxLength: number) {
@@ -169,7 +168,7 @@ export default async (request: Request, _context: Context) => {
     const input = (await request.json()) as ReviewInput & AdminInput;
 
     if (input.action === "findByNames") {
-      const denied = await denyAdmin(request, input.password);
+      const denied = await denyAdmin(request);
       if (denied) return denied;
       return Response.json(
         { matches: await findReviewsByNames(store, Array.isArray(input.names) ? input.names : []) },
@@ -183,7 +182,7 @@ export default async (request: Request, _context: Context) => {
       input.action === "hide" ||
       input.action === "unhide"
     ) {
-      const denied = await denyAdmin(request, input.password);
+      const denied = await denyAdmin(request, input.action === "delete" ? "Yorum silindi" : undefined);
       if (denied) return denied;
       const reviewId = clean(input.reviewId, 80);
       if (!reviewId) return new Response("Yorum id gerekli", { status: 400 });

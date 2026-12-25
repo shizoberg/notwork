@@ -81,7 +81,7 @@ export default async (request: Request) => {
   try {
     const input = (await request.json()) as Record<string, unknown>;
     if (input.action === "list") {
-      const denied = await denyAdmin(request, input.password);
+      const denied = await denyAdmin(request);
       if (denied) return denied;
       const responses = await listRows();
       const meaningful = responses.filter((row) =>

@@ -1,3 +1,4 @@
+import { sharedProfilesUrl } from "./_shared-profiles.mjs";
 import { createHash } from "node:crypto";
 import type { Config, Context } from "@netlify/functions";
 import {
@@ -204,6 +205,8 @@ export default async (request: Request, _context: Context) => {
     const token = readCookie(request);
 
     if (action === "register") {
+      if (sharedProfilesUrl())
+        return new Response("Profiller artık ortak profil sayfasında oluşturuluyor", { status: 410 });
       const password = clean(input.password, 120);
       if (!validNewPassword(password)) {
         return new Response("Şifre en az 10 karakter, bir harf ve bir rakam içermeli", {

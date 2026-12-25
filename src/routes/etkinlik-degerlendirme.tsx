@@ -19,10 +19,10 @@ const events = [
   { id: "14-temmuz-2026", title: "14 Temmuz notwork İzmir", location: "Mahal Bomonti İzmir" },
   { id: "22-mayis", title: "22 Mayıs notwork", location: "İstinyeArt İzmir" },
   { id: "10-nisan", title: "10 Nisan notwork", location: "İstinyeArt İzmir" },
-  { id: "8-mart", title: "8 Mart notwork", location: "İstinyeArt İzmir" },
+  { id: "8-mart", title: "13 Mart notwork", location: "İstinyeArt İzmir" },
   { id: "10-subat", title: "10 Şubat notwork", location: "İstinyeArt İzmir" },
   { id: "16-ocak", title: "16 Ocak notwork", location: "İstinyeArt İzmir" },
-  { id: "8-aralik", title: "8 Aralık notwork", location: "İstinyeArt İzmir" },
+  { id: "8-aralik", title: "4 Aralık notwork", location: "İstinyeArt İzmir" },
 ];
 
 export const Route = createFileRoute("/etkinlik-degerlendirme")({

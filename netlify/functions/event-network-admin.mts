@@ -35,7 +35,7 @@ export default async (request: Request, _context: Context) => {
   try {
     const input = (await request.json()) as NetworkAdminInput;
     const eventIdentifier = eventIdentifierFromRequest(request, input);
-    const denied = await denyAdmin(request, input.password);
+    const denied = await denyAdmin(request);
     const scoped = denied !== null;
     if (denied && !(await hasLaunchSession(request, eventIdentifier))) return denied;
     if (scoped) {
