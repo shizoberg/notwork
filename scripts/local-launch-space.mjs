@@ -48,7 +48,7 @@ for (const name of [
   "event-wordcloud-admin",
   "five-admin",
   "five", "event-wordcloud",
-  "post-event-survey", "five-stage",
+  "post-event-survey", "five-stage", "networking-members",
 ])
   handlers[name] = (await sandbox.load(name)).default;
 async function profile(name, email) {
@@ -114,6 +114,26 @@ for (const [i, p] of demoPeople.entries()) {
     {},
   );
   if (!r.ok) throw Error(await r.text());
+}
+// Sample cards so /networking and its people finder can be tried. A repeated start answers 409.
+for (const [name, title, skills] of [
+  ["Ada Örnek", "Grafik tasarımcı", "tasarım, illüstrasyon, marka"],
+  ["Can Örnek", "Yazılım geliştirici", "react, backend, mobil uygulama"],
+  ["Elif Örnek", "Pazarlama uzmanı", "pazarlama, reklam, sosyal medya"],
+  ["Bora Örnek", "Mimar", "mimarlık, iç mimari"],
+  ["Selin Örnek", "İçerik üreticisi", "video, fotoğraf, içerik"],
+  ["Ekin Örnek", "Girişimci", "girişim, satış, iş geliştirme"],
+]) {
+  const username = title.toLowerCase().normalize("NFD").replace(/ı/g, "i").replace(/[^a-z]+/g, "-");
+  const r = await handlers["networking-members"](
+    new Request(origin + "/api/networking/members", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name, title, skills: skills.split(", "), username: `ornek-${username}`, email: `${username}@demo.example.org`, motivation: "Yerel demo kartı.", consentAt: new Date().toISOString() }),
+    }),
+    {},
+  );
+  if (!r.ok && r.status !== 409) throw Error(await r.text());
 }
 if (process.argv.includes("--populate")) {
   const first = [
@@ -218,6 +238,7 @@ const routes = {
   "/api/events/flow": "event-flow",
   "/api/admin/events/flow": "event-flow-admin",
   "/api/networking/admin": "networking-admin",
+  "/api/networking/members": "networking-members",
   "/api/admin/member-profiles": "member-profiles-admin",
   "/api/admin/event-products/wordcloud": "event-wordcloud-admin",
   "/api/admin/event-products/five": "five-admin",
@@ -232,7 +253,7 @@ function send(res, response) {
       (k !== "content-length" || response.status === 206)
     )
        res.setHeader(k, v);
-  if (response.body) Readable.fromWeb(response.body).pipe(res);
+  if (response.body) Readable.fromWeb(response.body).on("error", () => res.destroy()).pipe(res);
   else res.end();
 }
 const fastDemo = process.argv.includes('--fast') && await (await import('./fast-preview.mjs')).preview({sandbox,registry,ctx,network,handlers,origin})
@@ -271,9 +292,12 @@ const server = http.createServer(async (req, res) => {
       res.end("Yerel demoda bu API tanımlı değil");
       return;
     }
+    const aborted = new AbortController();
+    res.on("close", () => aborted.abort());
     send(
       res,
       await fetch(new URL(req.url || "/", upstream), {
+        signal: aborted.signal,
         // Safari plays a video only when the server answers its Range requests.
         headers: {
           accept: req.headers.accept || "*/*",

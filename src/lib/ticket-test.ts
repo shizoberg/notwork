@@ -1,4 +1,4 @@
-import { hasAnalyticsConsent } from "./cookie-consent.ts";
+import { hasAnalyticsConsent } from "./privacy-choice.ts";
 
 /** The ticket page test. Ended on 24 December 2026: everyone now sees version b.
     While active, half the visitors see the part for people coming alone.

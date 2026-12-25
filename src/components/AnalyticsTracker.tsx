@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   COOKIE_CONSENT_CHANGED_EVENT,
   hasAnalyticsConsent,
-} from "@/lib/cookie-consent";
+} from "@/lib/privacy-choice";
 
 import { isKulisPath } from "@/lib/kulis";
 import { ticketTestTag } from "@/lib/ticket-test";

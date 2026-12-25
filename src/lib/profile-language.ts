@@ -2,6 +2,9 @@ import { useLocation } from "@tanstack/react-router";
 
 const germanCopy: Record<string, string> = {
   "notwork profilin": "Dein notwork Profil",
+  Sen: "Du",
+  Hikayen: "Deine Geschichte",
+  Şifren: "Dein Passwort",
   "Üyelerin iletişim bilgilerini görmek için e-posta adresini doğrula.":
     "Bestätige deine E-Mail-Adresse, um Kontaktdaten anderer Mitglieder zu sehen.",
   "Doğrulama bağlantısı gönder": "Bestätigungslink senden",
@@ -209,6 +212,10 @@ const germanCopy: Record<string, string> = {
 
 const englishCopy: Record<string, string> = {
   "notwork profilin": "Your notwork profile",
+  "Sen": "You",
+  "Hikayen": "Your story",
+  "Bağlantıların": "Your links",
+  "Şifren": "Your password",
   "Üyelerin iletişim bilgilerini görmek için e-posta adresini doğrula.": "Verify your email address to see other members' contact details.",
   "Doğrulama bağlantısı gönder": "Send verification link",
   "Doğrulama bağlantısı geçersiz veya süresi dolmuş": "This verification link is invalid or has expired.",

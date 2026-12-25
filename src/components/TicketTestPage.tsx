@@ -1,7 +1,7 @@
 import { useLocation } from "@tanstack/react-router";
 import { useLayoutEffect, useState } from "react";
 import { EventProductPage, type EventProductConfig } from "@/components/EventProductPage";
-import { COOKIE_CONSENT_CHANGED_EVENT } from "@/lib/cookie-consent";
+import { COOKIE_CONSENT_CHANGED_EVENT } from "@/lib/privacy-choice";
 import { forcedVariant, ticketTest, ticketVariant, type TicketVariant } from "@/lib/ticket-test";
 
 const useBrowserLayoutEffect = typeof window === "undefined" ? () => {} : useLayoutEffect;

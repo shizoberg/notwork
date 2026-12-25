@@ -7,7 +7,7 @@ import {
   COOKIE_CONSENT_CHANGED_EVENT,
   getCookieConsent,
   hasAnalyticsConsent,
-} from "@/lib/cookie-consent";
+} from "@/lib/privacy-choice";
 
 declare global {
   interface Window {

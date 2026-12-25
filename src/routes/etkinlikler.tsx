@@ -43,7 +43,7 @@ type EventCatalogItem = {
 };
 
 
-const catalogEvents: EventCatalogItem[] = [
+export const catalogEvents: EventCatalogItem[] = [
   { id: "17-ocak-2027", dateIso: "2027-01-17", date: "17 Ocak 2027", year: "2027", venue: "Rene Lokal", title: "notwork sahne", summary: "Başarısızlık hikayeleri ve Match ile networking.", participants: "", tags: ["İzmir", "Sahne"], href: "/17-ocak", accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]", image: "/community/14.jpg" },
   { id: "20-ocak-2027", dateIso: "2027-01-20", date: "20 Ocak 2027", year: "2027", venue: "El Paso Batıkent · Ankara", title: "notwork sahne", summary: "Başarısızlık hikayeleri ve Match ile networking.", participants: "", tags: ["Ankara", "Sahne"], href: "/20-ocak", accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]", image: "/community/8.jpg" },
   { id: "23-ocak-2027", dateIso: "2027-01-23", date: "23 Ocak 2027", year: "2027", venue: "Sosyal Sahne · Folkart Time", title: "notwork kulis", summary: "Mobbing hikayeleri sahnede, uzman yorumuyla.", participants: "", tags: ["İzmir", "Sahne"], href: "/23-ocak", accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]", image: "/community/22.jpg" },
@@ -250,11 +250,17 @@ export const englishCatalog: EventCatalogItem[] = [
   })),
 ];
 
+// Older nights have no page of their own; they open in the shared archive page.
+const withArchivePage = (event: EventCatalogItem) => ({
+  ...event,
+  href: event.href ?? `/gecmis/${event.id}`,
+});
+
 const cityOf = (event: { venue: string }) =>
   /Ankara/.test(event.venue) ? "Ankara" : /Münih|München|Munich/.test(event.venue) ? "Münih" : "İzmir";
 
 // A different photo per archive card; the catalogue repeats a few.
-const archivePhotos: Record<string, string> = {
+export const archivePhotos: Record<string, string> = {
   "11-ekim-2026": "/community/24.jpg",
   "17-eylul-2026": "/events/17-eylul/alsancak-kosk-poster.jpg",
   "22-kasim-2026": "/community/14.jpg",
@@ -279,7 +285,7 @@ export function EventsCatalogPage({ german = false, english = false, country }: 
     title: "notwork sahne",
     date: english ? "12 December 2026" : event.date,
   }));
-  const archive = [...munich, ...(english ? englishCatalog : catalogEvents)]
+  const archive = [...munich, ...(english ? englishCatalog : catalogEvents.map(withArchivePage))]
     .filter((event) => !isUpcoming(event.dateIso))
     .sort((a, b) => b.dateIso.localeCompare(a.dateIso));
   const upcoming = splitSiteEvents().upcoming;

@@ -90,6 +90,7 @@ import { Route as R10AralikRouteImport } from './routes/10-aralik'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
 import { Route as MerchIdRouteImport } from './routes/merch_.$id'
+import { Route as GecmisEventIdRouteImport } from './routes/gecmis.$eventId'
 import { Route as FiveLiveRouteImport } from './routes/five_.live'
 import { Route as EnRegisterRouteImport } from './routes/en.register'
 import { Route as EnProfileRouteImport } from './routes/en.profile'
@@ -534,6 +535,11 @@ const MerchIdRoute = MerchIdRouteImport.update({
   path: '/merch/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GecmisEventIdRoute = GecmisEventIdRouteImport.update({
+  id: '/gecmis/$eventId',
+  path: '/gecmis/$eventId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FiveLiveRoute = FiveLiveRouteImport.update({
   id: '/five_/live',
   path: '/five/live',
@@ -837,6 +843,7 @@ export interface FileRoutesByFullPath {
   '/en/profile': typeof EnProfileRoute
   '/en/register': typeof EnRegisterRoute
   '/five/live': typeof FiveLiveRoute
+  '/gecmis/$eventId': typeof GecmisEventIdRoute
   '/merch/$id': typeof MerchIdRoute
   '/u/$username': typeof UUsernameRoute
   '/de/archiv/$eventId': typeof DeArchivEventIdRoute
@@ -958,6 +965,7 @@ export interface FileRoutesByTo {
   '/en/profile': typeof EnProfileRoute
   '/en/register': typeof EnRegisterRoute
   '/five/live': typeof FiveLiveRoute
+  '/gecmis/$eventId': typeof GecmisEventIdRoute
   '/merch/$id': typeof MerchIdRoute
   '/u/$username': typeof UUsernameRoute
   '/de/archiv/$eventId': typeof DeArchivEventIdRoute
@@ -1080,6 +1088,7 @@ export interface FileRoutesById {
   '/en/profile': typeof EnProfileRoute
   '/en/register': typeof EnRegisterRoute
   '/five_/live': typeof FiveLiveRoute
+  '/gecmis/$eventId': typeof GecmisEventIdRoute
   '/merch_/$id': typeof MerchIdRoute
   '/u/$username': typeof UUsernameRoute
   '/de/archiv/$eventId': typeof DeArchivEventIdRoute
@@ -1203,6 +1212,7 @@ export interface FileRouteTypes {
     | '/en/profile'
     | '/en/register'
     | '/five/live'
+    | '/gecmis/$eventId'
     | '/merch/$id'
     | '/u/$username'
     | '/de/archiv/$eventId'
@@ -1324,6 +1334,7 @@ export interface FileRouteTypes {
     | '/en/profile'
     | '/en/register'
     | '/five/live'
+    | '/gecmis/$eventId'
     | '/merch/$id'
     | '/u/$username'
     | '/de/archiv/$eventId'
@@ -1445,6 +1456,7 @@ export interface FileRouteTypes {
     | '/en/profile'
     | '/en/register'
     | '/five_/live'
+    | '/gecmis/$eventId'
     | '/merch_/$id'
     | '/u/$username'
     | '/de/archiv/$eventId'
@@ -1542,6 +1554,7 @@ export interface RootRouteChildren {
   DemoEtkinlikIdRoute: typeof DemoEtkinlikIdRoute
   DemoMerchIdRoute: typeof DemoMerchIdRoute
   FiveLiveRoute: typeof FiveLiveRoute
+  GecmisEventIdRoute: typeof GecmisEventIdRoute
   MerchIdRoute: typeof MerchIdRoute
   UUsernameRoute: typeof UUsernameRoute
 }
@@ -2115,6 +2128,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MerchIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/gecmis/$eventId': {
+      id: '/gecmis/$eventId'
+      path: '/gecmis/$eventId'
+      fullPath: '/gecmis/$eventId'
+      preLoaderRoute: typeof GecmisEventIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/five_/live': {
       id: '/five_/live'
       path: '/five/live'
@@ -2549,6 +2569,7 @@ const rootRouteChildren: RootRouteChildren = {
   DemoEtkinlikIdRoute: DemoEtkinlikIdRoute,
   DemoMerchIdRoute: DemoMerchIdRoute,
   FiveLiveRoute: FiveLiveRoute,
+  GecmisEventIdRoute: GecmisEventIdRoute,
   MerchIdRoute: MerchIdRoute,
   UUsernameRoute: UUsernameRoute,
 }

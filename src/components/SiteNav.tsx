@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { UpcomingCard } from "@/components/HomeAgenda";
 import { splitSiteEvents } from "@/lib/site-events";
-import { COOKIE_CONSENT_OPEN_EVENT } from "@/lib/cookie-consent";
+import { COOKIE_CONSENT_OPEN_EVENT } from "@/lib/privacy-choice";
 import { withEventSelection } from "@/lib/event-registry";
 
 type SiteNavVariant = "default" | "event" | "eventDark";

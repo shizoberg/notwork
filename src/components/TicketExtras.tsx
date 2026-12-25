@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { COOKIE_CONSENT_CHANGED_EVENT, getCookieConsent } from "@/lib/cookie-consent";
+import { COOKIE_CONSENT_CHANGED_EVENT, getCookieConsent } from "@/lib/privacy-choice";
 
 const units = [
   ["gün", 86_400, Infinity],

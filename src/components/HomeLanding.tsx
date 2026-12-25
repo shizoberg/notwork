@@ -187,7 +187,9 @@ function Faq() {
                 {item.q}
                 <Plus size={24} aria-hidden="true" />
               </summary>
-              <p>{item.a}</p>
+              <div>
+                <p>{item.a}</p>
+              </div>
             </details>
           ))}
         </div>
