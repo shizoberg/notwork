@@ -382,7 +382,7 @@ export function WrappedStory() {
               )}
             </button>
           )}
-          <Link to="/" aria-label="Kapat">
+          <Link to="/wrapped" replace aria-label="Kapat">
             <X size={24} />
           </Link>
         </div>
@@ -431,7 +431,12 @@ export function SharedWrapped({ mine }: { mine: MyWrapped }) {
           <WrappedCard mine={mine} />
           <div>
             <h1>{mine.name} yılı böyle geçirdi</h1>
-            <Link to="/wrapped" className="wr-go" data-analytics-label="Wrapped: kendininkini izle">
+            <Link
+              to="/wrapped"
+              search={{ izle: true }}
+              className="wr-go"
+              data-analytics-label="Wrapped: kendininkini izle"
+            >
               Seninkini izle <ArrowRight size={20} aria-hidden="true" />
             </Link>
             <NextNights />

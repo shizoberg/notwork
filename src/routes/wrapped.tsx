@@ -1,5 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { WrappedStory } from "@/components/Wrapped";
+import { WrappedPage } from "@/components/WrappedPage";
 import { createSeo } from "@/lib/seo";
 import { sharePicture } from "@/lib/share-card";
 
@@ -13,5 +14,11 @@ export const Route = createFileRoute("/wrapped")({
       imageAlt: "notwork wrapped 2026",
       imageSize: [1200, 630],
     }),
-  component: WrappedStory,
+  component: Wrapped,
 });
+
+/** `?izle=true` plays the story, so the phone's back button closes it. */
+function Wrapped() {
+  const story = new URLSearchParams(useLocation().searchStr).has("izle");
+  return story ? <WrappedStory /> : <WrappedPage />;
+}

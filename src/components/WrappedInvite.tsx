@@ -67,7 +67,12 @@ export function WrappedInvite({ pathname }: { pathname: string }) {
             {wrapped.cities.length} şehir ve sen.
           </Dialog.Description>
           <Dialog.Close asChild>
-            <Link to="/wrapped" className="wr-go" data-analytics-label="Wrapped daveti: izle">
+            <Link
+              to="/wrapped"
+              search={{ izle: true }}
+              className="wr-go"
+              data-analytics-label="Wrapped daveti: izle"
+            >
               <Play size={20} fill="currentColor" aria-hidden="true" /> İzle
             </Link>
           </Dialog.Close>
