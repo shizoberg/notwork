@@ -1,15 +1,24 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight, Check, Pause, Play, X } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { FormField } from "@/components/FormField";
 import { ShareBar } from "@/components/ShareBar";
 import { cityEmoji } from "@/lib/city-emoji";
-import { shortDay } from "@/lib/night-card";
+import { nameSize, shortDay } from "@/lib/night-card";
 import { shareText } from "@/lib/share-code";
 import { splitSiteEvents } from "@/lib/site-events";
 import {
+  crowdPhoto,
   wrapped,
   wrappedCode,
+  wrappedCover,
   wrappedNights,
   wrappedTitle,
   type MyWrapped,
@@ -77,25 +86,34 @@ function VenueQuiz() {
   );
 }
 
-/** Someone's own year: how many nights, which ones, and the title that goes with it. */
-export function WrappedCard({ mine }: { mine: MyWrapped }) {
+/** Someone's own year, laid out like a song: the line runs from the first night to the last. */
+export function WrappedCard({ mine, play }: { mine: MyWrapped; play: ReactNode }) {
   const count = mine.nights.length;
   const title = wrappedTitle(count);
-  const photos = (count ? mine.nights.slice(-3) : [wrappedNights.length - 1]).map(
-    (index) => wrappedNights[index].photo,
-  );
   return (
-    <div className="wc">
+    <div
+      className="nc wc"
+      style={
+        {
+          "--name": `${nameSize(mine.name)}cqw`,
+          "--played": count / wrappedNights.length,
+        } as CSSProperties
+      }
+    >
       <div>
-        <div className="wc-photos" data-count={photos.length}>
-          {photos.map((photo) => (
-            <img key={photo} src={photo} alt="" />
-          ))}
+        <div className="nc-cover">
+          <img src={wrappedCover(mine)} alt="" />
         </div>
-        <em>{mine.name}</em>
-        <strong>{count ? `${count} gece` : "2027"}</strong>
-        <b>{title.name}</b>
-        <p>{title.text}</p>
+        <strong>{mine.name}</strong>
+        <span className="nc-job">{title.name}</span>
+        <span className="nc-track" aria-hidden="true" />
+        <div className="nc-foot">
+          <span>
+            <b>{count ? `${count} gece` : "2027"}</b>
+            {title.text}
+          </span>
+          {play}
+        </div>
         <small>notwork wrapped 2026</small>
       </div>
     </div>
@@ -297,7 +315,19 @@ export function WrappedStory() {
       stay: true,
       body: mine && (
         <div className="wr-mine">
-          <WrappedCard mine={mine} />
+          <WrappedCard
+            mine={mine}
+            play={
+              <button
+                type="button"
+                aria-label="Baştan izle"
+                data-analytics-label="Wrapped: baştan izle"
+                onClick={() => go(0)}
+              >
+                <Play fill="currentColor" />
+              </button>
+            }
+          />
           <div>
             <h2>{wrappedTitle(mine.nights.length).name}</h2>
             <ShareBar
@@ -403,7 +433,7 @@ export function WrappedStory() {
         {...side(1)}
       />
       <div className="wr-shape" key={`shape-${current.id}`} aria-hidden="true">
-        {current.id === "kalabalik" ? <img src={wrapped.fullest.photo} alt="" /> : <i />}
+        {current.id === "kalabalik" ? <img src={crowdPhoto} alt="" /> : <i />}
       </div>
       <div className="wr-stage" key={current.id} ref={stage} tabIndex={-1}>
         <div>{current.body}</div>
@@ -428,7 +458,19 @@ export function SharedWrapped({ mine }: { mine: MyWrapped }) {
       </div>
       <div className="wr-stage">
         <div className="wr-mine">
-          <WrappedCard mine={mine} />
+          <WrappedCard
+            mine={mine}
+            play={
+              <Link
+                to="/wrapped"
+                search={{ izle: true }}
+                aria-label="Seninkini izle"
+                data-analytics-label="Wrapped: karttan izle"
+              >
+                <Play fill="currentColor" />
+              </Link>
+            }
+          />
           <div>
             <h1>{mine.name} yılı böyle geçirdi</h1>
             <Link

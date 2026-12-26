@@ -182,5 +182,21 @@ export function readWrapped(code: unknown): MyWrapped | null {
   return name ? { name, nights: [...new Set(nights)].sort((a, b) => a - b) } : null;
 }
 
+/** Pictures of the evening itself, without faces: something to eat, something on the table, the place. */
+const covers = [
+  ...["kurabiye", "kurabiyeler", "tepsi", "kese", "kase", "firin"],
+  ...["laptop", "mikrofon", "afis", "kalemler", "anahtarlik"],
+  ...["perde", "agac"],
+].map((name) => `/community/wrapped-${name}.jpg`);
+export const crowdPhoto = "/community/wrapped-kurabiyeler.jpg";
+
+/** The cover of a card. Drawn from the card itself, so a link and its picture always show the same one. */
+export function wrappedCover(mine: MyWrapped) {
+  let seed = 2166136261;
+  for (const char of wrappedCode(mine)) seed = Math.imul(seed ^ char.charCodeAt(0), 16777619);
+  seed = Math.imul(seed ^ (seed >>> 15), 2246822519);
+  return covers[((seed ^ (seed >>> 13)) >>> 0) % covers.length];
+}
+
 /** The invitation is shown on the site until this day; the page itself stays open. */
 export const wrappedSeasonEnds = "2027-01-31";

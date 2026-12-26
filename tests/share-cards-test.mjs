@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { functionSandbox } from "./helpers/function-sandbox.mjs";
 
@@ -47,6 +48,19 @@ test("wrapped figures match the listed nights", () => {
   assert.deepEqual(dates, [...dates].sort());
   assert.ok(dates.every((date) => date.startsWith("2026-")));
   assert.equal(wrapped.wrapped.fullest.id, "22-kasim");
+});
+
+test("a wrapped card keeps its cover, and people get different ones", () => {
+  const seen = new Set([wrapped.crowdPhoto]);
+  for (let index = 0; index < 400; index += 1) {
+    const mine = { name: `Ada ${index}`, nights: [index % 13] };
+    const cover = wrapped.wrappedCover(mine);
+    assert.equal(cover, wrapped.wrappedCover(wrapped.readWrapped(wrapped.wrappedCode(mine))));
+    seen.add(cover);
+  }
+  assert.equal(seen.size, 13);
+  for (const photo of seen)
+    assert.ok(existsSync(new URL(`../public${photo}`, import.meta.url)), photo);
 });
 
 test("pictures come out in preview and story size", async () => {

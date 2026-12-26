@@ -3,7 +3,12 @@ import path from "node:path";
 import type { Config } from "@netlify/functions";
 import { initWasm, Resvg } from "@resvg/resvg-wasm";
 import { readCard, roles, shortDay } from "../../src/lib/night-card.ts";
-import { readWrapped, wrappedNights, wrappedTitle } from "../../src/lib/wrapped-2026.ts";
+import {
+  readWrapped,
+  wrappedCover,
+  wrappedNights,
+  wrappedTitle,
+} from "../../src/lib/wrapped-2026.ts";
 
 // The picture chat apps show for a shared card. Drawn from the link alone; nothing is stored.
 const asset = (name: string) => readFile(path.join(process.cwd(), name));
@@ -37,12 +42,12 @@ const wide = { width: 1200, height: 630 };
 const tall = { width: 1080, height: 1920 };
 const box = (x: number, y: number, width: number, height: number, fill: string, more = "") =>
   `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${fill}" ${more}/>`;
-const track = (x: number, y: number, width: number) =>
-  box(x, y, width, 8, ink, 'rx="4" opacity=".2"') +
-  box(x, y, width * 0.64, 8, ink, 'rx="4"') +
-  `<circle cx="${x + width * 0.64}" cy="${y + 4}" r="15" fill="${ink}"/>`;
-const play = (x: number, y: number, r: number, fill: string) =>
-  `<circle cx="${x}" cy="${y}" r="${r}" fill="${ink}"/><path d="M${x - r * 0.3} ${y - r * 0.48} L${x + r * 0.5} ${y} L${x - r * 0.3} ${y + r * 0.48} Z" fill="${fill}"/>`;
+const track = (x: number, y: number, width: number, fill = ink, played = 0.64) =>
+  box(x, y, width, 8, fill, 'rx="4" opacity=".2"') +
+  box(x, y, width * played, 8, fill, 'rx="4"') +
+  `<circle cx="${x + 15 + (width - 30) * played}" cy="${y + 4}" r="15" fill="${fill}"/>`;
+const play = (x: number, y: number, r: number, fill: string, disc = ink) =>
+  `<circle cx="${x}" cy="${y}" r="${r}" fill="${disc}"/><path d="M${x - r * 0.3} ${y - r * 0.48} L${x + r * 0.5} ${y} L${x - r * 0.3} ${y + r * 0.48} Z" fill="${fill}"/>`;
 
 async function cardPicture(code: string | null, story: boolean): Promise<Picture> {
   // The preview of the page where a card is made: all four of them.
@@ -110,28 +115,32 @@ async function wrappedPicture(code: string | null, story: boolean): Promise<Pict
   if (!mine) return null;
   const count = mine.nights.length;
   const title = wrappedTitle(count);
-  const last = wrappedNights[mine.nights.at(-1) ?? wrappedNights.length - 1];
+  const cover = wrappedCover(mine);
+  const played = count / wrappedNights.length;
   const big = count ? `${count} gece` : "2027";
+  const wine = "#4a0f18";
   if (story)
     return {
       ...tall,
-      drawing: `${box(0, 0, 1080, 1920, coral)}${rings(1000, 160, 560)}
-        ${line("notwork wrapped 2026", 100, 1010, 60, "#fff")}
-        ${await photo(last.photo, 100, 240, 680, "night")}
-        ${line(mine.name, 100, 1160, fit(mine.name, 880, 130), "#ffe5a8")}
-        ${line(big, 100, 1420, fit(big, 880, 260), "#fff")}
-        ${line(title.name, 100, 1560, fit(title.name, 880, 100), "#fff")}
-        ${line(title.text, 100, 1640, fit(title.text, 880, 44), "#fff")}
-        ${line("notwork.me/wrapped", 100, 1790, 44, "#ffe5a8")}`,
+      drawing: `${box(0, 0, 1080, 1920, wine)}${line("notwork wrapped 2026", 110, 210, 60, "#fff")}
+        ${await photo(cover, 110, 280, 860, "cover")}
+        ${line(mine.name, 110, 1330, fit(mine.name, 860, 190), "#fff")}
+        ${line(title.name, 110, 1410, 56, "#ffd1e5")}
+        ${track(110, 1480, 860, "#fff", played)}
+        ${line(big, 110, 1620, 92, "#7fe3dd")}
+        ${line(title.text, 110, 1690, fit(title.text, 680, 44), "#fff")}
+        ${play(900, 1620, 66, wine, "#fff")}
+        ${line("notwork.me/wrapped", 110, 1800, 44, "#ffe5a8")}`,
     };
   return {
     ...wide,
-    drawing: `${box(0, 0, 1200, 630, coral)}${rings(1090, 80, 330)}${await photo(last.photo, 710, 150, 430, "night")}
-      ${line("notwork wrapped 2026", 60, 100, 44, "#fff")}
-      ${line(mine.name, 60, 220, fit(mine.name, 600, 92), "#ffe5a8")}
-      ${line(big, 60, 395, fit(big, 600, 170), "#fff")}
-      ${line(title.name, 60, 500, fit(title.name, 600, 64), "#fff")}
-      ${line("notwork.me", 60, 576, 36, "#ffe5a8")}`,
+    drawing: `${box(0, 0, 1200, 630, wine)}${await photo(cover, 50, 50, 530, "cover")}
+      ${line("notwork wrapped 2026", 630, 108, 40, "#ffe5a8")}
+      ${line(mine.name, 630, 262, fit(mine.name, 520, 150), "#fff")}
+      ${line(title.name, 630, 322, 42, "#ffd1e5")}
+      ${track(630, 392, 520, "#fff", played)}
+      ${line(big, 630, 490, 72, "#7fe3dd")}
+      ${line("notwork.me", 630, 578, 36, "#fff")}${play(1112, 540, 40, wine, "#fff")}`,
   };
 }
 

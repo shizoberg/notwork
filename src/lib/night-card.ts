@@ -102,3 +102,9 @@ const dayFormat = (options: Intl.DateTimeFormatOptions) => (dateIso: string) =>
   );
 export const shortDay = dayFormat({ day: "numeric", month: "long" });
 export const longDay = dayFormat({ day: "numeric", month: "long", weekday: "long" });
+
+/** Letters are about .58 of the size wide in this typeface; m and w are much wider. */
+const wordWidth = (word: string) => word.length * 0.58 + (word.match(/[mw]/gi)?.length ?? 0) * 0.36;
+/** Letter height in percent of the card width, so that the longest word fits on its line. */
+export const nameSize = (name: string) =>
+  Math.min(24, 88 / Math.max(...name.split(" ").map(wordWidth), 0.58));

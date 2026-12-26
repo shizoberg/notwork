@@ -1,11 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Pause, Play } from "lucide-react";
 import { useRef, useState, type CSSProperties } from "react";
-import { roles, shortDay, type NightCard as Card } from "@/lib/night-card";
-
-/** Letter height in percent of the card width, so that the longest word fits on its line. */
-const nameSize = (name: string) =>
-  Math.min(24, 88 / (Math.max(...name.split(" ").map((word) => word.length), 1) * 0.58));
+import { nameSize, roles, shortDay, type NightCard as Card } from "@/lib/night-card";
 
 const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
