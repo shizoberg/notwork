@@ -437,46 +437,6 @@ function PurchasePanel({
     <aside className="min-w-0 lg:sticky lg:top-24">
       <div className="ep-panel rounded-[1.55rem] border border-white/90 bg-white/85 p-4 shadow-[0_20px_60px_rgba(15,45,50,0.1)] backdrop-blur-xl sm:rounded-[2rem] sm:p-7 sm:shadow-[0_25px_80px_rgba(15,45,50,0.12)] lg:rounded-[2.5rem]">
         <div
-          className="event-meta-line"
-          aria-label={
-            config.english
-              ? "Event information"
-              : config.german
-                ? "Eventinformationen"
-                : "Etkinlik bilgileri"
-          }
-        >
-          <span>
-            <CalendarDays size={14} aria-hidden="true" />
-            {config.date}
-            {selectedOption.checkoutUrl && ` ${config.day}`} · {config.time}
-          </span>
-          {config.experienceLabel ? (
-            <span>
-              <Sparkles size={14} aria-hidden="true" />
-              {config.experienceLabel}
-            </span>
-          ) : null}
-          {config.venueUrl ? (
-            <a href={config.venueUrl} target="_blank" rel="noreferrer">
-              <MapPin size={14} aria-hidden="true" />
-              {config.venue}
-              {config.city ? ` · ${config.city}` : ""}{" "}
-              {config.english || config.german ? "↗" : <u>Konuma git</u>}
-            </a>
-          ) : (
-            <span>
-              <MapPin size={14} aria-hidden="true" /> {config.venue}
-              {config.city ? ` · ${config.city}` : ""}
-            </span>
-          )}
-        </div>
-        {config.venueAddress && (
-          <p className="mb-3 text-sm leading-relaxed text-muted-foreground">
-            {config.venueAddress}
-          </p>
-        )}
-        <div
           className={`ep-tags flex items-center gap-1.5 ${config.tags ? "flex-wrap" : "flex-nowrap overflow-hidden"}`}
         >
           {!config.tags && (
@@ -521,6 +481,44 @@ function PurchasePanel({
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg">
           {config.descriptionContent || config.description}
         </p>
+        <div
+          className="event-meta-line"
+          aria-label={
+            config.english
+              ? "Event information"
+              : config.german
+                ? "Eventinformationen"
+                : "Etkinlik bilgileri"
+          }
+        >
+          <span>
+            <CalendarDays size={14} aria-hidden="true" />
+            {config.date}
+            {selectedOption.checkoutUrl && ` ${config.day}`} · {config.time}
+          </span>
+          {config.experienceLabel ? (
+            <span>
+              <Sparkles size={14} aria-hidden="true" />
+              {config.experienceLabel}
+            </span>
+          ) : null}
+          {config.venueUrl ? (
+            <a href={config.venueUrl} target="_blank" rel="noreferrer">
+              <MapPin size={14} aria-hidden="true" />
+              {config.venue}
+              {config.city ? ` · ${config.city}` : ""}{" "}
+              {config.english || config.german ? "↗" : <u>Konuma git</u>}
+            </a>
+          ) : (
+            <span>
+              <MapPin size={14} aria-hidden="true" /> {config.venue}
+              {config.city ? ` · ${config.city}` : ""}
+            </span>
+          )}
+        </div>
+        {config.venueAddress && (
+          <p className="mt-1 text-sm leading-snug text-muted-foreground">{config.venueAddress}</p>
+        )}
         {!config.english && !config.german && <TicketMatchTeaser />}
         {config.startsAt && <EventCountdown startsAt={config.startsAt} />}
 

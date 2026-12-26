@@ -2449,36 +2449,25 @@
   transform: translateY(-50%);
   color: #527784;
 }
+/* When and where, under the description: side by side if they fit, otherwise two short lines. */
 .event-meta-line {
   display: flex;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  white-space: nowrap;
-  scrollbar-width: thin;
-  align-items: center;
-  column-gap: 10px;
-  row-gap: 8px;
-  padding: 0 0 13px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid #cfe2e9;
-  font-size: 11px;
-  line-height: 1.45;
-  color: #476b79;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin-top: 8px;
+  font-size: clamp(13px, 3.6vw, 14px);
+  font-weight: 500;
+  line-height: 24px;
+  color: #33505b;
 }
-.event-meta-line > span,
-.event-meta-line > a {
-  display: inline-flex;
-  flex-shrink: 0;
-  gap: 5px;
-  align-items: center;
-}
-.event-meta-line > span:not(:first-child),
-.event-meta-line > a {
-  border-left: 1px solid #c3dce5;
-  padding-left: 10px;
+.event-meta-line > :is(span, a) {
+  position: relative;
+  padding-left: 20px;
 }
 .event-meta-line svg {
-  flex-shrink: 0;
+  position: absolute;
+  top: 5px;
+  left: 0;
 }
 .event-meta-line a:hover {
   text-decoration: underline;
@@ -6624,9 +6613,8 @@ a.ev-card:focus-visible { outline: 3px solid #12303b; outline-offset: 5px; borde
 .em-stamp { position: absolute; top: 0; left: 50%; z-index: 2; padding: 9px 18px 11px; border-radius: 14px; background: #ffe5a8; font-family: var(--font-brand); font-size: clamp(30px, 8.6vw, 46px); line-height: 1; white-space: nowrap; transform: translateX(-50%) rotate(-3deg); }
 .em-talk { min-height: 74px; margin-top: 10px; text-align: center; font-size: 17px; line-height: 1.4; } .em-talk p { max-width: 40ch; margin-inline: auto; text-wrap: balance; } .em-talk p + p { margin-top: 4px; }
 .em-next { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 52px; margin: 12px auto 0; padding: 0 22px; border-radius: 13px; background: #0d181d; color: #fff; font-size: 17px; font-weight: 600; } .em-next:hover { background: #1f4a59; }
-.event-meta-line u { margin-left: 3px; font-weight: 600; text-underline-offset: 3px; white-space: nowrap; }
+.event-meta-line u { font-weight: 600; text-underline-offset: 3px; white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) { .em-stamp { animation: em-stamp .5s cubic-bezier(.2, 1.6, .4, 1) backwards; } .em-them > span { animation: em-rise .4s .1s ease-out backwards; } @keyframes em-stamp { from { opacity: 0; transform: translateX(-50%) rotate(8deg) scale(1.9); } } @keyframes em-rise { from { opacity: 0; transform: translateY(12px); } } }
-@media (max-width: 480px) { .event-meta-line { flex-wrap: wrap; row-gap: 4px; overflow: visible; } .event-meta-line > a { flex: 1 0 100%; padding-left: 0; border-left: 0; } .event-meta-line u { margin-left: auto; font-size: 15px; } }
 
 /* Countdown and early card on ticket pages */
 .ep-count { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 10px; font-size: 14px; line-height: 1.4; color: #33505b; }
