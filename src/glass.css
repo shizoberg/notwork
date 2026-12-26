@@ -6216,7 +6216,7 @@ a.next-card:hover .next-card-foot svg { transform: translate(3px, -3px); }
 
 /* Motion: loads once, then follows the scroll. Static without support or with reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
-  .hh-brand span { animation: hh-letter .7s cubic-bezier(.16, 1, .3, 1) both; }
+  .hh-brand span { animation: hh-letter .7s cubic-bezier(.16, 1, .3, 1) both; } @media (max-width: 767px) { .notwork-logo-link[data-title] .site-wordmark > span { animation: hh-letter .7s cubic-bezier(.16, 1, .3, 1) both; } }
   @keyframes hh-letter { from { opacity: 0; transform: translateY(45%) rotate(7deg); } }
   .hh-band > div { animation: hh-band 34s linear infinite; }
   @keyframes hh-band { to { transform: translateX(-50%); } }
@@ -6829,6 +6829,12 @@ body:has(.ku) { background: #f4f9fa; } .ku-logo { margin-bottom: 40px; font-fami
 /* Home opening: everything up to the past nights fits the first screen */
 .hh-copy { position: relative; }
 .site-bar:has(+ .home) + .home .hh-copy { min-height: 0; padding: 96px 16px 20px; }
+/* Phones: the bar's logo is the title. It takes the title's place and shrinks into the bar on scroll (SiteNav). */
+@media (max-width: 767px) {
+  .hh-brand { visibility: hidden; }
+  .site-bar .notwork-logo-link[data-title] { position: absolute; top: 96px; left: 16px; font-size: clamp(76px, 22.5vw, 270px); transform-origin: 0 0; }
+  .notwork-logo-link[data-title] .site-wordmark { font-size: 1em; letter-spacing: -.035em; line-height: .8; } .notwork-logo-link[data-title] .site-wordmark > span { display: inline-block; }
+}
 .hh .hh-band { padding: 16px 0; font-size: clamp(38px, 4.6vw, 64px); }
 @media (min-width: 900px) {
   .site-bar:has(+ .home) + .home .hh-copy { min-height: clamp(300px, calc(100svh - 500px), 470px); padding: 90px 16px 18px; }
