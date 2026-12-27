@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WrappedRouteImport } from './routes/wrapped'
+import { Route as SunumlarRouteImport } from './routes/sunumlar'
 import { Route as SunumYukleRouteImport } from './routes/sunum-yukle'
 import { Route as SunumRouteImport } from './routes/sunum'
 import { Route as StartupRouteImport } from './routes/startup'
@@ -94,6 +95,7 @@ import { Route as R10AralikRouteImport } from './routes/10-aralik'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as WrappedCodeRouteImport } from './routes/wrapped_.$code'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
+import { Route as SunumDeckRouteImport } from './routes/sunum_.$deck'
 import { Route as MerchIdRouteImport } from './routes/merch_.$id'
 import { Route as KartCodeRouteImport } from './routes/kart_.$code'
 import { Route as GecmisEventIdRouteImport } from './routes/gecmis.$eventId'
@@ -139,6 +141,11 @@ import { Route as DeArchivEventIdRouteImport } from './routes/de.archiv.$eventId
 const WrappedRoute = WrappedRouteImport.update({
   id: '/wrapped',
   path: '/wrapped',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SunumlarRoute = SunumlarRouteImport.update({
+  id: '/sunumlar',
+  path: '/sunumlar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SunumYukleRoute = SunumYukleRouteImport.update({
@@ -561,6 +568,11 @@ const UUsernameRoute = UUsernameRouteImport.update({
   path: '/u/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SunumDeckRoute = SunumDeckRouteImport.update({
+  id: '/sunum_/$deck',
+  path: '/sunum/$deck',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MerchIdRoute = MerchIdRouteImport.update({
   id: '/merch_/$id',
   path: '/merch/$id',
@@ -850,6 +862,7 @@ export interface FileRoutesByFullPath {
   '/startup': typeof StartupRoute
   '/sunum': typeof SunumRoute
   '/sunum-yukle': typeof SunumYukleRoute
+  '/sunumlar': typeof SunumlarRoute
   '/wrapped': typeof WrappedRoute
   '/21-agustos/eslesme': typeof R21AgustosEslesmeRoute
   '/21-agustos/network': typeof R21AgustosNetworkRoute
@@ -886,6 +899,7 @@ export interface FileRoutesByFullPath {
   '/gecmis/$eventId': typeof GecmisEventIdRoute
   '/kart/$code': typeof KartCodeRoute
   '/merch/$id': typeof MerchIdRoute
+  '/sunum/$deck': typeof SunumDeckRoute
   '/u/$username': typeof UUsernameRoute
   '/wrapped/$code': typeof WrappedCodeRoute
   '/de/archiv/$eventId': typeof DeArchivEventIdRoute
@@ -978,6 +992,7 @@ export interface FileRoutesByTo {
   '/startup': typeof StartupRoute
   '/sunum': typeof SunumRoute
   '/sunum-yukle': typeof SunumYukleRoute
+  '/sunumlar': typeof SunumlarRoute
   '/wrapped': typeof WrappedRoute
   '/21-agustos/eslesme': typeof R21AgustosEslesmeRoute
   '/21-agustos/network': typeof R21AgustosNetworkRoute
@@ -1014,6 +1029,7 @@ export interface FileRoutesByTo {
   '/gecmis/$eventId': typeof GecmisEventIdRoute
   '/kart/$code': typeof KartCodeRoute
   '/merch/$id': typeof MerchIdRoute
+  '/sunum/$deck': typeof SunumDeckRoute
   '/u/$username': typeof UUsernameRoute
   '/wrapped/$code': typeof WrappedCodeRoute
   '/de/archiv/$eventId': typeof DeArchivEventIdRoute
@@ -1107,6 +1123,7 @@ export interface FileRoutesById {
   '/startup': typeof StartupRoute
   '/sunum': typeof SunumRoute
   '/sunum-yukle': typeof SunumYukleRoute
+  '/sunumlar': typeof SunumlarRoute
   '/wrapped': typeof WrappedRoute
   '/21-agustos/eslesme': typeof R21AgustosEslesmeRoute
   '/21-agustos/network': typeof R21AgustosNetworkRoute
@@ -1143,6 +1160,7 @@ export interface FileRoutesById {
   '/gecmis/$eventId': typeof GecmisEventIdRoute
   '/kart_/$code': typeof KartCodeRoute
   '/merch_/$id': typeof MerchIdRoute
+  '/sunum_/$deck': typeof SunumDeckRoute
   '/u/$username': typeof UUsernameRoute
   '/wrapped_/$code': typeof WrappedCodeRoute
   '/de/archiv/$eventId': typeof DeArchivEventIdRoute
@@ -1237,6 +1255,7 @@ export interface FileRouteTypes {
     | '/startup'
     | '/sunum'
     | '/sunum-yukle'
+    | '/sunumlar'
     | '/wrapped'
     | '/21-agustos/eslesme'
     | '/21-agustos/network'
@@ -1273,6 +1292,7 @@ export interface FileRouteTypes {
     | '/gecmis/$eventId'
     | '/kart/$code'
     | '/merch/$id'
+    | '/sunum/$deck'
     | '/u/$username'
     | '/wrapped/$code'
     | '/de/archiv/$eventId'
@@ -1365,6 +1385,7 @@ export interface FileRouteTypes {
     | '/startup'
     | '/sunum'
     | '/sunum-yukle'
+    | '/sunumlar'
     | '/wrapped'
     | '/21-agustos/eslesme'
     | '/21-agustos/network'
@@ -1401,6 +1422,7 @@ export interface FileRouteTypes {
     | '/gecmis/$eventId'
     | '/kart/$code'
     | '/merch/$id'
+    | '/sunum/$deck'
     | '/u/$username'
     | '/wrapped/$code'
     | '/de/archiv/$eventId'
@@ -1493,6 +1515,7 @@ export interface FileRouteTypes {
     | '/startup'
     | '/sunum'
     | '/sunum-yukle'
+    | '/sunumlar'
     | '/wrapped'
     | '/21-agustos/eslesme'
     | '/21-agustos/network'
@@ -1529,6 +1552,7 @@ export interface FileRouteTypes {
     | '/gecmis/$eventId'
     | '/kart_/$code'
     | '/merch_/$id'
+    | '/sunum_/$deck'
     | '/u/$username'
     | '/wrapped_/$code'
     | '/de/archiv/$eventId'
@@ -1622,6 +1646,7 @@ export interface RootRouteChildren {
   StartupRoute: typeof StartupRoute
   SunumRoute: typeof SunumRoute
   SunumYukleRoute: typeof SunumYukleRoute
+  SunumlarRoute: typeof SunumlarRoute
   WrappedRoute: typeof WrappedRoute
   R21AgustosEslesmeRoute: typeof R21AgustosEslesmeRoute
   R21AgustosNetworkRoute: typeof R21AgustosNetworkRoute
@@ -1633,6 +1658,7 @@ export interface RootRouteChildren {
   GecmisEventIdRoute: typeof GecmisEventIdRoute
   KartCodeRoute: typeof KartCodeRoute
   MerchIdRoute: typeof MerchIdRoute
+  SunumDeckRoute: typeof SunumDeckRoute
   UUsernameRoute: typeof UUsernameRoute
   WrappedCodeRoute: typeof WrappedCodeRoute
 }
@@ -1644,6 +1670,13 @@ declare module '@tanstack/react-router' {
       path: '/wrapped'
       fullPath: '/wrapped'
       preLoaderRoute: typeof WrappedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sunumlar': {
+      id: '/sunumlar'
+      path: '/sunumlar'
+      fullPath: '/sunumlar'
+      preLoaderRoute: typeof SunumlarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sunum-yukle': {
@@ -2234,6 +2267,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UUsernameRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sunum_/$deck': {
+      id: '/sunum_/$deck'
+      path: '/sunum/$deck'
+      fullPath: '/sunum/$deck'
+      preLoaderRoute: typeof SunumDeckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/merch_/$id': {
       id: '/merch_/$id'
       path: '/merch/$id'
@@ -2685,6 +2725,7 @@ const rootRouteChildren: RootRouteChildren = {
   StartupRoute: StartupRoute,
   SunumRoute: SunumRoute,
   SunumYukleRoute: SunumYukleRoute,
+  SunumlarRoute: SunumlarRoute,
   WrappedRoute: WrappedRoute,
   R21AgustosEslesmeRoute: R21AgustosEslesmeRoute,
   R21AgustosNetworkRoute: R21AgustosNetworkRoute,
@@ -2696,6 +2737,7 @@ const rootRouteChildren: RootRouteChildren = {
   GecmisEventIdRoute: GecmisEventIdRoute,
   KartCodeRoute: KartCodeRoute,
   MerchIdRoute: MerchIdRoute,
+  SunumDeckRoute: SunumDeckRoute,
   UUsernameRoute: UUsernameRoute,
   WrappedCodeRoute: WrappedCodeRoute,
 }
