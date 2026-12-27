@@ -1,3 +1,4 @@
+import { normalizeEmail } from "../../src/lib/email.ts";
 import { gmailStatus, startGmailConnection, mailStore, hash, sendGmailOnce } from "./_gmail.mjs";
 import { adminError, adminRequest } from "./_admin-auth.mjs";
 import type { Config } from "@netlify/functions";
@@ -57,7 +58,7 @@ export default async (request: Request) => {
       });
     if (action === "consent") {
       const { contacts } = await collectContacts();
-      if (!contacts.some((contact) => contact.email === input.email?.trim().toLowerCase()))
+      if (!contacts.some((contact) => contact.email === normalizeEmail(input.email || "")))
         throw new Error("Adres mevcut Notwork kişi listesinde bulunamadı.");
       await recordConsent(input.email || "", input.evidence || "", store);
     }

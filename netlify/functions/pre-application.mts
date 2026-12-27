@@ -1,3 +1,4 @@
+import { normalizeEmail } from "../../src/lib/email.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { denyAdmin } from "./_admin-auth.mjs";
 import { getStore } from "@netlify/blobs";
@@ -20,7 +21,7 @@ export default async (request: Request) => {
       const rows = (await Promise.all(blobs.map((b) => store().get(b.key, { type: "json" })))).filter(Boolean);
       return Response.json({ rows }, { headers: { "cache-control": "no-store, private" } });
     }
-    const name = clean(input.name, 80), email = clean(input.email, 120).toLowerCase();
+    const name = clean(input.name, 80), email = normalizeEmail(clean(input.email, 120));
     const row = {
       id: randomUUID(),
       event: "girisimciler",

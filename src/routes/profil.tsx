@@ -4,6 +4,7 @@ import { CountryTag } from "@/components/CountryTag";
 import { memberCountry } from "@/lib/member-country";
 import { AnnouncementConsent } from "@/components/AnnouncementConsent";
 import { promptForAnnouncements } from "@/lib/announcement-prompt";
+import { attendedEvents, attendedEventSlug, getAttendedEvent } from "@/lib/attended-events";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -77,73 +78,10 @@ function getSafeReturnTo(german: boolean) {
   return path + target.search + target.hash;
 }
 
-const eventDetails: Record<string, { title: string; venue: string; href: string }> = {
-  "21-agustos-2026": {
-    title: "21 Ağustos 2026",
-    venue: "Rene Lokal · Bornova",
-    href: "/21agustos",
-  },
-  "14-temmuz-2026": {
-    title: "14 Temmuz 2026",
-    venue: "Mahall Bomonti · İzmir",
-    href: "/14temmuz",
-  },
-  "22-mayis-2026": {
-    title: "22 Mayıs 2026",
-    venue: "İstinye Art · İzmir",
-    href: "/etkinlikler",
-  },
-  "10-nisan-2026": {
-    title: "10 Nisan 2026",
-    venue: "İstinye Art · İzmir",
-    href: "/etkinlikler",
-  },
-  "8-mart-2026": {
-    title: "13 Mart 2026",
-    venue: "İstinye Art · İzmir",
-    href: "/etkinlikler",
-  },
-  "10-subat-2026": {
-    title: "10 Şubat 2026",
-    venue: "İstinye Art · İzmir",
-    href: "/etkinlikler",
-  },
-  "16-ocak-2026": {
-    title: "16 Ocak 2026",
-    venue: "İstinye Art · İzmir",
-    href: "/etkinlikler",
-  },
-  "8-aralik-2025": {
-    title: "4 Aralık 2025",
-    venue: "İstinye Art · İzmir",
-    href: "/etkinlikler",
-  },
-};
-
 const registrationEventOptions = [
-  { value: "19-aralik-2026", label: "19 Aralık 2026 · Sosyal Sahne, Bornova" },
-  { value: "14-aralik-2026", label: "14 Aralık 2026 · Atılım Üniversitesi, Ankara" },
-  { value: "22-kasim-2026", label: "22 Kasım 2026 · Rene Lokal" },
-  { value: "21-agustos-2026", label: "21 Ağustos 2026 · Rene Lokal" },
-  { value: "14-temmuz-2026", label: "14 Temmuz 2026 · Mahall Bomonti" },
-  { value: "22-mayis-2026", label: "22 Mayıs 2026 · İstinye Art" },
-  { value: "10-nisan-2026", label: "10 Nisan 2026 · İstinye Art" },
-  { value: "8-mart-2026", label: "13 Mart 2026 · İstinye Art" },
-  { value: "10-subat-2026", label: "10 Şubat 2026 · İstinye Art" },
-  { value: "16-ocak-2026", label: "16 Ocak 2026 · İstinye Art" },
-  { value: "8-aralik-2025", label: "4 Aralık 2025 · İstinye Art" },
+  ...attendedEvents.map((event) => ({ value: event.id, label: `${event.title} · ${event.venue}` })),
   { value: "referral", label: "Bir Notwork üyesinin referansıyla başvuruyorum" },
 ];
-
-function getEventDetails(eventId: string) {
-  return (
-    eventDetails[eventId] || {
-      title: eventId.replaceAll("-", " "),
-      venue: "Notwork etkinliği",
-      href: "/etkinlikler",
-    }
-  );
-}
 
 function germanProfileEventLabel(label: string) {
   const months: Record<string, string> = {
@@ -582,7 +520,7 @@ function RegisterPanel({
               {german && <option value="germany-community">notwork Community Deutschland</option>}
               {registrationEventOptions.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {german ? germanProfileEventLabel(t(option.label)) : option.label}
+                  {german ? germanProfileEventLabel(t(option.label)) : t(option.label)}
                 </option>
               ))}
             </select>
@@ -1325,8 +1263,8 @@ function ProfileEditor({
           <h2>{t("Katıldığım etkinlikler")}</h2>
           {profile.attendedEvents.length ? (
             <ul className="pf-list">
-              {profile.attendedEvents.map((eventId) => {
-                const event = getEventDetails(eventId);
+              {[...new Set(profile.attendedEvents.map(attendedEventSlug))].map((eventId) => {
+                const event = getAttendedEvent(eventId);
                 return (
                   <li key={eventId}>
                     <a className="pf-night" href={regionalPath(event.href, german)}>
@@ -1362,7 +1300,7 @@ function ProfileEditor({
           ) : connections.length ? (
             <ul className="pf-list">
               {connections.map((connection) => {
-                const event = getEventDetails(connection.eventId);
+                const event = getAttendedEvent(connection.eventId);
                 const instagramUrl = externalUrl(connection.instagram, "https://instagram.com/");
                 const linkedinUrl = externalUrl(connection.linkedin, "https://linkedin.com/in/");
                 return (

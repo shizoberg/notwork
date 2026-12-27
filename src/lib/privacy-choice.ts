@@ -31,7 +31,11 @@ export function setCookieConsent(status: CookieConsentStatus) {
     status,
     decidedAt: new Date().toISOString(),
   };
-  window.localStorage.setItem(COOKIE_CONSENT_KEY, JSON.stringify(payload));
+  try {
+    window.localStorage.setItem(COOKIE_CONSENT_KEY, JSON.stringify(payload));
+  } catch {
+    // Storage is blocked: the choice cannot be kept, but the banner must still close.
+  }
   window.dispatchEvent(new CustomEvent(COOKIE_CONSENT_CHANGED_EVENT, { detail: payload }));
 }
 

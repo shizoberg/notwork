@@ -1,3 +1,4 @@
+import { normalizeEmail } from "../../src/lib/email.ts";
 import { createHash, randomBytes } from "node:crypto";
 import { getStore } from "@netlify/blobs";
 
@@ -131,7 +132,7 @@ export async function adminChatId() {
 // Simplest link: the person types the e-mail they registered with; every event where that
 // e-mail has a live registration is linked to this chat. (Organizer's choice: event-to-event use.)
 export async function linkByEmail(rawEmail: string, chatId: string) {
-  const email = rawEmail.trim().toLocaleLowerCase("tr-TR");
+  const email = normalizeEmail(rawEmail);
   const net = getStore({ name: "event-network", consistency: "strong" });
   const { directories } = await net.list({ prefix: "events/", directories: true });
   const linked: string[] = [];

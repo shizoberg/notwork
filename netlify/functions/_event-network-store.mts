@@ -1,3 +1,4 @@
+import { normalizeEmail } from "../../src/lib/email.ts";
 import { decemberExperiences } from "../../src/lib/experience-events.ts";
 import { isExperienceEvent } from "./_event-experience.mjs";
 import { matchFeedbackKey } from "./_match-quality.mjs";
@@ -302,9 +303,7 @@ function cleanFreeform(value: unknown) {
   return typeof value === "string" ? value.replace(/\r\n?/g, "\n").trim() : "";
 }
 
-export function normalizeEmail(value: string) {
-  return value.trim().toLocaleLowerCase("tr-TR");
-}
+export { normalizeEmail };
 
 export function hashToken(value: string) {
   return createHash("sha256").update(value).digest("hex");

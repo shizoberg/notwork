@@ -1,3 +1,4 @@
+import { normalizeEmail } from "../../src/lib/email.ts";
 import type { Config } from "@netlify/functions";
 import { createHash } from "node:crypto";
 import { announcementStore, recordMarketingPreference } from "./_announcements.mjs";
@@ -15,7 +16,7 @@ export default async (request: Request) => {
     if (raw.length > 4096) return new Response("İstek çok uzun", { status: 413, headers });
     const input = JSON.parse(raw);
     const name = typeof input.name === "string" ? input.name.trim().replace(/\s+/g, " ") : "";
-    const email = typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
+    const email = typeof input.email === "string" ? normalizeEmail(input.email) : "";
     if (input.website) return Response.json({ message: "Tercihin kaydedildi." }, { headers });
     if (
       !name ||

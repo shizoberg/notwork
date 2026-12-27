@@ -22,6 +22,8 @@ export const Route = createFileRoute("/anket")({
 const eventOptions = [
   { id: "19-aralik-2026", label: "19 Aralık · notwork fast İzmir" },
   { id: "19-aralik-ankara-2026", label: "19 Aralık · notwork Ankara" },
+  { id: "14-aralik-2026", label: "14 Aralık · Sahne Ankara" },
+  { id: "12-aralik-2026-de", label: "12 Aralık · Sahne Münih" },
   { id: "22-kasim-2026", label: "22 Kasım · Sahne" },
   { id: "17-eylul-2026", label: "17 Eylül · Fast" },
   { id: "11-ekim-2026", label: "11 Ekim · Sahne" },
@@ -124,7 +126,6 @@ function SurveyPage() {
     setError("");
     try {
       await submitPostEventSurvey({ ...draft, outcome: draft.outcome.trim() });
-      localStorage.setItem("notwork-survey-completed", new Date().toISOString());
       setComplete(true);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Yanıtların kaydedilemedi");

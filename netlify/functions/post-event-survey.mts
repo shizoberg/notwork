@@ -24,6 +24,8 @@ const store = () => getStore({ name: "post-event-surveys", consistency: "strong"
 const events: Record<string, string> = {
   "19-aralik-2026": "19 Aralık · notwork fast İzmir",
   "19-aralik-ankara-2026": "19 Aralık · notwork Ankara",
+  "14-aralik-2026": "14 Aralık · Sahne Ankara",
+  "12-aralik-2026-de": "12 Aralık · Sahne Münih",
   "22-kasim-2026": "22 Kasım · Sahne",
   "17-eylul-2026": "17 Eylül · Fast",
   "11-ekim-2026": "11 Ekim · Sahne",

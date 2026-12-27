@@ -4,6 +4,7 @@ import { EventNight, type EventNightDemo, type EventNightPart } from "@/componen
 import { InterviewReels } from "@/components/InterviewReels";
 import { DrinkIcons, EarlyCard, EventCountdown } from "@/components/TicketExtras";
 import { formatLira } from "@/lib/biletimgo-tickets";
+import { isUpcoming } from "@/lib/site-events";
 import {
   ArrowLeft,
   ArrowRight,
@@ -96,6 +97,8 @@ export type EventProductConfig = {
   tickets: EventTicketOption[];
   /** When the doors open; shows the time left above the tickets. */
   startsAt?: string;
+  /** The night is over: the page stays, but no ticket can be bought. Set by the page itself. */
+  ended?: boolean;
   /** Slides in a small card that leads to the tickets. Needs startsAt. */
   earlyCard?: boolean;
   /** Attendee interviews below the tickets. */
@@ -123,7 +126,19 @@ export type EventProductConfig = {
   communityGallery: string[];
 };
 
-export function EventProductPage({ config }: { config: EventProductConfig }) {
+/** After the event's own day the page keeps its content and loses every way to buy a ticket. */
+function closeSales(config: EventProductConfig): EventProductConfig {
+  if (!config.startsAt || isUpcoming(config.startsAt)) return config;
+  return {
+    ...config,
+    ended: true,
+    ticketUrl: undefined,
+    tickets: config.tickets.map((ticket) => ({ ...ticket, checkoutUrl: undefined })),
+  };
+}
+
+export function EventProductPage({ config: announced }: { config: EventProductConfig }) {
+  const config = closeSales(announced);
   const [activeImage, setActiveImage] = useState(0);
   const { pathname, searchStr } = useLocation();
   const [choice, setChoice] = useState<string>();
@@ -235,7 +250,7 @@ export function EventProductPage({ config }: { config: EventProductConfig }) {
             : "Anlaşmalı bilet sayfamıza yönlendiriliyorsunuz."}
         </div>
       ) : null}
-      {panelPosition !== "visible" ? (
+      {panelPosition !== "visible" && !config.ended ? (
         <FloatingTicketCta
           showOptions={panelPosition === "below" && !choice && !!selectedOption.checkoutUrl}
           config={config}
@@ -745,7 +760,14 @@ function TicketButton({
       disabled
       className="mt-5 flex min-h-14 w-full cursor-not-allowed items-center justify-center gap-2 rounded-2xl bg-foreground/85 px-5 py-4 text-base font-black text-background/80"
     >
-      {config.comingSoon ? "Coming Soon" : "Bilet bağlantısı yakında"} <Sparkles size={18} />
+      {config.ended
+        ? config.english
+          ? "This event is over"
+          : "Bu etkinlik tamamlandı"
+        : config.comingSoon
+          ? "Coming Soon"
+          : "Bilet bağlantısı yakında"}{" "}
+      <Sparkles size={18} />
     </button>
   );
 }
