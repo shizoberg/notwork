@@ -406,6 +406,9 @@ export function SiteFooter({ german = false }: { german?: boolean } = {}) {
           </a>
         </nav>
         <div className="site-foot-legal">
+          {!english && !german && (
+            <Link to="/izmir-networking-etkinligi">İzmir networking etkinliği</Link>
+          )}
           <Link to={path("/kvkk")}>{english ? "Privacy" : german ? "Datenschutz" : "KVKK"}</Link>
           <Link to={path("/acik-riza")}>
             {english ? "Consent" : german ? "Einwilligung" : "Açık rıza"}

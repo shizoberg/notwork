@@ -65,6 +65,18 @@ test("event pages on sale give date, place and prices to search engines", async 
   }
 });
 
+test("the İzmir page lists the city's dates and every Turkish page links to it", async () => {
+  const html = await (await get("/izmir-networking-etkinligi")).text();
+  assert.ok(html.includes('href="/17-ocak"') && html.includes('href="/23-ocak"'));
+  assert.ok(!html.includes('href="/20-ocak"'), "Ankara does not belong here");
+  assert.ok((await (await get("/")).text()).includes('href="/izmir-networking-etkinligi"'));
+});
+
+test("a ticket page answers the usual questions while tickets are on sale", async () => {
+  assert.ok((await (await get("/17-ocak")).text()).includes("Bileti iptal edebilir miyim?"));
+  assert.ok(!(await (await get("/22-kasim")).text()).includes("Bileti iptal edebilir miyim?"));
+});
+
 test("a ticket page loads one photo first and the rest later", async () => {
   const html = await (await get("/17-ocak")).text();
   const preloads = [...html.matchAll(/<link rel="preload" as="image"[^>]*>/g)];

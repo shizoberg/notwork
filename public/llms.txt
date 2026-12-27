@@ -7,6 +7,7 @@
 - [notwork ana sayfa](https://notwork.me/): Network club yaklaşımı, community deneyimi ve güncel etkinlikler.
 - [notwork nedir?](https://notwork.me/notwork-nedir): Felsefe, etkinlik akışı ve networking modeli.
 - [Etkinlikler](https://notwork.me/etkinlikler): Güncel ve geçmiş notwork etkinlikleri.
+- [İzmir networking etkinliği](https://notwork.me/izmir-networking-etkinligi): İzmir'deki sıradaki tarihler, mekanlar, bilet fiyatları ve gecenin akışı.
 - [Sponsor](https://notwork.me/sponsor): Marka iş birlikleri ve sponsorluk modelleri.
 
 ## Güncel etkinlikler

@@ -39,6 +39,7 @@ import { Route as KulisSahneRouteImport } from './routes/kulis-sahne'
 import { Route as KulisPanelRouteImport } from './routes/kulis-panel'
 import { Route as KulisRouteImport } from './routes/kulis'
 import { Route as KartRouteImport } from './routes/kart'
+import { Route as IzmirNetworkingEtkinligiRouteImport } from './routes/izmir-networking-etkinligi'
 import { Route as FiveRouteImport } from './routes/five'
 import { Route as FastRouteImport } from './routes/fast'
 import { Route as EtkinliklerRouteImport } from './routes/etkinlikler'
@@ -289,6 +290,12 @@ const KartRoute = KartRouteImport.update({
   path: '/kart',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IzmirNetworkingEtkinligiRoute =
+  IzmirNetworkingEtkinligiRouteImport.update({
+    id: '/izmir-networking-etkinligi',
+    path: '/izmir-networking-etkinligi',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const FiveRoute = FiveRouteImport.update({
   id: '/five',
   path: '/five',
@@ -840,6 +847,7 @@ export interface FileRoutesByFullPath {
   '/etkinlikler': typeof EtkinliklerRoute
   '/fast': typeof FastRoute
   '/five': typeof FiveRoute
+  '/izmir-networking-etkinligi': typeof IzmirNetworkingEtkinligiRoute
   '/kart': typeof KartRoute
   '/kulis': typeof KulisRoute
   '/kulis-panel': typeof KulisPanelRoute
@@ -971,6 +979,7 @@ export interface FileRoutesByTo {
   '/etkinlikler': typeof EtkinliklerRoute
   '/fast': typeof FastRoute
   '/five': typeof FiveRoute
+  '/izmir-networking-etkinligi': typeof IzmirNetworkingEtkinligiRoute
   '/kart': typeof KartRoute
   '/kulis': typeof KulisRoute
   '/kulis-panel': typeof KulisPanelRoute
@@ -1103,6 +1112,7 @@ export interface FileRoutesById {
   '/etkinlikler': typeof EtkinliklerRoute
   '/fast': typeof FastRoute
   '/five': typeof FiveRoute
+  '/izmir-networking-etkinligi': typeof IzmirNetworkingEtkinligiRoute
   '/kart': typeof KartRoute
   '/kulis': typeof KulisRoute
   '/kulis-panel': typeof KulisPanelRoute
@@ -1236,6 +1246,7 @@ export interface FileRouteTypes {
     | '/etkinlikler'
     | '/fast'
     | '/five'
+    | '/izmir-networking-etkinligi'
     | '/kart'
     | '/kulis'
     | '/kulis-panel'
@@ -1367,6 +1378,7 @@ export interface FileRouteTypes {
     | '/etkinlikler'
     | '/fast'
     | '/five'
+    | '/izmir-networking-etkinligi'
     | '/kart'
     | '/kulis'
     | '/kulis-panel'
@@ -1498,6 +1510,7 @@ export interface FileRouteTypes {
     | '/etkinlikler'
     | '/fast'
     | '/five'
+    | '/izmir-networking-etkinligi'
     | '/kart'
     | '/kulis'
     | '/kulis-panel'
@@ -1630,6 +1643,7 @@ export interface RootRouteChildren {
   EtkinliklerRoute: typeof EtkinliklerRoute
   FastRoute: typeof FastRoute
   FiveRoute: typeof FiveRoute
+  IzmirNetworkingEtkinligiRoute: typeof IzmirNetworkingEtkinligiRoute
   KartRoute: typeof KartRoute
   KulisRoute: typeof KulisRoute
   KulisPanelRoute: typeof KulisPanelRoute
@@ -1886,6 +1900,13 @@ declare module '@tanstack/react-router' {
       path: '/kart'
       fullPath: '/kart'
       preLoaderRoute: typeof KartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/izmir-networking-etkinligi': {
+      id: '/izmir-networking-etkinligi'
+      path: '/izmir-networking-etkinligi'
+      fullPath: '/izmir-networking-etkinligi'
+      preLoaderRoute: typeof IzmirNetworkingEtkinligiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/five': {
@@ -2717,6 +2738,7 @@ const rootRouteChildren: RootRouteChildren = {
   EtkinliklerRoute: EtkinliklerRoute,
   FastRoute: FastRoute,
   FiveRoute: FiveRoute,
+  IzmirNetworkingEtkinligiRoute: IzmirNetworkingEtkinligiRoute,
   KartRoute: KartRoute,
   KulisRoute: KulisRoute,
   KulisPanelRoute: KulisPanelRoute,

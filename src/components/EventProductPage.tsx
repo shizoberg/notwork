@@ -1,5 +1,6 @@
 import { useLocation } from "@tanstack/react-router";
 import "./EventProductPage.css";
+import { Faq } from "@/components/Faq";
 import { EventNight, type EventNightDemo, type EventNightPart } from "@/components/EventNight";
 import { InterviewReels } from "@/components/InterviewReels";
 import { DrinkIcons, EarlyCard, EventCountdown } from "@/components/TicketExtras";
@@ -140,6 +141,32 @@ function closeSales(config: EventProductConfig): EventProductConfig {
   };
 }
 
+/** What people ask before buying, answered from the page's own details. */
+function ticketQuestions(config: EventProductConfig) {
+  return [
+    {
+      q: "Tek başıma gelebilir miyim?",
+      a: "Evet. Tek kişilik bilet var. Match biletinle geliyor ve konuşacağın kişileri buluyor.",
+    },
+    {
+      q: "Etkinlik nerede, kaçta?",
+      a: `${config.date} ${config.day}, ${config.time}. Yer: ${config.venue}, ${config.city}.`,
+    },
+    ...(config.ticketPerk
+      ? [{ q: "İçecek bilete dahil mi?", a: "Evet, bir içecek dahil: bira veya kahve." }]
+      : []),
+    {
+      q: "Biletim nasıl geliyor?",
+      a: "Ödemeyi biletimGO'da yapıyorsun. Bilet SMS ve e-posta ile geliyor.",
+    },
+    {
+      q: "Bileti iptal edebilir miyim?",
+      a: "Hayır. Biletlerde iptal, iade ve değişiklik yok.",
+    },
+    { q: "Yaş sınırı var mı?", a: "Evet, etkinlik 18 yaş ve üzeri için." },
+  ];
+}
+
 export function EventProductPage({ config: announced }: { config: EventProductConfig }) {
   const config = closeSales(announced);
   const [activeImage, setActiveImage] = useState(0);
@@ -242,6 +269,9 @@ export function EventProductPage({ config: announced }: { config: EventProductCo
           known={!config.venuePending}
           english={config.english}
         />
+        {config.tickets.some((ticket) => ticket.checkoutUrl) && (
+          <Faq items={ticketQuestions(config)} />
+        )}
       </main>
       {ticketRedirectNotice ? (
         <div

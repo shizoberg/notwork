@@ -6624,6 +6624,13 @@ a.ev-card:focus-visible { outline: 3px solid #12303b; outline-offset: 5px; borde
 .ep-calendar a { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #33505b59; border-radius: 12px; background: #fff; font-weight: 600; color: #0d181d; } .ep-calendar a:hover { border-color: #0d181d; }
 .ep-calendar :is(summary, a):focus-visible { outline: 3px solid #0d181d; outline-offset: 2px; }
 
+/* İzmir page: how the night goes, in words */
+.iz #tarihler { scroll-margin-top: 56px; } .iz-how { padding-block: 56px 8px; }
+.glass-site .iz-how h2 { font-family: var(--font-brand); font-size: clamp(40px, 9vw, 84px); font-weight: 400; line-height: .95; }
+.iz-how dl { display: grid; gap: 28px; margin: 26px 0 0; } .iz-how dt { font-size: 21px; font-weight: 600; } .iz-how dd { max-width: 52ch; margin: 6px 0 0; font-size: 17px; line-height: 1.5; color: #33505b; }
+@media (min-width: 768px) { .iz-how { padding-block: 100px 32px; } .iz-how dl { grid-template-columns: 1fr 1fr; gap: 40px 60px; margin-top: 40px; } }
+.iz-all { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin: 18px 0 24px; font-size: 17px; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
+
 /* Countdown and early card on ticket pages */
 .ep-count { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 10px; font-size: 14px; line-height: 1.4; color: #33505b; }
 .ep-count > b { margin-right: auto; font-weight: 500; }
