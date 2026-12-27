@@ -327,7 +327,9 @@ export function NightStory({ night, seats, scenes, demo }: Story) {
     if (!seen || !usesPeople) return;
     listPeople()
       .then((rows) => {
-        const shown = rows.filter((row) => row.name && row.photoUrl && workOf(row)).slice(0, 3);
+        const shown = rows
+          .filter((row) => row.name && row.photoUrl && workOf(row) && workOf(row).length <= 24)
+          .slice(0, 3);
         if (shown.length === 3)
           setPeople(
             shown.map((row) => ({
