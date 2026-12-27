@@ -11,6 +11,7 @@ import {
   Mail,
   Menu,
   Mic,
+  Presentation,
   ShoppingBag,
   Sparkles,
   UsersRound,
@@ -33,7 +34,7 @@ import { withEventSelection } from "@/lib/event-registry";
 type SiteNavVariant = "default" | "event" | "eventDark";
 
 const mainLinks = ["/etkinlikler", "/networking", "/merch", "/wrapped"] as const;
-const moreLinks = ["/notwork-nedir", "/sunum-yukle", "/sponsor"] as const;
+const moreLinks = ["/notwork-nedir", "/sunum", "/sunum-yukle", "/sponsor"] as const;
 type SiteLink = (typeof mainLinks)[number] | (typeof moreLinks)[number];
 const linkIcons: Record<SiteLink, LucideIcon> = {
   "/etkinlikler": CalendarDays,
@@ -41,6 +42,7 @@ const linkIcons: Record<SiteLink, LucideIcon> = {
   "/merch": ShoppingBag,
   "/wrapped": Sparkles,
   "/notwork-nedir": CircleHelp,
+  "/sunum": Presentation,
   "/sunum-yukle": Mic,
   "/sponsor": Handshake,
 };
@@ -50,6 +52,7 @@ const linkLabels: Record<SiteLink, { tr: string; de: string; en: string }> = {
   "/merch": { tr: "Merch", de: "Merch", en: "Merch" },
   "/wrapped": { tr: "Wrapped", de: "Wrapped", en: "Wrapped" },
   "/notwork-nedir": { tr: "notwork nedir", de: "Was ist notwork?", en: "About" },
+  "/sunum": { tr: "Sunum", de: "Präsentation", en: "Presentation" },
   "/sunum-yukle": { tr: "Sahneye çık", de: "Vortrag halten", en: "Speak at an event" },
   "/sponsor": { tr: "Sponsor", de: "Sponsoring", en: "Sponsor" },
 };
