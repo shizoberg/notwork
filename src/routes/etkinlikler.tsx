@@ -16,7 +16,7 @@ import { createSeo } from "@/lib/seo";
 export const Route = createFileRoute("/etkinlikler")({
   head: () =>
     createSeo({
-      title: "İzmir ve Ankara Networking Etkinlikleri | notwork",
+      title: "Etkinlik Takvimi: İzmir ve Ankara | notwork",
       description:
         "İzmir ve Ankara'daki yaklaşan networking etkinlikleri: tarih, mekan ve biletler. Başarısızlık hikâyeleri dinle, yeni insanlarla tanış, geçmiş gecelere bak.",
       path: "/etkinlikler",
@@ -263,6 +263,13 @@ const withArchivePage = (event: EventCatalogItem) => ({
 const cityOf = (event: { venue: string }) =>
   /Ankara/.test(event.venue) ? "Ankara" : /Münih|München|Munich/.test(event.venue) ? "Münih" : "İzmir";
 
+/** Past nights of one city from the Turkish catalogue, newest first. */
+export const pastNights = (city: string) =>
+  catalogEvents
+    .filter((event) => !isUpcoming(event.dateIso) && cityOf(event) === city)
+    .map(withArchivePage)
+    .sort((a, b) => b.dateIso.localeCompare(a.dateIso));
+
 // A different photo per archive card; the catalogue repeats a few.
 export const archivePhotos: Record<string, string> = {
   "11-ekim-2026": "/community/24.jpg",
@@ -362,7 +369,7 @@ export function EventsCatalogPage({ german = false, english = false, country }: 
   );
 }
 
-function ArchiveCard({ event }: { event: EventCatalogItem }) {
+export function ArchiveCard({ event }: { event: EventCatalogItem }) {
   const [day, month, year] = event.date.split(" ");
   const body = (
     <>

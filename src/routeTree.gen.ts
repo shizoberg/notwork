@@ -39,6 +39,7 @@ import { Route as KulisSahneRouteImport } from './routes/kulis-sahne'
 import { Route as KulisPanelRouteImport } from './routes/kulis-panel'
 import { Route as KulisRouteImport } from './routes/kulis'
 import { Route as KartRouteImport } from './routes/kart'
+import { Route as IzmirNetworkingEtkinligiRouteImport } from './routes/izmir-networking-etkinligi'
 import { Route as FiveRouteImport } from './routes/five'
 import { Route as FastRouteImport } from './routes/fast'
 import { Route as EtkinliklerRouteImport } from './routes/etkinlikler'
@@ -95,6 +96,7 @@ import { Route as R10AralikRouteImport } from './routes/10-aralik'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as WrappedCodeRouteImport } from './routes/wrapped_.$code'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
+import { Route as TakvimFileRouteImport } from './routes/takvim.$file'
 import { Route as SunumDeckRouteImport } from './routes/sunum_.$deck'
 import { Route as MerchIdRouteImport } from './routes/merch_.$id'
 import { Route as KartCodeRouteImport } from './routes/kart_.$code'
@@ -288,6 +290,12 @@ const KartRoute = KartRouteImport.update({
   path: '/kart',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IzmirNetworkingEtkinligiRoute =
+  IzmirNetworkingEtkinligiRouteImport.update({
+    id: '/izmir-networking-etkinligi',
+    path: '/izmir-networking-etkinligi',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const FiveRoute = FiveRouteImport.update({
   id: '/five',
   path: '/five',
@@ -568,6 +576,11 @@ const UUsernameRoute = UUsernameRouteImport.update({
   path: '/u/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TakvimFileRoute = TakvimFileRouteImport.update({
+  id: '/takvim/$file',
+  path: '/takvim/$file',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SunumDeckRoute = SunumDeckRouteImport.update({
   id: '/sunum_/$deck',
   path: '/sunum/$deck',
@@ -834,6 +847,7 @@ export interface FileRoutesByFullPath {
   '/etkinlikler': typeof EtkinliklerRoute
   '/fast': typeof FastRoute
   '/five': typeof FiveRoute
+  '/izmir-networking-etkinligi': typeof IzmirNetworkingEtkinligiRoute
   '/kart': typeof KartRoute
   '/kulis': typeof KulisRoute
   '/kulis-panel': typeof KulisPanelRoute
@@ -900,6 +914,7 @@ export interface FileRoutesByFullPath {
   '/kart/$code': typeof KartCodeRoute
   '/merch/$id': typeof MerchIdRoute
   '/sunum/$deck': typeof SunumDeckRoute
+  '/takvim/$file': typeof TakvimFileRoute
   '/u/$username': typeof UUsernameRoute
   '/wrapped/$code': typeof WrappedCodeRoute
   '/de/archiv/$eventId': typeof DeArchivEventIdRoute
@@ -964,6 +979,7 @@ export interface FileRoutesByTo {
   '/etkinlikler': typeof EtkinliklerRoute
   '/fast': typeof FastRoute
   '/five': typeof FiveRoute
+  '/izmir-networking-etkinligi': typeof IzmirNetworkingEtkinligiRoute
   '/kart': typeof KartRoute
   '/kulis': typeof KulisRoute
   '/kulis-panel': typeof KulisPanelRoute
@@ -1030,6 +1046,7 @@ export interface FileRoutesByTo {
   '/kart/$code': typeof KartCodeRoute
   '/merch/$id': typeof MerchIdRoute
   '/sunum/$deck': typeof SunumDeckRoute
+  '/takvim/$file': typeof TakvimFileRoute
   '/u/$username': typeof UUsernameRoute
   '/wrapped/$code': typeof WrappedCodeRoute
   '/de/archiv/$eventId': typeof DeArchivEventIdRoute
@@ -1095,6 +1112,7 @@ export interface FileRoutesById {
   '/etkinlikler': typeof EtkinliklerRoute
   '/fast': typeof FastRoute
   '/five': typeof FiveRoute
+  '/izmir-networking-etkinligi': typeof IzmirNetworkingEtkinligiRoute
   '/kart': typeof KartRoute
   '/kulis': typeof KulisRoute
   '/kulis-panel': typeof KulisPanelRoute
@@ -1161,6 +1179,7 @@ export interface FileRoutesById {
   '/kart_/$code': typeof KartCodeRoute
   '/merch_/$id': typeof MerchIdRoute
   '/sunum_/$deck': typeof SunumDeckRoute
+  '/takvim/$file': typeof TakvimFileRoute
   '/u/$username': typeof UUsernameRoute
   '/wrapped_/$code': typeof WrappedCodeRoute
   '/de/archiv/$eventId': typeof DeArchivEventIdRoute
@@ -1227,6 +1246,7 @@ export interface FileRouteTypes {
     | '/etkinlikler'
     | '/fast'
     | '/five'
+    | '/izmir-networking-etkinligi'
     | '/kart'
     | '/kulis'
     | '/kulis-panel'
@@ -1293,6 +1313,7 @@ export interface FileRouteTypes {
     | '/kart/$code'
     | '/merch/$id'
     | '/sunum/$deck'
+    | '/takvim/$file'
     | '/u/$username'
     | '/wrapped/$code'
     | '/de/archiv/$eventId'
@@ -1357,6 +1378,7 @@ export interface FileRouteTypes {
     | '/etkinlikler'
     | '/fast'
     | '/five'
+    | '/izmir-networking-etkinligi'
     | '/kart'
     | '/kulis'
     | '/kulis-panel'
@@ -1423,6 +1445,7 @@ export interface FileRouteTypes {
     | '/kart/$code'
     | '/merch/$id'
     | '/sunum/$deck'
+    | '/takvim/$file'
     | '/u/$username'
     | '/wrapped/$code'
     | '/de/archiv/$eventId'
@@ -1487,6 +1510,7 @@ export interface FileRouteTypes {
     | '/etkinlikler'
     | '/fast'
     | '/five'
+    | '/izmir-networking-etkinligi'
     | '/kart'
     | '/kulis'
     | '/kulis-panel'
@@ -1553,6 +1577,7 @@ export interface FileRouteTypes {
     | '/kart_/$code'
     | '/merch_/$id'
     | '/sunum_/$deck'
+    | '/takvim/$file'
     | '/u/$username'
     | '/wrapped_/$code'
     | '/de/archiv/$eventId'
@@ -1618,6 +1643,7 @@ export interface RootRouteChildren {
   EtkinliklerRoute: typeof EtkinliklerRoute
   FastRoute: typeof FastRoute
   FiveRoute: typeof FiveRoute
+  IzmirNetworkingEtkinligiRoute: typeof IzmirNetworkingEtkinligiRoute
   KartRoute: typeof KartRoute
   KulisRoute: typeof KulisRoute
   KulisPanelRoute: typeof KulisPanelRoute
@@ -1659,6 +1685,7 @@ export interface RootRouteChildren {
   KartCodeRoute: typeof KartCodeRoute
   MerchIdRoute: typeof MerchIdRoute
   SunumDeckRoute: typeof SunumDeckRoute
+  TakvimFileRoute: typeof TakvimFileRoute
   UUsernameRoute: typeof UUsernameRoute
   WrappedCodeRoute: typeof WrappedCodeRoute
 }
@@ -1873,6 +1900,13 @@ declare module '@tanstack/react-router' {
       path: '/kart'
       fullPath: '/kart'
       preLoaderRoute: typeof KartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/izmir-networking-etkinligi': {
+      id: '/izmir-networking-etkinligi'
+      path: '/izmir-networking-etkinligi'
+      fullPath: '/izmir-networking-etkinligi'
+      preLoaderRoute: typeof IzmirNetworkingEtkinligiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/five': {
@@ -2265,6 +2299,13 @@ declare module '@tanstack/react-router' {
       path: '/u/$username'
       fullPath: '/u/$username'
       preLoaderRoute: typeof UUsernameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/takvim/$file': {
+      id: '/takvim/$file'
+      path: '/takvim/$file'
+      fullPath: '/takvim/$file'
+      preLoaderRoute: typeof TakvimFileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sunum_/$deck': {
@@ -2697,6 +2738,7 @@ const rootRouteChildren: RootRouteChildren = {
   EtkinliklerRoute: EtkinliklerRoute,
   FastRoute: FastRoute,
   FiveRoute: FiveRoute,
+  IzmirNetworkingEtkinligiRoute: IzmirNetworkingEtkinligiRoute,
   KartRoute: KartRoute,
   KulisRoute: KulisRoute,
   KulisPanelRoute: KulisPanelRoute,
@@ -2738,6 +2780,7 @@ const rootRouteChildren: RootRouteChildren = {
   KartCodeRoute: KartCodeRoute,
   MerchIdRoute: MerchIdRoute,
   SunumDeckRoute: SunumDeckRoute,
+  TakvimFileRoute: TakvimFileRoute,
   UUsernameRoute: UUsernameRoute,
   WrappedCodeRoute: WrappedCodeRoute,
 }

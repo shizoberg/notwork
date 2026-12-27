@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Plus } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
+import { Faq } from "@/components/Faq";
 import { HomeAgenda } from "@/components/HomeAgenda";
 import { HeroVideo, RevealText, RotatingWords, type RotatingWord } from "@/components/HomeMotion";
 import { InterviewReels } from "@/components/InterviewReels";
@@ -39,7 +40,7 @@ export function HomeLanding() {
         <Hero />
         <Experience />
         <InterviewReels />
-        <Faq />
+        <Faq items={faq} />
       </main>
       <SiteFooter />
     </div>
@@ -192,31 +193,6 @@ function Experience() {
             </li>
           ))}
         </ul>
-      </div>
-    </section>
-  );
-}
-
-function Faq() {
-  return (
-    <section className="fq">
-      <div className="ev-in">
-        <h2>
-          <RevealText text="aklında ne var?" effect="rise" />
-        </h2>
-        <div>
-          {faq.map((item) => (
-            <details key={item.q} name="faq">
-              <summary>
-                {item.q}
-                <Plus size={24} aria-hidden="true" />
-              </summary>
-              <div>
-                <p>{item.a}</p>
-              </div>
-            </details>
-          ))}
-        </div>
       </div>
     </section>
   );
