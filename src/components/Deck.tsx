@@ -21,6 +21,8 @@ import { wrappedNights } from "@/lib/wrapped-2026";
 
 const slides = [
   ["acilis", "notwork"],
+  ["vizyon", "vizyonumuz"],
+  ["misyon", "misyonumuz"],
   ["geceler", "üç gece"],
   ["sahne", "sahne"],
   ["sahne-dene", "sahneyi dene"],
@@ -67,7 +69,7 @@ export function Deck() {
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
       const slide = (event.target as HTMLElement).closest<HTMLElement>(".sn-slide");
-      if (slide) {
+      if (slide && getComputedStyle(slide).overflowY !== "hidden") {
         const room =
           event.deltaY > 0
             ? slide.scrollHeight - slide.clientHeight - slide.scrollTop
@@ -113,6 +115,8 @@ export function Deck() {
         <SiteNav />
         <main className="home sn" ref={deck}>
           <Cover onStart={() => goTo(1)} />
+          <Vision />
+          <Mission />
           <Nights />
           <PhotoSlide
             id="sahne"
@@ -273,7 +277,9 @@ function TrySlide({
 function Cover({ onStart }: { onStart: () => void }) {
   return (
     <section id="acilis" className="sn-slide">
-      <HeroVideo />
+      <div className="sn-rings">
+        <HeroVideo />
+      </div>
       <div className="ev-in">
         <h1>notwork</h1>
         <p>Gerçek hikayelerin anlatıldığı, doğru insanların tanıştığı geceler.</p>
@@ -282,6 +288,59 @@ function Cover({ onStart }: { onStart: () => void }) {
         </button>
       </div>
     </section>
+  );
+}
+
+function Vision() {
+  return (
+    <Slide id="vizyon">
+      <div className="sn-rings">
+        <img src="/community/25.jpg" alt="" />
+      </div>
+      <header>
+        <h2>kimse odada yalnız kalmasın</h2>
+        <p>
+          Vizyonumuz, doğru insanla tanışmanın şansa kalmadığı bir dünya. Kimseyi tanımadan girdiğin
+          odadan bir arkadaşla, bir ortakla ya da yeni bir işle çık.
+        </p>
+      </header>
+    </Slide>
+  );
+}
+
+const promises = [
+  {
+    name: "hatanı saklama",
+    text: "Sahnede başarı değil, olmayan işler ve onlardan kalanlar anlatılır.",
+  },
+  {
+    name: "tek gel, tek kalma",
+    text: "Match, ne aradığına göre seni küçük bir grupla buluşturur.",
+  },
+  {
+    name: "bağını koparma",
+    text: "Gece biter, tanıştığın insanlarla sohbet Nodes'ta sürer.",
+  },
+];
+function Mission() {
+  const [open, setOpen] = useState(0);
+  return (
+    <Slide id="misyon">
+      <header>
+        <h2>hatayı konuşur, insanı buluştururuz</h2>
+        <p>Misyonumuz, gerçek hikayelere sahne açmak ve doğru insanları aynı masaya oturtmak.</p>
+      </header>
+      <ul className="sn-vows">
+        {promises.map((promise, index) => (
+          <li key={promise.name} data-open={open === index}>
+            <button type="button" aria-expanded={open === index} onClick={() => setOpen(index)}>
+              <strong>{promise.name}</strong>
+              {open === index && <span>{promise.text}</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Slide>
   );
 }
 
@@ -369,9 +428,7 @@ function Nodes() {
     <Slide id="nodes">
       <header>
         <h2>gece biter, bağlantı kalır</h2>
-        <p>
-          Nodes, notwork'ün mobil uygulaması. Profilini oluştur, tanıştığın kişileri kaybetme.
-        </p>
+        <p>Nodes, notwork'ün mobil uygulaması. Profilini oluştur, tanıştığın kişileri kaybetme.</p>
       </header>
       <a
         className="sn-link"
