@@ -39,7 +39,7 @@ const shuffled = <T>(list: T[]) =>
     .sort((a, b) => a.order - b.order)
     .map(({ item }) => item);
 
-/** Five photos for one visit: always the same two first, then two crowds and a smile, mixed. */
+/** Five photos for one visit: the same two openers, then two crowds and a smile, mixed. */
 export const pickEventPhotos = () => [
   ...openers,
   ...shuffled([...shuffled(crowds).slice(0, 2), ...shuffled(smiles).slice(0, 1)]),
@@ -52,16 +52,22 @@ export const fixedEventPhotos = [...openers, ...crowds.slice(0, 2), smiles[0]];
 export function ticketGallery(
   photos: Photo[],
   {
+    opener,
     corner,
     drawing,
     interview,
   }: {
+    /** Which of the two openers the page starts with. */
+    opener: "22" | "8";
     corner: string;
     drawing: EventGalleryImage;
     interview: EventGalleryImage;
   },
 ): EventGalleryImage[] {
-  const [first, second, ...rest] = photos.map(({ file, label, alt, y }) => ({
+  const [first, second, ...rest] = [
+    ...photos.filter(({ file }) => file === opener),
+    ...photos.filter(({ file }) => file !== opener),
+  ].map(({ file, label, alt, y }) => ({
     src: `/community/${file}.jpg`,
     label,
     alt,

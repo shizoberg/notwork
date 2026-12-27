@@ -20,7 +20,7 @@ for (const path of ["/17-ocak", "/20-ocak", "/23-ocak"])
     const visits = await Promise.all(Array.from({ length: 12 }, () => photos(path)));
     for (const row of visits) {
       assert.equal(row.length, 5);
-      assert.deepEqual(row.slice(0, 2), ["22", "8"]);
+      assert.deepEqual(row.slice(0, 2), path === "/23-ocak" ? ["22", "8"] : ["8", "22"]);
       assert.equal(new Set(row).size, 5);
       for (const file of row)
         await access(new URL(`../public/community/${file}.jpg`, import.meta.url));

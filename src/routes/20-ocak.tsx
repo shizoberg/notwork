@@ -9,6 +9,7 @@ import { ticketPageStructuredData } from "@/lib/structured-data";
 import { eventConfig as sahne } from "./22-kasim";
 
 const slides = {
+  opener: "8" as const,
   corner: "Olmayan işleri konuşup tanışıyoruz",
   drawing: {
     src: "/gece/sahne-akisi.jpg",
