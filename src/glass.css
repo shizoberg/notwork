@@ -6616,6 +6616,14 @@ a.ev-card:focus-visible { outline: 3px solid #12303b; outline-offset: 5px; borde
 .event-meta-line u { font-weight: 600; text-underline-offset: 3px; white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) { .em-stamp { animation: em-stamp .5s cubic-bezier(.2, 1.6, .4, 1) backwards; } .em-them > span { animation: em-rise .4s .1s ease-out backwards; } @keyframes em-stamp { from { opacity: 0; transform: translateX(-50%) rotate(8deg) scale(1.9); } } @keyframes em-rise { from { opacity: 0; transform: translateY(12px); } } }
 
+/* Add to calendar, below the date and place on ticket pages */
+.ep-calendar { font-size: clamp(13px, 3.6vw, 14px); font-weight: 500; color: #33505b; }
+.ep-calendar summary { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; cursor: pointer; list-style: none; } .ep-calendar summary::-webkit-details-marker { display: none; }
+.ep-calendar u { font-weight: 600; text-underline-offset: 3px; }
+.ep-calendar > div { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 6px; }
+.ep-calendar a { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #33505b59; border-radius: 12px; background: #fff; font-weight: 600; color: #0d181d; } .ep-calendar a:hover { border-color: #0d181d; }
+.ep-calendar :is(summary, a):focus-visible { outline: 3px solid #0d181d; outline-offset: 2px; }
+
 /* Countdown and early card on ticket pages */
 .ep-count { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 10px; font-size: 14px; line-height: 1.4; color: #33505b; }
 .ep-count > b { margin-right: auto; font-weight: 500; }

@@ -7,6 +7,8 @@ export type SiteEvent = {
   city: string;
   venue: string;
   time?: string;
+  /** When the night ends. With `time` it lets visitors add the event to their calendar. */
+  endTime?: string;
   /** Lowest ticket price, shown on the upcoming card. */
   price?: string;
   /** Included in the ticket, shown next to the price. */
@@ -24,6 +26,7 @@ export const siteEvents: SiteEvent[] = [
     city: "İzmir",
     venue: "Sosyal Sahne · Folkart Time",
     time: "20.30",
+    endTime: "23.30",
     price: "600₺",
     href: "/23-ocak",
     image: "/community/22.jpg",
@@ -36,6 +39,7 @@ export const siteEvents: SiteEvent[] = [
     city: "İzmir",
     venue: "Rene Lokal",
     time: "20.00",
+    endTime: "23.00",
     price: "850₺",
     perk: "içecek dahil",
     href: "/17-ocak",
@@ -49,6 +53,7 @@ export const siteEvents: SiteEvent[] = [
     city: "Ankara",
     venue: "El Paso Batıkent",
     time: "20.00",
+    endTime: "23.00",
     price: "600₺",
     href: "/20-ocak",
     image: "/community/8.jpg",

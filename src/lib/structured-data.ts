@@ -1,3 +1,7 @@
+import type { EventProductConfig } from "@/components/EventProductPage";
+import { calendarEvent } from "./event-calendar";
+import { isUpcoming } from "./site-events";
+
 const siteUrl = "https://notwork.me";
 
 export type StructuredData = Record<string, unknown>;
@@ -49,6 +53,7 @@ type EventStructuredDataOptions = {
   endDate: string;
   venueName: string;
   addressLocality: string;
+  addressRegion?: string;
   images: string[];
   ticketUrl: string;
   lowPrice: number;
@@ -70,6 +75,7 @@ export function createEventStructuredData({
   endDate,
   venueName,
   addressLocality,
+  addressRegion = "İzmir",
   images,
   ticketUrl,
   lowPrice,
@@ -99,7 +105,7 @@ export function createEventStructuredData({
           address: {
             "@type": "PostalAddress",
             addressLocality,
-            addressRegion: "İzmir",
+            addressRegion,
             addressCountry: "TR",
           },
         },
@@ -128,6 +134,31 @@ export function createEventStructuredData({
       })),
     ],
   };
+}
+
+/** What search engines show for an event on sale: date, place and ticket prices, from the page's own data. */
+export function ticketPageStructuredData(
+  config: EventProductConfig,
+  path: string,
+  description: string,
+) {
+  const event = calendarEvent(path);
+  if (!event || !isUpcoming(event.startsAt)) return undefined;
+  const prices = config.tickets.map((ticket) => ticket.price);
+  return createEventStructuredData({
+    name: event.title,
+    description,
+    path,
+    startDate: event.startsAt,
+    endDate: event.endsAt,
+    venueName: config.venue,
+    addressLocality: config.city,
+    addressRegion: config.city,
+    images: config.gallery.filter((item) => item.mediaType !== "video").map((item) => item.src),
+    ticketUrl: config.ticketUrl || `${siteUrl}${path}`,
+    lowPrice: Math.min(...prices),
+    highPrice: Math.max(...prices),
+  });
 }
 
 export function serializeStructuredData(data: StructuredData) {

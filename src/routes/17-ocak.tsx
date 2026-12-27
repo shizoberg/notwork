@@ -4,6 +4,7 @@ import { sahneStory } from "@/components/NightStory";
 import { biletimgoTickets } from "@/lib/biletimgo-tickets";
 import { interviewSlide } from "@/lib/interview-slide";
 import { createSeo } from "@/lib/seo";
+import { ticketPageStructuredData } from "@/lib/structured-data";
 import { eventConfig as sahne } from "./22-kasim";
 
 const photos = [
@@ -70,13 +71,16 @@ export const eventConfig: EventProductConfig = {
   flow: [],
 };
 
+const description =
+  "3 başarısızlık hikayesi dinle, doğru kişiyle eşleş. notwork sahne 17 Ocak 2027 Pazar günü İzmir Rene Lokal'de. Tek kişilik 850 TL, iki kişilik 1500 TL, içecek dahil.";
+
 export const Route = createFileRoute("/17-ocak")({
   head: () =>
     createSeo({
       title: "notwork sahne · 17 Ocak 2027, İzmir",
-      description:
-        "3 başarısızlık hikayesi dinle, doğru kişiyle eşleş. notwork sahne 17 Ocak 2027 Pazar günü İzmir Rene Lokal'de. Tek kişilik 850 TL, iki kişilik 1500 TL, içecek dahil.",
+      description,
       path: "/17-ocak",
+      structuredData: ticketPageStructuredData(eventConfig, "/17-ocak", description),
     }),
   component: () => <EventProductPage config={eventConfig} />,
 });
