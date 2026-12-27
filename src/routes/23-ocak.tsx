@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { kulisDemo } from "@/components/EventNight";
 import { EventProductPage, type EventProductConfig } from "@/components/EventProductPage";
+import { kulisStory } from "@/components/NightStory";
 import { biletimgoTickets } from "@/lib/biletimgo-tickets";
 import { interviewSlide } from "@/lib/interview-slide";
 import { createSeo } from "@/lib/seo";
@@ -14,6 +14,13 @@ const stagePhotos = [
   { n: 21, label: "sunum", alt: "Karanlık salonda ekran önünde sunum" },
   { n: 14, label: "hikaye", alt: "Sahnede hikayesini anlatan konuşmacı" },
 ];
+
+const stageSlides = stagePhotos.map(({ n, label, alt }) => ({
+  src: `/community/${n}.jpg`,
+  label,
+  alt,
+  hideCaption: true,
+}));
 
 export const eventConfig: EventProductConfig = {
   ...sahne,
@@ -37,12 +44,14 @@ export const eventConfig: EventProductConfig = {
   descriptionContent: undefined,
   tags: ["Mobbing hikayeleri", "Uzman yorumu"],
   gallery: [
-    ...stagePhotos.map(({ n, label, alt }) => ({
-      src: `/community/${n}.jpg`,
-      label,
-      alt,
-      hideSubtitle: n !== 22,
-    })),
+    stageSlides[0],
+    {
+      src: "/gece/kulis.jpg",
+      label: "o akşam",
+      alt: "Çizim: Seyirci telefonuna yaşadığını isimsiz yazıyor, sahnede konuk uzman ve İrem oturuyor, ekranda yaşadığını yaz, sahnede konuşalım yazıyor",
+      hideCaption: true,
+    },
+    ...stageSlides.slice(1),
     interviewSlide(2, "Röportaj: Etkinlikte yeni insanlarla tanışan bir katılımcı anlatıyor"),
   ],
   tickets: biletimgoTickets({
@@ -53,25 +62,9 @@ export const eventConfig: EventProductConfig = {
   startsAt: "2027-01-23T20:30:00+03:00",
   earlyCard: true,
   interviews: true,
-  nightDemo: kulisDemo,
-  night: [
-    {
-      title: "yaşadığını yaz",
-      text: "İşte yaşadığın mobbingi telefonundan isimsiz yaz. Önce ekibimiz okur.",
-    },
-    {
-      title: "sahnede konuşalım",
-      text: "Onaylanan yazıları sahneye taşıyıp birlikte değerlendiriyoruz.",
-    },
-    {
-      title: "uzmandan ikinci yorum",
-      text: "Bir psikolog veya avukat da aynı hikayeyi kendi alanından yorumlar.",
-    },
-    {
-      title: "Match ile tanış",
-      text: "Match seni grubunla eşleştirir, sohbet sahneden sonra da sürer.",
-    },
-  ],
+  night: undefined,
+  nightDemo: undefined,
+  story: kulisStory,
   ticketGift: undefined,
   ticketUrl: "https://www.biletimgo.com/etkinlik/notwork-kulis-izmir-23-ocak-35895",
   waitlist: undefined,

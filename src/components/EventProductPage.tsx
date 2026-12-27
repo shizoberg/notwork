@@ -17,9 +17,10 @@ import {
   Ticket,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 
 import { EventMatch, TicketMatchTeaser } from "@/components/EventMatch";
+import { NightStory, StoryLink } from "@/components/NightStory";
 import { EventLocation } from "@/components/EventTicketExtras";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
 
@@ -103,6 +104,8 @@ export type EventProductConfig = {
   night?: EventNightPart[];
   /** A small version of the night to try, next to those parts. */
   nightDemo?: EventNightDemo;
+  /** The night told while scrolling, in place of those parts. */
+  story?: ComponentProps<typeof NightStory>;
   ticketGift?: string;
   /** Included in every ticket, shown above the options. */
   ticketPerk?: string;
@@ -205,6 +208,7 @@ export function EventProductPage({ config }: { config: EventProductConfig }) {
           </div>
         </section>
 
+        {config.story && <NightStory {...config.story} />}
         {config.night && <EventNight parts={config.night} demo={config.nightDemo} />}
         {!config.english && !config.german && <EventMatch />}
         {config.flow.length > 0 && <EventFlow config={config} />}
@@ -519,6 +523,7 @@ function PurchasePanel({
         {config.venueAddress && (
           <p className="mt-1 text-sm leading-snug text-muted-foreground">{config.venueAddress}</p>
         )}
+        {config.story && <StoryLink />}
         {!config.english && !config.german && <TicketMatchTeaser />}
         {config.startsAt && <EventCountdown startsAt={config.startsAt} />}
 

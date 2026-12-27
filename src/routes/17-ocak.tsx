@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { sahneDemo } from "@/components/EventNight";
 import { EventProductPage, type EventProductConfig } from "@/components/EventProductPage";
+import { sahneStory } from "@/components/NightStory";
 import { biletimgoTickets } from "@/lib/biletimgo-tickets";
 import { interviewSlide } from "@/lib/interview-slide";
 import { createSeo } from "@/lib/seo";
@@ -13,6 +13,13 @@ const photos = [
   { n: 26, label: "salon", alt: "Salonda oturan katılımcılar" },
   { n: 3, label: "networking", alt: "Sohbet eden katılımcılar" },
 ];
+
+const slides = photos.map(({ n, label, alt }) => ({
+  src: `/community/${n}.jpg`,
+  label,
+  alt,
+  hideCaption: true,
+}));
 
 export const eventConfig: EventProductConfig = {
   ...sahne,
@@ -28,16 +35,18 @@ export const eventConfig: EventProductConfig = {
   city: "İzmir",
   capacityLabel: "İzmir",
   description:
-    "Sahnede 3 başarısızlık hikayesi dinle. Ardından Match ile grubunu bul ve seni en çok etkileyen hikayeyle sohbete başla.",
+    "Başarısız kariyer hikayeleri, yarım kalan maceralar, hayatta yapamadıklarımız. Rahatça konuşup tanışıyoruz, mikrofonu sana da uzatıyoruz.",
   descriptionContent: undefined,
   tags: ["Başarısızlık hikayeleri", "İlham verici"],
   gallery: [
-    ...photos.map(({ n, label, alt }) => ({
-      src: `/community/${n}.jpg`,
-      label,
-      alt,
-      hideSubtitle: n !== 14,
-    })),
+    slides[0],
+    {
+      src: "/gece/sahne.jpg",
+      label: "o akşam",
+      alt: "Çizim: Seyircinin telefonunda gecenin akışı açık, salondan bir el mikrofon tutuyor, sahnede üç kişi başarısız kariyer hikayelerini anlatıyor",
+      hideCaption: true,
+    },
+    ...slides.slice(1),
     interviewSlide(
       1,
       "Röportaj: Bir katılımcı başarısızlık hikayelerini dinledikten sonra konuşuyor",
@@ -51,21 +60,9 @@ export const eventConfig: EventProductConfig = {
   startsAt: "2027-01-17T20:00:00+03:00",
   earlyCard: true,
   interviews: true,
-  nightDemo: sahneDemo,
-  night: [
-    {
-      title: "sahnede 3 hikaye",
-      text: "Üç kişi sahneye çıkar, başarısızlık hikayesini kendi ağzından anlatır.",
-    },
-    {
-      title: "mikrofon sende",
-      text: "Mikrofonu salona uzatıyoruz. Soru sor, yorum yap ya da kendi hikayeni anlat.",
-    },
-    {
-      title: "Match ile tanış",
-      text: "Match grubunu bulur. Seni en çok etkileyen hikayeyle sohbete başlarsınız.",
-    },
-  ],
+  night: undefined,
+  nightDemo: undefined,
+  story: sahneStory,
   ticketGift: undefined,
   ticketPerk: "Bir içecek dahil",
   ticketUrl: "https://www.biletimgo.com/etkinlik/notwork-sahne-izmir-17-ocak-35896",
