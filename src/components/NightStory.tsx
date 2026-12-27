@@ -385,7 +385,7 @@ export function NightStory({ night, seats, scenes, demo }: Story) {
             data-phone={!!scene.phone || undefined}
             data-sent={typeof scenes[at - 1]?.phone === "object" || undefined}
           >
-            {night === "fast" && <img className="kt-lights" src="/gece/isiklar.svg" alt="" />}
+            {night === "fast" && <img className="kt-lights" src="/gece/isiklar.svg" alt="" loading="lazy" />}
             <div className="kt-screen">
               <div key={at}>{scene.screen}</div>
             </div>
@@ -405,9 +405,9 @@ export function NightStory({ night, seats, scenes, demo }: Story) {
               );
             })}
             {night === "fast" ? (
-              <img className="kt-table" src="/gece/masa.svg" alt="" />
+              <img className="kt-table" src="/gece/masa.svg" alt="" loading="lazy" />
             ) : (
-              <img className="kt-crowd" src="/gece/salon.svg" alt="" />
+              <img className="kt-crowd" src="/gece/salon.svg" alt="" loading="lazy" />
             )}
             {scenes.some(({ mic }) => mic) && (
               <img
@@ -415,10 +415,11 @@ export function NightStory({ night, seats, scenes, demo }: Story) {
                 data-on={scene.mic || undefined}
                 src="/gece/mikrofon.svg"
                 alt=""
+                loading="lazy"
               />
             )}
             <div className="kt-phone" data-on={phoneOn || undefined}>
-              <img src="/gece/telefon.svg" alt="" />
+              <img src="/gece/telefon.svg" alt="" loading="lazy" />
               {typeof phone === "object" ? (
                 <Typing key={phoneAt} message={phone} on={phoneOn} />
               ) : (

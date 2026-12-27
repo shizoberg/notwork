@@ -1,3 +1,4 @@
+import { photoSizes } from "@/lib/photo";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowDown } from "lucide-react";
 import { useState } from "react";
@@ -60,6 +61,7 @@ function SponsorPage() {
         <section className="ab-top so-top">
           <img
             src="/community/26.jpg"
+            {...photoSizes("/community/26.jpg", "100vw")}
             alt="notwork gecesinde salonu dolduran katılımcılar"
             fetchPriority="high"
           />
@@ -79,7 +81,7 @@ function SponsorPage() {
           <ul>
             {ways.map((way) => (
               <li key={way.title}>
-                <img src={`/community/${way.photo}.jpg`} alt="" loading="lazy" />
+                <img src={`/community/${way.photo}.jpg`} {...photoSizes(`/community/${way.photo}.jpg`, "(min-width: 768px) 33vw, 90vw")} alt="" loading="lazy" />
                 <h3>{way.title}</h3>
                 <p>{way.text}</p>
               </li>

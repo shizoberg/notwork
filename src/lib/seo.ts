@@ -1,4 +1,8 @@
-import { serializeStructuredData, type StructuredData } from "./structured-data";
+import {
+  breadcrumbStructuredData,
+  serializeStructuredData,
+  type StructuredData,
+} from "./structured-data";
 
 const siteUrl = "https://notwork.me";
 const defaultImage = `${siteUrl}/notwork-social.png`;
@@ -24,6 +28,8 @@ type SeoOptions = {
   robots?: string;
   type?: "website" | "article";
   structuredData?: StructuredData;
+  /** Pages above this one and the page itself, without the homepage. */
+  breadcrumb?: [name: string, path: string][];
 };
 
 export function createSeo({
@@ -41,6 +47,7 @@ export function createSeo({
   robots = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   type = "website",
   structuredData,
+  breadcrumb,
 }: SeoOptions) {
   const canonical = `${siteUrl}${canonicalPath ?? path}`;
   const keywordContent = [
@@ -73,14 +80,12 @@ export function createSeo({
       { name: "twitter:image:alt", content: imageAlt },
     ],
     links: [{ rel: "canonical", href: canonical }],
-    scripts: structuredData
-      ? [
-          {
-            type: "application/ld+json",
-            children: serializeStructuredData(structuredData),
-          },
-        ]
-      : undefined,
+    scripts: [structuredData, breadcrumb && breadcrumbStructuredData(breadcrumb)]
+      .filter((data) => data !== undefined)
+      .map((data) => ({
+        type: "application/ld+json",
+        children: serializeStructuredData(data),
+      })),
   };
 }
 

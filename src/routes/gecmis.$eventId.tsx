@@ -17,6 +17,10 @@ export const Route = createFileRoute("/gecmis/$eventId")({
           title: `${loaderData.title} | ${loaderData.date}`,
           description: loaderData.summary,
           path: `/gecmis/${loaderData.id}`,
+          breadcrumb: [
+            ["Etkinlikler", "/etkinlikler"],
+            [loaderData.title, `/gecmis/${loaderData.id}`],
+          ],
         })
       : {},
   component: function ArchiveEvent() {

@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { resizedPhoto } from "@/lib/photo";
 
 const clips = [3, 2, 1];
+/** The first thing seen on the homepage; its route asks the browser to load it early. */
+export const heroPoster = resizedPhoto(`/home/notwork-crowd-${clips[0]}.jpg`, 828);
 
 /** The three nodes-app.com crowd clips, one after another. Still image when motion is reduced. */
 export function HeroVideo() {
@@ -24,7 +27,7 @@ export function HeroVideo() {
             refs.current[index] = node;
           }}
           src={`/home/notwork-crowd-${n}.mp4`}
-          poster={index === 0 ? `/home/notwork-crowd-${n}.jpg` : undefined}
+          poster={index === 0 ? heroPoster : undefined}
           data-active={index === active}
           muted
           playsInline
@@ -75,7 +78,11 @@ function Typed({ text }: { text: string }) {
   return (
     <>
       {[...text].map((letter, index) => (
-        <span key={index} className="type-letter" style={{ animationDelay: `${(index + 1) * 62}ms` }}>
+        <span
+          key={index}
+          className="type-letter"
+          style={{ animationDelay: `${(index + 1) * 62}ms` }}
+        >
           {letter === " " ? "\u00a0" : letter}
         </span>
       ))}

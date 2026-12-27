@@ -4,6 +4,7 @@ import { sahneStory } from "@/components/NightStory";
 import { biletimgoTickets } from "@/lib/biletimgo-tickets";
 import { interviewSlide } from "@/lib/interview-slide";
 import { createSeo } from "@/lib/seo";
+import { ticketPageStructuredData } from "@/lib/structured-data";
 import { eventConfig as sahne } from "./22-kasim";
 
 const photos = [
@@ -73,13 +74,20 @@ export const eventConfig: EventProductConfig = {
   flow: [],
 };
 
+const description =
+  "3 başarısızlık hikayesi dinle, doğru kişiyle eşleş. notwork sahne 20 Ocak 2027 Çarşamba günü Ankara'da. Tek kişilik 600 TL, iki kişilik 1100 TL.";
+
 export const Route = createFileRoute("/20-ocak")({
   head: () =>
     createSeo({
-      title: "notwork sahne · 20 Ocak 2027, Ankara",
-      description:
-        "3 başarısızlık hikayesi dinle, doğru kişiyle eşleş. notwork sahne 20 Ocak 2027 Çarşamba günü Ankara'da. Tek kişilik 600 TL, iki kişilik 1100 TL.",
+      title: "20 Ocak Ankara Networking Etkinliği | notwork sahne",
+      description,
       path: "/20-ocak",
+      breadcrumb: [
+        ["Etkinlikler", "/etkinlikler"],
+        ["notwork sahne · 20 Ocak 2027", "/20-ocak"],
+      ],
+      structuredData: ticketPageStructuredData(eventConfig, "/20-ocak", description),
     }),
   component: () => <EventProductPage config={eventConfig} />,
 });

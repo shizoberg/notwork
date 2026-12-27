@@ -5,6 +5,7 @@ import { HomeAgenda } from "@/components/HomeAgenda";
 import { HeroVideo, RevealText, RotatingWords, type RotatingWord } from "@/components/HomeMotion";
 import { InterviewReels } from "@/components/InterviewReels";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
+import { photoSizes } from "@/lib/photo";
 import { splitSiteEvents } from "@/lib/site-events";
 
 const faq = [
@@ -72,7 +73,7 @@ function Hero() {
                 {letter}
               </span>
             ))}
-          </span>
+          </span>{" "}
           <RotatingWords words={heroWords} />
         </h1>
       </div>
@@ -86,7 +87,7 @@ function Hero() {
               {band.map((item) => (
                 <span key={item.word}>
                   {item.word}
-                  <img src={`/community/${item.photo}.jpg`} alt="" loading="lazy" />
+                  <img src={`/community/${item.photo}.jpg`} {...photoSizes(`/community/${item.photo}.jpg`, "(min-width: 768px) 400px, 90vw")} alt="" loading="lazy" />
                 </span>
               ))}
             </span>
@@ -185,7 +186,7 @@ function Experience() {
         <ul key={format.name} className="xp-cards" tabIndex={0} aria-label={format.name}>
           {format.items.map((item) => (
             <li key={item.title}>
-              <img src={`/community/${item.photo}.jpg`} alt="" loading="lazy" />
+              <img src={`/community/${item.photo}.jpg`} {...photoSizes(`/community/${item.photo}.jpg`, "(min-width: 768px) 400px, 90vw")} alt="" loading="lazy" />
               <h3>{item.title}</h3>
               <p>{item.text}</p>
             </li>

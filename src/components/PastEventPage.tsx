@@ -1,3 +1,4 @@
+import { photoSizes } from "@/lib/photo";
 import { Link } from "@tanstack/react-router";
 import { Instagram, MessageCircle, ArrowRight } from "lucide-react";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
@@ -86,6 +87,7 @@ export function PastEventPage({
             <img
               key={src}
               src={src}
+              {...photoSizes(src, "(min-width: 640px) 33vw, 50vw")}
               alt={`${english ? "Photo from the notwork community" : german ? "Foto aus der notwork Community" : "notwork topluluğundan bir kare"} · ${i + 1}`}
               loading={i < 2 ? "eager" : "lazy"}
               className="mb-3 w-full break-inside-avoid rounded-2xl sm:mb-4"

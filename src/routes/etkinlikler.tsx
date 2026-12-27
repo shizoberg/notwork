@@ -10,19 +10,21 @@ import { CardInvite } from "@/components/NightCard";
 import { UpcomingCard, type Language } from "@/components/HomeAgenda";
 import { RevealText } from "@/components/HomeMotion";
 import { englishArchive, germanArchive } from "@/lib/home-language";
+import { photoSizes } from "@/lib/photo";
 import { createSeo } from "@/lib/seo";
 
 export const Route = createFileRoute("/etkinlikler")({
   head: () =>
     createSeo({
-      title: "İzmir Networking Etkinlikleri | notwork Network Club",
+      title: "İzmir ve Ankara Networking Etkinlikleri | notwork",
       description:
-        "notwork İzmir network club etkinliklerini keşfet: başarısızlık hikâyeleri, gerçek dersler, katılımcı yorumları ve networking geceleri.",
+        "İzmir ve Ankara'daki yaklaşan networking etkinlikleri: tarih, mekan ve biletler. Başarısızlık hikâyeleri dinle, yeni insanlarla tanış, geçmiş gecelere bak.",
       path: "/etkinlikler",
       keywords: [
         "İzmir networking etkinlikleri",
         "İzmir network etkinliği",
         "İzmir etkinlik takvimi",
+        "Ankara networking etkinlikleri",
       ],
     }),
   component: EventsCatalogPage,
@@ -364,7 +366,7 @@ function ArchiveCard({ event }: { event: EventCatalogItem }) {
   const [day, month, year] = event.date.split(" ");
   const body = (
     <>
-      <img src={archivePhotos[event.id] ?? event.image} alt="" loading="lazy" width={1080} height={1350} />
+      <img src={archivePhotos[event.id] ?? event.image} alt="" loading="lazy" width={1080} height={1350} {...photoSizes(archivePhotos[event.id] ?? event.image, "(min-width: 640px) 320px, 50vw")} />
       <time dateTime={event.dateIso}>
         <b>{day}</b> {month} {year ?? event.year}
       </time>

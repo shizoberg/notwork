@@ -4,6 +4,7 @@ import { EventNight, type EventNightDemo, type EventNightPart } from "@/componen
 import { InterviewReels } from "@/components/InterviewReels";
 import { DrinkIcons, EarlyCard, EventCountdown } from "@/components/TicketExtras";
 import { formatLira } from "@/lib/biletimgo-tickets";
+import { photoSizes } from "@/lib/photo";
 import { isUpcoming } from "@/lib/site-events";
 import {
   ArrowLeft,
@@ -340,6 +341,8 @@ function EventGallery({
             <img
               key={image.src}
               src={image.src}
+              {...photoSizes(image.src, "(min-width: 1024px) 700px, 100vw")}
+              fetchPriority="high"
               alt={image.alt}
               className="h-full w-full object-cover animate-in fade-in duration-300"
               style={{ objectPosition: image.position }}
@@ -402,6 +405,8 @@ function EventGallery({
           >
             <img
               src={item.poster || item.src}
+              {...photoSizes(item.poster || item.src, "96px")}
+              loading="lazy"
               alt=""
               className="h-full w-full object-cover"
               style={{ objectPosition: item.position }}

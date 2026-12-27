@@ -153,7 +153,7 @@ function EventReviewPage() {
             düşüncelerini bizle paylaş
           </div>
           <h1 className="mx-auto mt-6 max-w-3xl font-display text-5xl font-black leading-[0.9] tracking-[-0.05em] sm:text-7xl">
-            Etkinlik
+            Etkinlik{" "}
             <br />
             <span className="text-primary-deep">değerlendirme</span>
           </h1>
