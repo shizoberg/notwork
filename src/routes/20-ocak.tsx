@@ -2,28 +2,25 @@ import { createFileRoute } from "@tanstack/react-router";
 import { EventProductPage, type EventProductConfig } from "@/components/EventProductPage";
 import { sahneStory } from "@/components/NightStory";
 import { biletimgoTickets } from "@/lib/biletimgo-tickets";
+import { fixedEventPhotos, pickEventPhotos, ticketGallery } from "@/lib/event-photos";
 import { interviewSlide } from "@/lib/interview-slide";
 import { createSeo } from "@/lib/seo";
 import { ticketPageStructuredData } from "@/lib/structured-data";
 import { eventConfig as sahne } from "./22-kasim";
 
-const photos = [
-  { n: 9, label: "karşılama", alt: "Karşılama masasında gülen katılımcılar" },
-  { n: 14, label: "sahne", alt: "Sahnede hikayesini anlatan konuşmacı" },
-  { n: 18, label: "sohbet", alt: "Sohbet eden iki kişi, birinin elinde fotoğraf makinesi" },
-  { n: 17, label: "masa", alt: "Masada gülümseyen iki katılımcı" },
-  { n: 25, label: "hep birlikte", alt: "Gecenin sonunda hep birlikte çekilen fotoğraf" },
-];
-
-const slides = photos.map(({ n, label, alt }) => ({
-  src: `/community/${n}.jpg`,
-  label,
-  alt,
-  // Phones show a wide crop: keep the faces in it. The crowd photos have them low.
-  position: n >= 25 ? "50% 85%" : "50% 18%",
-  hideCaption: true,
+const slides = {
   corner: "Olmayan işleri konuşup tanışıyoruz",
-}));
+  drawing: {
+    src: "/gece/sahne.jpg",
+    label: "o akşam",
+    alt: "Çizim: Seyircinin telefonunda gecenin akışı açık, salondan bir el mikrofon tutuyor, sahnede üç kişi başarısız kariyer hikayelerini anlatıyor",
+    hideCaption: true,
+  },
+  interview: interviewSlide(
+    1,
+    "Röportaj: Bir katılımcı başarısızlık hikayelerini dinledikten sonra konuşuyor",
+  ),
+};
 
 export const eventConfig: EventProductConfig = {
   ...sahne,
@@ -46,20 +43,7 @@ export const eventConfig: EventProductConfig = {
     "Başarısız kariyer hikayeleri, yarım kalan maceralar, hayatta yapamadıklarımız. Rahatça konuşup tanışıyoruz, mikrofonu sana da uzatıyoruz.",
   descriptionContent: undefined,
   tags: ["Başarısızlık hikayeleri", "İlham verici"],
-  gallery: [
-    slides[0],
-    {
-      src: "/gece/sahne.jpg",
-      label: "o akşam",
-      alt: "Çizim: Seyircinin telefonunda gecenin akışı açık, salondan bir el mikrofon tutuyor, sahnede üç kişi başarısız kariyer hikayelerini anlatıyor",
-      hideCaption: true,
-    },
-    ...slides.slice(1),
-    interviewSlide(
-      1,
-      "Röportaj: Bir katılımcı başarısızlık hikayelerini dinledikten sonra konuşuyor",
-    ),
-  ],
+  gallery: ticketGallery(fixedEventPhotos, slides),
   tickets: biletimgoTickets({
     slug: "notwork-sahne-ankara-20-ocak",
     single: { price: 600, id: 81170 },
@@ -81,6 +65,9 @@ const description =
   "3 başarısızlık hikayesi dinle, doğru kişiyle eşleş. notwork sahne 20 Ocak 2027 Çarşamba günü Ankara'da. Tek kişilik 600 TL, iki kişilik 1100 TL.";
 
 export const Route = createFileRoute("/20-ocak")({
+  // Picked on the server, so every visit opens with other photos.
+  loader: () => pickEventPhotos(),
+  staleTime: Infinity,
   head: () =>
     createSeo({
       title: "20 Ocak Ankara Networking Etkinliği | notwork sahne",
@@ -92,5 +79,10 @@ export const Route = createFileRoute("/20-ocak")({
       ],
       structuredData: ticketPageStructuredData(eventConfig, "/20-ocak", description),
     }),
-  component: () => <EventProductPage config={eventConfig} />,
+  component: TicketPage,
 });
+
+function TicketPage() {
+  const gallery = ticketGallery(Route.useLoaderData(), slides);
+  return <EventProductPage config={{ ...eventConfig, gallery }} />;
+}
