@@ -8,6 +8,39 @@ const seats: { id: Seat; name: string }[] = [
   { id: "irem", name: "İrem" },
 ];
 
+const story = "Toplantılarda sözüm sürekli kesiliyordu. Bir hafta sonra fikrimi başkası sunuyordu.";
+
+/** The guest's own phone: the story types itself once the stage is in view. */
+function Phone({ typing }: { typing: boolean }) {
+  const [length, setLength] = useState(story.length);
+  useEffect(() => {
+    if (!typing || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setLength(0);
+    const timer = window.setInterval(
+      () =>
+        setLength((now) => {
+          if (now >= story.length) window.clearInterval(timer);
+          return now + 1;
+        }),
+      38,
+    );
+    return () => {
+      window.clearInterval(timer);
+      setLength(story.length);
+    };
+  }, [typing]);
+  return (
+    <div className="kt-phone">
+      <img src="/kulis/telefon.svg" alt="" />
+      <div>
+        <b>İsimsiz</b>
+        <p>{story.slice(0, length)}</p>
+        <span data-ready={length >= story.length || undefined}>Gönder</span>
+      </div>
+    </div>
+  );
+}
+
 type Scene = {
   title: string;
   text: string;
@@ -19,7 +52,7 @@ type Scene = {
 const scenes: Scene[] = [
   {
     title: "yaşadığını isimsiz yaz",
-    text: "İşte yaşadığın mobbingi telefonundan yaz. Adın görünmez, önce ekibimiz okur.",
+    text: "Salondaki yerinden, telefonunla yaz. Adın görünmez, önce ekibimiz okur.",
     screen: <strong>yaşadığını isimsiz yaz</strong>,
   },
   {
@@ -28,7 +61,7 @@ const scenes: Scene[] = [
     screen: (
       <p>
         <b>İsimsiz</b>
-        Toplantılarda sözüm sürekli kesiliyordu. Bir hafta sonra fikrimi başkası sunuyordu.
+        {story}
       </p>
     ),
     lit: ["irem"],
@@ -80,6 +113,7 @@ const scenes: Scene[] = [
 /** The kulis night on one stage that changes as the visitor scrolls through its parts. */
 export function KulisStory() {
   const [at, setAt] = useState(0);
+  const [seen, setSeen] = useState(false);
   const list = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
@@ -91,7 +125,10 @@ export function KulisStory() {
       observer = new IntersectionObserver(
         (entries) => {
           for (const entry of entries)
-            if (entry.isIntersecting) setAt(Number((entry.target as HTMLElement).dataset.step));
+            if (entry.isIntersecting) {
+              setAt(Number((entry.target as HTMLElement).dataset.step));
+              setSeen(true);
+            }
         },
         { rootMargin: wide.matches ? "-50% 0px -50% 0px" : "-76% 0px -24% 0px" },
       );
@@ -127,6 +164,9 @@ export function KulisStory() {
                 <figcaption>{name}</figcaption>
               </figure>
             ))}
+            <img className="kt-crowd" src="/kulis/salon.svg" alt="" />
+            <img className="kt-mic" src="/kulis/mikrofon.svg" alt="" />
+            <Phone typing={seen && at === 0} />
           </div>
           <ol ref={list}>
             {scenes.map(({ title, text }, index) => (
