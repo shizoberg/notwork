@@ -1,5 +1,5 @@
 import { Faq } from "@/components/Faq";
-import { pastNights } from "@/routes/etkinlikler";
+import { pastNights } from "@/lib/event-catalog";
 
 const nights = [
   [

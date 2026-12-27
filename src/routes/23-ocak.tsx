@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { EventProductPage, type EventProductConfig } from "@/components/EventProductPage";
-import { kulisStory } from "@/components/NightStory";
 import { biletimgoTickets } from "@/lib/biletimgo-tickets";
 import { fixedEventPhotos, pickEventPhotos, ticketGallery } from "@/lib/event-photos";
 import { interviewSlide } from "@/lib/interview-slide";
@@ -56,7 +55,7 @@ export const eventConfig: EventProductConfig = {
   interviews: true,
   night: undefined,
   nightDemo: undefined,
-  story: kulisStory,
+  story: "kulis",
   ticketGift: undefined,
   ticketUrl: "https://www.biletimgo.com/etkinlik/notwork-kulis-izmir-23-ocak-35895",
   waitlist: undefined,

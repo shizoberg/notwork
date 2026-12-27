@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PastEventPage } from "@/components/PastEventPage";
 import { nightBreadcrumb } from "@/lib/networking-pages";
 import { createSeo } from "@/lib/seo";
-import { nightSummary } from "./etkinlikler";
+import { nightSummary } from "@/lib/event-catalog";
 import { eventConfig } from "./9-ekim";
 
 export const Route = createFileRoute("/11-ekim")({

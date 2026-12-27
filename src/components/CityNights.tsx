@@ -7,7 +7,8 @@ import { SiteFooter, SiteNav } from "@/components/SiteNav";
 import { networkingPages, type NetworkingPlace } from "@/lib/networking-pages";
 import { photoSizes } from "@/lib/photo";
 import { splitSiteEvents, type SiteEvent } from "@/lib/site-events";
-import { ArchiveCard, pastNights } from "@/routes/etkinlikler";
+import { ArchiveCard } from "@/components/EventsCatalog";
+import { pastNights } from "@/lib/event-catalog";
 
 /** What one place says about its nights. Dates, venues and prices come from the event list. */
 export type CityNightsContent = {

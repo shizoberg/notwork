@@ -6,7 +6,7 @@ import { type EventProductConfig } from "@/components/EventProductPage";
 import { PastEventPage } from "@/components/PastEventPage";
 import { nightBreadcrumb } from "@/lib/networking-pages";
 import { createSeo } from "@/lib/seo";
-import { nightSummary } from "./etkinlikler";
+import { nightSummary } from "@/lib/event-catalog";
 
 export const eventConfig: EventProductConfig = {
   trackingId: "notwork-chill-chat-2026-09-17",

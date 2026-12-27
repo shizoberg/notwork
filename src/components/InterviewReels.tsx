@@ -2,10 +2,11 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { LoaderCircle, Pause, Play, Volume2, VolumeX, X } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { RevealText } from "@/components/HomeMotion";
+import { resizedPhoto } from "@/lib/photo";
 
 const videos = [1, 2, 3, 4].map((n) => ({
   src: `/interviews/21-agustos-roportaj-${n}.mp4`,
-  poster: `/interviews/21-agustos-roportaj-${n}-poster.jpg`,
+  poster: resizedPhoto(`/interviews/21-agustos-roportaj-${n}-poster.jpg`, 640),
 }));
 
 /** Silent loops of attendee interviews; a tap grows one into a player with sound. */

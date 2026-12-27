@@ -2,7 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { PastEventPage } from "@/components/PastEventPage";
 import { nightBreadcrumb } from "@/lib/networking-pages";
 import { createSeo } from "@/lib/seo";
-import { archivePhotos, catalogEvents } from "./etkinlikler";
+import { archivePhotos, catalogEvents } from "@/lib/event-catalog";
 import { eventConfig } from "./22-kasim";
 
 /** Past nights without a page of their own. */

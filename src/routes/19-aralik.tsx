@@ -5,7 +5,7 @@ import { PastEventPage } from "@/components/PastEventPage";
 import { communityPhotos } from "@/lib/community-photos";
 import { nightBreadcrumb } from "@/lib/networking-pages";
 import { createSeo } from "@/lib/seo";
-import { nightSummary } from "./etkinlikler";
+import { nightSummary } from "@/lib/event-catalog";
 import { eventConfig as fastConfig } from "./10-aralik";
 
 export const eventConfig: EventProductConfig = {

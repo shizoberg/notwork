@@ -5,7 +5,7 @@ import { communityPhotos } from '@/lib/community-photos';
 import { UsersRound, Mic2, MessagesSquare } from 'lucide-react';
 import { nightBreadcrumb } from "@/lib/networking-pages";
 import { createSeo } from '@/lib/seo';
-import { nightSummary } from "./etkinlikler";
+import { nightSummary } from "@/lib/event-catalog";
 import { eventConfig as sahne } from './22-kasim';
 
 export const eventConfig: EventProductConfig = {

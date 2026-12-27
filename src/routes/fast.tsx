@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import { fastStory, NightStory, StoryLink } from "@/components/NightStory";
+import { NightStory, StoryLink } from "@/components/NightStory";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
 import { createSeo } from "@/lib/seo";
 import { splitSiteEvents } from "@/lib/site-events";
@@ -45,7 +45,7 @@ function FastPage() {
             />
           </div>
         </section>
-        <NightStory {...fastStory} />
+        <NightStory night="fast" />
       </main>
       <SiteFooter />
     </div>

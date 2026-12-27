@@ -5,8 +5,7 @@ import { EventPollAdmin } from "@/components/EventPollAdmin";
 import { adminRequest } from "@/lib/admin-api";
 import { createNoIndexSeo } from "@/lib/seo";
 import { novemberEventSlug } from "@/lib/event-poll";
-import { NodeMark } from "./launch-space";
-import "@/launch-space.css";
+import { NodeMark } from "@/components/launch-space/MatchWaiting";
 export const Route = createFileRoute("/launch-space-kontrol")({
   head: () =>
     createNoIndexSeo({

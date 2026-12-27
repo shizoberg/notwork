@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { FloorPlan } from "@/components/launch-space/FloorPlan";
-import "@/launch-space.css";
 
 // Public map of the Five tables at Sosyal Sahne (for the screen and the QR at the entrance).
 export const Route = createFileRoute("/19-aralik-masalar")({

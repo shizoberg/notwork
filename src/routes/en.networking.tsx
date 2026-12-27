@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { NetworkingExperience } from "./networking";
+import { NetworkingExperience } from "@/components/NetworkingExperience";
 
 export const Route = createFileRoute("/en/networking")({
   head: () => ({

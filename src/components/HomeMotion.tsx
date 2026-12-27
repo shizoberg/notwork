@@ -31,7 +31,8 @@ export function HeroVideo() {
           data-active={index === active}
           muted
           playsInline
-          preload={index === 0 ? "auto" : "none"}
+          // Started by the effect above: the poster and the page's own files come first.
+          preload="none"
           onEnded={() => setActive((index + 1) % clips.length)}
         />
       ))}

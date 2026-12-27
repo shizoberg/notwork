@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { germanySeo } from "@/components/germany/GermanySite";
-import { PublicMemberProfilePage } from "./u.$username";
+import { PublicMemberProfilePage } from "@/components/PublicMemberProfilePage";
 
 export const Route = createFileRoute("/de/u/$username")({
   head: () =>

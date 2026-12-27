@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { PastEventPage } from "@/components/PastEventPage";
-import { englishCatalog } from "./etkinlikler";
+import { englishCatalog } from "@/lib/event-catalog";
 import { eventConfig } from "./22-kasim";
 
 export const Route = createFileRoute("/en/archive/$eventId")({

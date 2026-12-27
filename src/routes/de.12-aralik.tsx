@@ -5,7 +5,7 @@ import { communityPhotos } from "@/lib/community-photos";
 import { munichAlternates } from "@/lib/munich-event";
 import { nightBreadcrumb } from "@/lib/networking-pages";
 import { createSeo } from "@/lib/seo";
-import { nightSummary } from "./etkinlikler";
+import { nightSummary } from "@/lib/event-catalog";
 
 export const Route = createFileRoute("/de/12-aralik")({
   head: () => {

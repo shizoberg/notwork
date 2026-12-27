@@ -22,7 +22,6 @@ type Scene = {
   swap?: boolean;
 };
 type Story = {
-  night: "kulis" | "sahne" | "fast";
   seats: { image: string; name?: string }[];
   scenes: Scene[];
   demo?: EventNightDemo;
@@ -40,8 +39,7 @@ const mobbing =
 const reply = "Aynısını yaşadım. Fikrimi önce yazılı paylaşmaya başladım.";
 const problem = "İlk müşterimi nasıl bulurum?";
 
-export const kulisStory: Story = {
-  night: "kulis",
+const kulisStory: Story = {
   seats: [
     { image: "konuk", name: "Konuk uzman" },
     { image: "irem", name: "İrem" },
@@ -105,8 +103,7 @@ export const kulisStory: Story = {
   ],
 };
 
-export const sahneStory: Story = {
-  night: "sahne",
+const sahneStory: Story = {
   seats: [{ image: "anlatan-1" }, { image: "anlatan-2" }, { image: "anlatan-3" }],
   demo: sahneDemo,
   scenes: [
@@ -158,8 +155,7 @@ export const sahneStory: Story = {
   ],
 };
 
-export const fastStory: Story = {
-  night: "fast",
+const fastStory: Story = {
   seats: [{ image: "masa-1" }, { image: "anlatan-2" }, { image: "masa-4" }, { image: "anlatan-3" }],
   scenes: [
     {
@@ -314,8 +310,11 @@ export function StoryLink() {
   );
 }
 
+const stories = { kulis: kulisStory, sahne: sahneStory, fast: fastStory };
+
 /** One night on one stage, seen from the audience, that changes as the visitor scrolls. */
-export function NightStory({ night, seats, scenes, demo }: Story) {
+export function NightStory({ night }: { night: keyof typeof stories }) {
+  const { seats, scenes, demo } = stories[night];
   const [at, setAt] = useState(0);
   const [seen, setSeen] = useState(false);
   const [people, setPeople] = useState(roles);

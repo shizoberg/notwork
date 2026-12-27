@@ -1,3 +1,4 @@
+import "@/launch-space.css";
 import { RouteDirectChat } from "./RouteDirectChat";
 import { LaunchAvatar } from "./LaunchAvatar";
 import { useEffect, useState } from "react";
