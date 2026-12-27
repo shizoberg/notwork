@@ -31,6 +31,7 @@ const slides = [
   ["kulis", "kulis"],
   ["kulis-dene", "kulisi dene"],
   ["meslek", "meslek geceleri"],
+  ["zeka", "app vizyonumuz"],
   ["uygulama", "uygulama"],
   ["nodes", "Nodes"],
   ["kareler", "geceden kareler"],
@@ -153,6 +154,7 @@ export function Deck() {
             <NightDemo {...kulisDemo} />
           </TrySlide>
           <Jobs />
+          <Intelligence />
           <Slide id="uygulama">
             <header>
               <h2>gece telefonunda</h2>
@@ -340,6 +342,78 @@ function Mission() {
           </li>
         ))}
       </ul>
+    </Slide>
+  );
+}
+
+/** Example people around you; each choice links you to the ones who can help. */
+const people = [
+  { x: 50, y: 11, job: "yazılımcı", fits: ["ortak"] },
+  { x: 85, y: 30, job: "kurucu", fits: ["iş", "arkadaş"] },
+  { x: 84, y: 71, job: "tasarımcı", fits: ["ortak", "arkadaş"] },
+  { x: 50, y: 90, job: "yatırımcı", fits: ["yatırım"] },
+  { x: 16, y: 71, job: "pazarlamacı", fits: ["ortak", "arkadaş"] },
+  { x: 15, y: 30, job: "ekip lideri", fits: ["iş", "yatırım"] },
+];
+const wishes = ["ortak", "iş", "yatırım", "arkadaş"];
+function Intelligence() {
+  const [wish, setWish] = useState(wishes[0]);
+  return (
+    <Slide id="zeka">
+      <header>
+        <h2>human connection intelligence</h2>
+        <p>
+          App vizyonumuz, insan bağını anlayan bir teknoloji. Etkinliklere özel yazılımımız kimin ne
+          aradığını öğrenir, doğru insanları buluşturur. Amacımız seni ekranda tutmak değil, doğru
+          sohbete götürmek.
+        </p>
+      </header>
+      <div className="sn-mind">
+        <div className="sn-wishes" role="group" aria-label="Ne arıyorsun?">
+          {wishes.map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={wish === name}
+              onClick={() => setWish(name)}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+        <div className="sn-web">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            {people.map((one) => (
+              <line
+                key={one.job}
+                x1="50"
+                y1="50"
+                x2={one.x}
+                y2={one.y}
+                pathLength={1}
+                data-fit={one.fits.includes(wish) || undefined}
+              />
+            ))}
+          </svg>
+          <b>sen</b>
+          {people.map((one) => (
+            <span
+              key={one.job}
+              style={{ left: `${one.x}%`, top: `${one.y}%` }}
+              data-fit={one.fits.includes(wish) || undefined}
+            >
+              {one.job}
+            </span>
+          ))}
+          <p className="sr-only" role="status">
+            {people
+              .filter((one) => one.fits.includes(wish))
+              .map((one) => one.job)
+              .join(", ")}
+          </p>
+        </div>
+        <small>Kişiler örnek.</small>
+      </div>
     </Slide>
   );
 }
