@@ -2,11 +2,9 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { kulisDemo, NightDemo } from "@/components/EventNight";
 import "./KulisStory.css";
 
-type Seat = "armagan" | "berk" | "konuk" | "irem";
+type Seat = "konuk" | "irem";
 const seats: { id: Seat; name: string }[] = [
-  { id: "berk", name: "Berk" },
   { id: "konuk", name: "Konuk uzman" },
-  { id: "armagan", name: "Armağan" },
   { id: "irem", name: "İrem" },
 ];
 

@@ -48,7 +48,7 @@ export const eventConfig: EventProductConfig = {
     {
       src: "/kulis/sahne.jpg",
       label: "o akşam",
-      alt: "Çizim: Kulis sahnesinde Armağan, Berk, konuk uzman ve elinde mikrofonla İrem oturuyor, ekranda yaşadığını yaz, sahnede konuşalım yazıyor",
+      alt: "Çizim: Kulis sahnesinde konuk uzman ve elinde mikrofonla İrem karşılıklı oturuyor, ekranda yaşadığını yaz, sahnede konuşalım yazıyor",
       hideCaption: true,
     },
     ...stageSlides.slice(1),
