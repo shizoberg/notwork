@@ -40,7 +40,7 @@ export const eventConfig: EventProductConfig = {
   city: "Ankara",
   capacityLabel: "Ankara",
   description:
-    "Başarısız kariyer hikayeleri, yarım kalan maceralar, hayatta yapamadıklarımız. Rahatça konuşup tanışıyoruz, mikrofonu sana da uzatıyoruz.",
+    "3 başarısızlık hikayesi, yani yapamadıklarımızı konuşuyoruz. Sistemimizle network eşleşmeleri yapıyoruz ve mikrofonu size uzatıyoruz.",
   descriptionContent: undefined,
   tags: ["Başarısızlık hikayeleri", "İlham verici"],
   gallery: ticketGallery(fixedEventPhotos, slides),
