@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
 import { averageRating, listEventReviews, type EventReview } from "@/lib/event-reviews";
+import { nightBreadcrumb } from "@/lib/networking-pages";
 import { createSeo } from "@/lib/seo";
 
 const ticketUrl = "https://www.biletimgo.com/etkinlik/notwork-bir-tur-network-eventi-28473";
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/14temmuz")({
       description:
         "14 Temmuz notwork İzmir network club gecesinin konuşmacıları, başarısızlık hikâyeleri, programı, katılımcı yorumları ve networking anları.",
       path: "/14temmuz",
-      breadcrumb: [["Etkinlikler", "/etkinlikler"], ["notwork İzmir · 14 Temmuz 2026", "/14temmuz"]],
+      breadcrumb: nightBreadcrumb("İzmir", "notwork İzmir · 14 Temmuz 2026", "/14temmuz"),
       keywords: ["14 Temmuz notwork", "İzmir network gecesi", "Mahal Bomonti etkinlik"],
       type: "article",
     }),

@@ -10,11 +10,11 @@ import { splitSiteEvents } from "@/lib/site-events";
 export const Route = createFileRoute("/sunum-yukle")({
   head: () =>
     createSeo({
-      title: "Başarısızlık Hikâyeni Anlat | notwork İzmir",
+      title: "Başarısızlık Hikâyeni Anlat | notwork",
       description:
-        "Başarısızlıktan çıkardığın dersi notwork İzmir network club sahnesinde anlatmak için sunumunu ve hikâyeni gönder.",
+        "Başarısızlıktan çıkardığın dersi notwork sahnesinde anlatmak için sunumunu ve hikâyeni gönder.",
       path: "/sunum-yukle",
-      keywords: ["İzmir konuşmacı başvurusu", "başarısızlık hikayesi anlat", "notwork sunum"],
+      keywords: ["İzmir konuşmacı başvurusu", "Ankara konuşmacı başvurusu", "başarısızlık hikayesi anlat", "notwork sunum"],
     }),
   component: PresentationUpload,
 });

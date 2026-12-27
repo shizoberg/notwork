@@ -4,6 +4,7 @@ import { Clock3, Music2, UsersRound } from "lucide-react";
 
 import { type EventProductConfig } from "@/components/EventProductPage";
 import { PastEventPage } from "@/components/PastEventPage";
+import { nightBreadcrumb } from "@/lib/networking-pages";
 import { createSeo } from "@/lib/seo";
 
 export const eventConfig: EventProductConfig = {
@@ -147,7 +148,7 @@ export const Route = createFileRoute("/17-eylul")({
       description:
         "17 Eylül’de Köşk Alsancak’ta ntw.match.lab, ntw.five, DJ ve gerçek networking deneyimini bir araya getiren notwork Fast gecesinden fotoğraflar ve topluluk bağlantıları.",
       path: "/17-eylul",
-      breadcrumb: [["Etkinlikler", "/etkinlikler"], ["notwork fast · 17 Eylül 2026", "/17-eylul"]],
+      breadcrumb: nightBreadcrumb("İzmir", "notwork fast · 17 Eylül 2026", "/17-eylul"),
       keywords: [
         "17 Eylül İzmir etkinlik",
         "notwork Fast",

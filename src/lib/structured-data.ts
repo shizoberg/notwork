@@ -20,10 +20,11 @@ export const notworkSiteStructuredData: StructuredData = {
       logo: `${siteUrl}/favicon.svg`,
       image: `${siteUrl}/notwork-social.png`,
       description:
-        "İzmir ve Ankara'da başarısızlık hikâyelerini, gerçek deneyimleri ve doğru bağlantıları bir araya getiren network club.",
+        "İzmir, Ankara ve Münih'te başarısızlık hikâyelerini, gerçek deneyimleri ve doğru bağlantıları bir araya getiren network club.",
       areaServed: [
         { "@type": "City", name: "İzmir" },
         { "@type": "City", name: "Ankara" },
+        { "@type": "City", name: "Münih" },
       ],
       sameAs: ["https://www.instagram.com/notwork.ntw/", "https://www.youtube.com/@notwork-izmir"],
       contactPoint: {
@@ -38,7 +39,7 @@ export const notworkSiteStructuredData: StructuredData = {
       "@id": `${siteUrl}/#website`,
       url: siteUrl,
       name: "notwork",
-      alternateName: "notwork İzmir Network Club",
+      alternateName: "notwork network club",
       inLanguage: "tr-TR",
       publisher: { "@id": notworkOrganizationId },
     },

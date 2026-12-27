@@ -3,6 +3,7 @@ import { PastEventPage } from "@/components/PastEventPage";
 import { communityPhotos } from "@/lib/community-photos";
 import { createFileRoute } from "@tanstack/react-router";
 import { EventProductPage, type EventProductConfig } from "@/components/EventProductPage";
+import { nightBreadcrumb } from "@/lib/networking-pages";
 import { createSeo } from "@/lib/seo";
 import { createEventStructuredData } from "@/lib/structured-data";
 import { eventConfig as previousSahne } from "./9-ekim";
@@ -31,7 +32,7 @@ export const eventConfig: EventProductConfig = {
 };
 
 export const Route = createFileRoute("/22-kasim")({
- head:()=>createSeo({title:"22 Kasım notwork Sahne · Geçmiş etkinlik",description:"22 Kasım 2026 Rene Lokal buluşmasından grup fotoğrafları, başarısızlık hikâyeleri ve networking anları.",path:"/22-kasim",
-      breadcrumb: [["Etkinlikler", "/etkinlikler"], ["notwork sahne · 22 Kasım 2026", "/22-kasim"]],type:"article"}),
+ head:()=>createSeo({title:"22 Kasım notwork sahne | İzmir Networking Etkinliği",description:"22 Kasım 2026 İzmir Rene Lokal buluşmasından grup fotoğrafları, başarısızlık hikâyeleri ve networking anları.",path:"/22-kasim",
+      breadcrumb: nightBreadcrumb("İzmir", "notwork sahne · 22 Kasım 2026", "/22-kasim"),type:"article"}),
  component:()=> <PastEventPage stats={eventStats["2026-11-22"]} title="notwork sahne" date="22 Kasım 2026" venue="Rene Lokal · İzmir" photos={communityPhotos} />,
 });

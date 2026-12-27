@@ -22,7 +22,7 @@ export const Route = createFileRoute("/match-lab")({
     createSeo({
       title: "AI Networking Eşleştirme | ntw.match.lab",
       description:
-        "ntw.match.lab, notwork İzmir network club etkinliklerinde katılımcıların niyet, ihtiyaç ve katkı alanlarına göre doğru üçlü grupları oluşturan AI destekli eşleştirme sistemi.",
+        "ntw.match.lab, notwork networking etkinliklerinde katılımcıların niyet, ihtiyaç ve katkı alanlarına göre doğru üçlü grupları oluşturan AI destekli eşleştirme sistemi.",
       path: "/match-lab",
       keywords: ["AI networking", "networking eşleştirme", "network eşleştirme algoritması"],
     }),

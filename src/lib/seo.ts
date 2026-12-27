@@ -8,9 +8,10 @@ const siteUrl = "https://notwork.me";
 const defaultImage = `${siteUrl}/notwork-social.png`;
 const defaultKeywords = [
   "notwork",
-  "notwork İzmir",
-  "İzmir network club",
+  "networking etkinlikleri",
   "İzmir networking",
+  "Ankara networking",
+  "Münih networking",
   "başarısızlık hikâyeleri",
 ];
 
@@ -41,7 +42,7 @@ export function createSeo({
   image = defaultImage,
   imageAlt = locale === "de_DE"
     ? "Teilnehmende eines notwork Events"
-    : "notwork İzmir network club etkinliğinden katılımcılar",
+    : "notwork networking etkinliğinden katılımcılar",
   imageSize = [1080, 1350],
   canonicalPath,
   robots = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",

@@ -6,14 +6,16 @@ import { heroPoster } from "@/components/HomeMotion";
 export const Route = createFileRoute("/")({
   head: () => {
     const seo = createSeo({
-      title: "notwork | İzmir ve Ankara Networking Geceleri",
+      title: "notwork | İzmir, Ankara ve Münih Networking Geceleri",
       description:
-        "notwork, İzmir ve Ankara’da başarısızlık hikâyelerinin anlatıldığı bir network club. Gerçek deneyimleri dinle, yeni insanlarla tanış, sıradaki geceye biletini al.",
+        "notwork; İzmir, Ankara ve Münih’te başarısızlık hikâyelerinin anlatıldığı networking geceleri düzenler. Hikâye dinle, yeni insanlarla tanış, biletini al.",
       path: "/",
       keywords: [
         "İzmir network etkinliği",
         "İzmir networking event",
         "networking club İzmir",
+        "Ankara networking etkinliği",
+        "Türkiye networking etkinlikleri",
         "girişimcilik hikâyeleri",
         "notwork Sahne İzmir",
       ],

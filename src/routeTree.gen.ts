@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WrappedRouteImport } from './routes/wrapped'
+import { Route as TurkiyeNetworkingEtkinlikleriRouteImport } from './routes/turkiye-networking-etkinlikleri'
 import { Route as SunumlarRouteImport } from './routes/sunumlar'
 import { Route as SunumYukleRouteImport } from './routes/sunum-yukle'
 import { Route as SunumRouteImport } from './routes/sunum'
@@ -27,6 +28,7 @@ import { Route as NotworkAnkaraRouteImport } from './routes/notwork-ankara'
 import { Route as NodesRouteImport } from './routes/nodes'
 import { Route as NetworkingRouteImport } from './routes/networking'
 import { Route as NetworkStartupRouteImport } from './routes/network-startup'
+import { Route as MunihNetworkingEtkinligiRouteImport } from './routes/munih-networking-etkinligi'
 import { Route as MerchRouteImport } from './routes/merch'
 import { Route as MatchLabRouteImport } from './routes/match-lab'
 import { Route as LinklerRouteImport } from './routes/linkler'
@@ -60,6 +62,7 @@ import { Route as CreativeRouteImport } from './routes/creative'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as CerezPolitikasiRouteImport } from './routes/cerez-politikasi'
 import { Route as AnketRouteImport } from './routes/anket'
+import { Route as AnkaraNetworkingEtkinligiRouteImport } from './routes/ankara-networking-etkinligi'
 import { Route as Ankara19NotworkSonuclarRouteImport } from './routes/ankara-19-notwork-sonuclar'
 import { Route as Ankara19NotworkSahneRouteImport } from './routes/ankara-19-notwork-sahne'
 import { Route as Ankara19NotworkAdminRouteImport } from './routes/ankara-19-notwork-admin'
@@ -145,6 +148,12 @@ const WrappedRoute = WrappedRouteImport.update({
   path: '/wrapped',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TurkiyeNetworkingEtkinlikleriRoute =
+  TurkiyeNetworkingEtkinlikleriRouteImport.update({
+    id: '/turkiye-networking-etkinlikleri',
+    path: '/turkiye-networking-etkinlikleri',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const SunumlarRoute = SunumlarRouteImport.update({
   id: '/sunumlar',
   path: '/sunumlar',
@@ -230,6 +239,12 @@ const NetworkStartupRoute = NetworkStartupRouteImport.update({
   path: '/network-startup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MunihNetworkingEtkinligiRoute =
+  MunihNetworkingEtkinligiRouteImport.update({
+    id: '/munih-networking-etkinligi',
+    path: '/munih-networking-etkinligi',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const MerchRoute = MerchRouteImport.update({
   id: '/merch',
   path: '/merch',
@@ -396,6 +411,12 @@ const AnketRoute = AnketRouteImport.update({
   path: '/anket',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AnkaraNetworkingEtkinligiRoute =
+  AnkaraNetworkingEtkinligiRouteImport.update({
+    id: '/ankara-networking-etkinligi',
+    path: '/ankara-networking-etkinligi',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const Ankara19NotworkSonuclarRoute = Ankara19NotworkSonuclarRouteImport.update({
   id: '/ankara-19-notwork-sonuclar',
   path: '/ankara-19-notwork-sonuclar',
@@ -827,6 +848,7 @@ export interface FileRoutesByFullPath {
   '/ankara-19-notwork-admin': typeof Ankara19NotworkAdminRoute
   '/ankara-19-notwork-sahne': typeof Ankara19NotworkSahneRoute
   '/ankara-19-notwork-sonuclar': typeof Ankara19NotworkSonuclarRoute
+  '/ankara-networking-etkinligi': typeof AnkaraNetworkingEtkinligiRoute
   '/anket': typeof AnketRoute
   '/cerez-politikasi': typeof CerezPolitikasiRoute
   '/community': typeof CommunityRoute
@@ -860,6 +882,7 @@ export interface FileRoutesByFullPath {
   '/linkler': typeof LinklerRoute
   '/match-lab': typeof MatchLabRoute
   '/merch': typeof MerchRoute
+  '/munih-networking-etkinligi': typeof MunihNetworkingEtkinligiRoute
   '/network-startup': typeof NetworkStartupRoute
   '/networking': typeof NetworkingRoute
   '/nodes': typeof NodesRoute
@@ -877,6 +900,7 @@ export interface FileRoutesByFullPath {
   '/sunum': typeof SunumRoute
   '/sunum-yukle': typeof SunumYukleRoute
   '/sunumlar': typeof SunumlarRoute
+  '/turkiye-networking-etkinlikleri': typeof TurkiyeNetworkingEtkinlikleriRoute
   '/wrapped': typeof WrappedRoute
   '/21-agustos/eslesme': typeof R21AgustosEslesmeRoute
   '/21-agustos/network': typeof R21AgustosNetworkRoute
@@ -959,6 +983,7 @@ export interface FileRoutesByTo {
   '/ankara-19-notwork-admin': typeof Ankara19NotworkAdminRoute
   '/ankara-19-notwork-sahne': typeof Ankara19NotworkSahneRoute
   '/ankara-19-notwork-sonuclar': typeof Ankara19NotworkSonuclarRoute
+  '/ankara-networking-etkinligi': typeof AnkaraNetworkingEtkinligiRoute
   '/anket': typeof AnketRoute
   '/cerez-politikasi': typeof CerezPolitikasiRoute
   '/community': typeof CommunityRoute
@@ -992,6 +1017,7 @@ export interface FileRoutesByTo {
   '/linkler': typeof LinklerRoute
   '/match-lab': typeof MatchLabRoute
   '/merch': typeof MerchRoute
+  '/munih-networking-etkinligi': typeof MunihNetworkingEtkinligiRoute
   '/network-startup': typeof NetworkStartupRoute
   '/networking': typeof NetworkingRoute
   '/nodes': typeof NodesRoute
@@ -1009,6 +1035,7 @@ export interface FileRoutesByTo {
   '/sunum': typeof SunumRoute
   '/sunum-yukle': typeof SunumYukleRoute
   '/sunumlar': typeof SunumlarRoute
+  '/turkiye-networking-etkinlikleri': typeof TurkiyeNetworkingEtkinlikleriRoute
   '/wrapped': typeof WrappedRoute
   '/21-agustos/eslesme': typeof R21AgustosEslesmeRoute
   '/21-agustos/network': typeof R21AgustosNetworkRoute
@@ -1092,6 +1119,7 @@ export interface FileRoutesById {
   '/ankara-19-notwork-admin': typeof Ankara19NotworkAdminRoute
   '/ankara-19-notwork-sahne': typeof Ankara19NotworkSahneRoute
   '/ankara-19-notwork-sonuclar': typeof Ankara19NotworkSonuclarRoute
+  '/ankara-networking-etkinligi': typeof AnkaraNetworkingEtkinligiRoute
   '/anket': typeof AnketRoute
   '/cerez-politikasi': typeof CerezPolitikasiRoute
   '/community': typeof CommunityRoute
@@ -1125,6 +1153,7 @@ export interface FileRoutesById {
   '/linkler': typeof LinklerRoute
   '/match-lab': typeof MatchLabRoute
   '/merch': typeof MerchRoute
+  '/munih-networking-etkinligi': typeof MunihNetworkingEtkinligiRoute
   '/network-startup': typeof NetworkStartupRoute
   '/networking': typeof NetworkingRoute
   '/nodes': typeof NodesRoute
@@ -1142,6 +1171,7 @@ export interface FileRoutesById {
   '/sunum': typeof SunumRoute
   '/sunum-yukle': typeof SunumYukleRoute
   '/sunumlar': typeof SunumlarRoute
+  '/turkiye-networking-etkinlikleri': typeof TurkiyeNetworkingEtkinlikleriRoute
   '/wrapped': typeof WrappedRoute
   '/21-agustos/eslesme': typeof R21AgustosEslesmeRoute
   '/21-agustos/network': typeof R21AgustosNetworkRoute
@@ -1226,6 +1256,7 @@ export interface FileRouteTypes {
     | '/ankara-19-notwork-admin'
     | '/ankara-19-notwork-sahne'
     | '/ankara-19-notwork-sonuclar'
+    | '/ankara-networking-etkinligi'
     | '/anket'
     | '/cerez-politikasi'
     | '/community'
@@ -1259,6 +1290,7 @@ export interface FileRouteTypes {
     | '/linkler'
     | '/match-lab'
     | '/merch'
+    | '/munih-networking-etkinligi'
     | '/network-startup'
     | '/networking'
     | '/nodes'
@@ -1276,6 +1308,7 @@ export interface FileRouteTypes {
     | '/sunum'
     | '/sunum-yukle'
     | '/sunumlar'
+    | '/turkiye-networking-etkinlikleri'
     | '/wrapped'
     | '/21-agustos/eslesme'
     | '/21-agustos/network'
@@ -1358,6 +1391,7 @@ export interface FileRouteTypes {
     | '/ankara-19-notwork-admin'
     | '/ankara-19-notwork-sahne'
     | '/ankara-19-notwork-sonuclar'
+    | '/ankara-networking-etkinligi'
     | '/anket'
     | '/cerez-politikasi'
     | '/community'
@@ -1391,6 +1425,7 @@ export interface FileRouteTypes {
     | '/linkler'
     | '/match-lab'
     | '/merch'
+    | '/munih-networking-etkinligi'
     | '/network-startup'
     | '/networking'
     | '/nodes'
@@ -1408,6 +1443,7 @@ export interface FileRouteTypes {
     | '/sunum'
     | '/sunum-yukle'
     | '/sunumlar'
+    | '/turkiye-networking-etkinlikleri'
     | '/wrapped'
     | '/21-agustos/eslesme'
     | '/21-agustos/network'
@@ -1490,6 +1526,7 @@ export interface FileRouteTypes {
     | '/ankara-19-notwork-admin'
     | '/ankara-19-notwork-sahne'
     | '/ankara-19-notwork-sonuclar'
+    | '/ankara-networking-etkinligi'
     | '/anket'
     | '/cerez-politikasi'
     | '/community'
@@ -1523,6 +1560,7 @@ export interface FileRouteTypes {
     | '/linkler'
     | '/match-lab'
     | '/merch'
+    | '/munih-networking-etkinligi'
     | '/network-startup'
     | '/networking'
     | '/nodes'
@@ -1540,6 +1578,7 @@ export interface FileRouteTypes {
     | '/sunum'
     | '/sunum-yukle'
     | '/sunumlar'
+    | '/turkiye-networking-etkinlikleri'
     | '/wrapped'
     | '/21-agustos/eslesme'
     | '/21-agustos/network'
@@ -1623,6 +1662,7 @@ export interface RootRouteChildren {
   Ankara19NotworkAdminRoute: typeof Ankara19NotworkAdminRoute
   Ankara19NotworkSahneRoute: typeof Ankara19NotworkSahneRoute
   Ankara19NotworkSonuclarRoute: typeof Ankara19NotworkSonuclarRoute
+  AnkaraNetworkingEtkinligiRoute: typeof AnkaraNetworkingEtkinligiRoute
   AnketRoute: typeof AnketRoute
   CerezPolitikasiRoute: typeof CerezPolitikasiRoute
   CommunityRoute: typeof CommunityRoute
@@ -1656,6 +1696,7 @@ export interface RootRouteChildren {
   LinklerRoute: typeof LinklerRoute
   MatchLabRoute: typeof MatchLabRoute
   MerchRoute: typeof MerchRoute
+  MunihNetworkingEtkinligiRoute: typeof MunihNetworkingEtkinligiRoute
   NetworkStartupRoute: typeof NetworkStartupRoute
   NetworkingRoute: typeof NetworkingRoute
   NodesRoute: typeof NodesRoute
@@ -1673,6 +1714,7 @@ export interface RootRouteChildren {
   SunumRoute: typeof SunumRoute
   SunumYukleRoute: typeof SunumYukleRoute
   SunumlarRoute: typeof SunumlarRoute
+  TurkiyeNetworkingEtkinlikleriRoute: typeof TurkiyeNetworkingEtkinlikleriRoute
   WrappedRoute: typeof WrappedRoute
   R21AgustosEslesmeRoute: typeof R21AgustosEslesmeRoute
   R21AgustosNetworkRoute: typeof R21AgustosNetworkRoute
@@ -1697,6 +1739,13 @@ declare module '@tanstack/react-router' {
       path: '/wrapped'
       fullPath: '/wrapped'
       preLoaderRoute: typeof WrappedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/turkiye-networking-etkinlikleri': {
+      id: '/turkiye-networking-etkinlikleri'
+      path: '/turkiye-networking-etkinlikleri'
+      fullPath: '/turkiye-networking-etkinlikleri'
+      preLoaderRoute: typeof TurkiyeNetworkingEtkinlikleriRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sunumlar': {
@@ -1816,6 +1865,13 @@ declare module '@tanstack/react-router' {
       path: '/network-startup'
       fullPath: '/network-startup'
       preLoaderRoute: typeof NetworkStartupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/munih-networking-etkinligi': {
+      id: '/munih-networking-etkinligi'
+      path: '/munih-networking-etkinligi'
+      fullPath: '/munih-networking-etkinligi'
+      preLoaderRoute: typeof MunihNetworkingEtkinligiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/merch': {
@@ -2047,6 +2103,13 @@ declare module '@tanstack/react-router' {
       path: '/anket'
       fullPath: '/anket'
       preLoaderRoute: typeof AnketRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ankara-networking-etkinligi': {
+      id: '/ankara-networking-etkinligi'
+      path: '/ankara-networking-etkinligi'
+      fullPath: '/ankara-networking-etkinligi'
+      preLoaderRoute: typeof AnkaraNetworkingEtkinligiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ankara-19-notwork-sonuclar': {
@@ -2718,6 +2781,7 @@ const rootRouteChildren: RootRouteChildren = {
   Ankara19NotworkAdminRoute: Ankara19NotworkAdminRoute,
   Ankara19NotworkSahneRoute: Ankara19NotworkSahneRoute,
   Ankara19NotworkSonuclarRoute: Ankara19NotworkSonuclarRoute,
+  AnkaraNetworkingEtkinligiRoute: AnkaraNetworkingEtkinligiRoute,
   AnketRoute: AnketRoute,
   CerezPolitikasiRoute: CerezPolitikasiRoute,
   CommunityRoute: CommunityRoute,
@@ -2751,6 +2815,7 @@ const rootRouteChildren: RootRouteChildren = {
   LinklerRoute: LinklerRoute,
   MatchLabRoute: MatchLabRoute,
   MerchRoute: MerchRoute,
+  MunihNetworkingEtkinligiRoute: MunihNetworkingEtkinligiRoute,
   NetworkStartupRoute: NetworkStartupRoute,
   NetworkingRoute: NetworkingRoute,
   NodesRoute: NodesRoute,
@@ -2768,6 +2833,7 @@ const rootRouteChildren: RootRouteChildren = {
   SunumRoute: SunumRoute,
   SunumYukleRoute: SunumYukleRoute,
   SunumlarRoute: SunumlarRoute,
+  TurkiyeNetworkingEtkinlikleriRoute: TurkiyeNetworkingEtkinlikleriRoute,
   WrappedRoute: WrappedRoute,
   R21AgustosEslesmeRoute: R21AgustosEslesmeRoute,
   R21AgustosNetworkRoute: R21AgustosNetworkRoute,

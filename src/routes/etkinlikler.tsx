@@ -16,15 +16,16 @@ import { createSeo } from "@/lib/seo";
 export const Route = createFileRoute("/etkinlikler")({
   head: () =>
     createSeo({
-      title: "Etkinlik Takvimi: İzmir ve Ankara | notwork",
+      title: "Etkinlik Takvimi: İzmir, Ankara ve Münih | notwork",
       description:
-        "İzmir ve Ankara'daki yaklaşan networking etkinlikleri: tarih, mekan ve biletler. Başarısızlık hikâyeleri dinle, yeni insanlarla tanış, geçmiş gecelere bak.",
+        "notwork'ün bütün etkinlikleri tek takvimde: yaklaşan gecelerin tarihi, mekanı ve bileti, İzmir, Ankara ve Münih'teki geçmiş geceler.",
       path: "/etkinlikler",
       keywords: [
         "İzmir networking etkinlikleri",
         "İzmir network etkinliği",
         "İzmir etkinlik takvimi",
         "Ankara networking etkinlikleri",
+        "Münih networking etkinlikleri",
       ],
     }),
   component: EventsCatalogPage,
@@ -263,10 +264,10 @@ const withArchivePage = (event: EventCatalogItem) => ({
 const cityOf = (event: { venue: string }) =>
   /Ankara/.test(event.venue) ? "Ankara" : /Münih|München|Munich/.test(event.venue) ? "Münih" : "İzmir";
 
-/** Past nights of one city from the Turkish catalogue, newest first. */
-export const pastNights = (city: string) =>
-  catalogEvents
-    .filter((event) => !isUpcoming(event.dateIso) && cityOf(event) === city)
+/** Past nights of these cities, newest first. */
+export const pastNights = (cities: string[]) =>
+  [...germanCatalog, ...catalogEvents]
+    .filter((event) => !isUpcoming(event.dateIso) && cities.includes(cityOf(event)))
     .map(withArchivePage)
     .sort((a, b) => b.dateIso.localeCompare(a.dateIso));
 

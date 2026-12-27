@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { InterviewReels } from "@/components/InterviewReels";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
 import { averageRating, listEventReviews, type EventReview } from "@/lib/event-reviews";
+import { nightBreadcrumb } from "@/lib/networking-pages";
 import { createSeo } from "@/lib/seo";
 
 const ticketUrl =
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/21agustos")({
       description:
         "21 Ağustos notwork İzmir network club gecesinin başarısızlık hikâyelerini, katılımcı yorumlarını, röportajlarını ve networking anlarını keşfet.",
       path: "/21agustos",
-      breadcrumb: [["Etkinlikler", "/etkinlikler"], ["notwork İzmir · 21 Ağustos 2026", "/21agustos"]],
+      breadcrumb: nightBreadcrumb("İzmir", "notwork İzmir · 21 Ağustos 2026", "/21agustos"),
       keywords: ["21 Ağustos notwork", "Bornova networking", "Rene Lokal etkinlik"],
       type: "article",
     }),

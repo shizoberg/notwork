@@ -1,13 +1,16 @@
 # notwork
 
-> notwork, İzmir ve Ankara'da başarısızlık hikâyelerini, gerçek deneyimleri ve doğru bağlantıları bir araya getiren bir network club'dır.
+> notwork, İzmir, Ankara ve Münih'te başarısızlık hikâyelerini, gerçek deneyimleri ve doğru bağlantıları bir araya getiren bir network club'dır.
 
 ## Temel sayfalar
 
 - [notwork ana sayfa](https://notwork.me/): Network club yaklaşımı, community deneyimi ve güncel etkinlikler.
 - [notwork nedir?](https://notwork.me/notwork-nedir): Felsefe, etkinlik akışı ve networking modeli.
 - [Etkinlikler](https://notwork.me/etkinlikler): Güncel ve geçmiş notwork etkinlikleri.
-- [İzmir networking etkinliği](https://notwork.me/izmir-networking-etkinligi): İzmir'deki sıradaki tarihler, mekanlar, bilet fiyatları ve gecenin akışı.
+- [Türkiye networking etkinlikleri](https://notwork.me/turkiye-networking-etkinlikleri): İzmir ve Ankara'daki sıradaki tarihler, sahne, fast ve kulis gecelerinin farkı.
+- [İzmir networking etkinlikleri](https://notwork.me/izmir-networking-etkinligi): İzmir'deki sıradaki tarihler, mekanlar, bilet fiyatları ve gecenin akışı.
+- [Ankara networking etkinlikleri](https://notwork.me/ankara-networking-etkinligi): Ankara'daki sıradaki tarih, mekan, bilet fiyatı ve gecenin akışı.
+- [Münih networking etkinlikleri](https://notwork.me/munih-networking-etkinligi): Münih'teki Türkçe notwork gecesi ve yeni tarih duyurusu.
 - [Sponsor](https://notwork.me/sponsor): Marka iş birlikleri ve sponsorluk modelleri.
 
 ## Güncel etkinlikler
