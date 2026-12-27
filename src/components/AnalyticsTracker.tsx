@@ -30,13 +30,20 @@ type EventPayload = {
 
 const endpoint = "/api/analytics/event";
 
+let pageSession = "";
+
 function sessionId() {
   const key = "notwork_analytics_session";
-  const existing = sessionStorage.getItem(key);
-  if (existing) return existing;
-  const created = crypto.randomUUID();
-  sessionStorage.setItem(key, created);
-  return created;
+  try {
+    const existing = sessionStorage.getItem(key);
+    if (existing) return existing;
+    const created = crypto.randomUUID();
+    sessionStorage.setItem(key, created);
+    return created;
+  } catch {
+    // Storage can be disabled; the visit then counts until the page closes.
+    return (pageSession ||= crypto.randomUUID());
+  }
 }
 
 function sendEvent(payload: EventPayload, beacon = false) {

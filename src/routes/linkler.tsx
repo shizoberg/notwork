@@ -1,3 +1,4 @@
+import { deviceStorage } from "@/lib/device-storage";
 import { previewEvent, useEventPreview } from "@/lib/event-preview";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
@@ -294,15 +295,15 @@ function LinksPage() {
 
       const selection: EventSelection = selectedEvent ? { eventId: selectedEvent.id } : {};
       const activeTokenStorageKey = getEventNetworkTokenStorageKey(selection);
-      if (selectedEvent && !localStorage.getItem(activeTokenStorageKey)) {
+      if (selectedEvent && !deviceStorage.getItem(activeTokenStorageKey)) {
         const previousKey = getEventNetworkTokenStorageKey({ event: selectedEvent.slug });
-        const previousToken = localStorage.getItem(previousKey);
-        if (previousToken) localStorage.setItem(activeTokenStorageKey, previousToken);
+        const previousToken = deviceStorage.getItem(previousKey);
+        if (previousToken) deviceStorage.setItem(activeTokenStorageKey, previousToken);
       }
       const activeDraftStorageKey = `${activeTokenStorageKey}:registration-draft:v1`;
       try {
         const storedDraft = JSON.parse(
-          localStorage.getItem(activeDraftStorageKey) || "null",
+          deviceStorage.getItem(activeDraftStorageKey) || "null",
         ) as RegistrationDraft | null;
         if (
           storedDraft?.version === 1 &&
@@ -325,20 +326,20 @@ function LinksPage() {
             setLoginIdentity(storedDraft.loginIdentity || "");
           }
         } else {
-          localStorage.removeItem(activeDraftStorageKey);
+          deviceStorage.removeItem(activeDraftStorageKey);
         }
       } catch {
-        localStorage.removeItem(activeDraftStorageKey);
+        deviceStorage.removeItem(activeDraftStorageKey);
       }
       let loadedRegistration = false;
-      const token = localStorage.getItem(activeTokenStorageKey);
+      const token = deviceStorage.getItem(activeTokenStorageKey);
       if (token) {
         try {
           if (active)
             applyRegistration(await getEventNetworkMe(token, selection), selectedEvent?.slug);
           loadedRegistration = true;
         } catch {
-          localStorage.removeItem(activeTokenStorageKey);
+          deviceStorage.removeItem(activeTokenStorageKey);
         }
       }
 
@@ -353,7 +354,7 @@ function LinksPage() {
       if (!loadedRegistration && profile) {
         try {
           const resumed = await resumeEventNetwork(selection);
-          if (resumed.accessToken) localStorage.setItem(activeTokenStorageKey, resumed.accessToken);
+          if (resumed.accessToken) deviceStorage.setItem(activeTokenStorageKey, resumed.accessToken);
           if (active) applyRegistration(resumed, selectedEvent?.slug);
           loadedRegistration = true;
         } catch {
@@ -361,7 +362,7 @@ function LinksPage() {
         }
       }
 
-      if (loadedRegistration) localStorage.removeItem(activeDraftStorageKey);
+      if (loadedRegistration) deviceStorage.removeItem(activeDraftStorageKey);
       if (active) {
         setDraftHydrated(true);
         setIsLoading(false);
@@ -432,7 +433,7 @@ function LinksPage() {
       experienceChoice,
       loginIdentity,
     };
-    localStorage.setItem(draftStorageKey, JSON.stringify(draft));
+    deviceStorage.setItem(draftStorageKey, JSON.stringify(draft));
   }, [
     draftHydrated,
     draftStorageKey,
@@ -448,7 +449,7 @@ function LinksPage() {
 
   useEffect(() => {
     if (!hasRegistration) return;
-    localStorage.removeItem(draftStorageKey);
+    deviceStorage.removeItem(draftStorageKey);
   }, [draftStorageKey, hasRegistration]);
 
   useEffect(() => {
@@ -533,7 +534,7 @@ function LinksPage() {
     try {
       const data = await registerEventNetwork(
         {
-          accessToken: localStorage.getItem(tokenStorageKey) || undefined,
+          accessToken: deviceStorage.getItem(tokenStorageKey) || undefined,
           firstName: form.firstName.trim(),
           lastName: form.lastName.trim(),
           email: form.email.trim(),
@@ -553,7 +554,7 @@ function LinksPage() {
         eventSelection,
       );
 
-      if (data.accessToken) localStorage.setItem(tokenStorageKey, data.accessToken);
+      if (data.accessToken) deviceStorage.setItem(tokenStorageKey, data.accessToken);
       setRegistration(data);
       setShowCompletion(true);
       setMessage(
@@ -601,7 +602,7 @@ function LinksPage() {
       applyMemberProfile(profile, activeEvent?.slug);
       try {
         const resumed = await resumeEventNetwork(eventSelection);
-        if (resumed.accessToken) localStorage.setItem(tokenStorageKey, resumed.accessToken);
+        if (resumed.accessToken) deviceStorage.setItem(tokenStorageKey, resumed.accessToken);
         applyRegistration(resumed, activeEvent?.slug);
       } catch {
         setMessage("Üye girişin tamamlandı. Şimdi bu etkinliğe özel soruları yanıtla.");
@@ -629,7 +630,7 @@ function LinksPage() {
 
   useEffect(() => {
     if (preview || !hasRegistration || !activeEvent?.products.matchlab.enabled) return;
-    const accessToken = localStorage.getItem(tokenStorageKey);
+    const accessToken = deviceStorage.getItem(tokenStorageKey);
     if (!accessToken) return;
     let cancelled = false;
     let timer: number;

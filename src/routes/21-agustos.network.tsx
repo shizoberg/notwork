@@ -2,6 +2,7 @@ import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-ro
 import { ArrowLeft, Check, ChevronRight, Maximize2, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
+import { deviceStorage } from "@/lib/device-storage";
 import type { EventNetworkRegistration } from "@/lib/event-network";
 import { getEventNetworkMe, registerEventNetwork } from "@/lib/event-network-api";
 
@@ -58,11 +59,11 @@ function AugustNetworkPage() {
   });
 
   useEffect(() => {
-    const token = localStorage.getItem(tokenStorageKey);
+    const token = deviceStorage.getItem(tokenStorageKey);
     if (!token) return;
     void getEventNetworkMe(token)
       .then((data) => setRegistration(data))
-      .catch(() => localStorage.removeItem(tokenStorageKey));
+      .catch(() => deviceStorage.removeItem(tokenStorageKey));
   }, []);
 
   const steps = ["Bilgiler", "Yapabildiklerin", "İhtiyacın", "İzinler"];
@@ -107,7 +108,7 @@ function AugustNetworkPage() {
         aiAnalysisConsent: form.aiAnalysisConsent,
         modelImprovementConsent: form.modelImprovementConsent,
       });
-      if (data.accessToken) localStorage.setItem(tokenStorageKey, data.accessToken);
+      if (data.accessToken) deviceStorage.setItem(tokenStorageKey, data.accessToken);
       await navigate({ to: "/linkler", replace: true });
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Kayıt tamamlanamadı.");

@@ -42,6 +42,7 @@ import {
   type FiveProblem,
   type FiveSessionPayload,
 } from "@/lib/five";
+import { deviceStorage } from "@/lib/device-storage";
 import { getEventSelectionFromLocation, withEventSelection } from "@/lib/event-registry";
 import { createNoIndexSeo } from "@/lib/seo";
 
@@ -74,7 +75,7 @@ function FiveLivePage() {
   const [composerOpen, setComposerOpen] = useState(false);
 
   const token = () =>
-    typeof window === "undefined" ? "" : localStorage.getItem(getFiveEventTokenStorageKey()) || "";
+    typeof window === "undefined" ? "" : deviceStorage.getItem(getFiveEventTokenStorageKey()) || "";
 
   const refresh = useCallback(async (showLoading = false) => {
     if (showLoading) setIsLoading(true);
