@@ -5,11 +5,13 @@ import { decemberExperiences } from "@/lib/experience-events";
 import { isEnglishPath, isGermanPath } from "@/lib/english-site";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
+  Asset,
   Outlet,
   Link,
   createRootRouteWithContext,
   useRouter,
   useRouterState,
+  useTags,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -178,12 +180,29 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+/**
+ * HeadContent with one difference: scripts wait for the styles and the first photo. The page is
+ * already readable without them, and at equal priority they delay its first paint on phones.
+ */
+function PageHead() {
+  return useTags().map((tag) => {
+    const script = tag.tag === "link" && tag.attrs?.rel === "modulepreload";
+    return (
+      <Asset
+        {...tag}
+        {...(script && { attrs: { ...tag.attrs, fetchPriority: "low" } })}
+        key={`tsr-meta-${JSON.stringify(tag)}`}
+      />
+    );
+  });
+}
+
 function RootShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   return (
     <html lang={isEnglishPath(pathname) ? "en" : isGermanPath(pathname) ? "de" : "tr"}>
       <head>
-        <HeadContent />
+        {import.meta.env.DEV ? <HeadContent /> : <PageHead />}
       </head>
       <body>
         {children}
