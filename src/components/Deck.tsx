@@ -1,12 +1,20 @@
 import "./Deck.css";
 import { Link } from "@tanstack/react-router";
-import { ArrowDown, ArrowUp, ArrowUpRight, Maximize } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize } from "lucide-react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { DeckApp, FiveTable } from "@/components/DeckPhone";
 import { kulisDemo, NightDemo, sahneDemo } from "@/components/EventNight";
 import { UpcomingCard } from "@/components/HomeAgenda";
 import { HeroVideo } from "@/components/HomeMotion";
-import { SiteFooter, SiteNav } from "@/components/SiteNav";
+import { SiteNav } from "@/components/SiteNav";
 import { onMap, TurkeyMap } from "@/components/TurkeyMap";
 import { siteEvents, splitSiteEvents, todayInTurkey } from "@/lib/site-events";
 import { wrappedNights } from "@/lib/wrapped-2026";
@@ -15,43 +23,62 @@ const slides = [
   ["acilis", "notwork"],
   ["geceler", "üç gece"],
   ["sahne", "sahne"],
+  ["sahne-dene", "sahneyi dene"],
   ["fast", "fast"],
+  ["fast-dene", "masayı dene"],
   ["kulis", "kulis"],
+  ["kulis-dene", "kulisi dene"],
   ["meslek", "meslek geceleri"],
   ["uygulama", "uygulama"],
   ["nodes", "Nodes"],
+  ["kareler", "geceden kareler"],
   ["nerede", "nerede?"],
   ["gel", "sıradaki"],
 ] as const;
 type SlideId = (typeof slides)[number][0];
 
-const goTo = (id: SlideId) => document.getElementById(id)?.scrollIntoView();
+const CurrentSlide = createContext<SlideId>("acilis");
 
-/** The whole of notwork as one scrolling presentation; every slide has something to try. */
+/** The whole of notwork as a sideways presentation: one screen per slide, swipe or use the arrows. */
 export function Deck() {
   const [at, setAt] = useState(0);
-  const deck = useRef<HTMLDivElement>(null);
+  const deck = useRef<HTMLElement>(null);
+  const target = useRef(0);
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries)
-          if (entry.isIntersecting) setAt(slides.findIndex(([id]) => id === entry.target.id));
-      },
-      { rootMargin: "-50% 0px -50% 0px" },
-    );
-    deck.current?.querySelectorAll(".sn-slide").forEach((slide) => observer.observe(slide));
-    return () => observer.disconnect();
+  const goTo = useCallback((index: number) => {
+    const node = deck.current;
+    if (!node) return;
+    target.current = Math.max(0, Math.min(slides.length - 1, index));
+    node.scrollTo({ left: target.current * node.clientWidth });
   }, []);
 
-  const move = useCallback(
-    (step: number) => {
-      const next = slides[at + step];
-      if (next) goTo(next[0]);
-    },
-    [at],
-  );
   useEffect(() => {
+    const node = deck.current;
+    if (!node) return;
+    let settle = 0;
+    const onScroll = () => {
+      const now = Math.round(node.scrollLeft / node.clientWidth);
+      setAt(now);
+      clearTimeout(settle);
+      settle = window.setTimeout(() => (target.current = now), 160);
+    };
+    // A mouse wheel turns one slide at a time, unless the slide itself still has room to scroll.
+    let quietUntil = 0;
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+      const slide = (event.target as HTMLElement).closest<HTMLElement>(".sn-slide");
+      if (slide) {
+        const room =
+          event.deltaY > 0
+            ? slide.scrollHeight - slide.clientHeight - slide.scrollTop
+            : slide.scrollTop;
+        if (room > 2) return;
+      }
+      event.preventDefault();
+      const turning = event.timeStamp < quietUntil;
+      quietUntil = event.timeStamp + (turning ? 140 : 650);
+      if (!turning && Math.abs(event.deltaY) > 4) goTo(target.current + Math.sign(event.deltaY));
+    };
     const onKey = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (
@@ -61,103 +88,167 @@ export function Deck() {
       const step = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[event.key];
       if (!step) return;
       event.preventDefault();
-      move(step);
+      goTo(target.current + step);
     };
+    const onResize = () =>
+      node.scrollTo({ left: target.current * node.clientWidth, behavior: "instant" });
+    node.addEventListener("scroll", onScroll, { passive: true });
+    node.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [move]);
+    window.addEventListener("resize", onResize);
+    node.dataset.ready = "";
+    onScroll();
+    return () => {
+      clearTimeout(settle);
+      node.removeEventListener("scroll", onScroll);
+      node.removeEventListener("wheel", onWheel);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [goTo]);
 
   return (
-    <div className="min-h-screen">
-      <SiteNav />
-      <main className="home sn" ref={deck}>
-        <Cover />
-        <Nights />
-        <Slide
-          id="sahne"
-          title="sahne"
-          intro="Üç kişi çıkar, olmayan işini kendi ağzından anlatır."
-        >
-          <Points
-            items={[
-              ["10 dakika", "Her konuşmacı bir deneyimini ve ondan kalanı anlatır."],
-              ["Mikrofon salonda", "Soru sorar, yorum yapar ya da kendi hikayeni anlatırsın."],
-              ["Sonra tanışma", "Sunumlar bitince Match seni bir grupla buluşturur."],
-            ]}
+    <CurrentSlide.Provider value={slides[at][0]}>
+      <div className="sn-page">
+        <SiteNav />
+        <main className="home sn" ref={deck}>
+          <Cover onStart={() => goTo(1)} />
+          <Nights />
+          <PhotoSlide
+            id="sahne"
+            photo={24}
+            title="sahne"
+            intro="Üç kişi çıkar, olmayan işini kendi ağzından anlatır."
+            points={["Kişi başı 10 dakika", "Mikrofon salona da uzanır", "Sonra Match ile tanışma"]}
           />
-          <NightDemo {...sahneDemo} />
-        </Slide>
-        <Slide id="fast" title="fast" intro="Daha az sahne, daha çok sohbet.">
-          <Points
-            items={[
-              ["Beş kişilik masalar", "Derdini anlatırsın, masadakiler çözüm arar."],
-              ["Yeni insanlar", "Match her turda seni başka bir grupla buluşturur."],
-              ["DJ ve sohbet", "Müzik var, kartvizit yok."],
-            ]}
+          <TrySlide id="sahne-dene" title="mikrofon sende" intro="Hikayeyi oku, sorunu sor.">
+            <NightDemo {...sahneDemo} />
+          </TrySlide>
+          <PhotoSlide
+            id="fast"
+            photo={3}
+            title="fast"
+            intro="Daha az sahne, daha çok sohbet."
+            points={["Beş kişilik masalar", "Her turda yeni bir grup", "DJ var, kartvizit yok"]}
           />
-          <FiveTable />
-        </Slide>
-        <Slide
-          id="kulis"
-          title="kulis"
-          intro="İşte yaşanan mobbingi isimsiz yazdığın, sahnede birlikte konuştuğumuz gece."
-        >
-          <Points
-            items={[
-              ["Adın görünmez", "Yazını telefonundan gönderirsin, ekrana isimsiz gelir."],
-              ["Salon cevap verir", "Aynısını yaşayanlar ne yaptığını anlatır."],
-              ["Uzman yorumu", "Bir psikolog veya avukat ikinci yorumu yapar."],
-            ]}
+          <TrySlide
+            id="fast-dene"
+            title="masaya otur"
+            intro="Derdini söyle, dört kişi çözüm arasın."
+          >
+            <FiveTable />
+          </TrySlide>
+          <PhotoSlide
+            id="kulis"
+            photo={22}
+            title="kulis"
+            intro="İşte yaşanan mobbingi isimsiz yazdığın, sahnede birlikte konuştuğumuz gece."
+            points={["Adın hiç görünmez", "Salon cevap verir", "Psikolog veya avukat yorumlar"]}
           />
-          <NightDemo {...kulisDemo} />
-        </Slide>
-        <Jobs />
-        <Slide
-          id="uygulama"
-          title="gece telefonunda"
-          intro="Kapıda kodu okut, uygulama gece boyunca yanında."
-        >
-          <DeckApp />
-        </Slide>
-        <Nodes />
-        <Where />
-        <Next />
-      </main>
-      <SiteFooter />
-      <nav className="sn-bar" aria-label="Sunum">
-        <button type="button" aria-label="Önceki" disabled={at === 0} onClick={() => move(-1)}>
-          <ArrowUp size={20} aria-hidden="true" />
-        </button>
-        <span className="sn-now">
-          {slides[at][1]}
-          <i style={{ transform: `scaleX(${(at + 1) / slides.length})` }} />
-        </span>
-        <button
-          type="button"
-          aria-label="Sonraki"
-          disabled={at === slides.length - 1}
-          onClick={() => move(1)}
-        >
-          <ArrowDown size={20} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          className="sn-full"
-          aria-label="Tam ekran"
-          onClick={() => {
-            const root = document.documentElement;
-            if (document.fullscreenElement) void document.exitFullscreen();
-            else void root.requestFullscreen?.().catch(() => undefined);
-          }}
-        >
-          <Maximize size={19} aria-hidden="true" />
-        </button>
-      </nav>
-    </div>
+          <TrySlide id="kulis-dene" title="isimsiz yaz" intro="Gönder, sahnede okunsun.">
+            <NightDemo {...kulisDemo} />
+          </TrySlide>
+          <Jobs />
+          <Slide id="uygulama">
+            <header>
+              <h2>gece telefonunda</h2>
+              <p>Kapıda kodu okut, uygulama gece boyunca yanında.</p>
+            </header>
+            <DeckApp />
+          </Slide>
+          <Nodes />
+          <Moments />
+          <Where />
+          <Next />
+        </main>
+        <nav className="sn-bar" aria-label="Sunum">
+          <button
+            type="button"
+            aria-label="Önceki"
+            disabled={at === 0}
+            onClick={() => goTo(at - 1)}
+          >
+            <ArrowLeft size={22} aria-hidden="true" />
+          </button>
+          <span className="sn-now" aria-live="polite">
+            {slides[at][1]}
+            <i style={{ transform: `scaleX(${(at + 1) / slides.length})` }} />
+          </span>
+          <button
+            type="button"
+            aria-label="Sonraki"
+            disabled={at === slides.length - 1}
+            onClick={() => goTo(at + 1)}
+          >
+            <ArrowRight size={22} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="sn-full"
+            aria-label="Tam ekran"
+            onClick={() => {
+              if (document.fullscreenElement) void document.exitFullscreen();
+              else void document.documentElement.requestFullscreen?.().catch(() => undefined);
+            }}
+          >
+            <Maximize size={19} aria-hidden="true" />
+          </button>
+        </nav>
+      </div>
+    </CurrentSlide.Provider>
   );
 }
 
 function Slide({
+  id,
+  className = "",
+  children,
+}: {
+  id: SlideId;
+  className?: string;
+  children: ReactNode;
+}) {
+  const on = useContext(CurrentSlide) === id;
+  return (
+    <section id={id} className={`sn-slide ${className}`} data-on={on || undefined}>
+      <div className="ev-in">{children}</div>
+    </section>
+  );
+}
+
+/** Text on colour next to a tall photo; on phones the photo fills the screen behind the text. */
+function PhotoSlide({
+  id,
+  photo,
+  title,
+  intro,
+  points,
+}: {
+  id: SlideId;
+  photo: number;
+  title: string;
+  intro: string;
+  points: string[];
+}) {
+  return (
+    <Slide id={id} className="sn-photo">
+      <figure>
+        <img src={`/community/${photo}.jpg`} alt="" />
+      </figure>
+      <div className="sn-copy">
+        <h2>{title}</h2>
+        <p>{intro}</p>
+        <ul>
+          {points.map((point) => (
+            <li key={point}>{point}</li>
+          ))}
+        </ul>
+      </div>
+    </Slide>
+  );
+}
+
+function TrySlide({
   id,
   title,
   intro,
@@ -165,47 +256,48 @@ function Slide({
 }: {
   id: SlideId;
   title: string;
-  intro?: string;
+  intro: string;
   children: ReactNode;
 }) {
   return (
-    <section id={id} className="sn-slide">
-      <div className="ev-in">
-        <header>
-          <h2>{title}</h2>
-          {intro && <p>{intro}</p>}
-        </header>
-        {children}
-      </div>
-    </section>
+    <Slide id={id} className="sn-try">
+      <header>
+        <h2>{title}</h2>
+        <p>{intro}</p>
+      </header>
+      {children}
+    </Slide>
   );
 }
 
-function Points({ items }: { items: [title: string, text: string][] }) {
-  return (
-    <ul className="sn-points">
-      {items.map(([title, text]) => (
-        <li key={title}>
-          <h3>{title}</h3>
-          <p>{text}</p>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Cover() {
+function Cover({ onStart }: { onStart: () => void }) {
   return (
     <section id="acilis" className="sn-slide">
       <HeroVideo />
       <div className="ev-in">
         <h1>notwork</h1>
         <p>Gerçek hikayelerin anlatıldığı, doğru insanların tanıştığı geceler.</p>
-        <button type="button" onClick={() => goTo("geceler")}>
-          Başla <ArrowDown size={20} aria-hidden="true" />
+        <button type="button" onClick={onStart}>
+          Başla <ArrowRight size={20} aria-hidden="true" />
         </button>
       </div>
     </section>
+  );
+}
+
+const moments = [6, 19, 9, 2, 15, 18, 20, 11];
+function Moments() {
+  return (
+    <Slide id="kareler">
+      <h2>kartvizit yok, sohbet var</h2>
+      <ul className="sn-wall">
+        {moments.map((photo) => (
+          <li key={photo}>
+            <img src={`/community/${photo}.jpg`} alt="" loading="lazy" />
+          </li>
+        ))}
+      </ul>
+    </Slide>
   );
 }
 
@@ -217,7 +309,11 @@ const nights = [
 function Nights() {
   const [open, setOpen] = useState(0);
   return (
-    <Slide id="geceler" title="üç gece, üç ayrı his" intro="Birine dokun.">
+    <Slide id="geceler">
+      <header>
+        <h2>üç gece, üç ayrı his</h2>
+        <p>Birine dokun.</p>
+      </header>
       <ul className="sn-doors">
         {nights.map((night, index) => (
           <li key={night.id} data-open={open === index}>
@@ -229,7 +325,7 @@ function Nights() {
               <div>
                 <p>{night.text}</p>
                 <a href={`#${night.id}`}>
-                  Dene <ArrowDown size={18} aria-hidden="true" />
+                  Yakından bak <ArrowRight size={18} aria-hidden="true" />
                 </a>
               </div>
             )}
@@ -247,11 +343,11 @@ const jobs = [
 ];
 function Jobs() {
   return (
-    <Slide
-      id="meslek"
-      title="tek meslek, tek gece"
-      intro="Aynı işi yapanları bir araya getiren özel geceler."
-    >
+    <Slide id="meslek">
+      <header>
+        <h2>tek meslek, tek gece</h2>
+        <p>Aynı işi yapanları bir araya getiren özel geceler.</p>
+      </header>
       <ul className="sn-jobs">
         {jobs.map(([name, text]) => (
           <li key={name}>
@@ -270,11 +366,13 @@ function Jobs() {
 function Nodes() {
   const [open, setOpen] = useState(false);
   return (
-    <Slide
-      id="nodes"
-      title="gece biter, bağlantı kalır"
-      intro="Nodes, notwork'ün mobil uygulaması. Profilini oluştur, toplulukları keşfet, tanıştığın kişileri kaybetme."
-    >
+    <Slide id="nodes">
+      <header>
+        <h2>gece biter, bağlantı kalır</h2>
+        <p>
+          Nodes, notwork'ün mobil uygulaması. Profilini oluştur, tanıştığın kişileri kaybetme.
+        </p>
+      </header>
       <a
         className="sn-link"
         href="https://nodes-app.com/"
@@ -340,11 +438,11 @@ function Where() {
   const cities = [...new Set(list.map((night) => night.city))];
   const abroad = cities.filter((city) => !onMap(city));
   return (
-    <Slide
-      id="nerede"
-      title="hangi ay neredeyiz?"
-      intro={`2026'da ${wrappedNights.length} gece yaptık. Çoğu İzmir'de, aralıkta Ankara ve Münih de katıldı. Bir ay seç.`}
-    >
+    <Slide id="nerede">
+      <header>
+        <h2>hangi ay neredeyiz?</h2>
+        <p>{`2026'da ${wrappedNights.length} gece yaptık. Çoğu İzmir'de. Bir ay seç.`}</p>
+      </header>
       <div className="sn-months" ref={strip} role="group" aria-label="Ay">
         {months.map((item) => (
           <button
@@ -385,7 +483,10 @@ function Where() {
 function Next() {
   const { upcoming } = splitSiteEvents();
   return (
-    <Slide id="gel" title="aynı odada buluşalım">
+    <Slide id="gel">
+      <header>
+        <h2>aynı odada buluşalım</h2>
+      </header>
       {upcoming.length > 0 && (
         <ul className="sn-next">
           {upcoming.slice(0, 3).map((event) => (
