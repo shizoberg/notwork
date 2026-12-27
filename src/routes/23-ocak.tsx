@@ -9,11 +9,12 @@ import { ticketPageStructuredData } from "@/lib/structured-data";
 import { eventConfig as sahne } from "./22-kasim";
 
 const slides = {
+  opener: "22" as const,
   corner: "İşte yaşananı isimsiz konuşuyoruz",
   drawing: {
-    src: "/gece/akis-kulis.jpg",
-    label: "gece akışı",
-    alt: "Gece akışı: Yaşadığını isimsiz yaz, İrem okur uzman yorumlar, komik sorularla gülme arası, Match ile yeni insanlar",
+    src: "/gece/kulis-akisi.jpg",
+    label: "kulis akışı",
+    alt: "notwork kulis akışı: Yaşadığını isimsiz yaz, İrem okur uzman yorumlar, komik sorularla gülme arası, Match ile yeni insanlar",
     hideCaption: true,
   },
   interview: interviewSlide(
