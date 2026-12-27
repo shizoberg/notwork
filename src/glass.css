@@ -2454,22 +2454,22 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0 16px;
-  margin-top: 8px;
-  font-size: 12px;
+  margin-top: 6px;
+  font-size: 11px;
   font-weight: 500;
-  line-height: 20px;
+  line-height: 18px;
   color: #33505b;
 }
 .event-meta-line > :is(span, a) {
   position: relative;
-  padding-left: 17px;
+  padding-left: 16px;
 }
 .event-meta-line svg {
   position: absolute;
-  top: 4px;
+  top: 3px;
   left: 0;
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
 }
 .event-meta-line a:hover {
   text-decoration: underline;
@@ -6620,8 +6620,9 @@ a.ev-card:focus-visible { outline: 3px solid #12303b; outline-offset: 5px; borde
 @media (prefers-reduced-motion: no-preference) { .em-stamp { animation: em-stamp .5s cubic-bezier(.2, 1.6, .4, 1) backwards; } .em-them > span { animation: em-rise .4s .1s ease-out backwards; } @keyframes em-stamp { from { opacity: 0; transform: translateX(-50%) rotate(8deg) scale(1.9); } } @keyframes em-rise { from { opacity: 0; transform: translateY(12px); } } }
 
 /* Add to calendar, below the date and place on ticket pages */
-.ep-calendar { font-size: 12px; font-weight: 500; color: #33505b; }
-.ep-calendar summary svg { width: 12px; height: 12px; } .ep-calendar summary { display: inline-flex; align-items: center; gap: 5px; min-height: 24px; cursor: pointer; list-style: none; } .ep-calendar summary::-webkit-details-marker { display: none; }
+.event-page .ep-desc { margin-top: 10px; font-size: 12px; line-height: 18px; color: #33505b; }
+.ep-calendar { font-size: 11px; font-weight: 500; color: #33505b; }
+.ep-calendar summary svg { width: 11px; height: 11px; } .ep-calendar summary { display: inline-flex; align-items: center; gap: 5px; min-height: 24px; cursor: pointer; list-style: none; } .ep-calendar summary::-webkit-details-marker { display: none; }
 .ep-calendar u { font-weight: 600; text-underline-offset: 3px; }
 .ep-calendar > div { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 6px; }
 .ep-calendar a { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #33505b59; border-radius: 12px; background: #fff; font-weight: 600; color: #0d181d; } .ep-calendar a:hover { border-color: #0d181d; }

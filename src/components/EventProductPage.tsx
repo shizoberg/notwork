@@ -547,7 +547,7 @@ function PurchasePanel({
             {config.titleSubtitle}
           </p>
         ) : null}
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg">
+        <p className="ep-desc">
           {config.descriptionContent || config.description}
         </p>
         <div
