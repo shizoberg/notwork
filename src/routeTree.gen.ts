@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WrappedRouteImport } from './routes/wrapped'
 import { Route as SunumYukleRouteImport } from './routes/sunum-yukle'
+import { Route as SunumRouteImport } from './routes/sunum'
 import { Route as StartupRouteImport } from './routes/startup'
 import { Route as SponsorRouteImport } from './routes/sponsor'
 import { Route as ProfilRouteImport } from './routes/profil'
@@ -142,6 +143,11 @@ const WrappedRoute = WrappedRouteImport.update({
 const SunumYukleRoute = SunumYukleRouteImport.update({
   id: '/sunum-yukle',
   path: '/sunum-yukle',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SunumRoute = SunumRouteImport.update({
+  id: '/sunum',
+  path: '/sunum',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StartupRoute = StartupRouteImport.update({
@@ -835,6 +841,7 @@ export interface FileRoutesByFullPath {
   '/profil': typeof ProfilRoute
   '/sponsor': typeof SponsorRoute
   '/startup': typeof StartupRoute
+  '/sunum': typeof SunumRoute
   '/sunum-yukle': typeof SunumYukleRoute
   '/wrapped': typeof WrappedRoute
   '/21-agustos/eslesme': typeof R21AgustosEslesmeRoute
@@ -961,6 +968,7 @@ export interface FileRoutesByTo {
   '/profil': typeof ProfilRoute
   '/sponsor': typeof SponsorRoute
   '/startup': typeof StartupRoute
+  '/sunum': typeof SunumRoute
   '/sunum-yukle': typeof SunumYukleRoute
   '/wrapped': typeof WrappedRoute
   '/21-agustos/eslesme': typeof R21AgustosEslesmeRoute
@@ -1088,6 +1096,7 @@ export interface FileRoutesById {
   '/profil': typeof ProfilRoute
   '/sponsor': typeof SponsorRoute
   '/startup': typeof StartupRoute
+  '/sunum': typeof SunumRoute
   '/sunum-yukle': typeof SunumYukleRoute
   '/wrapped': typeof WrappedRoute
   '/21-agustos/eslesme': typeof R21AgustosEslesmeRoute
@@ -1216,6 +1225,7 @@ export interface FileRouteTypes {
     | '/profil'
     | '/sponsor'
     | '/startup'
+    | '/sunum'
     | '/sunum-yukle'
     | '/wrapped'
     | '/21-agustos/eslesme'
@@ -1342,6 +1352,7 @@ export interface FileRouteTypes {
     | '/profil'
     | '/sponsor'
     | '/startup'
+    | '/sunum'
     | '/sunum-yukle'
     | '/wrapped'
     | '/21-agustos/eslesme'
@@ -1468,6 +1479,7 @@ export interface FileRouteTypes {
     | '/profil'
     | '/sponsor'
     | '/startup'
+    | '/sunum'
     | '/sunum-yukle'
     | '/wrapped'
     | '/21-agustos/eslesme'
@@ -1595,6 +1607,7 @@ export interface RootRouteChildren {
   ProfilRoute: typeof ProfilRoute
   SponsorRoute: typeof SponsorRoute
   StartupRoute: typeof StartupRoute
+  SunumRoute: typeof SunumRoute
   SunumYukleRoute: typeof SunumYukleRoute
   WrappedRoute: typeof WrappedRoute
   R21AgustosEslesmeRoute: typeof R21AgustosEslesmeRoute
@@ -1625,6 +1638,13 @@ declare module '@tanstack/react-router' {
       path: '/sunum-yukle'
       fullPath: '/sunum-yukle'
       preLoaderRoute: typeof SunumYukleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sunum': {
+      id: '/sunum'
+      path: '/sunum'
+      fullPath: '/sunum'
+      preLoaderRoute: typeof SunumRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/startup': {
@@ -2642,6 +2662,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfilRoute: ProfilRoute,
   SponsorRoute: SponsorRoute,
   StartupRoute: StartupRoute,
+  SunumRoute: SunumRoute,
   SunumYukleRoute: SunumYukleRoute,
   WrappedRoute: WrappedRoute,
   R21AgustosEslesmeRoute: R21AgustosEslesmeRoute,
