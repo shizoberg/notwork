@@ -39,7 +39,7 @@ export const eventConfig: EventProductConfig = {
   city: "Ankara",
   capacityLabel: "Ankara",
   description:
-    "Sahnede 3 başarısızlık hikayesi dinle. Ardından Match ile grubunu bul ve seni en çok etkileyen hikayeyle sohbete başla.",
+    "Başarısız kariyer hikayeleri, yarım kalan maceralar, hayatta yapamadıklarımız. Rahatça konuşup tanışıyoruz, mikrofonu sana da uzatıyoruz.",
   descriptionContent: undefined,
   tags: ["Başarısızlık hikayeleri", "İlham verici"],
   gallery: [
@@ -47,7 +47,7 @@ export const eventConfig: EventProductConfig = {
     {
       src: "/gece/sahne.jpg",
       label: "o akşam",
-      alt: "Çizim: Seyirci telefonuna sorusunu yazıyor, sahnede üç kişi hikayesini anlatıyor, ekranda olmayan işler sahnede yazıyor",
+      alt: "Çizim: Seyircinin telefonunda gecenin akışı açık, salondan bir el mikrofon tutuyor, sahnede üç kişi başarısız kariyer hikayelerini anlatıyor",
       hideCaption: true,
     },
     ...slides.slice(1),

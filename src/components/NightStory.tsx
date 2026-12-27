@@ -1,8 +1,11 @@
 import { ArrowDown } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { kulisDemo, NightDemo, sahneDemo, type EventNightDemo } from "@/components/EventNight";
+import { workOf } from "@/lib/network-finder";
+import { listPeople } from "@/lib/networking-api";
 import "./NightStory.css";
 
+type AppView = "flow" | "people" | "match";
 type Message = { label: string; text: string; send: string };
 type Scene = {
   title: string;
@@ -10,7 +13,9 @@ type Scene = {
   /** What the big screen shows. */
   screen: ReactNode;
   /** Set when the guest is typing: their phone comes up in front of the stage. */
-  phone?: Message;
+  phone?: Message | AppView;
+  /** The microphone comes up from the audience. */
+  mic?: boolean;
   /** Which seats the light falls on; everyone when left out. */
   lit?: number[];
   /** Everyone changes seats. */
@@ -33,7 +38,6 @@ const Quote = ({ from, children }: { from: string; children: ReactNode }) => (
 const mobbing =
   "Toplantılarda sözüm sürekli kesiliyordu. Bir hafta sonra fikrimi başkası sunuyordu.";
 const reply = "Aynısını yaşadım. Fikrimi önce yazılı paylaşmaya başladım.";
-const question = "Bırakman gerektiğini ne zaman anladın?";
 const problem = "İlk müşterimi nasıl bulurum?";
 
 export const kulisStory: Story = {
@@ -107,41 +111,48 @@ export const sahneStory: Story = {
   demo: sahneDemo,
   scenes: [
     {
-      title: "sahnede 3 hikaye",
-      text: "Üç kişi sahneye çıkar, başarısızlık hikayesini kendi ağzından anlatır.",
-      screen: <strong>olmayan işler sahnede</strong>,
+      title: "başarısız kariyer hikayeleri",
+      text: "Batan işler, yarım kalan maceralar, yanlış kararlar. Üç kişi sahnede kendi ağzından anlatır.",
+      screen: <strong>başarısız kariyer hikayeleri</strong>,
     },
     {
-      title: "ilk hikaye başlar",
-      text: "Slayt yok, başarı listesi yok. Ne olmadığını ve ne hissettirdiğini dinlersin.",
+      title: "yapamadıklarımızı konuşuruz",
+      text: "Hayatta olmayanı saklamadan, rahatça anlatırız. Burada kimse başarı satmaz.",
       screen: (
         <Quote from="Sahneden">
-          İlk girişimim sekiz ayda battı. En zoru bunu ekibe söylemekti.
+          Dünyayı gezecektim. Üç yıl boyunca istifa mektubumu bile yazamadım.
         </Quote>
       ),
       lit: [1],
     },
     {
-      title: "aklına takılanı yaz",
-      text: "Sorunu oturduğun yerden, telefonunla gönder.",
-      screen: <strong>soru sırası sende</strong>,
-      phone: { label: "Sorun", text: question, send: "Gönder" },
+      title: "mikrofonu sana da uzatırız",
+      text: "İstersen kendi hikayeni anlat, istersen soru sor. Sadece dinlemek de olur.",
+      screen: <strong>senin hikayen ne?</strong>,
+      mic: true,
+      lit: [],
     },
     {
-      title: "sorun ekrana düşer",
-      text: "Sahnedeki kişi sorunu görür, cevabı bütün salon duyar.",
-      screen: <Quote from="Salondan">{question}</Quote>,
-      lit: [1],
-    },
-    {
-      title: "Match grubunu bulur",
-      text: "Ne aradığını yaz. Match seni o akşam gelenlerle eşleştirsin.",
+      title: "akış telefonunda",
+      text: "Sırada ne var, uygulamadan görürsün. Hikayeler bitince tanışma başlar.",
       screen: <strong>şimdi tanışma sırası</strong>,
-      phone: { label: "Ne arıyorsun?", text: "Birlikte iş kuracak bir yazılımcı", send: "Eşleş" },
+      phone: "flow",
     },
     {
-      title: "sohbet hazır",
-      text: "Seni en çok etkileyen hikayeyle konuşmaya başlarsınız.",
+      title: "kayıtlı kişileri gör",
+      text: "notwork'e kayıtlı kişiler Match'te karşına çıkar. Kimi aradığını seç.",
+      screen: <strong>şimdi tanışma sırası</strong>,
+      phone: "people",
+    },
+    {
+      title: "Match sizi eşleştirir",
+      text: "Kartlar açılır, ilk soru hazır gelir. Yanına gidip konuşmaya başlarsın.",
+      screen: <strong>şimdi tanışma sırası</strong>,
+      phone: "match",
+    },
+    {
+      title: "sohbet başlar",
+      text: "Seni en çok etkileyen hikayeden konuşursunuz. Gerisi kendiliğinden gelir.",
       screen: <strong>seni hangi hikaye etkiledi?</strong>,
     },
   ],
@@ -196,8 +207,8 @@ export const fastStory: Story = {
   ],
 };
 
-/** The guest's own phone: the message types itself when its scene opens. */
-function Phone({ on, message }: { on: boolean; message: Message }) {
+/** A message that types itself when its scene opens. */
+function Typing({ on, message }: { on: boolean; message: Message }) {
   const full = message.text.length;
   const [length, setLength] = useState(full);
   useEffect(() => {
@@ -217,13 +228,75 @@ function Phone({ on, message }: { on: boolean; message: Message }) {
     };
   }, [on, full]);
   return (
-    <div className="kt-phone" data-on={on || undefined}>
-      <img src="/gece/telefon.svg" alt="" />
-      <div>
-        <b>{message.label}</b>
-        <p>{message.text.slice(0, length)}</p>
-        <span data-ready={length >= full || undefined}>{message.send}</span>
+    <div className="kt-msg">
+      <b>{message.label}</b>
+      <p>{message.text.slice(0, length)}</p>
+      <span data-ready={length >= full || undefined}>{message.send}</span>
+    </div>
+  );
+}
+
+type Person = { name: string; work: string; photo?: string };
+/** Shown until the registered people have loaded; roles only, no made-up names. */
+const roles: Person[] = [
+  { name: "Tasarımcı", work: "notwork üyesi" },
+  { name: "Yazılımcı", work: "notwork üyesi" },
+  { name: "Girişimci", work: "notwork üyesi" },
+];
+
+function PersonFace({ person }: { person: Person }) {
+  const [broken, setBroken] = useState(false);
+  return person.photo && !broken ? (
+    <img src={person.photo} alt="" onError={() => setBroken(true)} />
+  ) : (
+    <i>{person.name[0].toLocaleLowerCase("tr")}</i>
+  );
+}
+
+/** The notwork app on the guest's phone: tonight's flow, registered people, the match. */
+function AppScreen({ view, people }: { view: AppView; people: Person[] }) {
+  if (view === "flow")
+    return (
+      <div className="kt-app">
+        <h4>bu gece</h4>
+        <ul>
+          <li data-done="">3 hikaye</li>
+          <li data-done="">Mikrofon sende</li>
+          <li data-now="">Match ile tanış</li>
+        </ul>
+        <strong>Match&apos;i aç</strong>
       </div>
+    );
+  if (view === "people")
+    return (
+      <div className="kt-app">
+        <h4>Match</h4>
+        <ul className="kt-people">
+          {people.map((person, index) => (
+            <li key={index}>
+              <PersonFace key={person.photo} person={person} />
+              <span>
+                <b>{person.name}</b>
+                {person.work}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <strong>Eşleş</strong>
+      </div>
+    );
+  return (
+    <div className="kt-app kt-matched">
+      <div>
+        <i>sen</i>
+        <PersonFace key={people[0].photo} person={people[0]} />
+      </div>
+      <h4>eşleştiniz!</h4>
+      <p>
+        <b>{people[0].name}</b>
+        {people[0].work}
+      </p>
+      <p>Yarım bıraktığın ne vardı?</p>
     </div>
   );
 }
@@ -245,7 +318,27 @@ export function StoryLink() {
 export function NightStory({ night, seats, scenes, demo }: Story) {
   const [at, setAt] = useState(0);
   const [seen, setSeen] = useState(false);
+  const [people, setPeople] = useState(roles);
   const list = useRef<HTMLOListElement>(null);
+
+  // The same registered people the Match section shows, first names only.
+  const usesPeople = scenes.some(({ phone }) => phone === "people");
+  useEffect(() => {
+    if (!seen || !usesPeople) return;
+    listPeople()
+      .then((rows) => {
+        const shown = rows.filter((row) => row.name && row.photoUrl && workOf(row)).slice(0, 3);
+        if (shown.length === 3)
+          setPeople(
+            shown.map((row) => ({
+              name: row.name.trim().split(/\s+/)[0],
+              work: workOf(row),
+              photo: row.photoUrl,
+            })),
+          );
+      })
+      .catch(() => {});
+  }, [seen, usesPeople]);
 
   useEffect(() => {
     // Phones show the stage on top, so a part counts once it has risen into the space below it.
@@ -274,6 +367,11 @@ export function NightStory({ night, seats, scenes, demo }: Story) {
   }, []);
 
   const scene = scenes[at];
+  // One phone for the whole night; while it is down it keeps what it last showed.
+  const before = scenes.map(({ phone }) => !!phone).lastIndexOf(true, at);
+  const phoneAt = before < 0 ? scenes.findIndex(({ phone }) => phone) : before;
+  const phone = scenes[phoneAt].phone;
+  const phoneOn = seen && phoneAt === at;
   return (
     <section className="kt" id="deneyim" data-night={night}>
       <div className="ev-in">
@@ -283,7 +381,7 @@ export function NightStory({ night, seats, scenes, demo }: Story) {
             className="kt-stage"
             aria-hidden="true"
             data-phone={!!scene.phone || undefined}
-            data-sent={!!scenes[at - 1]?.phone || undefined}
+            data-sent={typeof scenes[at - 1]?.phone === "object" || undefined}
           >
             {night === "fast" && <img className="kt-lights" src="/gece/isiklar.svg" alt="" />}
             <div className="kt-screen">
@@ -309,10 +407,22 @@ export function NightStory({ night, seats, scenes, demo }: Story) {
             ) : (
               <img className="kt-crowd" src="/gece/salon.svg" alt="" />
             )}
-            {scenes.map(
-              ({ phone, title }, index) =>
-                phone && <Phone key={title} message={phone} on={seen && index === at} />,
+            {scenes.some(({ mic }) => mic) && (
+              <img
+                className="kt-mic"
+                data-on={scene.mic || undefined}
+                src="/gece/mikrofon.svg"
+                alt=""
+              />
             )}
+            <div className="kt-phone" data-on={phoneOn || undefined}>
+              <img src="/gece/telefon.svg" alt="" />
+              {typeof phone === "object" ? (
+                <Typing key={phoneAt} message={phone} on={phoneOn} />
+              ) : (
+                phone && <AppScreen key={phone} view={phone} people={people} />
+              )}
+            </div>
           </div>
           <ol ref={list}>
             {scenes.map(({ title, text }, index) => (
