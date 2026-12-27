@@ -29,6 +29,7 @@ export const Route = createFileRoute("/gecmis/$eventId")({
         title={event.title.replace("notwork · ", "")}
         date={event.date}
         venue={event.venue}
+        summary={event.summary}
         photos={[...new Set([cover, ...eventConfig.communityGallery])]}
       />
     );

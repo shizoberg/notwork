@@ -271,6 +271,10 @@ export const pastNights = (cities: string[]) =>
     .map(withArchivePage)
     .sort((a, b) => b.dateIso.localeCompare(a.dateIso));
 
+/** What happened on the past night at this address. */
+export const nightSummary = (path: string) =>
+  [...germanCatalog, ...catalogEvents].find((event) => event.href === path)?.summary;
+
 // A different photo per archive card; the catalogue repeats a few.
 export const archivePhotos: Record<string, string> = {
   "11-ekim-2026": "/community/24.jpg",

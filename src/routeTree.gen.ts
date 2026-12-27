@@ -26,11 +26,13 @@ import { Route as NotworkIzmirRouteImport } from './routes/notwork-izmir'
 import { Route as NotworkEtkinlikRouteImport } from './routes/notwork-etkinlik'
 import { Route as NotworkAnkaraRouteImport } from './routes/notwork-ankara'
 import { Route as NodesRouteImport } from './routes/nodes'
+import { Route as NetworkingRehberiRouteImport } from './routes/networking-rehberi'
 import { Route as NetworkingRouteImport } from './routes/networking'
 import { Route as NetworkStartupRouteImport } from './routes/network-startup'
 import { Route as MunihNetworkingEtkinligiRouteImport } from './routes/munih-networking-etkinligi'
 import { Route as MerchRouteImport } from './routes/merch'
 import { Route as MatchLabRouteImport } from './routes/match-lab'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as LinklerRouteImport } from './routes/linkler'
 import { Route as LegacyRouteImport } from './routes/legacy'
 import { Route as LaunchSpaceSahneRouteImport } from './routes/launch-space-sahne'
@@ -229,6 +231,11 @@ const NodesRoute = NodesRouteImport.update({
   path: '/nodes',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NetworkingRehberiRoute = NetworkingRehberiRouteImport.update({
+  id: '/networking-rehberi',
+  path: '/networking-rehberi',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NetworkingRoute = NetworkingRouteImport.update({
   id: '/networking',
   path: '/networking',
@@ -253,6 +260,11 @@ const MerchRoute = MerchRouteImport.update({
 const MatchLabRoute = MatchLabRouteImport.update({
   id: '/match-lab',
   path: '/match-lab',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LinklerRoute = LinklerRouteImport.update({
@@ -880,11 +892,13 @@ export interface FileRoutesByFullPath {
   '/launch-space-sahne': typeof LaunchSpaceSahneRoute
   '/legacy': typeof LegacyRoute
   '/linkler': typeof LinklerRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/match-lab': typeof MatchLabRoute
   '/merch': typeof MerchRoute
   '/munih-networking-etkinligi': typeof MunihNetworkingEtkinligiRoute
   '/network-startup': typeof NetworkStartupRoute
   '/networking': typeof NetworkingRoute
+  '/networking-rehberi': typeof NetworkingRehberiRoute
   '/nodes': typeof NodesRoute
   '/notwork-ankara': typeof NotworkAnkaraRoute
   '/notwork-etkinlik': typeof NotworkEtkinlikRoute
@@ -1015,11 +1029,13 @@ export interface FileRoutesByTo {
   '/launch-space-sahne': typeof LaunchSpaceSahneRoute
   '/legacy': typeof LegacyRoute
   '/linkler': typeof LinklerRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/match-lab': typeof MatchLabRoute
   '/merch': typeof MerchRoute
   '/munih-networking-etkinligi': typeof MunihNetworkingEtkinligiRoute
   '/network-startup': typeof NetworkStartupRoute
   '/networking': typeof NetworkingRoute
+  '/networking-rehberi': typeof NetworkingRehberiRoute
   '/nodes': typeof NodesRoute
   '/notwork-ankara': typeof NotworkAnkaraRoute
   '/notwork-etkinlik': typeof NotworkEtkinlikRoute
@@ -1151,11 +1167,13 @@ export interface FileRoutesById {
   '/launch-space-sahne': typeof LaunchSpaceSahneRoute
   '/legacy': typeof LegacyRoute
   '/linkler': typeof LinklerRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/match-lab': typeof MatchLabRoute
   '/merch': typeof MerchRoute
   '/munih-networking-etkinligi': typeof MunihNetworkingEtkinligiRoute
   '/network-startup': typeof NetworkStartupRoute
   '/networking': typeof NetworkingRoute
+  '/networking-rehberi': typeof NetworkingRehberiRoute
   '/nodes': typeof NodesRoute
   '/notwork-ankara': typeof NotworkAnkaraRoute
   '/notwork-etkinlik': typeof NotworkEtkinlikRoute
@@ -1288,11 +1306,13 @@ export interface FileRouteTypes {
     | '/launch-space-sahne'
     | '/legacy'
     | '/linkler'
+    | '/llms.txt'
     | '/match-lab'
     | '/merch'
     | '/munih-networking-etkinligi'
     | '/network-startup'
     | '/networking'
+    | '/networking-rehberi'
     | '/nodes'
     | '/notwork-ankara'
     | '/notwork-etkinlik'
@@ -1423,11 +1443,13 @@ export interface FileRouteTypes {
     | '/launch-space-sahne'
     | '/legacy'
     | '/linkler'
+    | '/llms.txt'
     | '/match-lab'
     | '/merch'
     | '/munih-networking-etkinligi'
     | '/network-startup'
     | '/networking'
+    | '/networking-rehberi'
     | '/nodes'
     | '/notwork-ankara'
     | '/notwork-etkinlik'
@@ -1558,11 +1580,13 @@ export interface FileRouteTypes {
     | '/launch-space-sahne'
     | '/legacy'
     | '/linkler'
+    | '/llms.txt'
     | '/match-lab'
     | '/merch'
     | '/munih-networking-etkinligi'
     | '/network-startup'
     | '/networking'
+    | '/networking-rehberi'
     | '/nodes'
     | '/notwork-ankara'
     | '/notwork-etkinlik'
@@ -1694,11 +1718,13 @@ export interface RootRouteChildren {
   LaunchSpaceSahneRoute: typeof LaunchSpaceSahneRoute
   LegacyRoute: typeof LegacyRoute
   LinklerRoute: typeof LinklerRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
   MatchLabRoute: typeof MatchLabRoute
   MerchRoute: typeof MerchRoute
   MunihNetworkingEtkinligiRoute: typeof MunihNetworkingEtkinligiRoute
   NetworkStartupRoute: typeof NetworkStartupRoute
   NetworkingRoute: typeof NetworkingRoute
+  NetworkingRehberiRoute: typeof NetworkingRehberiRoute
   NodesRoute: typeof NodesRoute
   NotworkAnkaraRoute: typeof NotworkAnkaraRoute
   NotworkEtkinlikRoute: typeof NotworkEtkinlikRoute
@@ -1853,6 +1879,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NodesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/networking-rehberi': {
+      id: '/networking-rehberi'
+      path: '/networking-rehberi'
+      fullPath: '/networking-rehberi'
+      preLoaderRoute: typeof NetworkingRehberiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/networking': {
       id: '/networking'
       path: '/networking'
@@ -1886,6 +1919,13 @@ declare module '@tanstack/react-router' {
       path: '/match-lab'
       fullPath: '/match-lab'
       preLoaderRoute: typeof MatchLabRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/linkler': {
@@ -2813,11 +2853,13 @@ const rootRouteChildren: RootRouteChildren = {
   LaunchSpaceSahneRoute: LaunchSpaceSahneRoute,
   LegacyRoute: LegacyRoute,
   LinklerRoute: LinklerRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   MatchLabRoute: MatchLabRoute,
   MerchRoute: MerchRoute,
   MunihNetworkingEtkinligiRoute: MunihNetworkingEtkinligiRoute,
   NetworkStartupRoute: NetworkStartupRoute,
   NetworkingRoute: NetworkingRoute,
+  NetworkingRehberiRoute: NetworkingRehberiRoute,
   NodesRoute: NodesRoute,
   NotworkAnkaraRoute: NotworkAnkaraRoute,
   NotworkEtkinlikRoute: NotworkEtkinlikRoute,

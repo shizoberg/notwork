@@ -413,6 +413,7 @@ export function SiteFooter({ german = false }: { german?: boolean } = {}) {
                 {page.label}
               </Link>
             ))}
+            <Link to="/networking-rehberi">Networking rehberi</Link>
           </div>
         )}
         <div className="site-foot-legal">

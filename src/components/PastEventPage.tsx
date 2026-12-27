@@ -9,6 +9,7 @@ export function PastEventPage({
   date,
   venue,
   photos,
+  summary,
   stats,
   whatsappUrl = "https://chat.whatsapp.com/G096ufx4BgxLbqPfTnF0EE",
   german = false,
@@ -18,6 +19,8 @@ export function PastEventPage({
   date: string;
   venue: string;
   photos: string[];
+  /** What happened that night, in one or two sentences. */
+  summary?: string;
   stats?: EventStats;
   whatsappUrl?: string;
   german?: boolean;
@@ -35,6 +38,7 @@ export function PastEventPage({
         <p className="mt-3 text-sm text-muted-foreground">
           {date} · {venue}
         </p>
+        {summary && <p className="mt-5 max-w-xl text-lg">{summary}</p>}
         <p className="mt-5 max-w-xl text-muted-foreground">
           {english ? "Keep in touch and follow us for upcoming meetups and community news." : german
             ? "Die Kontakte bleiben. Folge uns für neue Treffen und Nachrichten aus der Community."

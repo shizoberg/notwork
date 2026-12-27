@@ -20,11 +20,18 @@ export const notworkSiteStructuredData: StructuredData = {
       logo: `${siteUrl}/favicon.svg`,
       image: `${siteUrl}/notwork-social.png`,
       description:
-        "İzmir, Ankara ve Münih'te başarısızlık hikâyelerini, gerçek deneyimleri ve doğru bağlantıları bir araya getiren network club.",
+        "İzmir'den çıkan network club. İzmir, Ankara ve Münih'te, başarısızlık hikayelerinin anlatıldığı ve katılımcıların eşleşip tanıştığı networking geceleri düzenler.",
       areaServed: [
         { "@type": "City", name: "İzmir" },
         { "@type": "City", name: "Ankara" },
         { "@type": "City", name: "Münih" },
+      ],
+      founder: { "@type": "Person", name: "Berk Aktaş" },
+      knowsAbout: [
+        "networking etkinlikleri",
+        "başarısızlık hikayeleri",
+        "topluluk",
+        "etkinlikte eşleştirme",
       ],
       sameAs: ["https://www.instagram.com/notwork.ntw/", "https://www.youtube.com/@notwork-izmir"],
       contactPoint: {
@@ -59,6 +66,8 @@ type EventStructuredDataOptions = {
   ticketUrl: string;
   lowPrice: number;
   highPrice: number;
+  /** Google Maps link of the venue. */
+  mapUrl?: string;
   videos?: Array<{
     name: string;
     description: string;
@@ -81,6 +90,7 @@ export function createEventStructuredData({
   ticketUrl,
   lowPrice,
   highPrice,
+  mapUrl,
   videos = [],
 }: EventStructuredDataOptions): StructuredData {
   const eventUrl = `${siteUrl}${path}`;
@@ -103,6 +113,7 @@ export function createEventStructuredData({
         location: {
           "@type": "Place",
           name: venueName,
+          ...(mapUrl && { hasMap: mapUrl }),
           address: {
             "@type": "PostalAddress",
             addressLocality,
@@ -159,6 +170,7 @@ export function ticketPageStructuredData(
     ticketUrl: config.ticketUrl || `${siteUrl}${path}`,
     lowPrice: Math.min(...prices),
     highPrice: Math.max(...prices),
+    mapUrl: config.venueUrl,
   });
 }
 
@@ -173,6 +185,49 @@ export function breadcrumbStructuredData(trail: [name: string, path: string][]):
       name,
       item: `${siteUrl}${path}`,
     })),
+  };
+}
+
+/** Questions exactly as the page shows them. */
+export function faqStructuredData(items: { q: string; a: string }[]): StructuredData {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map(({ q, a }) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })),
+  };
+}
+
+export function articleStructuredData({
+  headline,
+  description,
+  path,
+  image,
+  published,
+  updated,
+}: {
+  headline: string;
+  description: string;
+  path: string;
+  image: string;
+  published: string;
+  updated: string;
+}): StructuredData {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline,
+    description,
+    mainEntityOfPage: `${siteUrl}${path}`,
+    image: toAbsoluteUrl(image),
+    datePublished: published,
+    dateModified: updated,
+    inLanguage: "tr-TR",
+    author: { "@id": notworkOrganizationId },
+    publisher: { "@id": notworkOrganizationId },
   };
 }
 

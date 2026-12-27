@@ -39,7 +39,7 @@ export const documentation: Record<"tr" | "de", Documentation> = {
         id: "etkinlikler",
         title: "Platform ve etkinlik formatları",
         summary:
-          "Notwork yüz yüze etkinlikler düzenler ve etkinlik içinde kullanılan dijital networking araçları geliştirir. Türkiye ve Almanya için ayrı etkinlik takvimleri vardır. Etkinlik sayfası tarih, konum, program ve bilet durumunu gösterir.",
+          "Notwork yüz yüze etkinlikler düzenler ve etkinlik içinde kullanılan dijital networking araçları geliştirir. İzmir, Ankara ve Münih’teki bütün etkinlikler tek takvimdedir. Etkinlik sayfası tarih, konum, program ve bilet durumunu gösterir.",
         entries: [
           [
             "Notwork Sahne",
@@ -48,6 +48,10 @@ export const documentation: Record<"tr" | "de", Documentation> = {
           [
             "Notwork Fast",
             "Daha kısa tanışmalar ve daha çok sohbet için tasarlanmış format. Match, Five ve serbest networking etkinliğin programına göre kullanılabilir.",
+          ],
+          [
+            "Notwork Kulis",
+            "Katılımcılar işte yaşadıklarını isimsiz yazar. Ekibin onayladığı hikâyeler sahnede okunur ve bir uzmanla değerlendirilir.",
           ],
         ],
         link: ["/etkinlikler", "Etkinlik takvimini aç"],
@@ -149,7 +153,7 @@ export const documentation: Record<"tr" | "de", Documentation> = {
         entries: [
           [
             "Masa ve grup kodu",
-            "Bir problem etrafında dört kişilik masa oluşturulur. Grup kodu, sohbet ve görüşme ekranı o masaya aittir.",
+            "Bir problem etrafında beş kişilik masa oluşturulur. Grup kodu, sohbet ve görüşme ekranı o masaya aittir.",
           ],
           [
             "Beş dakikalık tur",
@@ -264,7 +268,7 @@ export const documentation: Record<"tr" | "de", Documentation> = {
         faq: [
           [
             "Türkiye’de Notwork etkinliğini nereden bulurum?",
-            "İzmir’deki ve Türkiye’deki buluşmalar Türkçe etkinlik takviminde, Almanya’daki buluşmalar Almanca takvimde yayımlanır.",
+            "Bütün buluşmalar notwork.me/etkinlikler sayfasındaki takvimdedir. İzmir, Ankara ve Münih’in ayrıca kendi sayfaları vardır.",
           ],
           [
             "Neden henüz eşleşmedim?",

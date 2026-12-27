@@ -5,6 +5,7 @@ import { SiteFooter, SiteNav } from "@/components/SiteNav";
 import { averageRating, listEventReviews, type EventReview } from "@/lib/event-reviews";
 import { nightBreadcrumb } from "@/lib/networking-pages";
 import { createSeo } from "@/lib/seo";
+import { nightSummary } from "./etkinlikler";
 
 const ticketUrl = "https://www.biletimgo.com/etkinlik/notwork-bir-tur-network-eventi-28473";
 const locationUrl = "https://maps.app.goo.gl/YfRXaqhTXdZS7W7n8";
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/14temmuz")({
       keywords: ["14 Temmuz notwork", "İzmir network gecesi", "Mahal Bomonti etkinlik"],
       type: "article",
     }),
-  component: () => <PastEventPage title="notwork" date="14 Temmuz 2026" venue="Mahal Bomonti" photos={["/community/26.jpg", "/community/27.jpg", "/community/25.jpg", "/community/13.jpg", "/community/20.jpg", "/community/8.jpg", "/community/14.jpg", "/community/2.jpg", "/community/6.jpg"]} />,
+  component: () => <PastEventPage summary={nightSummary("/14temmuz")} title="notwork" date="14 Temmuz 2026" venue="Mahal Bomonti" photos={["/community/26.jpg", "/community/27.jpg", "/community/25.jpg", "/community/13.jpg", "/community/20.jpg", "/community/8.jpg", "/community/14.jpg", "/community/2.jpg", "/community/6.jpg"]} />,
 });
 
 const sections = [

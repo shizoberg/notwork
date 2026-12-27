@@ -7088,3 +7088,15 @@ a:hover > .deck > span { translate: 0 -6%; rotate: 0deg; } a:hover > .deck > :nt
 
 /* iOS zooms the page when a focused field has text below 16px. */
 @media (max-width: 767px) { :is(input, select, textarea):is(.text-sm, .text-xs, .profile-input) { font-size: 16px; } }
+
+/* Text people read or look up: the networking guide and the facts on "notwork nedir" */
+.gd { padding-block: 48px; color: #12303b; }
+.gd :is(p, li) { max-width: 62ch; font-size: 18px; line-height: 1.6; } .gd p { margin: 0 0 16px; }
+.gd .gd-by { margin: 0; font-size: 15px; color: #4a6773; }
+.glass-site .gd h2 { max-width: 34ch; margin: 48px 0 14px; font-size: clamp(26px, 3.4vw, 38px); font-weight: 600; line-height: 1.15; } .glass-site .gd > h2:first-child { margin-top: 0; }
+.gd :is(ol, ul) { display: grid; gap: 10px; margin: 0 0 16px; padding-left: 26px; } .gd ol { list-style: decimal; } .gd ul { list-style: disc; }
+.gd p a { text-decoration: underline; text-underline-offset: 4px; }
+.gd table { width: 100%; max-width: 980px; border-collapse: collapse; font-size: 17px; line-height: 1.45; text-align: left; }
+.gd :is(th, td) { padding: 14px 18px 14px 0; border-bottom: 1px solid #12303b26; vertical-align: top; } .gd thead th { font-size: 15px; font-weight: 500; color: #4a6773; } .gd tbody th { font-weight: 600; }
+@media (max-width: 767px) { .gd thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .gd :is(tbody, tr, th, td) { display: block; } .gd tr { padding: 16px 0; border-bottom: 1px solid #12303b26; } .gd tbody :is(th, td) { padding: 0; border: 0; } .gd tbody th { font-size: 19px; } .gd td { margin-top: 6px; } .gd td::before { content: attr(data-label) " "; color: #4a6773; } }
+@media (min-width: 768px) { .gd { padding-block: 84px; } }

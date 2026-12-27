@@ -4,6 +4,7 @@ import { ArrowUpRight, Play } from "lucide-react";
 import { useState } from "react";
 import type { Language } from "@/components/HomeAgenda";
 import { RevealText } from "@/components/HomeMotion";
+import { NotworkFacts } from "@/components/NotworkFacts";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
 
 const photo = (n: number) => `/community/${n}.jpg`;
@@ -150,6 +151,8 @@ export function AboutNotwork({ language }: { language: Language }) {
             </button>
           )}
         </section>
+
+        {language === "tr" && <NotworkFacts />}
 
         <section className="np-join">
           <div className="ev-in">

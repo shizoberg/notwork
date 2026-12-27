@@ -134,7 +134,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "notwork, İzmir’de başarısızlık hikâyelerinin anlatıldığı; gerçek deneyimleri, doğru dersleri ve güçlü bağlantıları buluşturan bir network club.",
+          "notwork; İzmir, Ankara ve Münih’te başarısızlık hikâyelerinin anlatıldığı networking geceleri düzenleyen bir network club.",
       },
       {
         name: "keywords",
@@ -151,7 +151,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         property: "og:description",
         content:
-          "Başarısızlık hikâyelerini dinle, çıkarılan dersleri keşfet ve İzmir’de doğru insanlarla bağlantı kur.",
+          "Başarısızlık hikâyelerini dinle, çıkarılan dersleri keşfet ve doğru insanlarla bağlantı kur.",
       },
       { property: "og:image", content: "https://notwork.me/notwork-social.png" },
       { property: "og:image:width", content: "1080" },
