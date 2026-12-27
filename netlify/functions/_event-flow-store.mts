@@ -138,6 +138,9 @@ export async function mutateEventFlow(
     flow.startedAt = "";
     flow.endsAt = "";
   } else if (action === "start") {
+    // The durations on the admin's screen win, also when they were not saved first.
+    const steps = normalizeSteps(input.steps, event);
+    if (steps.length) flow.steps = steps;
     if (!flow.steps.length) throw new Error("Önce uygulama akışını kaydet");
     flow.currentStepIndex = 0;
     flow.status = "running";

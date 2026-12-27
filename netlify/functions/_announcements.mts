@@ -14,6 +14,31 @@ export const defaultDraft = {
     "https://notwork.me/17-eylul?utm_source=notwork&utm_medium=email&utm_campaign=chill_chat_20260917",
 };
 export type AnnouncementDraft = typeof defaultDraft;
+/** What a new announcement starts from. It cannot be sent before the body is written. */
+export const blankDraft: AnnouncementDraft = {
+  id: "",
+  greeting: "selam {{isim}}",
+  subject: "notwork’te sıradaki etkinlik",
+  preheader: "Tarih, yer ve bilet bilgisi içeride.",
+  body: "Duyuru metnini buraya yaz.",
+  ctaLabel: "Etkinliği incele ve biletini al",
+  ctaUrl: "https://notwork.me/etkinlikler",
+};
+/** The announcement being prepared now; the September one was the first and has no pointer. */
+export async function currentCampaignId(store = announcementStore()) {
+  const row = (await store.get("current-campaign.json", { type: "json" })) as { id: string } | null;
+  return row?.id || campaignId;
+}
+export async function startCampaign(store = announcementStore()) {
+  const id = `duyuru-${new Date().toISOString().slice(0, 10)}-${randomBytes(4).toString("hex")}`;
+  await store.setJSON(`drafts/${id}.json`, {
+    draft: { ...blankDraft, id },
+    updatedAt: new Date().toISOString(),
+    status: "draft",
+  });
+  await store.setJSON("current-campaign.json", { id });
+  return id;
+}
 export type SubscriptionStatus = "unknown" | "subscribed" | "unsubscribed";
 export const announcementStore = () =>
   getStore({ name: "notwork-announcements", consistency: "strong" });
@@ -113,8 +138,8 @@ export async function unsubscribe(token: string, store = announcementStore()) {
   });
   return true;
 }
-export function normalizeDraft(input: Partial<AnnouncementDraft>): AnnouncementDraft {
-  const draft = { ...defaultDraft, ...input, id: campaignId };
+export function normalizeDraft(input: Partial<AnnouncementDraft>, id = campaignId): AnnouncementDraft {
+  const draft = { ...defaultDraft, ...input, id };
   for (const [key, max] of [
     ["subject", 180],
     ["greeting", 200],
@@ -127,6 +152,7 @@ export function normalizeDraft(input: Partial<AnnouncementDraft>): AnnouncementD
       throw new Error("Taslak alanlarını ve uzunluklarını kontrol et.");
   }
   if (/[\r\n]/.test(draft.subject)) throw new Error("Konu tek satır olmalı.");
+  if (!URL.canParse(draft.ctaUrl)) throw new Error("Buton bağlantısı geçerli değil.");
   const url = new URL(draft.ctaUrl);
   if (url.protocol !== "https:" || url.hostname !== "notwork.me")
     throw new Error("Buton güvenli bir notwork.me adresine gitmeli.");

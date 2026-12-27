@@ -1,5 +1,5 @@
 import { encounters } from "./_encounters.mjs";
-import { denyAdmin } from "./_admin-auth.mjs";
+import { adminError, denyAdmin } from "./_admin-auth.mjs";
 import { eventMatchReport } from "./_event-match-report.mjs";
 import { getMatchQuality } from "./_match-quality.mjs";
 import { listEvents } from "./_event-registry-store.mjs";
@@ -147,8 +147,8 @@ export default async (request: Request, _context: Context) => {
       },
       { allowDisabled: true, allowHidden: true, modeOverride: input.mode },
     );
-  } catch {
-    return new Response("Kayıtlar alınamadı", { status: 500 });
+  } catch (error) {
+    return adminError(error, "Kayıtlar alınamadı");
   }
 };
 

@@ -32,7 +32,8 @@ async function adminPayload(
     getAnswers(store),
   ]);
   const results = buildWordcloudResults(event, questions, answers);
-  const answerLimit = Math.max(1, Math.min(160, Number(input.answerLimit) || 80));
+  // A full room gives several hundred answers, and the panel has to be able to hide any of them.
+  const answerLimit = Math.max(1, Math.min(2000, Number(input.answerLimit) || 2000));
   const answerOffset = Math.max(0, Number(input.answerOffset) || 0);
   const visibleAnswerCount = answers.filter((answer) => answer.isVisible).length;
   return {

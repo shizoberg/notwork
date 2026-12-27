@@ -46,6 +46,9 @@ export type DailyAnalyticsSummary = {
     november22: number;
     december10: number;
     december19: number;
+    january17: number;
+    january20: number;
+    january23: number;
     germanyDecember12: number;
   };
   pageTimeTotal: number;
@@ -174,6 +177,16 @@ function isDecember10Ticket(event: StoredAnalyticsEvent) {
  return !isDecember19Ticket(event) && (event.path.includes("/10-aralik") || event.target.includes("/10-aralik") || event.label.includes("10 Aralık") || event.target.includes("networking-eventi-32802"));
 }
 
+/** The page itself, a link to it, or the biletimGO page of that event. */
+function isEventTicket(event: StoredAnalyticsEvent, page: string, ticketId: string, label: string) {
+  return (
+    event.path.startsWith(page) ||
+    event.target.includes(page) ||
+    event.target.includes(ticketId) ||
+    event.label.includes(label)
+  );
+}
+
 export function utcDateKey(date = new Date()) {
   return date.toISOString().slice(0, 10);
 }
@@ -237,6 +250,9 @@ export function summarizeEvents(
   let november22 = 0;
   let december10 = 0;
   let december19 = 0;
+  let january17 = 0;
+  let january20 = 0;
+  let january23 = 0;
   let germanyDecember12 = 0;
   let pageTimeTotal = 0;
   let pageTimeCount = 0;
@@ -315,6 +331,9 @@ export function summarizeEvents(
       if (isNovember22Ticket(event)) november22 += 1;
       if (isDecember10Ticket(event)) december10 += 1;
       if (isDecember19Ticket(event)) december19 += 1;
+      if (isEventTicket(event, "/17-ocak", "17-ocak-35896", "17 Ocak")) january17 += 1;
+      if (isEventTicket(event, "/20-ocak", "20-ocak-35894", "20 Ocak")) january20 += 1;
+      if (isEventTicket(event, "/23-ocak", "23-ocak-35895", "23 Ocak")) january23 += 1;
       if (["/de/12-aralik","/de/en/12-december"].includes(event.path) || event.target.includes("zpuPdQi5yRVIwYi5wP42")) germanyDecember12 += 1;
     }
   }
@@ -327,7 +346,7 @@ export function summarizeEvents(
     skipped,
     counts,
     sessionIds: [...sessionIds],
-    ticketClicksByEvent: { july14, august21, september17, october11, november22, december10, december19, germanyDecember12 },
+    ticketClicksByEvent: { july14, august21, september17, october11, november22, december10, december19, january17, january20, january23, germanyDecember12 },
     pageTimeTotal,
     pageTimeCount,
     topPages,
