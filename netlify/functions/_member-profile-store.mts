@@ -1,4 +1,6 @@
 import { memberCountry, type MemberCountry } from "../../src/lib/member-country.ts";
+import { attendedEvents } from "../../src/lib/attended-events.ts";
+import { normalizeEmail } from "../../src/lib/email.ts";
 import { recordMarketingPreference } from "./_announcements.mjs";
 import { createHash, randomBytes, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
@@ -433,19 +435,18 @@ export async function getMemberConnections(
     ) as Promise<Array<EventNetworkRegistration | null>>,
   ]);
   const profilesByEmail = new Map(
-    profiles.map((memberProfile) => [memberProfile.email, memberProfile]),
+    profiles.map((memberProfile) => [normalizeEmail(memberProfile.email), memberProfile]),
   );
   const sourceMembersByEmail = new Map(
-    sourceMembers.map((member) => [clean(member.email, 120).toLocaleLowerCase("tr-TR"), member]),
+    sourceMembers.map((member) => [normalizeEmail(clean(member.email, 120)), member]),
   );
 
   return connectionRegistrations
     .filter((row): row is EventNetworkRegistration => Boolean(row?.participant?.id))
     .map((row) => {
-      const email = clean(
-        row.profile?.emailNormalized || row.profile?.email,
-        120,
-      ).toLocaleLowerCase("tr-TR");
+      const email = normalizeEmail(
+        clean(row.profile?.emailNormalized || row.profile?.email, 120),
+      );
       const memberProfile = profilesByEmail.get(email);
       const sourceMember = sourceMembersByEmail.get(email);
       const username = clean(
@@ -520,7 +521,7 @@ function groupSourceMembersByEmail(sourceMembers: NetworkMemberRow[]) {
 
   for (const member of sourceMembers) {
     if (isTestMemberEmail(member.email)) continue;
-    const email = clean(member.email, 120).toLocaleLowerCase("tr-TR");
+    const email = normalizeEmail(clean(member.email, 120));
     if (!email) continue;
     grouped.set(email, [...(grouped.get(email) || []), member]);
   }
@@ -547,7 +548,9 @@ function groupSourceMembersByEmail(sourceMembers: NetworkMemberRow[]) {
 export async function syncVerifiedEventMembers(store = getMemberProfileStore()) {
   const sourceMembers = await listSourceMembers();
   const existingProfiles = await getRows<StoredMemberProfile>(store, "profiles/");
-  const existingByEmail = new Map(existingProfiles.map((profile) => [profile.email, profile]));
+  const existingByEmail = new Map(
+    existingProfiles.map((profile) => [normalizeEmail(profile.email), profile]),
+  );
   let syncedCount = 0;
 
   for (const { member, attendedEvents } of groupSourceMembersByEmail(sourceMembers)) {
@@ -565,7 +568,7 @@ export async function syncVerifiedEventMembers(store = getMemberProfileStore()) 
       })) as StoredMemberProfile | null);
     // A shared username is not proof of identity. Only the same directory card (an admin-approved
     // e-mail change) may move a profile to a new address; anyone else gets a separate profile.
-    if (existing && existing.email !== email && existing.memberId !== member.id) {
+    if (existing && normalizeEmail(existing.email) !== email && existing.memberId !== member.id) {
       username = `${username.slice(0, 70)}-${hashToken(email).slice(0, 6)}`;
       existing = (await store.get(profileKey(username), {
         type: "json",
@@ -676,17 +679,7 @@ type NewMemberRegistration = {
 const allowedEventClaims = new Set([
   "germany-community",
   "referral",
-  "19-aralik-2026",
-  "14-aralik-2026",
-  "22-kasim-2026",
-  "21-agustos-2026",
-  "14-temmuz-2026",
-  "22-mayis-2026",
-  "10-nisan-2026",
-  "8-mart-2026",
-  "10-subat-2026",
-  "16-ocak-2026",
-  "8-aralik-2025",
+  ...attendedEvents.map((event) => event.id),
 ]);
 
 function registrationUsername(name: string) {
@@ -725,7 +718,7 @@ export async function registerMemberProfile(
   store = getMemberProfileStore(),
 ) {
   const name = clean(input.name, 100);
-  const email = clean(input.email, 120).toLocaleLowerCase("tr-TR");
+  const email = normalizeEmail(clean(input.email, 120));
   const password = clean(input.password, 120);
   const attendedEventClaim = clean(input.attendedEventClaim, 80);
   const germany = attendedEventClaim === "germany-community";
@@ -757,8 +750,8 @@ export async function registerMemberProfile(
     listSourceMembers(),
   ]);
   if (
-    profiles.some((profile) => profile.email === email) ||
-    sourceMembers.some((member) => clean(member.email, 120).toLocaleLowerCase("tr-TR") === email)
+    profiles.some((profile) => normalizeEmail(profile.email) === email) ||
+    sourceMembers.some((member) => normalizeEmail(clean(member.email, 120)) === email)
   ) {
     throw new Error("Bu e-posta için profil zaten var. Giriş ekranını kullan.");
   }
@@ -861,10 +854,9 @@ export async function activateEventAttendeeMember(
   registration: EventNetworkRegistration,
   store = getMemberProfileStore(),
 ) {
-  const email = clean(
-    registration.profile?.emailNormalized || registration.profile?.email,
-    120,
-  ).toLocaleLowerCase("tr-TR");
+  const email = normalizeEmail(
+    clean(registration.profile?.emailNormalized || registration.profile?.email, 120),
+  );
   const eventId = clean(
     registration.participant?.eventId || registration.profile?.attendedEvent,
     80,
@@ -883,7 +875,8 @@ export async function activateEventAttendeeMember(
     type: "json",
     consistency: "strong",
   })) as StoredMemberProfile | null;
-  let existing = directProfile?.email === email ? directProfile : null;
+  let existing =
+    directProfile && normalizeEmail(directProfile.email) === email ? directProfile : null;
 
   if (!existing) {
     const emailIndex = (await store.get(profileEmailKey(email), {
@@ -900,7 +893,7 @@ export async function activateEventAttendeeMember(
   }
 
   let username = existing?.username || requestedUsername;
-  if (!existing && directProfile && directProfile.email !== email) {
+  if (!existing && directProfile && normalizeEmail(directProfile.email) !== email) {
     username = `${requestedUsername.slice(0, 70)}-${hashToken(email).slice(0, 6)}`;
   }
 
@@ -1078,13 +1071,15 @@ export async function requestForgottenMemberPassword(
   store = getMemberProfileStore(),
   locale: "de" | "tr" = "tr",
 ) {
-  const email = clean(requestedEmail, 120).toLocaleLowerCase("tr-TR");
+  const email = normalizeEmail(clean(requestedEmail, 120));
   const { gmailStatus, sendGmailOnce } = await import("./_gmail.mjs");
   if (!(await gmailStatus()).connected)
     throw new Error("Şifre e-postası servisi şu an hazır değil");
 
   const profiles = await getRows<StoredMemberProfile>(store, "profiles/");
-  const profile = profiles.find((candidate) => candidate.email === email);
+  const profile =
+    profiles.find((candidate) => candidate.email === email) ||
+    profiles.find((candidate) => normalizeEmail(candidate.email) === email);
   if (!profile || ["rejected", "suspended", "pending"].includes(profile.status)) return;
 
   const hour = new Date().toISOString().slice(0, 13);
@@ -1261,13 +1256,15 @@ export async function importTemporaryCredentials(
   store = getMemberProfileStore(),
 ) {
   const profiles = await getRows<StoredMemberProfile>(store, "profiles/");
-  const profilesByEmail = new Map(profiles.map((profile) => [profile.email, profile]));
+  const profilesByEmail = new Map(
+    profiles.map((profile) => [normalizeEmail(profile.email), profile]),
+  );
   const profilesByUsername = new Map(profiles.map((profile) => [profile.username, profile]));
   let importedCount = 0;
   let skippedCount = 0;
 
   for (const record of records.slice(0, 500)) {
-    const email = clean(record.email, 120).toLocaleLowerCase("tr-TR");
+    const email = normalizeEmail(clean(record.email, 120));
     const username = clean(record.username, 80).toLocaleLowerCase("tr-TR");
     const credential = record.credential;
     const validCredential =
@@ -1301,12 +1298,18 @@ export async function loginMemberProfile(
   password: string,
   store = getMemberProfileStore(),
 ) {
-  const normalizedIdentity = clean(identity, 120).toLocaleLowerCase("tr-TR");
+  const normalizedIdentity = normalizeEmail(clean(identity, 120));
   const profiles = await getRows<StoredMemberProfile>(store, "profiles/");
-  const matchedProfile = profiles.find(
-    (candidate) =>
-      candidate.username === normalizedIdentity || candidate.email === normalizedIdentity,
-  );
+  const matchedProfile =
+    profiles.find(
+      (candidate) =>
+        candidate.username === normalizedIdentity || candidate.email === normalizedIdentity,
+    ) ||
+    profiles.find((candidate) =>
+      [candidate.username, candidate.email].some(
+        (value) => normalizeEmail(value) === normalizedIdentity,
+      ),
+    );
   if (!matchedProfile) return null;
   if (!(await verifyPassword(password, matchedProfile.credential))) return null;
   if (matchedProfile.status === "pending") {
@@ -1351,7 +1354,7 @@ export async function getMemberFiveSummary(identifier: string, store = getMember
   })) as StoredMemberProfile | null;
 
   if (!profile && normalizedIdentifier.includes("@")) {
-    const emailIndex = (await store.get(profileEmailKey(normalizedIdentifier), {
+    const emailIndex = (await store.get(profileEmailKey(normalizeEmail(normalizedIdentifier)), {
       type: "json",
       consistency: "strong",
     })) as { username?: string } | null;
@@ -1476,7 +1479,7 @@ export async function updateMemberProfile(
     type: "json",
     consistency: "strong",
   })) as NetworkMemberRow | null;
-  if (member && member.email.trim().toLowerCase() === profile.email.trim().toLowerCase()) {
+  if (member && normalizeEmail(member.email) === normalizeEmail(profile.email)) {
     await memberStore.setJSON(key, {
       ...member,
       country: profile.country,
@@ -1581,7 +1584,7 @@ async function networkingDirectoryProfile(profile: StoredMemberProfile) {
     type: "json",
     consistency: "strong",
   })) as NetworkMemberRow | null;
-  if (!member || member.email.trim().toLowerCase() !== profile.email.trim().toLowerCase())
+  if (!member || normalizeEmail(member.email) !== normalizeEmail(profile.email))
     return null;
   return {
     username: member.username,
@@ -1817,15 +1820,15 @@ export async function createAdminMemberProfile(
   store = getMemberProfileStore(),
 ) {
   const name = clean(input.name, 100);
-  const email = clean(input.email, 120).toLowerCase();
+  const email = normalizeEmail(clean(input.email, 120));
   if (name.length < 3 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || isTestMemberEmail(email)) {
     throw new Error("Geçerli ad ve e-posta gerekli");
   }
   const profiles = await getRows<StoredMemberProfile>(store, "profiles/");
-  const existing = profiles.find((profile) => profile.email.trim().toLowerCase() === email);
+  const existing = profiles.find((profile) => normalizeEmail(profile.email) === email);
   if (existing) return { created: false, profile: publicProfile(existing), credentials: [] };
   const sourceMembers = await listSourceMembers();
-  const source = sourceMembers.find((member) => member.email.trim().toLowerCase() === email);
+  const source = sourceMembers.find((member) => normalizeEmail(member.email) === email);
   const taken = new Set([...profiles, ...sourceMembers].map((row) => row.username));
   const base = registrationUsername(name);
   let username = source?.username || base;

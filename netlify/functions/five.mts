@@ -1,3 +1,4 @@
+import { normalizeEmail } from "../../src/lib/email.ts";
 import { selectEvent, selectMeetingPoints } from "../../src/lib/select-event.js";
 import type { Config, Context } from "@netlify/functions";
 import { fiveTables, hasFiveTable } from "./_five-tables.mjs";
@@ -148,7 +149,9 @@ async function resolveIdentity(request: Request, input: FiveInput) {
         name: `${registration.profile.firstName} ${registration.profile.lastName}`.trim(),
         firstName: registration.profile.firstName,
         username: memberSummary?.username || registration.profile.username,
-        email: registration.profile.emailNormalized || registration.profile.email,
+        email: normalizeEmail(
+          registration.profile.emailNormalized || registration.profile.email,
+        ),
         publicCode: registration.participant.publicCode,
         photoUrl: memberSummary?.photoUrl || "",
         profileUrl:

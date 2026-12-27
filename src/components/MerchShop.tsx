@@ -104,6 +104,7 @@ function Looks() {
 }
 
 export function MerchProductPage({ product }: { product: MerchProduct }) {
+  const { upcoming } = splitSiteEvents();
   const [shown, setShown] = useState(0);
   const [size, setSize] = useState("");
   const [count, setCount] = useState(1);
@@ -210,16 +211,21 @@ export function MerchProductPage({ product }: { product: MerchProduct }) {
               </Details>
               <Details title="Almadan önce gör">
                 <p>
-                  Sıradaki geceler:{" "}
-                  {splitSiteEvents().upcoming.map((event, index) => (
-                    <span key={event.id}>
-                      {index > 0 && ", "}
-                      <Link to={event.href ?? "/etkinlikler"}>
-                        {shortDay(event.dateIso)} {event.city}
-                      </Link>
-                    </span>
-                  ))}
-                  . Gelmeden önce ürünün masada olup olmayacağını sor.
+                  {upcoming.length > 0 && (
+                    <>
+                      Sıradaki geceler:{" "}
+                      {upcoming.map((event, index) => (
+                        <span key={event.id}>
+                          {index > 0 && ", "}
+                          <Link to={event.href ?? "/etkinlikler"}>
+                            {shortDay(event.dateIso)} {event.city}
+                          </Link>
+                        </span>
+                      ))}
+                      .{" "}
+                    </>
+                  )}
+                  Gelmeden önce ürünün masada olup olmayacağını sor.
                 </p>
               </Details>
             </form>

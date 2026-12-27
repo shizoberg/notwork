@@ -423,7 +423,18 @@ export function getEventRegistryStore() {
   return getStore({ name: storeName, consistency: "strong" });
 }
 
-export async function ensureEventRegistrySeeded() {
+let seeding: Promise<void> | undefined;
+
+/** Seeding only adds what is missing, so once per process is enough; every phone polls through here. */
+export function ensureEventRegistrySeeded() {
+  seeding ??= seedEventRegistry().catch((error) => {
+    seeding = undefined;
+    throw error;
+  });
+  return seeding;
+}
+
+async function seedEventRegistry() {
   const store = getEventRegistryStore();
   const seeded = await store.get(seededKey, { type: "json", consistency: "strong" });
   if (!seeded) {

@@ -217,7 +217,8 @@ export default async (request: Request, _context: Context) => {
       if (action === "register") {
         if (
           memberSession &&
-          clean(input.email, 120).toLocaleLowerCase("tr-TR") !== memberSession.profile.email
+          normalizeEmail(clean(input.email, 120)) !==
+            normalizeEmail(memberSession.profile.email)
         ) {
           return new Response("Açık profil oturumundaki e-posta ile devam etmelisin", {
             status: 403,

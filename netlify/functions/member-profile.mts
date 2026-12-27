@@ -1,3 +1,4 @@
+import { normalizeEmail } from "../../src/lib/email.ts";
 import { sharedProfilesUrl } from "./_shared-profiles.mjs";
 import { createHash } from "node:crypto";
 import type { Config, Context } from "@netlify/functions";
@@ -226,7 +227,7 @@ export default async (request: Request, _context: Context) => {
     }
 
     if (action === "login") {
-      const identity = clean(input.identity, 120).toLocaleLowerCase("tr-TR");
+      const identity = normalizeEmail(clean(input.identity, 120));
       const password = clean(input.password, 120);
       const limit = await checkLoginLimit(request, identity);
       if (!limit.allowed)
@@ -244,7 +245,7 @@ export default async (request: Request, _context: Context) => {
     }
 
     if (action === "requestPasswordReset") {
-      const email = clean(input.email, 120).toLocaleLowerCase("tr-TR");
+      const email = normalizeEmail(clean(input.email, 120));
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return new Response("Geçerli bir e-posta yaz", { status: 400 });
       }

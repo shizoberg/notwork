@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import type { FormEvent } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
 import { addEventReview } from "@/lib/event-reviews";
 import { createSeo } from "@/lib/seo";
@@ -51,11 +51,13 @@ async function imageToDataUrl(file: File) {
 }
 
 function EventReviewPage() {
-  const [eventId, setEventId] = useState(() => {
-    if (typeof window === "undefined") return events[0].id;
+  const [eventId, setEventId] = useState(events[0].id);
+  // Read after mount: the server does not know the query, so both must first render the same event.
+  useEffect(() => {
     const requestedEvent = new URLSearchParams(window.location.search).get("event");
-    return (events.find((event) => event.id === requestedEvent) || events[0]).id;
-  });
+    const match = events.find((event) => event.id === requestedEvent);
+    if (match) setEventId(match.id);
+  }, []);
   const [name, setName] = useState("");
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");

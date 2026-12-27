@@ -245,7 +245,7 @@ test("admin pages allow only their own scripts and cannot be framed or cached", 
   assert.ok(!/script-src[^;]*unsafe/.test(policy));
   assert.equal(response.headers.get("cache-control"), "no-store, private");
   assert.equal(response.headers.get("x-frame-options"), "DENY");
-  for (const path of ["/admin", "/admin/", "/adminlaunch", "/kulis-panel", "/on-basvuru-admin", "/launch-space-kontrol"])
+  for (const path of ["/admin", "/admin/", "/adminlaunch", "/kulis-panel", "/on-basvuru-admin", "/launch-space-kontrol", "/notwork-izmir", "/notwork-ankara", "/notwork-munih"])
     assert.equal(isAdminPath(path), true, path);
   for (const path of ["/", "/networking", "/kulis", "/launch-space"]) assert.equal(isAdminPath(path), false, path);
 });

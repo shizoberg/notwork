@@ -1,3 +1,4 @@
+import { normalizeEmail } from "./email";
 export type EventNetworkProfile = {
   id: string;
   username: string;
@@ -137,7 +138,7 @@ export function cleanEventNetworkText(value: unknown, maxLength: number) {
 }
 
 export function normalizeEventEmail(value: string) {
-  return value.trim().toLocaleLowerCase("tr-TR");
+  return normalizeEmail(value);
 }
 
 export function splitFullName(profile: Pick<EventNetworkProfile, "firstName" | "lastName">) {

@@ -1,3 +1,4 @@
+import { normalizeEmail } from "../../src/lib/email.ts";
 import { getStore } from "@netlify/blobs";
 import { adminRequest } from "./_admin-auth.mjs";
 import type { Config, Context } from "@netlify/functions";
@@ -137,7 +138,7 @@ async function createApplication(request: Request) {
   }
 
   const input = (await request.json()) as StartupApplicationInput;
-  const email = clean(input.email, 120).toLowerCase();
+  const email = normalizeEmail(clean(input.email, 120));
   const name = clean(input.name, 100);
   const projectSummary = clean(input.projectSummary, 2_000);
 

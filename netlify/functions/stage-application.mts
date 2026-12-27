@@ -1,3 +1,4 @@
+import { normalizeEmail } from "../../src/lib/email.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { denyAdmin } from "./_admin-auth.mjs";
 import { getStore } from "@netlify/blobs";
@@ -23,7 +24,7 @@ export default async (request: Request) => {
     const row = {
       id: randomUUID(),
       name: clean(input.name, 80),
-      email: clean(input.email, 120).toLowerCase(),
+      email: normalizeEmail(clean(input.email, 120)),
       phone: clean(input.phone, 30),
       title: clean(input.title, 100),
       story: clean(input.story, 2000),

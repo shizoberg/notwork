@@ -1,3 +1,4 @@
+import { normalizeEmail } from "../../src/lib/email.ts";
 import { getStore } from "@netlify/blobs";
 import { adminError, adminRequest } from "./_admin-auth.mjs";
 import type { Config, Context } from "@netlify/functions";
@@ -30,9 +31,9 @@ const storeNames = [
 ];
 
 function normalize(value: unknown) {
-  return typeof value === "string"
-    ? value.trim().toLocaleLowerCase("tr-TR").replace(/\s+/g, " ")
-    : "";
+  if (typeof value !== "string") return "";
+  if (value.includes("@")) return normalizeEmail(value);
+  return value.trim().toLocaleLowerCase("tr-TR").replace(/\s+/g, " ");
 }
 
 function decodeKey(value: string) {

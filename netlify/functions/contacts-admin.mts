@@ -1,3 +1,4 @@
+import { normalizeEmail } from "../../src/lib/email.ts";
 import {
   announcementStore,
   subscriptionStatus,
@@ -46,7 +47,7 @@ export async function collectContacts() {
   const contacts = new Map<string, Contact>();
   let excludedTestRows = 0;
   const add = (emailValue: unknown, nameValue: unknown, source: string, groups: string[] = []) => {
-    const email = text(emailValue).toLowerCase();
+    const email = normalizeEmail(text(emailValue));
     if (isTestMemberEmail(email)) {
       excludedTestRows++;
       return;
@@ -159,7 +160,7 @@ export async function testMembers(remove = false) {
 }
 
 export async function deleteContact(email: string) {
-  email = email.trim().toLowerCase();
+  email = normalizeEmail(email);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Geçerli e-posta gerekli");
   const database = getMemberProfileDatabaseInfo();
   if (database.mode !== "live") throw new Error("Canlı üye veritabanı gerekli");
@@ -175,21 +176,22 @@ export async function deleteContact(email: string) {
   for (const { key } of await rows(announcements, `preferences/${hash(email)}/`))
     await announcements.delete(key);
   for (const { key, row } of await rows(announcements, "tokens/"))
-    if (text(row.email).toLowerCase() === email) await announcements.delete(key);
+    if (normalizeEmail(text(row.email)) === email) await announcements.delete(key);
   let removed = 0;
   const usernames = new Set<string>();
   const profileStore = getMemberProfileStore();
   for (const { key, row } of await rows(profileStore, "profiles/")) {
-    if (text(row.email).toLowerCase() !== email) continue;
+    if (normalizeEmail(text(row.email)) !== email) continue;
     usernames.add(text(row.username));
     await profileStore.delete(`photos/${text(row.id)}`);
+    await profileStore.delete(`profile-emails/${hash(text(row.email))}.json`);
     await profileStore.delete(key);
     removed++;
   }
   await profileStore.delete(`profile-emails/${hash(email)}.json`);
   const memberStore = getStore({ name: database.memberSourceStoreName, consistency: "strong" });
   for (const { key, row } of await rows(memberStore, "members/")) {
-    if (text(row.email).toLowerCase() !== email) continue;
+    if (normalizeEmail(text(row.email)) !== email) continue;
     usernames.add(text(row.username));
     await memberStore.delete(key);
     removed++;

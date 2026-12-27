@@ -1,3 +1,4 @@
+import { normalizeEmail } from "../../src/lib/email.ts";
 import { createHash, randomBytes } from "node:crypto";
 import { getStore } from "@netlify/blobs";
 
@@ -17,7 +18,7 @@ export type SubscriptionStatus = "unknown" | "subscribed" | "unsubscribed";
 export const announcementStore = () =>
   getStore({ name: "notwork-announcements", consistency: "strong" });
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
-export const normalizeEmail = (email: string) => email.trim().toLowerCase();
+export { normalizeEmail };
 const escape = (value: string) =>
   value
     .replace(/&/g, "&amp;")

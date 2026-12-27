@@ -1,3 +1,4 @@
+import { normalizeEmail } from "../../src/lib/email.ts";
 import { memberCountry, type MemberCountry } from "../../src/lib/member-country.ts";
 import { recordMarketingPreference } from "./_announcements.mjs";
 import { getStore } from "@netlify/blobs";
@@ -227,7 +228,7 @@ export default async (request: Request, _context: Context) => {
       getNetworkingDirectoryState(),
     ]);
     const attendees = await listAttendees(
-      new Set(rows.map((row) => row.email.trim().toLocaleLowerCase("tr-TR")).filter(Boolean)),
+      new Set(rows.map((row) => normalizeEmail(row.email)).filter(Boolean)),
     );
     const members = [...rows]
       .sort((first, second) => second.createdAt.localeCompare(first.createdAt))
@@ -284,11 +285,11 @@ export default async (request: Request, _context: Context) => {
 
     await ensureSeeded(store);
     // Never replace a card from here; changes go through PATCH and admin approval.
-    const email = member.email.toLowerCase(); // Not tr-TR: it turns the "I" of an address into "ı".
+    const email = normalizeEmail(member.email); // Not tr-TR: it turns the "I" of an address into "ı".
     const taken = (await getRows(store)).some(
       (row) =>
         row.username === member.username ||
-        row.email.trim().toLowerCase() === email,
+        normalizeEmail(row.email) === email,
     );
     const created =
       !taken && (await store.setJSON(memberKey(member), member, { onlyIfNew: true })).modified;

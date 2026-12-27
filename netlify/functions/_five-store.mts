@@ -1,3 +1,4 @@
+import { normalizeEmail as normalizeAddress } from "../../src/lib/email.ts";
 import { selectEvent } from "../../src/lib/select-event.js";
 import { createHash } from "node:crypto";
 import { getStore } from "@netlify/blobs";
@@ -246,7 +247,7 @@ export function cleanFiveText(value: unknown, maxLength: number) {
 }
 
 function normalizeEmail(value: unknown) {
-  return cleanFiveText(value, 120).toLocaleLowerCase("tr-TR");
+  return normalizeAddress(cleanFiveText(value, 120));
 }
 
 function hash(value: string) {

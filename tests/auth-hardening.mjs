@@ -252,5 +252,24 @@ assert.equal(
 );
 assert.equal((await call(net, { action: "resume" }, { cookie: nil.cookie })).status, 200);
 
+// Capital letters keep pointing to the same mailbox: tr-TR lower-casing once made "ı" out of "I".
+const capital = await signUp("Ilgaz Deneme", "ILGAZ@EXAMPLE.ORG");
+assert.equal(capital.data.profile.email, "ilgaz@example.org");
+const login = (identity, password = "Parola12345") =>
+  call(member, { action: "login", identity, password });
+assert.equal((await login("Ilgaz@Example.org")).status, 200);
+// An account stored with the broken spelling can sign in, is not duplicated, and gets its reset mail.
+const memberStore = s.blobs.stores.get("notwork-member-profiles");
+const legacyKey = `profiles/${capital.data.username}.json`;
+const { data: legacy } = memberStore.rows.get(legacyKey);
+await memberStore.setJSON(legacyKey, { ...legacy, email: "ılgaz@example.org" });
+assert.equal((await login("ILGAZ@example.org")).status, 200);
+assert.equal((await signUp("Ilgaz Deneme", "ilgaz@example.org")).status, 400);
+assert.equal(
+  (await call(member, { action: "requestPasswordReset", email: "ILGAZ@example.org" })).status,
+  200,
+);
+assert.equal(mails.at(-1).to, "ilgaz@example.org");
+
 await s.cleanup();
 console.log("PASS auth hardening: admin limit, member cards, proven contacts, event sessions");
