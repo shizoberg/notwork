@@ -2455,19 +2455,21 @@
   flex-wrap: wrap;
   gap: 0 16px;
   margin-top: 8px;
-  font-size: clamp(13px, 3.6vw, 14px);
+  font-size: 12px;
   font-weight: 500;
-  line-height: 24px;
+  line-height: 20px;
   color: #33505b;
 }
 .event-meta-line > :is(span, a) {
   position: relative;
-  padding-left: 20px;
+  padding-left: 17px;
 }
 .event-meta-line svg {
   position: absolute;
-  top: 5px;
+  top: 4px;
   left: 0;
+  width: 12px;
+  height: 12px;
 }
 .event-meta-line a:hover {
   text-decoration: underline;
@@ -6239,6 +6241,7 @@ a.next-card:hover .next-card-foot svg { transform: translate(3px, -3px); }
 .event-page .ep-gallery :is(img, video) { animation: ep-open .7s cubic-bezier(.16, 1, .3, 1) both; }
 @keyframes ep-open { from { opacity: 0; transform: scale(1.07); } }
 .event-page .ep-gallery .font-brand { font-size: clamp(48px, 13vw, 104px); line-height: .85; }
+.event-page .ep-gallery:has(.ep-corner)::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, #0d181dd9); pointer-events: none; } .event-page .ep-gallery .ep-corner { position: absolute; z-index: 1; right: 16px; bottom: 14px; max-width: 18em; margin: 0; color: #fff; font-size: 12px; line-height: 1.25; text-align: right; pointer-events: none; } .event-page .ep-gallery .ep-corner b { display: block; margin-bottom: 3px; font-family: var(--font-brand); font-size: 21px; font-weight: 400; line-height: 1; } @media (min-width: 640px) { .event-page .ep-gallery .ep-corner { right: 26px; bottom: 26px; font-size: 14px; } .event-page .ep-gallery .ep-corner b { font-size: 28px; } }
 .event-page .ep-thumbs button { border-radius: 10px; border-color: transparent; opacity: .62; transition: opacity .2s; }
 .event-page .ep-thumbs button:hover, .event-page .ep-thumbs button[class*="border-primary"] { opacity: 1; }
 .event-page .ep-thumbs button[class*="border-primary"] { border-color: var(--ink); }
@@ -6617,8 +6620,8 @@ a.ev-card:focus-visible { outline: 3px solid #12303b; outline-offset: 5px; borde
 @media (prefers-reduced-motion: no-preference) { .em-stamp { animation: em-stamp .5s cubic-bezier(.2, 1.6, .4, 1) backwards; } .em-them > span { animation: em-rise .4s .1s ease-out backwards; } @keyframes em-stamp { from { opacity: 0; transform: translateX(-50%) rotate(8deg) scale(1.9); } } @keyframes em-rise { from { opacity: 0; transform: translateY(12px); } } }
 
 /* Add to calendar, below the date and place on ticket pages */
-.ep-calendar { font-size: clamp(13px, 3.6vw, 14px); font-weight: 500; color: #33505b; }
-.ep-calendar summary { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; cursor: pointer; list-style: none; } .ep-calendar summary::-webkit-details-marker { display: none; }
+.ep-calendar { font-size: 12px; font-weight: 500; color: #33505b; }
+.ep-calendar summary svg { width: 12px; height: 12px; } .ep-calendar summary { display: inline-flex; align-items: center; gap: 5px; min-height: 24px; cursor: pointer; list-style: none; } .ep-calendar summary::-webkit-details-marker { display: none; }
 .ep-calendar u { font-weight: 600; text-underline-offset: 3px; }
 .ep-calendar > div { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 6px; }
 .ep-calendar a { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #33505b59; border-radius: 12px; background: #fff; font-weight: 600; color: #0d181d; } .ep-calendar a:hover { border-color: #0d181d; }

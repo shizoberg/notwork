@@ -43,6 +43,8 @@ export type EventGalleryImage = {
   loop?: boolean;
   controls?: boolean;
   hideCaption?: boolean;
+  /** One short line under the event name, small, in the bottom right corner. */
+  corner?: string;
   hideSubtitle?: boolean;
 };
 
@@ -209,7 +211,7 @@ export function EventProductPage({ config: announced }: { config: EventProductCo
               : "below",
         ),
       {
-        // On phones the bottom of the screen is covered by the floating button.
+        // On phones the bottom of the screen holds the floating buttons.
         rootMargin: window.innerWidth >= 1024 ? "0px" : "0px 0px -135px 0px",
         threshold: 0.5,
       },
@@ -283,9 +285,11 @@ export function EventProductPage({ config: announced }: { config: EventProductCo
             : "Anlaşmalı bilet sayfamıza yönlendiriliyorsunuz."}
         </div>
       ) : null}
-      {panelPosition !== "visible" && !config.ended ? (
+      {/* Before the tickets a floating button would only cover them. */}
+      {panelPosition !== "visible" &&
+      !config.ended &&
+      !(panelPosition === "below" && selectedOption.checkoutUrl) ? (
         <FloatingTicketCta
-          showOptions={panelPosition === "below" && !choice && !!selectedOption.checkoutUrl}
           config={config}
           selectedOption={selectedOption}
           onTicketRedirect={showTicketRedirectNotice}
@@ -387,7 +391,7 @@ function EventGallery({
           }`}
         />
         <div
-          className={`absolute left-3 flex items-end justify-between gap-3 sm:left-7 sm:gap-4 ${
+          className={`absolute left-3 z-10 flex items-end justify-between gap-3 sm:left-7 sm:gap-4 ${
             image.hideCaption
               ? `right-auto ${image.controls ? "bottom-16" : "bottom-3 sm:bottom-7"}`
               : image.controls
@@ -405,7 +409,7 @@ function EventGallery({
               ) : null}
             </div>
           ) : null}
-          <div className="flex gap-2">
+          <div className="flex flex-none gap-2">
             <GalleryButton
               label={english ? "Previous image" : german ? "Vorheriges Bild" : "Önceki görsel"}
               onClick={() => onMove(-1)}
@@ -420,6 +424,12 @@ function EventGallery({
             </GalleryButton>
           </div>
         </div>
+        {image.corner && (
+          <p className="ep-corner">
+            <b>{imageTitle}</b>
+            {image.corner}
+          </p>
+        )}
       </div>
 
       <div className="ep-thumbs mt-2 flex snap-x gap-1.5 overflow-x-auto pb-1 sm:mt-3 sm:gap-3">
@@ -961,7 +971,6 @@ function EventFlow({ config }: { config: EventProductConfig }) {
 }
 
 function FloatingTicketCta({
-  showOptions,
   config,
   selectedOption,
   onTicketRedirect,
@@ -969,7 +978,6 @@ function FloatingTicketCta({
   config: EventProductConfig;
   selectedOption: EventTicketOption;
   onTicketRedirect: () => void;
-  showOptions: boolean;
 }) {
   const className =
     "ep-float fixed bottom-3 z-40 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/20 bg-[#071416]/94 px-3 py-2 text-xs font-bold text-white shadow-[0_18px_55px_rgba(5,22,24,0.3)] backdrop-blur-xl transition hover:-translate-y-0.5 hover:bg-primary-deep sm:bottom-5 sm:min-h-12 sm:px-4";
@@ -985,18 +993,6 @@ function FloatingTicketCta({
         Katılım için başvur <ArrowRight size={16} />
       </a>
     );
-  if (showOptions) {
-    return (
-      <a
-        href="#biletler"
-        className={className}
-        data-analytics-label={`${config.date} biletleri gör`}
-      >
-        <Ticket size={16} aria-hidden="true" /> Biletleri gör
-        <span className="px-2 py-1">{formatLira(selectedOption.price)}</span>
-      </a>
-    );
-  }
   const content = (
     <>
       <Ticket size={15} />{" "}

@@ -2,26 +2,25 @@ import { createFileRoute } from "@tanstack/react-router";
 import { EventProductPage, type EventProductConfig } from "@/components/EventProductPage";
 import { kulisStory } from "@/components/NightStory";
 import { biletimgoTickets } from "@/lib/biletimgo-tickets";
+import { fixedEventPhotos, pickEventPhotos, ticketGallery } from "@/lib/event-photos";
 import { interviewSlide } from "@/lib/interview-slide";
 import { createSeo } from "@/lib/seo";
 import { ticketPageStructuredData } from "@/lib/structured-data";
 import { eventConfig as sahne } from "./22-kasim";
 
-// Stage photos from earlier notwork nights; the opening one is the empty stage.
-const stagePhotos = [
-  { n: 22, label: "kulis", alt: "Sahnede tek başına duran mikrofon ve notwork afişi" },
-  { n: 24, label: "sahne", alt: "Sahnede mikrofonla konuşan konuşmacı" },
-  { n: 8, label: "sohbet", alt: "Sahnede sohbet eden iki kişi" },
-  { n: 21, label: "sunum", alt: "Karanlık salonda ekran önünde sunum" },
-  { n: 14, label: "hikaye", alt: "Sahnede hikayesini anlatan konuşmacı" },
-];
-
-const stageSlides = stagePhotos.map(({ n, label, alt }) => ({
-  src: `/community/${n}.jpg`,
-  label,
-  alt,
-  hideCaption: true,
-}));
+const slides = {
+  corner: "İşte yaşananı isimsiz konuşuyoruz",
+  drawing: {
+    src: "/gece/kulis.jpg",
+    label: "o akşam",
+    alt: "Çizim: Seyirci telefonuna yaşadığını isimsiz yazıyor, sahnede konuk uzman ve İrem oturuyor, ekranda yaşadığını yaz, sahnede konuşalım yazıyor",
+    hideCaption: true,
+  },
+  interview: interviewSlide(
+    2,
+    "Röportaj: Etkinlikte yeni insanlarla tanışan bir katılımcı anlatıyor",
+  ),
+};
 
 export const eventConfig: EventProductConfig = {
   ...sahne,
@@ -44,17 +43,7 @@ export const eventConfig: EventProductConfig = {
     "İşte yaşadığın mobbingi isimsiz yaz, sahnede birlikte değerlendirelim. Bir psikolog veya avukat da ikinci yorumu yapsın.",
   descriptionContent: undefined,
   tags: ["Mobbing hikayeleri", "Uzman yorumu"],
-  gallery: [
-    stageSlides[0],
-    {
-      src: "/gece/kulis.jpg",
-      label: "o akşam",
-      alt: "Çizim: Seyirci telefonuna yaşadığını isimsiz yazıyor, sahnede konuk uzman ve İrem oturuyor, ekranda yaşadığını yaz, sahnede konuşalım yazıyor",
-      hideCaption: true,
-    },
-    ...stageSlides.slice(1),
-    interviewSlide(2, "Röportaj: Etkinlikte yeni insanlarla tanışan bir katılımcı anlatıyor"),
-  ],
+  gallery: ticketGallery(fixedEventPhotos, slides),
   tickets: biletimgoTickets({
     slug: "notwork-kulis-izmir-23-ocak",
     single: { price: 600, id: 81169 },
@@ -76,6 +65,9 @@ const description =
   "İşte yaşadığın mobbingi isimsiz yaz, sahnede birlikte değerlendirelim. Psikolog veya avukat yorumuyla notwork kulis, 23 Ocak 2027'de İzmir Sosyal Sahne'de.";
 
 export const Route = createFileRoute("/23-ocak")({
+  // Picked on the server, so every visit opens with other photos.
+  loader: () => pickEventPhotos(),
+  staleTime: Infinity,
   head: () =>
     createSeo({
       title: "23 Ocak İzmir Etkinliği: Mobbing Hikayeleri | notwork kulis",
@@ -87,5 +79,10 @@ export const Route = createFileRoute("/23-ocak")({
       ],
       structuredData: ticketPageStructuredData(eventConfig, "/23-ocak", description),
     }),
-  component: () => <EventProductPage config={eventConfig} />,
+  component: TicketPage,
 });
+
+function TicketPage() {
+  const gallery = ticketGallery(Route.useLoaderData(), slides);
+  return <EventProductPage config={{ ...eventConfig, gallery }} />;
+}
