@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { EventProductPage, type EventProductConfig } from "@/components/EventProductPage";
-import { KulisStory } from "@/components/KulisStory";
+import { kulisStory } from "@/components/NightStory";
 import { biletimgoTickets } from "@/lib/biletimgo-tickets";
 import { interviewSlide } from "@/lib/interview-slide";
 import { createSeo } from "@/lib/seo";
@@ -46,9 +46,9 @@ export const eventConfig: EventProductConfig = {
   gallery: [
     stageSlides[0],
     {
-      src: "/kulis/sahne.jpg",
+      src: "/gece/kulis.jpg",
       label: "o akşam",
-      alt: "Çizim: Kulis sahnesinde konuk uzman ve elinde mikrofonla İrem karşılıklı oturuyor, ekranda yaşadığını yaz, sahnede konuşalım yazıyor",
+      alt: "Çizim: Seyirci telefonuna yaşadığını isimsiz yazıyor, sahnede konuk uzman ve İrem oturuyor, ekranda yaşadığını yaz, sahnede konuşalım yazıyor",
       hideCaption: true,
     },
     ...stageSlides.slice(1),
@@ -64,7 +64,7 @@ export const eventConfig: EventProductConfig = {
   interviews: true,
   night: undefined,
   nightDemo: undefined,
-  story: <KulisStory />,
+  story: kulisStory,
   ticketGift: undefined,
   ticketUrl: "https://www.biletimgo.com/etkinlik/notwork-kulis-izmir-23-ocak-35895",
   waitlist: undefined,

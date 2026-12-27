@@ -34,12 +34,13 @@ test("ticket pages offer matching before the tickets", async () => {
   for (const path of ["/17-ocak", "/20-ocak", "/23-ocak"]) {
     const page = await html(path);
     assert.ok(page.includes("Etkinliğe kalan süre") && page.includes("gelenler anlatıyor"));
-    assert.ok(page.includes("o akşam ne olacak?"));
+    assert.ok(page.includes('id="deneyim"') && page.includes('href="#deneyim"'));
     assert.ok(page.includes('id="primary-ticket-cta"') && page.includes('id="uygulama"'));
     assert.ok(page.indexOf('class="ep-teaser"') < page.indexOf('id="biletler"'));
     assert.equal(page.includes("uzman yorumlar"), path === "/23-ocak");
-    assert.equal(page.includes('class="kt-stage"'), path === "/23-ocak");
+    assert.ok(page.includes(`data-night="${path === "/23-ocak" ? "kulis" : "sahne"}"`));
   }
+  assert.ok((await html("/fast")).includes('data-night="fast"'));
   assert.ok(!(await html("/9-ekim")).includes("Etkinliğe kalan süre"));
 });
 

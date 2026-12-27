@@ -170,10 +170,15 @@ function Experience() {
               </button>
             ))}
           </div>
-          <Link to={next?.href ?? "/etkinlikler"} className="xp-next">
+          <Link
+            to={next?.href ?? (format.name === "fast" ? "/fast" : "/etkinlikler")}
+            className="xp-next"
+          >
             {next
               ? `${nightDate.format(new Date(next.dateIso))}, ${next.city}`
-              : "Etkinlikleri gör"}
+              : format.name === "fast"
+                ? "Fast nasıl geçiyor?"
+                : "Etkinlikleri gör"}
             <ArrowUpRight size={20} aria-hidden="true" />
           </Link>
         </div>
