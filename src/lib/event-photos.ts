@@ -2,7 +2,7 @@ import type { EventGalleryImage } from "@/components/EventProductPage";
 
 type Photo = { file: string; label: string; alt: string; y: number };
 
-// The photos of the ticket pages, all from the stage. To add one, put the file in public/community
+// The photos of the ticket pages. To add one, put the file in public/community
 // and add a line. `y` keeps the faces in the wide crop on phones.
 const openers: Photo[] = [
   {
@@ -13,23 +13,24 @@ const openers: Photo[] = [
   },
   { file: "8", label: "sahne", alt: "Sahnede mikrofonla sohbet eden iki kişi", y: 33 },
 ];
-const speakers: Photo[] = [
-  { file: "14", label: "hikaye", alt: "Sahnede mikrofonla hikayesini anlatan biri", y: 22 },
-  { file: "24", label: "anlatım", alt: "Sahnede mikrofonla konuşan biri", y: 17 },
-  { file: "ekim/09096", label: "sohbet", alt: "Sahnede mikrofonla bir şey anlatan biri", y: 24 },
-  { file: "ekim/09351", label: "konuşma", alt: "Sahnede elinde mikrofonla konuşan biri", y: 28 },
-  { file: "ekim/09402", label: "röportaj", alt: "Sahnede mikrofonla gülen iki kişi", y: 53 },
+const crowds: Photo[] = [
+  { file: "25", label: "hep birlikte", alt: "Gecenin sonunda çekilen toplu fotoğraf", y: 78 },
+  { file: "20", label: "bahçe", alt: "Bahçede sohbet eden kalabalık", y: 83 },
+  { file: "27", label: "salon", alt: "Dolu salonda gülümseyen katılımcılar", y: 85 },
+  { file: "3", label: "networking", alt: "Işıkların altında sohbet eden katılımcılar", y: 30 },
+  { file: "ekim/08951", label: "tanışma", alt: "Bahçede sohbet eden bir grup", y: 53 },
+  { file: "ekim/09394", label: "sohbet", alt: "Salonda ayakta sohbet eden kalabalık", y: 80 },
 ];
-const hall: Photo[] = [
-  { file: "ekim/09391", label: "sunum", alt: "Sahnede iki kişi, biri mikrofonla konuşuyor", y: 36 },
-  { file: "ekim/08983", label: "salon", alt: "Mikrofonla konuşan biri ve onu izleyenler", y: 60 },
-  {
-    file: "ekim/08967",
-    label: "ekran",
-    alt: "Dinleyicilerin önünde mikrofonla konuşan biri",
-    y: 47,
-  },
-  { file: "ekim/08985", label: "sahne önü", alt: "Dolu salonda mikrofonla konuşan biri", y: 50 },
+const smiles: Photo[] = [
+  { file: "2", label: "bar masası", alt: "Bar masasında gülen üç kişi", y: 15 },
+  { file: "6", label: "masa", alt: "Masada gülümseyen iki katılımcı", y: 10 },
+  { file: "9", label: "karşılama", alt: "Karşılama masasında gülen katılımcılar", y: 15 },
+  { file: "ekim/08844", label: "ekip", alt: "Barın önünde gülümseyen dört kişi", y: 36 },
+  { file: "ekim/08906", label: "kurabiye", alt: "Ellerinde kurabiyeyle gülen üç kişi", y: 42 },
+  { file: "ekim/08923", label: "yan yana", alt: "Yan yana gülümseyen üç kişi", y: 32 },
+  { file: "ekim/08953", label: "selfie", alt: "Birlikte selfie çeken üç kişi", y: 38 },
+  { file: "ekim/08959", label: "kahkaha", alt: "Kurabiyelerin arkasında kahkaha atan biri", y: 47 },
+  { file: "ekim/09407", label: "sohbet", alt: "Bahçede bir masada gülüşen üç kişi", y: 47 },
 ];
 
 const shuffled = <T>(list: T[]) =>
@@ -38,14 +39,14 @@ const shuffled = <T>(list: T[]) =>
     .sort((a, b) => a.order - b.order)
     .map(({ item }) => item);
 
-/** Five photos for one visit: always the same two first, then two speakers and one of the hall. */
+/** Five photos for one visit: always the same two first, then two crowds and a smile, mixed. */
 export const pickEventPhotos = () => [
   ...openers,
-  ...shuffled([...shuffled(speakers).slice(0, 2), ...shuffled(hall).slice(0, 1)]),
+  ...shuffled([...shuffled(crowds).slice(0, 2), ...shuffled(smiles).slice(0, 1)]),
 ];
 
 /** The same five every time, for search engines and link previews. */
-export const fixedEventPhotos = [...openers, ...speakers.slice(0, 2), hall[0]];
+export const fixedEventPhotos = [...openers, ...crowds.slice(0, 2), smiles[0]];
 
 /** The photo row of a ticket page: two photos, the drawing of the night, more photos, an interview. */
 export function ticketGallery(
