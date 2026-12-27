@@ -20,6 +20,8 @@ const stageSlides = stagePhotos.map(({ n, label, alt }) => ({
   src: `/community/${n}.jpg`,
   label,
   alt,
+  // Phones show a wide crop: keep the heads in it.
+  position: "50% 18%",
   hideCaption: true,
   corner: "İşte yaşananı isimsiz konuşuyoruz",
 }));
