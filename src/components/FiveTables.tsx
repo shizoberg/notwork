@@ -1,3 +1,4 @@
+import { deviceStorage } from "@/lib/device-storage";
 import { selectEvent, selectMeetingPoints } from "@/lib/select-event";
 import { useEffect, useState } from "react";
 import { SiteNav } from "./SiteNav";
@@ -48,7 +49,7 @@ const demoPerson = {
   problem: "İlk müşterilerime nasıl ulaşırım?",
 };
 function demoRequest(action: string, input: Record<string, unknown>): Payload {
-  const saved = JSON.parse(localStorage.getItem("five-tables-demo") || "null") || {
+  const saved = JSON.parse(deviceStorage.getItem("five-tables-demo") || "null") || {
     state: emptyTables(),
     offset: 0,
     board: demoBoard,
@@ -123,7 +124,7 @@ function demoRequest(action: string, input: Record<string, unknown>): Payload {
       title: input.title,
       description: input.description,
     });
-  localStorage.setItem("five-tables-demo", JSON.stringify(saved));
+  deviceStorage.setItem("five-tables-demo", JSON.stringify(saved));
   return {
     identity: demoPerson,
     board: saved.board,
@@ -135,7 +136,7 @@ export function FiveTables({ entry }: {
   entry?: { selection: EventSelection; accessToken: string; path: string };
 } = {}) {
   const selectOnly = entry?.path === selectEvent.path; const requirePhoto = !selectOnly;
-  const accessToken = () => entry?.accessToken || localStorage.getItem(getFiveEventTokenStorageKey()) || "";
+  const accessToken = () => entry?.accessToken || deviceStorage.getItem(getFiveEventTokenStorageKey()) || "";
   const [codeOpen, setCodeOpen] = useState(false);
   const [transitionAction, setTransitionAction] = useState("");
   const [message, setMessage] = useState("");
@@ -185,7 +186,7 @@ export function FiveTables({ entry }: {
           if (!preview && !entry) {
             const registration = await resumeEventNetwork();
             if (registration.accessToken)
-              localStorage.setItem(getFiveEventTokenStorageKey(), registration.accessToken);
+              deviceStorage.setItem(getFiveEventTokenStorageKey(), registration.accessToken);
           }
           if (active) await request();
         } catch (e) {

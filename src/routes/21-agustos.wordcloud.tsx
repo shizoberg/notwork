@@ -3,6 +3,7 @@ import { ArrowLeft, Check, ChevronRight, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
 import { EventFlowBanner } from "@/components/EventFlowBanner";
+import { deviceStorage } from "@/lib/device-storage";
 import { cleanWordcloudAnswer, type WordcloudQuestion } from "@/lib/event-wordcloud";
 import { getEventSelectionFromLocation, withEventSelection } from "@/lib/event-registry";
 import { previewEvent, useEventPreview } from "@/lib/event-preview";
@@ -79,7 +80,7 @@ function WordcloudParticipantPage() {
           return;
         }
         const existing =
-          typeof window !== "undefined" ? localStorage.getItem(sessionStorageKey) || "" : "";
+          typeof window !== "undefined" ? deviceStorage.getItem(sessionStorageKey) || "" : "";
         const bootstrap = await getWordcloudBootstrap(existing);
         if (ignore) return;
         setSessionId(existing);
@@ -141,7 +142,7 @@ function WordcloudParticipantPage() {
           answer: nextSentQuestions[question.id],
         })),
       });
-      localStorage.setItem(sessionStorageKey, saved.sessionId);
+      deviceStorage.setItem(sessionStorageKey, saved.sessionId);
       setSessionId(saved.sessionId);
       setSubmitted(true);
       setMessage("Cevapların buluta eklendi ✨");

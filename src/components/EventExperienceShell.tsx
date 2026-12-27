@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, Navigate, useLocation } from "@tanstack/react-router";
 import { Home, Network, MessagesSquare, Sparkles } from "lucide-react";
+import { deviceStorage } from "@/lib/device-storage";
 import { getPublicEventContext, withEventSelection, type NotworkEvent } from "@/lib/event-registry";
 import { previewEvent, useEventPreview } from "@/lib/event-preview";
 import { syncEventSessionAliases } from "@/lib/event-session";
@@ -34,13 +35,6 @@ export function EventExperienceShell({ children }: { children: ReactNode }) {
       next = { title: "eşleşmen bulunuyor", detail: "yeni bağlantılar aranıyor" };
     } else if (pathname === "/21-agustos/wordcloud") {
       next = { title: "ortak fikirler açılıyor", detail: "kelimeler bir araya geliyor" };
-    } else if (
-      pathname === "/linkler" &&
-      typeof window !== "undefined" &&
-      window.sessionStorage.getItem("ntw-entry-transition") === "code"
-    ) {
-      window.sessionStorage.removeItem("ntw-entry-transition");
-      next = { title: "etkinlik açılıyor", detail: "notwork zamanı" };
     }
 
     if (!next) {
@@ -90,7 +84,7 @@ export function EventExperienceShell({ children }: { children: ReactNode }) {
           candidates.find((candidate) => candidate.entry.isOpen) ||
           candidates[0] || null;
       // Restore both identifiers before mounting apps that read their session once.
-      if (activeEvent) syncEventSessionAliases(localStorage, activeEvent);
+      if (activeEvent) syncEventSessionAliases(deviceStorage, activeEvent);
       setEvent(activeEvent);
       setLoading(false);
     }
