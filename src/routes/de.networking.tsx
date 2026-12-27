@@ -8,6 +8,7 @@ export const Route = createFileRoute("/de/networking")({
       "/de/networking",
       "Networking",
       "Finde Menschen in der notwork Community und entdecke ihre Profile.",
+      true,
     ),
   component: () => <NetworkingExperience german />,
 });

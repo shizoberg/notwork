@@ -8,7 +8,6 @@
 - [notwork nedir?](https://notwork.me/notwork-nedir): Felsefe, etkinlik akışı ve networking modeli.
 - [Etkinlikler](https://notwork.me/etkinlikler): Güncel ve geçmiş notwork etkinlikleri.
 - [Community](https://notwork.me/community): Etkinlik fotoğrafları, topluluk sistemi ve bağlantılar.
-- [Networking ağı](https://notwork.me/networking): notwork üyeleri ve profesyonel bağlantı ağı.
 - [Sponsor](https://notwork.me/sponsor): Marka iş birlikleri ve sponsorluk modelleri.
 - [Startup](https://notwork.me/startup): Girişimlerin kendilerini ve ihtiyaçlarını paylaşabildiği program.
 
