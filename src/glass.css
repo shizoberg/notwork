@@ -6896,7 +6896,7 @@ body:has(.ku) { background: #f4f9fa; } .ku-logo { margin-bottom: 40px; font-fami
 @media (min-width: 1024px) {
   .event-page main > section:first-child .max-w-7xl { padding-block: 24px 28px; }
   .event-page .ep-gallery > div:first-child { height: clamp(440px, calc(100svh - 216px), 720px); max-height: none; aspect-ratio: auto; } .event-page .ep-thumbs button { width: 72px; min-width: 0; aspect-ratio: 1; }
-  .event-page .ep-panel { padding: 20px 24px; } .event-page .ep-panel h1 { margin-top: 10px; } .event-page .ep-panel h1 + p { margin-top: 8px; font-size: 15px; line-height: 1.45; }
+  .event-page .ep-panel { padding: 20px 24px; } .event-page .ep-panel h1 { margin-top: 10px; } .event-page .ep-panel h1 + p { margin-top: 8px; font-size: 13px; line-height: 1.45; }
   .event-page #biletler { margin-top: 12px; } .event-page .ep-pick { font-size: 26px; } .event-page .ep-perk { margin-top: 5px; } .event-page #biletler > .grid { margin-top: 10px; gap: 8px; }
   .event-page .ep-ticket { min-height: 66px; padding: 9px 14px; } .event-page .ep-buy { min-height: 52px; margin-top: 12px; padding-block: 8px; }
 }

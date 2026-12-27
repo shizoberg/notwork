@@ -547,9 +547,7 @@ function PurchasePanel({
             {config.titleSubtitle}
           </p>
         ) : null}
-        <p className="ep-desc">
-          {config.descriptionContent || config.description}
-        </p>
+        <p className="ep-desc">{config.descriptionContent || config.description}</p>
         <div
           className="event-meta-line"
           aria-label={
