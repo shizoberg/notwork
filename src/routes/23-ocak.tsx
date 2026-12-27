@@ -7,13 +7,13 @@ import { createSeo } from "@/lib/seo";
 import { ticketPageStructuredData } from "@/lib/structured-data";
 import { eventConfig as sahne } from "./22-kasim";
 
-// Stage photos from earlier notwork nights; the opening one is the empty stage.
+// Photos from earlier notwork nights.
 const stagePhotos = [
-  { n: 22, label: "kulis", alt: "Sahnede tek başına duran mikrofon ve notwork afişi" },
-  { n: 24, label: "sahne", alt: "Sahnede mikrofonla konuşan konuşmacı" },
-  { n: 8, label: "sohbet", alt: "Sahnede sohbet eden iki kişi" },
-  { n: 21, label: "sunum", alt: "Karanlık salonda ekran önünde sunum" },
-  { n: 14, label: "hikaye", alt: "Sahnede hikayesini anlatan konuşmacı" },
+  { n: 2, label: "tanışma", alt: "Bar masasında telefonlarına bakıp gülen üç kişi" },
+  { n: 8, label: "sahne", alt: "Sahnede sohbet eden iki kişi" },
+  { n: 19, label: "sohbet", alt: "Ayakta sohbet eden üç kişi" },
+  { n: 26, label: "salon", alt: "Salonda oturan katılımcılar" },
+  { n: 25, label: "hep birlikte", alt: "Gecenin sonunda hep birlikte çekilen fotoğraf" },
 ];
 
 const stageSlides = stagePhotos.map(({ n, label, alt }) => ({
@@ -21,6 +21,7 @@ const stageSlides = stagePhotos.map(({ n, label, alt }) => ({
   label,
   alt,
   hideCaption: true,
+  corner: "İşte yaşananı isimsiz konuşuyoruz",
 }));
 
 export const eventConfig: EventProductConfig = {

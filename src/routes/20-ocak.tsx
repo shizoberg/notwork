@@ -8,11 +8,11 @@ import { ticketPageStructuredData } from "@/lib/structured-data";
 import { eventConfig as sahne } from "./22-kasim";
 
 const photos = [
-  { n: 8, label: "sahne", alt: "Sahnede sohbet eden iki kişi" },
-  { n: 14, label: "hikaye", alt: "Sahnede hikayesini anlatan konuşmacı" },
-  { n: 26, label: "salon", alt: "Salonda oturan katılımcılar" },
-  { n: 21, label: "sunum", alt: "Karanlık salonda ekran önünde sunum" },
-  { n: 3, label: "networking", alt: "Sohbet eden katılımcılar" },
+  { n: 9, label: "karşılama", alt: "Karşılama masasında gülen katılımcılar" },
+  { n: 14, label: "sahne", alt: "Sahnede hikayesini anlatan konuşmacı" },
+  { n: 18, label: "sohbet", alt: "Sohbet eden iki kişi, birinin elinde fotoğraf makinesi" },
+  { n: 17, label: "masa", alt: "Masada gülümseyen iki katılımcı" },
+  { n: 25, label: "hep birlikte", alt: "Gecenin sonunda hep birlikte çekilen fotoğraf" },
 ];
 
 const slides = photos.map(({ n, label, alt }) => ({
@@ -20,6 +20,7 @@ const slides = photos.map(({ n, label, alt }) => ({
   label,
   alt,
   hideCaption: true,
+  corner: "Olmayan işleri konuşup tanışıyoruz",
 }));
 
 export const eventConfig: EventProductConfig = {
