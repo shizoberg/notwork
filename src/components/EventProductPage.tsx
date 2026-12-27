@@ -103,6 +103,8 @@ export type EventProductConfig = {
   night?: EventNightPart[];
   /** A small version of the night to try, next to those parts. */
   nightDemo?: EventNightDemo;
+  /** The night told while scrolling, in place of those parts. */
+  story?: ReactNode;
   ticketGift?: string;
   /** Included in every ticket, shown above the options. */
   ticketPerk?: string;
@@ -205,6 +207,7 @@ export function EventProductPage({ config }: { config: EventProductConfig }) {
           </div>
         </section>
 
+        {config.story}
         {config.night && <EventNight parts={config.night} demo={config.nightDemo} />}
         {!config.english && !config.german && <EventMatch />}
         {config.flow.length > 0 && <EventFlow config={config} />}
