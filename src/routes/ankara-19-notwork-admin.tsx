@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { LaunchAdminPanel } from "./adminlaunch";
+import { LaunchAdminPanel } from "@/components/launch-space/LaunchAdminPanel";
 import { experienceBySlug } from "@/lib/experience-events";
 import { ExperienceContext } from "@/lib/event-experience";
 const event = experienceBySlug("19-aralik-ankara-2026");

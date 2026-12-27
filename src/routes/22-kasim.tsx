@@ -5,7 +5,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { EventProductPage, type EventProductConfig } from "@/components/EventProductPage";
 import { nightBreadcrumb } from "@/lib/networking-pages";
 import { createSeo } from "@/lib/seo";
-import { nightSummary } from "./etkinlikler";
+import { nightSummary } from "@/lib/event-catalog";
 import { createEventStructuredData } from "@/lib/structured-data";
 import { eventConfig as previousSahne } from "./9-ekim";
 

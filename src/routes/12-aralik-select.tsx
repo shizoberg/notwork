@@ -6,7 +6,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { FiveTables } from "@/components/FiveTables";
 import { selectEvent } from "@/lib/select-event";
-import "@/launch-space.css";
 
 export const Route = createFileRoute("/12-aralik-select")({
   head: () => ({ meta: [{ title: "nodes x select point · 12 Aralık" }, { name: "robots", content: "noindex,nofollow" }] }),

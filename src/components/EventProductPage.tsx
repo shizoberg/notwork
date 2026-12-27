@@ -114,7 +114,7 @@ export type EventProductConfig = {
   /** A small version of the night to try, next to those parts. */
   nightDemo?: EventNightDemo;
   /** The night told while scrolling, in place of those parts. */
-  story?: ComponentProps<typeof NightStory>;
+  story?: ComponentProps<typeof NightStory>["night"];
   ticketGift?: string;
   /** Included in every ticket, shown above the options. */
   ticketPerk?: string;
@@ -257,7 +257,7 @@ export function EventProductPage({ config: announced }: { config: EventProductCo
           </div>
         </section>
 
-        {config.story && <NightStory {...config.story} />}
+        {config.story && <NightStory night={config.story} />}
         {config.night && <EventNight parts={config.night} demo={config.nightDemo} />}
         {!config.english && !config.german && <EventMatch />}
         {config.flow.length > 0 && <EventFlow config={config} />}

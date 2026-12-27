@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { LaunchSpace } from "./launch-space";
+import { LaunchSpace } from "@/components/launch-space/LaunchSpace";
 import { decemberExperiences } from "@/lib/experience-events";
 import { ExperienceContext } from "@/lib/event-experience";
 const event = decemberExperiences[2];

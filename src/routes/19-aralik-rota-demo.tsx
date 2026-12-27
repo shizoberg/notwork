@@ -3,7 +3,6 @@ import { UserRound, Radio, Layers, Network, Route as RouteIcon } from "lucide-re
 import { createFileRoute } from "@tanstack/react-router";
 import { NetworkRouteScreen } from "@/components/launch-space/NetworkRouteScreen";
 import { rankNetworkRoute } from "@/lib/network-route";
-import "@/launch-space.css";
 
 const self = { id: "self", name: "Sen", isSelf: true, intro: "Yeni fikirler üzerinde birlikte üretmek istiyorum.", jobTitle: "Girişimci", offers: ["ürün", "tasarım"], offersDetail: "Ürün tasarımı ve kullanıcı araştırması", needs: "Yazılım, pazarlama ve yatırım desteği" };
 const candidates = [

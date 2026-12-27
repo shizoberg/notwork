@@ -1,3 +1,4 @@
+import "@/launch-space.css";
 // Sketch of Sosyal Sahne (İzmir) for Five: numbered tables and the two overflow meeting points.
 // The participant's own meeting point is highlighted.
 type Spot = { id: string; label: string; x: number; y: number; w: number; h: number };

@@ -5,7 +5,7 @@ import { SiteFooter, SiteNav } from "@/components/SiteNav";
 import { averageRating, listEventReviews, type EventReview } from "@/lib/event-reviews";
 import { nightBreadcrumb } from "@/lib/networking-pages";
 import { createSeo } from "@/lib/seo";
-import { nightSummary } from "./etkinlikler";
+import { nightSummary } from "@/lib/event-catalog";
 
 const ticketUrl = "https://www.biletimgo.com/etkinlik/notwork-bir-tur-network-eventi-28473";
 const locationUrl = "https://maps.app.goo.gl/YfRXaqhTXdZS7W7n8";

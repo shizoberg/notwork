@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { EventProductPage, type EventProductConfig } from "@/components/EventProductPage";
-import { sahneStory } from "@/components/NightStory";
 import { biletimgoTickets } from "@/lib/biletimgo-tickets";
 import { fixedEventPhotos, pickEventPhotos, ticketGallery } from "@/lib/event-photos";
 import { interviewSlide } from "@/lib/interview-slide";
@@ -52,7 +51,7 @@ export const eventConfig: EventProductConfig = {
   interviews: true,
   night: undefined,
   nightDemo: undefined,
-  story: sahneStory,
+  story: "sahne",
   ticketGift: undefined,
   ticketPerk: "Bir içecek dahil",
   ticketUrl: "https://www.biletimgo.com/etkinlik/notwork-sahne-izmir-17-ocak-35896",

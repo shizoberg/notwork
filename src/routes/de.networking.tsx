@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { germanySeo } from "@/components/germany/GermanySite";
-import { NetworkingExperience } from "./networking";
+import { NetworkingExperience } from "@/components/NetworkingExperience";
 
 export const Route = createFileRoute("/de/networking")({
   head: () =>

@@ -3,8 +3,7 @@ import { useEffect, useState } from "react";
 import { createNoIndexSeo } from "@/lib/seo";
 import { pollRequest, novemberEventSlug, type PollPayload } from "@/lib/event-poll";
 import { defaultLaunchFlow, getLaunchFlow } from "@/lib/launch-flow";
-import { NodeMark } from "./launch-space";
-import "@/launch-space.css";
+import { NodeMark } from "@/components/launch-space/MatchWaiting";
 export const Route = createFileRoute("/launch-space-sahne")({
   head: () =>
     createNoIndexSeo({

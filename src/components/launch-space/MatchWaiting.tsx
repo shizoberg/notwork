@@ -1,3 +1,4 @@
+import "@/launch-space.css";
 export function NodeMark() {
   return (
     <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">

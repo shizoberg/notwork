@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { PastEventPage } from "@/components/PastEventPage";
 import { germanySeo } from "@/components/germany/GermanySite";
-import { germanCatalog } from "./etkinlikler";
+import { germanCatalog } from "@/lib/event-catalog";
 import { eventConfig as stage } from "./22-kasim";
 
 export const Route = createFileRoute("/de/archiv/$eventId")({

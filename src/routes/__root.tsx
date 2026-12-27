@@ -134,7 +134,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "notwork; İzmir, Ankara ve Münih’te başarısızlık hikâyelerinin anlatıldığı networking geceleri düzenleyen bir network club.",
+          "notwork; İzmir, Ankara ve Münih’te başarısızlık hikâyelerinin anlatıldığı networking etkinlikleri düzenleyen bir network club.",
       },
       {
         name: "keywords",
