@@ -372,7 +372,7 @@ function EventGallery({
               controls={image.controls}
               playsInline
               preload="metadata"
-              className="h-full w-full object-cover animate-in fade-in duration-300"
+              className={`h-full w-full object-cover animate-in fade-in duration-300 ${image.controls ? "ep-talk" : ""}`}
               style={{ objectPosition: image.position }}
             />
           ) : (

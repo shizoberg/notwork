@@ -5,6 +5,8 @@ export const interviewSlide = (n: 1 | 2, alt: string): EventGalleryImage => ({
   src: `/interviews/21-agustos-roportaj-${n}.mp4`,
   poster: `/interviews/21-agustos-roportaj-${n}-poster.jpg`,
   mediaType: "video",
+  // Keeps both the faces and the burned-in subtitles in the frame on phones.
+  position: n === 1 ? "50% 50%" : "50% 64%",
   label: "röportaj",
   alt,
   controls: true,
