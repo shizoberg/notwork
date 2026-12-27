@@ -201,23 +201,25 @@ export function EventProductPage({ config: announced }: { config: EventProductCo
   useEffect(() => {
     const primaryTicket = document.getElementById("primary-ticket-cta");
     if (!primaryTicket || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(
-      ([entry]) =>
-        setPanelPosition(
-          entry.intersectionRatio >= 0.5
-            ? "visible"
-            : entry.boundingClientRect.top < 0
-              ? "above"
-              : "below",
-        ),
-      {
-        // On phones the bottom of the screen holds the floating buttons.
-        rootMargin: window.innerWidth >= 1024 ? "0px" : "0px 0px -135px 0px",
-        threshold: 0.5,
-      },
+    // On phones the bottom of the screen holds the floating buttons.
+    const covered = window.innerWidth >= 1024 ? 0 : 135;
+    const place = ([entry]: IntersectionObserverEntry[]) => {
+      const { top, height } = entry.boundingClientRect;
+      const middle = top + height / 2;
+      setPanelPosition(
+        middle < 0 ? "above" : middle > window.innerHeight - covered ? "below" : "visible",
+      );
+    };
+    // The second one also notices a jump from under the tickets straight back to the top.
+    const observers = ["0px", "100000px"].map(
+      (above) =>
+        new IntersectionObserver(place, {
+          rootMargin: `${above} 0px -${covered}px 0px`,
+          threshold: 0.5,
+        }),
     );
-    observer.observe(primaryTicket);
-    return () => observer.disconnect();
+    observers.forEach((observer) => observer.observe(primaryTicket));
+    return () => observers.forEach((observer) => observer.disconnect());
   }, []);
 
   if (!selectedOption) return null;
