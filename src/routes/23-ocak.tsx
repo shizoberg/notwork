@@ -19,7 +19,7 @@ const stageSlides = stagePhotos.map(({ n, label, alt }) => ({
   src: `/community/${n}.jpg`,
   label,
   alt,
-  hideSubtitle: n !== 22,
+  hideCaption: true,
 }));
 
 export const eventConfig: EventProductConfig = {

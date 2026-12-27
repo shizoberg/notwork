@@ -18,7 +18,7 @@ const slides = photos.map(({ n, label, alt }) => ({
   src: `/community/${n}.jpg`,
   label,
   alt,
-  hideSubtitle: n !== 8,
+  hideCaption: true,
 }));
 
 export const eventConfig: EventProductConfig = {
