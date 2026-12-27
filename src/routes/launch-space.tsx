@@ -483,7 +483,7 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
     });
     if (!r.ok) {
       const message = await r.text();
-      if (token && !/^launch(Guest|EmailSignIn|SignIn|SignInComplete|DeviceResume)$/.test(action) && sessionLost(message)) relogin();
+      if (token && !/^launch(Guest|SignIn|SignInComplete|DeviceResume)$/.test(action) && sessionLost(message)) relogin();
       throw Object.assign(new Error(message), { status: r.status });
     }
     return r.json();
@@ -502,14 +502,12 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
         try {
           const result = await network("launchDeviceResume", {email:email.trim(),accessToken:token || readDeviceStorage(tokenKeyFor(dataset?.id)) || ""});
           accept(result); return;
-        } catch { /* New device: open the registration directly with the e-mail. */ }
-        const direct = await network("launchEmailSignIn", { email: email.trim() });
-        accept(direct);
+        } catch { /* New device: the owner of the address gets a one-time link. */ }
+        await network("launchSignIn", { email: email.trim() });
+        setSignInNotice("Bu adresle kaydın varsa giriş bağlantısını gönderdik. 15 dakika içinde aç; gelmezse etkinlik ekibinden girişini açmasını iste.");
         return;
       }
-      const result = signInLink
-        ? await network("launchSignInComplete", { accessToken: signInLink })
-        : await network("launchDeviceResume", { email: email.trim(), accessToken: token || readDeviceStorage(tokenKeyFor(dataset?.id)) || "" });
+      const result = await network("launchSignInComplete", { accessToken: signInLink });
       accept(result);
       clearSignInLink();
     } catch (error) {
@@ -665,13 +663,13 @@ const draftKeyFor = (datasetId?: string) => "launch-space:draft" + keySuffix(dat
             <LaunchEventHeader flow={flow} />
             <form className="ls-form ls-panel ls-entry-form ls-return-form" onSubmit={recoverSession}>
               <h1>Etkinliğe geri dön</h1>
-              <p className="ls-entry-description">Kayıt olurken yazdığın e-postayı yaz, hemen kaydına dönelim.</p>
+              <p className="ls-entry-description">{signInLink ? "Bağlantın hazır, kaydına dönebilirsin." : "Kayıt olurken yazdığın e-postayı yaz. Yeni bir cihazdaysan sana giriş bağlantısı gönderelim."}</p>
               {!signInLink && <label>E-posta
                 <input type="email" required autoComplete="email" placeholder="E-posta adresin" value={email}
                   onChange={(event) => setEmail(event.target.value)} />
               </label>}
               <button className="ls-primary" disabled={busy}>
-                {busy ? "Bekle…" : "Oturumu aç"}
+                {busy ? "Bekle…" : signInLink ? "Oturumu aç" : "Devam et"}
               </button>
               <button type="button" className="ls-secondary" onClick={() => {
                 clearSignInLink(); setDeviceResume(Boolean(signInLink)); setSignInNotice(""); setError("");

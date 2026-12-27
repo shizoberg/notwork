@@ -33,6 +33,12 @@ await registry.setPrimaryEvent(event.id);
 const members = await sandbox.load("_member-profile-store");
 const handlers = {};
 for (const name of [
+  "share-image",
+  "admin-session",
+  "announcements-admin",
+  "contacts-admin",
+  "pre-application",
+  "kulis",
   "event-registry",
   "event-registry-admin",
   "event-network",
@@ -48,7 +54,7 @@ for (const name of [
   "event-wordcloud-admin",
   "five-admin",
   "five", "event-wordcloud",
-  "post-event-survey", "five-stage",
+  "post-event-survey", "five-stage", "networking-members",
 ])
   handlers[name] = (await sandbox.load(name)).default;
 async function profile(name, email) {
@@ -115,6 +121,26 @@ for (const [i, p] of demoPeople.entries()) {
   );
   if (!r.ok) throw Error(await r.text());
 }
+// Sample cards so /networking and its people finder can be tried. A repeated start answers 409.
+for (const [name, title, skills] of [
+  ["Ada Örnek", "Grafik tasarımcı", "tasarım, illüstrasyon, marka"],
+  ["Can Örnek", "Yazılım geliştirici", "react, backend, mobil uygulama"],
+  ["Elif Örnek", "Pazarlama uzmanı", "pazarlama, reklam, sosyal medya"],
+  ["Bora Örnek", "Mimar", "mimarlık, iç mimari"],
+  ["Selin Örnek", "İçerik üreticisi", "video, fotoğraf, içerik"],
+  ["Ekin Örnek", "Girişimci", "girişim, satış, iş geliştirme"],
+]) {
+  const username = title.toLowerCase().normalize("NFD").replace(/ı/g, "i").replace(/[^a-z]+/g, "-");
+  const r = await handlers["networking-members"](
+    new Request(origin + "/api/networking/members", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name, title, skills: skills.split(", "), username: `ornek-${username}`, email: `${username}@demo.example.org`, motivation: "Yerel demo kartı.", consentAt: new Date().toISOString() }),
+    }),
+    {},
+  );
+  if (!r.ok && r.status !== 409) throw Error(await r.text());
+}
 if (process.argv.includes("--populate")) {
   const first = [
     "Ada",
@@ -158,12 +184,21 @@ if (process.argv.includes("--populate")) {
       }),
     );
   }
+  const signedIn = await handlers["admin-session"](
+    new Request(origin + "/api/admin/session", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin },
+      body: JSON.stringify({ action: "login", password }),
+    }),
+  );
+  if (!signedIn.ok) throw Error(await signedIn.text());
+  const adminCookie = signedIn.headers.get("set-cookie").split(";")[0];
   const call = async (name, input) => {
     const r = await handlers[name](
       new Request(origin + "/api/local", {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ event: novemberEventSlug, password, ...input }),
+        headers: { "content-type": "application/json", origin, cookie: adminCookie },
+        body: JSON.stringify({ event: novemberEventSlug, ...input }),
       }),
       {},
     );
@@ -206,8 +241,14 @@ if (process.argv.includes("--populate")) {
   );
 }
 const routes = {
+  "/api/admin/session": "admin-session",
+  "/api/admin/announcements": "announcements-admin",
+  "/api/admin/contacts": "contacts-admin",
+  "/api/pre-application": "pre-application",
+  "/api/kulis": "kulis",
   "/api/launch-admin": "launch-admin",
   "/api/event-products/five": "five", "/api/event-products/wordcloud": "event-wordcloud",
+  "/api/share-image": "share-image",
   "/api/events/context": "event-registry",
   "/api/admin/events": "event-registry-admin",
   "/api/event-products/network": "event-network",
@@ -218,6 +259,7 @@ const routes = {
   "/api/events/flow": "event-flow",
   "/api/admin/events/flow": "event-flow-admin",
   "/api/networking/admin": "networking-admin",
+  "/api/networking/members": "networking-members",
   "/api/admin/member-profiles": "member-profiles-admin",
   "/api/admin/event-products/wordcloud": "event-wordcloud-admin",
   "/api/admin/event-products/five": "five-admin",
@@ -227,14 +269,20 @@ const routes = {
 function send(res, response) {
   res.statusCode = response.status;
   for (const [k, v] of response.headers)
-    if (!["connection", "transfer-encoding", "content-length"].includes(k)) res.setHeader(k, v);
-  if (response.body) Readable.fromWeb(response.body).pipe(res);
+    if (
+      !["connection", "transfer-encoding"].includes(k) &&
+      (k !== "content-length" || response.status === 206)
+    )
+       res.setHeader(k, v);
+  if (response.body) Readable.fromWeb(response.body).on("error", () => res.destroy()).pipe(res);
   else res.end();
 }
 const fastDemo = process.argv.includes('--fast') && await (await import('./fast-preview.mjs')).preview({sandbox,registry,ctx,network,handlers,origin})
 const server = http.createServer(async (req, res) => {
   try {
-    const url = new URL(req.url || "/", origin);
+    // Both local names work; the address must match the page's Origin or sign-in is refused.
+    const host = req.headers.host === `localhost:${port}` ? `http://localhost:${port}` : origin;
+    const url = new URL(req.url || "/", host);
     if (fastDemo && url.pathname === "/__fast") {
       res.writeHead(302,{"Set-Cookie":"launch_device_19-aralik-2026="+fastDemo+"; Path=/api/event-products/network; HttpOnly; SameSite=Lax",Location:"/19-aralik-event"+url.search})
       return res.end()
@@ -267,10 +315,17 @@ const server = http.createServer(async (req, res) => {
       res.end("Yerel demoda bu API tanımlı değil");
       return;
     }
+    const aborted = new AbortController();
+    res.on("close", () => aborted.abort());
     send(
       res,
       await fetch(new URL(req.url || "/", upstream), {
-        headers: { accept: req.headers.accept || "*/*" },
+        signal: aborted.signal,
+        // Safari plays a video only when the server answers its Range requests.
+        headers: {
+          accept: req.headers.accept || "*/*",
+          ...(req.headers.range ? { range: req.headers.range } : {}),
+        },
       }),
     );
   } catch (e) {

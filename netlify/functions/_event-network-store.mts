@@ -50,7 +50,17 @@ type EventParticipant = {
   updatedAt: string;
 };
 
+/** The signed-in notwork member making a request, if any. */
+export type EventMember = {
+  id: string;
+  email: string;
+  username: string;
+  emailVerifiedAt?: string;
+};
+
 type EventNetworkRegistration = {
+  /** Member profile that was signed in when this registration was made. */
+  ownerProfileId?: string;
   profile: EventNetworkProfile;
   participant: EventParticipant;
   offers: string[];
@@ -383,6 +393,17 @@ async function resolveGeneralUsername(
   return `${baseUsername}-${hashToken(emailNormalized).slice(0, 4)}`;
 }
 
+// Typing an address proves nothing. A member owns a registration if they made it while signed in,
+// or if they have proven the address it was made with.
+function ownsRegistration(registration: EventNetworkRegistration, member?: EventMember) {
+  if (!member) return false;
+  if (registration.ownerProfileId === member.id) return true;
+  return (
+    Boolean(member.emailVerifiedAt) &&
+    normalizeEmail(member.email) === registration.profile.emailNormalized
+  );
+}
+
 async function upsertGeneralNetworkingMember(registration: EventNetworkRegistration) {
   if (getEventNetworkDatasetInfo().mode === "demo") return;
   if (!registration.profile.generalNetworkOptIn) return;
@@ -399,6 +420,8 @@ async function upsertGeneralNetworkingMember(registration: EventNetworkRegistrat
     type: "json",
     consistency: "strong",
   })) as NetworkMemberRow | null;
+  // An event form filled in by someone who is not signed in must not rewrite a member's card.
+  if (existing && existing.id !== registration.profile.id && !registration.ownerProfileId) return;
   const eventContext = getNetworkContext();
   const eventLabel = eventContext?.event.shortTitle || "21 Ağustos";
   const eventSlug = getNetworkEventSlug();
@@ -823,10 +846,22 @@ async function buildActiveMatchGroup(
   } satisfies EventNetworkMatchGroup;
 }
 
+export class RegistrationExistsError extends Error {
+  constructor() {
+    super(
+      "Bu e-postayla etkinlik kaydı var. Üye girişi yap; şifren yoksa “Şifremi unuttum” ile adresine bağlantı iste.",
+    );
+  }
+}
+
 export async function registerNetworkProfile(
   store: ReturnType<typeof getEventNetworkStore>,
   input: NetworkInput,
-  { allowSingleName = false } = {},
+  {
+    allowSingleName = false,
+    member,
+    trusted = false,
+  }: { allowSingleName?: boolean; member?: EventMember; trusted?: boolean } = {},
 ) {
   const now = new Date().toISOString();
   const email = clean(input.email, 120);
@@ -862,6 +897,12 @@ export async function registerNetworkProfile(
     type: "json",
     consistency: "strong",
   })) as EventNetworkRegistration | null;
+  const ownerId = member && normalizeEmail(member.email) === emailNormalized ? member.id : undefined;
+  if (existing && !trusted && !ownsRegistration(existing, member)) {
+    const holder = input.accessToken ? await getRegistrationByToken(store, input.accessToken) : null;
+    if (holder?.participant.id !== existing.participant.id)
+      throw new RegistrationExistsError();
+  }
   // Old clients and historical checked-by-default values are not new consent evidence.
   const marketingPreference =
     input.marketingPreferenceVersion === "2026-09-09" && typeof input.marketingOptIn === "boolean"
@@ -906,6 +947,7 @@ export async function registerNetworkProfile(
     };
     const registration: EventNetworkRegistration = {
       ...existing,
+      ownerProfileId: existing.ownerProfileId || ownerId,
       profile,
       participant,
       offers,
@@ -980,6 +1022,7 @@ export async function registerNetworkProfile(
     updatedAt: now,
   };
   const registration: EventNetworkRegistration = {
+    ownerProfileId: ownerId,
     profile,
     participant,
     offers,
@@ -1131,16 +1174,16 @@ export async function eventChat(
 
 export async function resumeNetworkProfile(
   store: ReturnType<typeof getEventNetworkStore>,
-  email: string,
-  preferredUsername = "",
+  member: EventMember,
 ) {
-  const emailNormalized = normalizeEmail(clean(email, 120));
+  const emailNormalized = normalizeEmail(clean(member.email, 120));
   if (!isValidEmail(emailNormalized)) return null;
   const existing = (await store.get(profileKey(emailNormalized), {
     type: "json",
     consistency: "strong",
   })) as EventNetworkRegistration | null;
   if (!existing) return null;
+  if (!ownsRegistration(existing, member)) throw new RegistrationExistsError();
 
   const now = new Date().toISOString();
   const accessToken = crypto.randomUUID();
@@ -1149,10 +1192,11 @@ export async function resumeNetworkProfile(
     emailNormalized,
     displayName(existing),
     existing.participant.publicCode,
-    preferredUsername || existing.profile.username,
+    member.username || existing.profile.username,
   );
   const registration: EventNetworkRegistration = {
     ...existing,
+    ownerProfileId: existing.ownerProfileId || member.id,
     profile: { ...existing.profile, username, updatedAt: now },
     participant: { ...existing.participant, accessTokenHash, updatedAt: now },
     intro: existing.intro || "",
@@ -1880,7 +1924,7 @@ export async function seedSampleRegistrations(
         modelImprovementConsent: false,
         generalNetworkOptIn: false,
         marketingOptIn: false,
-      }),
+      }, { trusted: true }),
     );
   }
   return registrations;
@@ -2113,29 +2157,6 @@ export async function createLaunchRecovery(store: ReturnType<typeof getEventNetw
   const path = decemberExperiences.find(event => event.event === slug)?.path ??
     (slug === "22-kasim-2026" ? "/notwork-etkinlik" : "/launch-space");
   return { path: `${path}#sign-in=${token}` };
-}
-
-// Event-night sign-in: the e-mail a guest registered with opens their existing event registration
-// right away, without waiting for a link. Only for experience events; never creates a registration.
-export async function launchEmailSignIn(store: ReturnType<typeof getEventNetworkStore>, email: string, ip: string) {
-  const normalized = normalizeEmail(clean(email, 120));
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) throw Error("Geçerli e-posta yaz.");
-  // The whole venue may share one Wi-Fi address, so the per-address limit is generous.
-  const allowed = await atomicState(store, `${getNetworkPrefix()}/email-sign-in-limits/${hashToken(ip)}.json`, () => ({ count: 0, until: 0 }), state => {
-    if (Date.now() > state.until) { state.count = 0; state.until = Date.now() + 900000; }
-    if (state.count >= 600) return false;
-    state.count++;
-    return true;
-  });
-  if (!allowed) throw Error("Çok fazla deneme. Biraz sonra tekrar dene.");
-  const index = await store.get(`${getNetworkPrefix()}/guest-email-index/${hashToken(normalized)}.json`, { type: "json", consistency: "strong" }) as { id: string } | null;
-  if (!index) return null;
-  const row = await store.get(participantKey(index.id), { type: "json", consistency: "strong" }) as EventNetworkRegistration | null;
-  if (!row || row.participant.status !== "registered") return null;
-  const contact = await store.get(`${getNetworkPrefix()}/guest-contacts/${row.participant.id}.json`, { type: "json", consistency: "strong" }) as { email?: string } | null;
-  if (normalizeEmail(contact?.email || row.profile.email) !== normalized) return null;
-  const recovery = await createLaunchRecovery(store, row.participant.id);
-  return completeLaunchSignIn(store, recovery.path.split("#sign-in=")[1] || "");
 }
 
 export async function requestLaunchSignIn(store: ReturnType<typeof getEventNetworkStore>, email: string, ip: string) {

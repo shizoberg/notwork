@@ -1,3 +1,4 @@
+import { adminRequest } from "./admin-api.ts";
 import type {
   WordcloudAnswer,
   WordcloudEventConfig,
@@ -133,40 +134,33 @@ export async function getWordcloudResults(selection?: EventSelection): Promise<W
   return response.json();
 }
 
-export async function getWordcloudAdmin(
-  password: string,
-  selection?: EventSelection,
-  mode?: "demo" | "live",
-) {
+type WordcloudAdminPayload = {
+  event: WordcloudEventConfig;
+  questions: WordcloudQuestion[];
+  answers: WordcloudAnswer[];
+  answerPage: WordcloudAnswerPage;
+  results: WordcloudResults;
+  database?: {
+    storeName: string;
+    datasetCode: string;
+    activeDatabaseCode: string;
+    demoDatabaseCode: string;
+    liveDatabaseCode: string;
+    keyPrefix: string;
+    mode: "demo" | "live";
+  };
+};
+
+export async function getWordcloudAdmin(selection?: EventSelection, mode?: "demo" | "live") {
   const activeSelection = resolvedSelection(selection);
-  const response = await fetch(adminUrl(activeSelection), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(
-      withEventSelectionInput({ password, action: "list", mode }, activeSelection),
-    ),
-  });
-  if (!response.ok) throw new Error("Admin verisi alınamadı.");
-  return response.json() as Promise<{
-    event: WordcloudEventConfig;
-    questions: WordcloudQuestion[];
-    answers: WordcloudAnswer[];
-    answerPage: WordcloudAnswerPage;
-    results: WordcloudResults;
-    database?: {
-      storeName: string;
-      datasetCode: string;
-      activeDatabaseCode: string;
-      demoDatabaseCode: string;
-      liveDatabaseCode: string;
-      keyPrefix: string;
-      mode: "demo" | "live";
-    };
-  }>;
+  return adminRequest<WordcloudAdminPayload>(
+    adminUrl(activeSelection),
+    withEventSelectionInput({ action: "list", mode }, activeSelection),
+    "Admin verisi alınamadı.",
+  );
 }
 
 export async function updateWordcloudAdmin(
-  password: string,
   payload:
     | { action: "saveQuestion"; question: Partial<WordcloudQuestion> }
     | { action: "deleteQuestion"; questionId: string }
@@ -178,26 +172,8 @@ export async function updateWordcloudAdmin(
   mode?: "demo" | "live",
 ) {
   const activeSelection = resolvedSelection(selection);
-  const response = await fetch(adminUrl(activeSelection), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(withEventSelectionInput({ password, ...payload, mode }, activeSelection)),
-  });
-  if (!response.ok) throw new Error(await response.text());
-  return response.json() as Promise<{
-    event: WordcloudEventConfig;
-    questions: WordcloudQuestion[];
-    answers: WordcloudAnswer[];
-    answerPage: WordcloudAnswerPage;
-    results: WordcloudResults;
-    database?: {
-      storeName: string;
-      datasetCode: string;
-      activeDatabaseCode: string;
-      demoDatabaseCode: string;
-      liveDatabaseCode: string;
-      keyPrefix: string;
-      mode: "demo" | "live";
-    };
-  }>;
+  return adminRequest<WordcloudAdminPayload>(
+    adminUrl(activeSelection),
+    withEventSelectionInput({ ...payload, mode }, activeSelection),
+  );
 }

@@ -70,17 +70,16 @@ export function RotatingWords({ words }: { words: RotatingWord[] }) {
   );
 }
 
+/** Typed by CSS alone, so the server-rendered first phrase plays before any script has loaded. */
 function Typed({ text }: { text: string }) {
-  const [length, setLength] = useState(0);
-  useEffect(() => {
-    if (length >= text.length) return;
-    const timer = window.setTimeout(() => setLength(length + 1), 62);
-    return () => window.clearTimeout(timer);
-  }, [length, text]);
   return (
     <>
-      {text.slice(0, length)}
-      <i className="hh-caret" />
+      {[...text].map((letter, index) => (
+        <span key={index} className="type-letter" style={{ animationDelay: `${(index + 1) * 62}ms` }}>
+          {letter === " " ? "\u00a0" : letter}
+        </span>
+      ))}
+      <i className="hh-caret" style={{ animationDelay: `${text.length * 62}ms` }} />
     </>
   );
 }

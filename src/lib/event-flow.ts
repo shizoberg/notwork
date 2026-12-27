@@ -1,3 +1,4 @@
+import { adminRequest } from "./admin-api.ts";
 import {
   eventSelectionIdentifier,
   withEventSelection,
@@ -53,7 +54,6 @@ export async function getEventFlow(selection: EventSelection = {}) {
 }
 
 export async function updateEventFlow(
-  password: string,
   selection: EventSelection,
   input: {
     action:
@@ -70,15 +70,9 @@ export async function updateEventFlow(
     noticeId?: string;
   },
 ) {
-  const response = await fetch("/api/admin/events/flow", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      password,
-      event: eventSelectionIdentifier(selection),
-      ...input,
-    }),
-  });
-  if (!response.ok) throw new Error((await response.text()) || "Etkinlik akışı güncellenemedi");
-  return (await response.json()) as EventFlowState;
+  return adminRequest<EventFlowState>(
+    "/api/admin/events/flow",
+    { event: eventSelectionIdentifier(selection), ...input },
+    "Etkinlik akışı güncellenemedi",
+  );
 }

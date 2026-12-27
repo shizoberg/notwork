@@ -120,6 +120,8 @@ export type StoredMemberProfile = {
   attendedEvents: string[];
   eventCodes: StoredMemberEventCode[];
   verifiedMember: boolean;
+  /** Set only after the owner opened a link sent to `email`. The badge alone does not prove it. */
+  emailVerifiedAt?: string;
   publicProfileEnabled: boolean;
   badge?: {
     code: "verified-event-member";
@@ -264,6 +266,11 @@ function inferAttendedEvents(member: NetworkMemberRow) {
 function publicProfile(profile: StoredMemberProfile) {
   const { credential: _credential, ...safeProfile } = profile;
   return { ...safeProfile, eventCodes: safeProfile.eventCodes || [] };
+}
+
+/** Other members' contact details need a member whose own address is proven. */
+export function canSeeContacts(profile: StoredMemberProfile) {
+  return profile.verifiedMember && Boolean(profile.emailVerifiedAt);
 }
 
 function shareableProfile(profile: StoredMemberProfile) {
@@ -546,16 +553,25 @@ export async function syncVerifiedEventMembers(store = getMemberProfileStore()) 
   for (const { member, attendedEvents } of groupSourceMembersByEmail(sourceMembers)) {
     const email = member.email;
     const existingByEmailProfile = existingByEmail.get(email);
-    const username =
+    let username =
       existingByEmailProfile?.username || clean(member.username, 80).toLocaleLowerCase("tr-TR");
     if (!username || !email) continue;
 
-    const existing =
+    let existing =
       existingByEmailProfile ||
       ((await store.get(profileKey(username), {
         type: "json",
         consistency: "strong",
       })) as StoredMemberProfile | null);
+    // A shared username is not proof of identity. Only the same directory card (an admin-approved
+    // e-mail change) may move a profile to a new address; anyone else gets a separate profile.
+    if (existing && existing.email !== email && existing.memberId !== member.id) {
+      username = `${username.slice(0, 70)}-${hashToken(email).slice(0, 6)}`;
+      existing = (await store.get(profileKey(username), {
+        type: "json",
+        consistency: "strong",
+      })) as StoredMemberProfile | null;
+    }
     const now = new Date().toISOString();
     const verifiedMember = existing?.verifiedMember || attendedEvents.length > 0;
     const profile: StoredMemberProfile = {
@@ -585,6 +601,7 @@ export async function syncVerifiedEventMembers(store = getMemberProfileStore()) 
       attendedEvents: [...new Set([...(existing?.attendedEvents || []), ...attendedEvents])],
       eventCodes: existing?.eventCodes || [],
       verifiedMember,
+      emailVerifiedAt: existing?.email === email ? existing.emailVerifiedAt : undefined,
       publicProfileEnabled: existing?.publicProfileEnabled ?? false,
       badge: verifiedMember
         ? {
@@ -925,6 +942,7 @@ export async function activateEventAttendeeMember(
       eventCode,
     ].sort((first, second) => second.issuedAt.localeCompare(first.issuedAt)),
     verifiedMember: blocked ? Boolean(existing?.verifiedMember) : true,
+    emailVerifiedAt: existing?.emailVerifiedAt,
     publicProfileEnabled: existing?.publicProfileEnabled ?? false,
     badge: blocked
       ? existing?.badge
@@ -1082,6 +1100,7 @@ export async function requestForgottenMemberPassword(
   const tokenKey = `password-reset-tokens/${hashToken(token)}.json`;
   await store.setJSON(tokenKey, {
     username: profile.username,
+    email: profile.email,
     expiresAt: Date.now() + 30 * 60 * 1000,
     createdAt: new Date().toISOString(),
   });
@@ -1110,6 +1129,84 @@ export async function requestForgottenMemberPassword(
   }
 }
 
+/** Mails the signed-in member a link that proves they own the address on their profile. */
+export async function requestMemberEmailVerification(
+  profile: StoredMemberProfile,
+  locale: "de" | "tr" = "tr",
+  store = getMemberProfileStore(),
+) {
+  if (profile.emailVerifiedAt) return;
+  const { gmailStatus, sendGmailOnce } = await import("./_gmail.mjs");
+  if (!(await gmailStatus()).connected)
+    throw new Error("Doğrulama e-postası servisi şu an hazır değil");
+
+  const hour = new Date().toISOString().slice(0, 13);
+  const requestKey = `email-verification-requests/${hour}/${hashToken(profile.email)}.json`;
+  const claim = await store.setJSON(
+    requestKey,
+    { requestedAt: new Date().toISOString() },
+    { onlyIfNew: true },
+  );
+  if (!claim.modified) return;
+
+  const token = randomBytes(32).toString("base64url");
+  const tokenKey = `email-verification-tokens/${hashToken(token)}.json`;
+  await store.setJSON(tokenKey, {
+    username: profile.username,
+    email: profile.email,
+    expiresAt: Date.now() + 24 * 60 * 60 * 1000,
+  });
+  const german = locale === "de";
+  const url = `https://notwork.me${german ? "/de/profil" : "/profil"}?verify=${token}`;
+  const subject = german ? "notwork E-Mail-Adresse bestätigen" : "notwork e-posta adresini doğrula";
+  const intro = german
+    ? "Melde dich bei notwork an und öffne den Link innerhalb von 24 Stunden, um deine Adresse zu bestätigen."
+    : "Adresinin sana ait olduğunu doğrulamak için bağlantıyı 24 saat içinde, notwork hesabına giriş yapmış olarak aç.";
+  const action = german ? "Adresse bestätigen" : "Adresimi doğrula";
+  const footer = german
+    ? "Falls du kein notwork Profil angelegt hast, öffne den Link nicht."
+    : "notwork profili açmadıysan bu bağlantıyı açma, mesajı yok say.";
+  const delivery = await sendGmailOnce(
+    `email-verification:${hashToken(token)}`,
+    {
+      to: [profile.email],
+      subject,
+      text: `${intro} ${url}\n\n${footer}`,
+      html: `<html lang="${locale}"><meta charset="utf-8"><body><h1>${subject}</h1><p>${intro}</p><p><a href="${url}">${action}</a></p><p>${footer}</p><p>berk@notwork.me</p></body></html>`,
+    },
+    { transactional: true },
+  );
+  if (!["accepted", "uncertain"].includes(delivery.status)) {
+    await Promise.all([store.delete(tokenKey), store.delete(requestKey)]);
+    throw new Error("Doğrulama e-postası gönderilemedi. Biraz sonra tekrar dene.");
+  }
+}
+
+/**
+ * Needs both the mailed token and a session of the same profile. Otherwise somebody who signed up
+ * with another person's address would be verified as soon as that person opened the mail.
+ */
+export async function completeMemberEmailVerification(
+  profile: StoredMemberProfile,
+  token: string,
+  store = getMemberProfileStore(),
+) {
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
+  const tokenKey = `email-verification-tokens/${hashToken(token)}.json`;
+  const row = (await store.get(tokenKey, { type: "json", consistency: "strong" })) as {
+    username: string;
+    email: string;
+    expiresAt: number;
+  } | null;
+  if (!row || row.expiresAt <= Date.now()) return null;
+  if (row.username !== profile.username || row.email !== profile.email) return null;
+  const now = new Date().toISOString();
+  const verified: StoredMemberProfile = { ...profile, emailVerifiedAt: now, updatedAt: now };
+  await store.setJSON(profileKey(profile.username), verified);
+  await store.delete(tokenKey);
+  return publicProfile(verified);
+}
+
 export async function completeForgottenMemberPassword(
   token: string,
   newPassword: string,
@@ -1121,7 +1218,7 @@ export async function completeForgottenMemberPassword(
   const row = (await store.get(tokenKey, {
     type: "json",
     consistency: "strong",
-  })) as { username?: string; expiresAt?: number } | null;
+  })) as { username?: string; email?: string; expiresAt?: number } | null;
   if (!row?.username || !row.expiresAt || row.expiresAt <= Date.now()) return null;
 
   const profile = (await store.get(profileKey(row.username), {
@@ -1145,6 +1242,7 @@ export async function completeForgottenMemberPassword(
       credential,
       mustChangePassword: false,
       status: "active",
+      emailVerifiedAt: row.email === profile.email ? now : profile.emailVerifiedAt,
       credentialIssuedAt: now,
       updatedAt: now,
     } satisfies StoredMemberProfile),

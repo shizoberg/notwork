@@ -1,3 +1,5 @@
+// Not named after cookies or consent: browsers that hide cookie banners block a script with such a
+// name, and one missing module stops the whole app from starting.
 export type CookieConsentStatus = "accepted" | "necessary";
 
 export const COOKIE_CONSENT_KEY = "notwork-cookie-consent-v1";

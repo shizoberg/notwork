@@ -19,6 +19,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { CardInvite } from "@/components/NightCard";
 import { NetworkFinder } from "@/components/NetworkFinder";
 import { RevealText } from "@/components/HomeMotion";
 import type { Member } from "@/lib/networking-api";
@@ -37,9 +38,9 @@ const copy = {
     empty: "Bu aramayla eşleşen kimse yok.",
     clear: "Aramayı temizle",
     loading: "Kişiler yükleniyor",
-    joinTitle: "Sen de aramıza katıl",
-    join: "Ne yaptığını ve kimi aradığını anlat, profilini oluştur. Bir sonraki gecede doğru kişiyle eşleş.",
-    joinCta: "Profilini oluştur",
+    joinTitle: "bir gecede tanışın",
+    join: "Kartlardaki insanlarla gecelerde karşılaşırsın. Tek gelsen de Match grubunu bulur.",
+    joinCta: "Geceni seç",
   },
   en: {
     title: "who is in notwork?",
@@ -54,9 +55,9 @@ const copy = {
     empty: "Nobody matches this search.",
     clear: "Clear search",
     loading: "Loading people",
-    joinTitle: "Join us too",
-    join: "Create your profile, tell us what you do and who you are looking for, and match with the right person next time.",
-    joinCta: "Create your profile",
+    joinTitle: "meet them in one night",
+    join: "You run into the people on these cards at our nights. Come alone, Match finds your group.",
+    joinCta: "Pick your night",
   },
   de: {
     title: "wer ist bei notwork?",
@@ -72,9 +73,9 @@ const copy = {
     empty: "Niemand passt zu dieser Suche.",
     clear: "Suche zurücksetzen",
     loading: "Personen werden geladen",
-    joinTitle: "Komm dazu",
-    join: "Erstelle dein Profil, sag uns, was du machst und wen du suchst, und triff beim nächsten Mal die richtige Person.",
-    joinCta: "Profil erstellen",
+    joinTitle: "lernt euch kennen",
+    join: "Die Menschen auf diesen Karten triffst du an unseren Abenden. Komm allein, Match findet deine Gruppe.",
+    joinCta: "Abend wählen",
   },
 } as const;
 
@@ -108,7 +109,6 @@ type Props = {
   field: string;
   onField: (id: string) => void;
   fieldOf: (member: Member) => string;
-  signedIn: boolean;
 };
 
 export function NetworkPeople(props: Props) {
@@ -116,33 +116,34 @@ export function NetworkPeople(props: Props) {
   const t = copy[language];
   const [limit, setLimit] = useState(pageSize);
   useEffect(() => setLimit(pageSize), [query, field]);
-  const register =
-    language === "en" ? "/en/register" : language === "de" ? "/de/registrieren" : "/profil";
+  const events =
+    language === "en" ? "/en/events" : language === "de" ? "/de/events" : "/etkinlikler";
 
   return (
     <>
       <section className="np-top">
         <img className="np-crowd" src="/community/25.jpg" alt="" fetchPriority="high" />
         <div className="ev-in">
-          <h1>{t.title}</h1>
-          <p>{t.intro}</p>
-        </div>
-      </section>
-
-      {language === "tr" && (
-        <NetworkFinder
-          people={props.everyone}
-          loading={loading}
-          card={(member, why) => (
-            <PersonCard
-              member={member}
-              field={props.fieldOf(member)}
-              language={language}
-              why={why}
+          <div className="np-hello">
+            <h1>{t.title}</h1>
+            <p>{t.intro}</p>
+          </div>
+          {language === "tr" && (
+            <NetworkFinder
+              people={props.everyone}
+              loading={loading}
+              card={(member, why) => (
+                <PersonCard
+                  member={member}
+                  field={props.fieldOf(member)}
+                  language={language}
+                  why={why}
+                />
+              )}
             />
           )}
-        />
-      )}
+        </div>
+      </section>
 
       <section className="np-body ev-in">
         <label className="np-search">
@@ -198,14 +199,18 @@ export function NetworkPeople(props: Props) {
         )}
       </section>
 
-      {!props.signedIn && (
+      {language === "tr" ? (
+        <CardInvite />
+      ) : (
         <section className="np-join">
           <div className="ev-in">
-            <h2>
-              <RevealText text={t.joinTitle} effect="rise" />
-            </h2>
-            <p>{t.join}</p>
-            <Link to={register} search={language === "tr" ? { mode: "register" } : {}}>
+            <div>
+              <h2>
+                <RevealText text={t.joinTitle} effect="rise" />
+              </h2>
+              <p>{t.join}</p>
+            </div>
+            <Link to={events}>
               {t.joinCta} <ArrowUpRight size={20} aria-hidden="true" />
             </Link>
           </div>

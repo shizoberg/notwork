@@ -1,3 +1,4 @@
+import { adminRequest } from "@/lib/admin-api";
 import { useState } from "react";
 import { BarChart3, RefreshCw } from "lucide-react";
 import type { assessMatchQuality } from "@/lib/match-quality";
@@ -8,7 +9,7 @@ const average = (scores: number[]) =>
 const show = (value: number | null | undefined) =>
   value == null ? "—" : value.toLocaleString("tr-TR", { maximumFractionDigits: 2 });
 
-export function MatchQualityPanel({ password }: { password: string }) {
+export function MatchQualityPanel() {
   const [data, setData] = useState<Quality>();
   const [eventId, setEventId] = useState("");
   const [limit, setLimit] = useState(40);
@@ -19,13 +20,13 @@ export function MatchQualityPanel({ password }: { password: string }) {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/admin/event-products/network", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "matchQuality", password }),
-      });
-      if (!response.ok) throw new Error("Match arşivi yüklenemedi. Tekrar dene.");
-      setData((await response.json()) as Quality);
+      setData(
+        await adminRequest<Quality>(
+          "/api/admin/event-products/network",
+          { action: "matchQuality" },
+          "Match arşivi yüklenemedi. Tekrar dene.",
+        ),
+      );
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Match arşivi yüklenemedi.");
     } finally {
@@ -51,7 +52,7 @@ export function MatchQualityPanel({ password }: { password: string }) {
     <section className="mt-8 rounded-2xl border border-border bg-card p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-xl font-black">
+          <h2 className="flex items-center gap-2 text-xl font-semibold">
             <BarChart3 size={20} aria-hidden="true" /> Notwork AI · Eşleşme kalitesi
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -102,7 +103,7 @@ export function MatchQualityPanel({ password }: { password: string }) {
             ].map(([label, value]) => (
               <div key={label} className="rounded-xl border border-border p-3">
                 <dt className="text-xs text-muted-foreground">{label}</dt>
-                <dd className="mt-1 text-lg font-black">{value}</dd>
+                <dd className="mt-1 text-lg font-semibold">{value}</dd>
               </div>
             ))}
           </dl>

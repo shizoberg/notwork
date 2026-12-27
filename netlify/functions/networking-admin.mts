@@ -1,7 +1,7 @@
 import { memberCountry, type MemberCountry } from "../../src/lib/member-country.ts";
-import { createHash, timingSafeEqual } from "node:crypto";
+import { adminError, adminRequest } from "./_admin-auth.mjs";
 import { getStore } from "@netlify/blobs";
-import type { Config, Context } from "@netlify/functions";
+import type { Config } from "@netlify/functions";
 
 type MemberRow = {
   country?: MemberCountry;
@@ -34,21 +34,11 @@ type ChangeRequest = {
 };
 
 type AdminInput = {
-  password?: string;
   action?: "list" | "create" | "update" | "delete" | "approve" | "reject";
   member?: MemberInput;
   username?: string;
   requestId?: string;
 };
-
-const passwordHash = "bffc46786cfaa3b08499a75d77b037dff9a14f362ab183f72e2ea7bcce0454ee";
-
-function validPassword(password: unknown) {
-  if (typeof password !== "string") return false;
-  const actual = Buffer.from(createHash("sha256").update(password).digest("hex"));
-  const expected = Buffer.from(passwordHash);
-  return actual.length === expected.length && timingSafeEqual(actual, expected);
-}
 
 function clean(value: unknown, maxLength: number) {
   return typeof value === "string"
@@ -147,11 +137,13 @@ async function jsonResponse(store: ReturnType<typeof getStore>) {
   );
 }
 
-export default async (request: Request, _context: Context) => {
-  if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
-
-  const input = (await request.json()) as AdminInput;
-  if (!validPassword(input.password)) return new Response("Yetkisiz erişim", { status: 401 });
+async function handle(request: Request) {
+  const input = await adminRequest<AdminInput>(
+    request,
+    ({ action, username }) =>
+      action === "delete" && `Networking üyesi silindi: ${String(username).slice(0, 80)}`,
+  );
+  if (input instanceof Response) return input;
 
   const store = getStore({ name: "networking-members", consistency: "strong" });
   const action = input.action || "list";
@@ -219,6 +211,14 @@ export default async (request: Request, _context: Context) => {
   }
 
   return new Response("Geçersiz işlem", { status: 400 });
+}
+
+export default async (request: Request) => {
+  try {
+    return await handle(request);
+  } catch (error) {
+    return adminError(error, "Üye kayıtları alınamadı");
+  }
 };
 
 export const config: Config = { path: "/api/networking/admin" };

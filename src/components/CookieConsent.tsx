@@ -7,7 +7,7 @@ import {
   getCookieConsent,
   setCookieConsent,
   type CookieConsentStatus,
-} from "@/lib/cookie-consent";
+} from "@/lib/privacy-choice";
 
 export function CookieConsent({
   german = false,

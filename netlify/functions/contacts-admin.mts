@@ -3,7 +3,8 @@ import {
   subscriptionStatus,
   type SubscriptionStatus,
 } from "./_announcements.mjs";
-import { createHash, timingSafeEqual } from "node:crypto";
+import { adminError, adminRequest } from "./_admin-auth.mjs";
+import { createHash } from "node:crypto";
 import { getStore } from "@netlify/blobs";
 import type { Config } from "@netlify/functions";
 import { getMemberProfileDatabaseInfo, getMemberProfileStore } from "./_member-profile-store.mjs";
@@ -214,16 +215,15 @@ export async function deleteContact(email: string) {
 }
 
 export default async (request: Request) => {
-  if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
   try {
-    const input = (await request.json()) as { password?: string; action?: string; email?: string };
-    const expected = Buffer.from(
-      process.env.ADMIN_PASSWORD_HASH ||
-        "bffc46786cfaa3b08499a75d77b037dff9a14f362ab183f72e2ea7bcce0454ee",
+    const input = await adminRequest<{ action?: string; email?: string }>(request, ({ action }) =>
+      action === "deleteContact"
+        ? "Kişi e-posta listesinden silindi"
+        : action === "deleteTestMembers"
+          ? "Test hesapları silindi"
+          : action !== "testMembers" && "E-posta listesi alındı",
     );
-    const actual = Buffer.from(hash(input.password || ""));
-    if (actual.length !== expected.length || !timingSafeEqual(actual, expected))
-      return new Response("Yetkisiz erişim", { status: 401 });
+    if (input instanceof Response) return input;
     if (
       input.action &&
       !["export", "testMembers", "deleteTestMembers", "deleteContact"].includes(input.action)
@@ -237,9 +237,7 @@ export default async (request: Request) => {
           : await collectContacts();
     return Response.json(result, { headers: { "cache-control": "no-store, private" } });
   } catch (error) {
-    return new Response(error instanceof Error ? error.message : "İşlem tamamlanamadı", {
-      status: 500,
-    });
+    return adminError(error, "İşlem tamamlanamadı");
   }
 };
 export const config: Config = { path: "/api/admin/contacts" };

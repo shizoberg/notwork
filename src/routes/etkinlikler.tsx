@@ -5,6 +5,8 @@ import { useState } from "react";
 import { SiteFooter, SiteNav } from "@/components/SiteNav";
 import { munichEvent } from "@/lib/munich-event";
 import { isUpcoming, splitSiteEvents } from "@/lib/site-events";
+import { CityFilter } from "@/components/CityFilter";
+import { CardInvite } from "@/components/NightCard";
 import { UpcomingCard, type Language } from "@/components/HomeAgenda";
 import { RevealText } from "@/components/HomeMotion";
 import { englishArchive, germanArchive } from "@/lib/home-language";
@@ -43,7 +45,7 @@ type EventCatalogItem = {
 };
 
 
-const catalogEvents: EventCatalogItem[] = [
+export const catalogEvents: EventCatalogItem[] = [
   { id: "17-ocak-2027", dateIso: "2027-01-17", date: "17 Ocak 2027", year: "2027", venue: "Rene Lokal", title: "notwork sahne", summary: "Başarısızlık hikayeleri ve Match ile networking.", participants: "", tags: ["İzmir", "Sahne"], href: "/17-ocak", accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]", image: "/community/14.jpg" },
   { id: "20-ocak-2027", dateIso: "2027-01-20", date: "20 Ocak 2027", year: "2027", venue: "El Paso Batıkent · Ankara", title: "notwork sahne", summary: "Başarısızlık hikayeleri ve Match ile networking.", participants: "", tags: ["Ankara", "Sahne"], href: "/20-ocak", accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]", image: "/community/8.jpg" },
   { id: "23-ocak-2027", dateIso: "2027-01-23", date: "23 Ocak 2027", year: "2027", venue: "Sosyal Sahne · Folkart Time", title: "notwork kulis", summary: "Mobbing hikayeleri sahnede, uzman yorumuyla.", participants: "", tags: ["İzmir", "Sahne"], href: "/23-ocak", accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]", image: "/community/22.jpg" },
@@ -174,11 +176,11 @@ const catalogEvents: EventCatalogItem[] = [
   },
   {
     id: "8-mart",
-    dateIso: "2026-03-08",
-    date: "8 Mart 2026",
+    dateIso: "2026-03-13",
+    date: "13 Mart 2026",
     year: "2026",
     venue: "İstinyeArt İzmir",
-    title: "notwork · 8 Mart özel",
+    title: "notwork · Mart buluşması",
     summary:
       "Farklı hayat deneyimlerinden gelen cesaret, kırılma noktaları ve yeniden başlama hikâyeleri.",
     participants: "55+ katılımcı",
@@ -219,8 +221,8 @@ const catalogEvents: EventCatalogItem[] = [
   },
   {
     id: "8-aralik",
-    dateIso: "2025-12-08",
-    date: "8 Aralık 2025",
+    dateIso: "2025-12-04",
+    date: "4 Aralık 2025",
     year: "2025",
     venue: "İstinyeArt İzmir",
     title: "notwork · Aralık başlangıcı",
@@ -250,11 +252,17 @@ export const englishCatalog: EventCatalogItem[] = [
   })),
 ];
 
+// Older nights have no page of their own; they open in the shared archive page.
+const withArchivePage = (event: EventCatalogItem) => ({
+  ...event,
+  href: event.href ?? `/gecmis/${event.id}`,
+});
+
 const cityOf = (event: { venue: string }) =>
   /Ankara/.test(event.venue) ? "Ankara" : /Münih|München|Munich/.test(event.venue) ? "Münih" : "İzmir";
 
 // A different photo per archive card; the catalogue repeats a few.
-const archivePhotos: Record<string, string> = {
+export const archivePhotos: Record<string, string> = {
   "11-ekim-2026": "/community/24.jpg",
   "17-eylul-2026": "/events/17-eylul/alsancak-kosk-poster.jpg",
   "22-kasim-2026": "/community/14.jpg",
@@ -264,22 +272,23 @@ const archivePhotos: Record<string, string> = {
 };
 
 const pageCopy = {
-  tr: { title: "etkinlikler", intro: "Yaklaşan geceler ve bugüne kadar buluştuğumuz yerler.", all: "Tümü", upcoming: "Yaklaşan", past: "Geçmiş", filter: "Şehre göre filtrele", none: "Bu şehirde duyurulmuş bir tarih yok.", follow: "Yeni tarihleri Instagram'da gör" },
-  en: { title: "events", intro: "Upcoming nights and the places we have met so far.", all: "All", upcoming: "Upcoming", past: "Past", filter: "Filter by city", none: "No date announced in this city yet.", follow: "See new dates on Instagram" },
-  de: { title: "events", intro: "Kommende Abende und unsere bisherigen Treffen.", all: "Alle", upcoming: "Demnächst", past: "Vergangen", filter: "Nach Stadt filtern", none: "In dieser Stadt ist noch kein Termin angekündigt.", follow: "Neue Termine auf Instagram" },
+  tr: { title: "etkinlikler", all: "Tümü", upcoming: "Yaklaşan", past: "Geçmiş", filter: "Şehre göre filtrele", none: "Bu şehirde duyurulmuş bir tarih yok.", follow: "Yeni tarihleri Instagram'da gör", every: "Hepsini göster" },
+  en: { title: "events", all: "All", upcoming: "Upcoming", past: "Past", filter: "Filter by city", none: "No date announced in this city yet.", follow: "See new dates on Instagram", every: "Show all" },
+  de: { title: "events", all: "Alle", upcoming: "Demnächst", past: "Vergangen", filter: "Nach Stadt filtern", none: "In dieser Stadt ist noch kein Termin angekündigt.", follow: "Neue Termine auf Instagram", every: "Alle anzeigen" },
 } as const;
 
 export function EventsCatalogPage({ german = false, english = false, country }: { german?: boolean; english?: boolean; country?: "DE" } = {}) {
   const language: Language = english ? "en" : german ? "de" : "tr";
   const t = pageCopy[language];
   const [city, setCity] = useState<string | null>(country === "DE" ? "Münih" : null);
+  const [everyNight, setEveryNight] = useState(false);
   const munich = germanCatalog.map((event) => ({
     ...event,
     href: english ? "/de/en/12-december" : event.href,
     title: "notwork sahne",
     date: english ? "12 December 2026" : event.date,
   }));
-  const archive = [...munich, ...(english ? englishCatalog : catalogEvents)]
+  const archive = [...munich, ...(english ? englishCatalog : catalogEvents.map(withArchivePage))]
     .filter((event) => !isUpcoming(event.dateIso))
     .sort((a, b) => b.dateIso.localeCompare(a.dateIso));
   const upcoming = splitSiteEvents().upcoming;
@@ -293,18 +302,19 @@ export function EventsCatalogPage({ german = false, english = false, country }: 
       <main className="home ev">
         <section className="ev-top">
           <div className="ev-in">
-            <h1>{t.title}</h1>
-            <p>{t.intro}</p>
-            <div className="home-agenda-cities" role="group" aria-label={t.filter}>
-              {[null, ...cities].map((name) => (
-                <button key={name ?? "all"} type="button" aria-pressed={city === name} onClick={() => setCity(name)}>
-                  {name ?? t.all}
-                </button>
-              ))}
+            <div className="ev-head">
+              <h1>{t.title}</h1>
+              <CityFilter
+                cities={cities}
+                city={city}
+                onCity={setCity}
+                label={t.filter}
+                all={t.all}
+              />
             </div>
-            <h2>{t.upcoming}</h2>
+            <h2 className="sr-only">{t.upcoming}</h2>
             {nextEvents.length > 0 ? (
-              <ul className="ev-next">
+              <ul key={city} className="ag-next" data-count={nextEvents.length}>
                 {nextEvents.map((event) => (
                   <UpcomingCard key={event.id} event={event} language={language} />
                 ))}
@@ -320,19 +330,30 @@ export function EventsCatalogPage({ german = false, english = false, country }: 
           </div>
         </section>
         {pastEvents.length > 0 && (
-          <section className="ev-past ev-in">
+          <section className="ev-past ev-in" data-every={everyNight}>
             <h2>
               <RevealText text={t.past} effect="brush" /> <span>{pastEvents.length}</span>
             </h2>
             <ul>
-              {pastEvents.map((event) => (
+              {(everyNight ? pastEvents : pastEvents.slice(0, 14)).map((event) => (
                 <li key={event.id}>
                   <ArchiveCard event={event} />
                 </li>
               ))}
             </ul>
+            {!everyNight && pastEvents.length > 6 && (
+              <button
+                type="button"
+                className="ev-more"
+                data-hidden={pastEvents.length > 14 ? "all" : "phone"}
+                onClick={() => setEveryNight(true)}
+              >
+                {t.every} ({pastEvents.length})
+              </button>
+            )}
           </section>
         )}
+        {language === "tr" && <CardInvite />}
       </main>
       <SiteFooter german={german} />
     </div>

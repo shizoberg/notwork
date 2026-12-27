@@ -22,11 +22,17 @@ try {
     ...lib.novemberEventDraft,
     slug: "other-isolated-event",
   });
-  const call = async (fn, input) => {
+  const signedIn = await sandbox.adminHeaders(password);
+  // A request that carries the password here is one the signed-in panel sends.
+  const call = async (fn, { password: asAdmin, ...input }) => {
     const r = await fn(
       new Request("http://127.0.0.1/api/test", {
         method: "POST",
-        headers: { "content-type": "application/json", origin: "http://127.0.0.1" },
+        headers: {
+          "content-type": "application/json",
+          origin: "http://127.0.0.1",
+          ...(asAdmin === password && signedIn),
+        },
         body: JSON.stringify({ event: event.slug, ...input }),
       }),
       {},
@@ -294,7 +300,7 @@ try {
     }),
     {},
   );
-  assert.equal(deniedReset.status, 403);
+  assert.equal(deniedReset.status, 400, "visitors have no reset action");
   // Code repair preserves session identities and already formed groups.
   await context.runWithEventRequestContext(event.slug, "matchlab", async () => {
     const store = network.getEventNetworkStore();

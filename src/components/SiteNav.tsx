@@ -1,6 +1,6 @@
 import { englishPath, isEnglishPath } from "@/lib/english-site";
 import { Link, useLocation } from "@tanstack/react-router";
-import { type ComponentPropsWithoutRef, forwardRef, useState } from "react";
+import { type ComponentPropsWithoutRef, forwardRef, useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   CalendarDays,
@@ -11,7 +11,9 @@ import {
   Mail,
   Menu,
   Mic,
+  Presentation,
   ShoppingBag,
+  Sparkles,
   UsersRound,
   X,
   Youtube,
@@ -26,19 +28,21 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { UpcomingCard } from "@/components/HomeAgenda";
 import { splitSiteEvents } from "@/lib/site-events";
-import { COOKIE_CONSENT_OPEN_EVENT } from "@/lib/cookie-consent";
+import { COOKIE_CONSENT_OPEN_EVENT } from "@/lib/privacy-choice";
 import { withEventSelection } from "@/lib/event-registry";
 
 type SiteNavVariant = "default" | "event" | "eventDark";
 
-const mainLinks = ["/etkinlikler", "/networking", "/merch"] as const;
-const moreLinks = ["/notwork-nedir", "/sunum-yukle", "/sponsor"] as const;
+const mainLinks = ["/etkinlikler", "/networking", "/merch", "/wrapped"] as const;
+const moreLinks = ["/notwork-nedir", "/sunum", "/sunum-yukle", "/sponsor"] as const;
 type SiteLink = (typeof mainLinks)[number] | (typeof moreLinks)[number];
 const linkIcons: Record<SiteLink, LucideIcon> = {
   "/etkinlikler": CalendarDays,
   "/networking": UsersRound,
   "/merch": ShoppingBag,
+  "/wrapped": Sparkles,
   "/notwork-nedir": CircleHelp,
+  "/sunum": Presentation,
   "/sunum-yukle": Mic,
   "/sponsor": Handshake,
 };
@@ -46,7 +50,9 @@ const linkLabels: Record<SiteLink, { tr: string; de: string; en: string }> = {
   "/etkinlikler": { tr: "Etkinlikler", de: "Events", en: "Events" },
   "/networking": { tr: "Networking", de: "Networking", en: "Networking" },
   "/merch": { tr: "Merch", de: "Merch", en: "Merch" },
+  "/wrapped": { tr: "Wrapped", de: "Wrapped", en: "Wrapped" },
   "/notwork-nedir": { tr: "notwork nedir", de: "Was ist notwork?", en: "About" },
+  "/sunum": { tr: "Sunum", de: "Präsentation", en: "Presentation" },
   "/sunum-yukle": { tr: "Sahneye çık", de: "Vortrag halten", en: "Speak at an event" },
   "/sponsor": { tr: "Sponsor", de: "Sponsoring", en: "Sponsor" },
 };
@@ -76,7 +82,7 @@ export function SiteNav({
   const language = isEnglishPath(pathname) ? "en" : german ? "de" : "tr";
   return (
     <header className="site-bar">
-      <BrandLink german={german} />
+      <BrandLink german={german} title={pathname === "/"} />
       <nav
         className="site-bar-links"
         aria-label={language === "en" ? "Main navigation" : german ? "Hauptmenü" : "Ana menü"}
@@ -133,24 +139,72 @@ const SiteBarLink = forwardRef<
   );
 });
 
+/** On phones the home title is the bar's own logo: it starts large and settles into the bar. */
+function useTitleLogo(title: boolean) {
+  const logo = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    const link = logo.current;
+    if (!title || !link) return;
+    const phone = window.matchMedia("(max-width: 767px)");
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const place = () => {
+      const bar = link.parentElement;
+      if (!phone.matches || !bar) {
+        link.style.transform = "";
+        return;
+      }
+      const moved = window.scrollY / 120;
+      if (moved < 0 || (still.matches && moved < 1)) {
+        // Stays with the page: pulled down past the top, or without motion.
+        link.style.transform = `translateY(${-window.scrollY}px)`;
+        return;
+      }
+      const part = Math.min(1, moved);
+      const small = 30 / parseFloat(getComputedStyle(link).fontSize);
+      const top = (bar.offsetHeight - link.offsetHeight * small) / 2;
+      link.style.transform = `translateY(${(top - link.offsetTop) * part}px) scale(${1 + (small - 1) * part})`;
+    };
+    place();
+    window.addEventListener("scroll", place, { passive: true });
+    window.addEventListener("resize", place);
+    return () => {
+      window.removeEventListener("scroll", place);
+      window.removeEventListener("resize", place);
+      link.style.transform = "";
+    };
+  }, [title]);
+  return logo;
+}
+
 function BrandLink({
-  className = "",
   german = false,
+  title = false,
   onClick,
 }: {
-  className?: string;
   german?: boolean;
+  title?: boolean;
   onClick?: () => void;
 }) {
   const english = isEnglishPath(useLocation().pathname);
+  const logo = useTitleLogo(title);
   return (
     <Link
+      ref={logo}
       to="/"
-      className={`notwork-logo-link ${className}`}
+      className="notwork-logo-link"
+      data-title={title || undefined}
       onClick={onClick}
       aria-label={english ? "notwork home" : german ? "notwork Startseite" : "notwork ana sayfa"}
     >
-      <span className="site-wordmark">notwork</span>
+      <span className="site-wordmark">
+        {title
+          ? [..."notwork"].map((letter, index) => (
+              <span key={index} style={{ animationDelay: `${index * 55}ms` }}>
+                {letter}
+              </span>
+            ))
+          : "notwork"}
+      </span>
     </Link>
   );
 }

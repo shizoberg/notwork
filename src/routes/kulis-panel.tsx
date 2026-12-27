@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { AdminGate } from "@/components/AdminGate";
 import { kulisRequest, type KulisState, type KulisStory } from "@/lib/kulis";
+import { adminSession } from "@/lib/admin-api";
 import { createNoIndexSeo } from "@/lib/seo";
 
 export const Route = createFileRoute("/kulis-panel")({
@@ -21,71 +23,51 @@ const tabs = [
 ] as const;
 
 function KulisPanel() {
-  const [password, setPassword] = useState("");
+  return (
+    <AdminGate>
+      <Panel />
+    </AdminGate>
+  );
+}
+
+function Panel() {
   const [board, setBoard] = useState<Board>();
   const [tab, setTab] = useState<KulisStory["status"]>("new");
   const [editing, setEditing] = useState<{ id: string; text: string }>();
   const [error, setError] = useState("");
   const [confirmClear, setConfirmClear] = useState(false);
 
-  const load = useCallback(async (secret: string) => {
-    setBoard(await kulisRequest<Board>({ action: "list", password: secret }));
+  const load = useCallback(async () => {
+    setBoard(await kulisRequest<Board>({ action: "list" }));
   }, []);
-  const signedIn = !!board;
   useEffect(() => {
-    if (!signedIn) return;
-    const timer = setInterval(() => {
-      load(password)
+    const refresh = () =>
+      load()
         .then(() => setError(""))
         .catch(() => setError("Bağlantı koptu, tekrar deniyoruz."));
-    }, 5000);
+    void refresh();
+    const timer = setInterval(refresh, 5000);
     return () => clearInterval(timer);
-  }, [signedIn, password, load]);
+  }, [load]);
 
   const act = async (body: Record<string, unknown>) => {
     setError("");
     try {
-      await kulisRequest({ ...body, password });
-      await load(password);
+      await kulisRequest(body);
+      await load();
       return true;
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Olmadı, tekrar dene.");
       return false;
     }
   };
-  const signIn = async (event: FormEvent) => {
-    event.preventDefault();
-    setError("");
-    try {
-      await load(password);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Açılamadı.");
-    }
-  };
-
   if (!board)
     return (
       <main className="ku">
         <h1>kulis paneli</h1>
-        <form onSubmit={signIn} aria-label="Panel girişi">
-          <label className="ku-small" htmlFor="ku-pass">
-            Admin şifresi
-          </label>
-          <input
-            id="ku-pass"
-            type="password"
-            required
-            autoComplete="current-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-          {error && (
-            <p role="alert" className="ku-error">
-              {error}
-            </p>
-          )}
-          <button className="ku-go">Aç</button>
-        </form>
+        <p role={error ? "alert" : "status"} className={error ? "ku-error" : undefined}>
+          {error || "Yazılar yükleniyor"}
+        </p>
       </main>
     );
 
@@ -117,6 +99,9 @@ function KulisPanel() {
         <a href="/kulis-sahne" target="_blank" rel="noreferrer">
           Sahne ekranını aç
         </a>
+        <button type="button" onClick={() => void adminSession.logout().catch(() => {})}>
+          Çıkış yap
+        </button>
       </div>
       {error && (
         <p role="alert" className="ku-error">

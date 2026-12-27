@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage } from "@/components/LegalPage";
-import { COOKIE_CONSENT_OPEN_EVENT } from "@/lib/cookie-consent";
+import { COOKIE_CONSENT_OPEN_EVENT } from "@/lib/privacy-choice";
 import { createSeo } from "@/lib/seo";
 
 export const Route = createFileRoute("/cerez-politikasi")({

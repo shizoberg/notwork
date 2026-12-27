@@ -1,3 +1,4 @@
+import { adminRequest } from "./admin-api.ts";
 import {
   eventSelectionIdentifier,
   getEventSelectionFromLocation,
@@ -230,37 +231,26 @@ export async function fiveRequest<T>(input?: Record<string, unknown>, selection?
 }
 
 export async function getFiveAdmin(
-  password: string,
   selection?: EventSelection,
   mode?: "demo" | "live",
 ) {
   const activeSelection = selection || getEventSelectionFromLocation();
-  const response = await fetch("/api/admin/event-products/five", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(
-      withEventSelectionInput(
-        { password, action: mode === "demo" ? "peek" : "list", mode },
-        activeSelection,
-      ),
-    ),
-  });
-  if (!response.ok) throw new Error((await response.text()) || "ntw.five verisi alınamadı");
-  return (await response.json()) as FiveAdminPayload;
+  return adminRequest<FiveAdminPayload>(
+    "/api/admin/event-products/five",
+    withEventSelectionInput({ action: mode === "demo" ? "peek" : "list", mode }, activeSelection),
+    "ntw.five verisi alınamadı",
+  );
 }
 
 export async function updateFiveAdmin(
-  password: string,
   action: "seedDemo" | "resetDemo",
   selection?: EventSelection,
   mode?: "demo" | "live",
 ) {
   const activeSelection = selection || getEventSelectionFromLocation();
-  const response = await fetch("/api/admin/event-products/five", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(withEventSelectionInput({ password, action, mode }, activeSelection)),
-  });
-  if (!response.ok) throw new Error((await response.text()) || "ntw.five güncellenemedi");
-  return (await response.json()) as FiveAdminPayload;
+  return adminRequest<FiveAdminPayload>(
+    "/api/admin/event-products/five",
+    withEventSelectionInput({ action, mode }, activeSelection),
+    "ntw.five güncellenemedi",
+  );
 }

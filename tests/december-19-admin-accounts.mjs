@@ -6,6 +6,9 @@ import { functionSandbox } from "./helpers/function-sandbox.mjs";
 const shared = "SharedNotworkTest27!";
 process.env.NOTWORK_ADMIN_USERNAME = "notwork";
 process.env.NOTWORK_ADMIN_PASSWORD_HASH = createHash("sha256").update(shared).digest("hex");
+const own = "OwnOrganizerTest27!";
+const ownHash = createHash("sha256").update(own).digest("hex");
+process.env.ORGANIZER_PASSWORD_HASHES = `19-aralik-2026=${ownHash}, 19-aralik-ankara-2026=${ownHash}`;
 process.env.LAUNCH_ADMIN_SECRET = "test-only-signing-key-abcdefghijklmnopqrstuvwxyz";
 process.env.NTW_AI_ENABLED = "false";
 const s = await functionSandbox({ adminPassword: "MainAdminTest27!" });
@@ -32,5 +35,10 @@ export async function check(password) {
     }
   }
 }
-await check(process.env.CHECK_ORGANIZER_PASSWORD);
+await check(own);
+// Without configuration nobody gets in: there are no built-in passwords.
+delete process.env.ORGANIZER_PASSWORD_HASHES;
+delete process.env.NOTWORK_ADMIN_PASSWORD_HASH;
+for (const username of ["notwork-izmir-19", "notwork"])
+  assert.equal((await call(login, "19-aralik-2026", { action: "login", username, password: own })).status, 401);
 console.log("PASS 19 Aralık admin accounts: own + shared login, per-event cookies, no cross-event access");

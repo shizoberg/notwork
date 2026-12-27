@@ -120,14 +120,7 @@ export type EventProductConfig = {
   communityGallery: string[];
 };
 
-export function EventProductPage({
-  config,
-  children,
-}: {
-  config: EventProductConfig;
-  /** Extra sections right below the tickets. */
-  children?: ReactNode;
-}) {
+export function EventProductPage({ config }: { config: EventProductConfig }) {
   const [activeImage, setActiveImage] = useState(0);
   const { pathname, searchStr } = useLocation();
   const [choice, setChoice] = useState<string>();
@@ -167,7 +160,11 @@ export function EventProductPage({
               ? "above"
               : "below",
         ),
-      { rootMargin: "0px 0px -135px 0px", threshold: 0.5 },
+      {
+        // On phones the bottom of the screen is covered by the floating button.
+        rootMargin: window.innerWidth >= 1024 ? "0px" : "0px 0px -135px 0px",
+        threshold: 0.5,
+      },
     );
     observer.observe(primaryTicket);
     return () => observer.disconnect();
@@ -209,10 +206,9 @@ export function EventProductPage({
         </section>
 
         {config.night && <EventNight parts={config.night} demo={config.nightDemo} />}
-        {children}
-        {config.interviews && <InterviewReels />}
-        {config.flow.length > 0 && <EventFlow config={config} />}
         {!config.english && !config.german && <EventMatch />}
+        {config.flow.length > 0 && <EventFlow config={config} />}
+        {config.interviews && <InterviewReels />}
         <EventLocation
           query={
             config.venuePending
@@ -244,7 +240,9 @@ export function EventProductPage({
         />
       ) : null}
       {config.earlyCard && config.startsAt && (
-        <EarlyCard date={config.date.replace(/ \d{4}$/, "")} startsAt={config.startsAt}
+        <EarlyCard
+          date={config.date.replace(/ \d{4}$/, "")}
+          startsAt={config.startsAt}
           offer={config.tickets.find((option) => option.badge)?.badge}
         />
       )}
@@ -439,6 +437,51 @@ function PurchasePanel({
     <aside className="min-w-0 lg:sticky lg:top-24">
       <div className="ep-panel rounded-[1.55rem] border border-white/90 bg-white/85 p-4 shadow-[0_20px_60px_rgba(15,45,50,0.1)] backdrop-blur-xl sm:rounded-[2rem] sm:p-7 sm:shadow-[0_25px_80px_rgba(15,45,50,0.12)] lg:rounded-[2.5rem]">
         <div
+          className={`ep-tags flex items-center gap-1.5 ${config.tags ? "flex-wrap" : "flex-nowrap overflow-hidden"}`}
+        >
+          {!config.tags && (
+            <span
+              lang="en"
+              className="whitespace-nowrap rounded-full bg-foreground px-2 py-1 text-[8px] font-black uppercase tracking-[0.04em] text-background sm:px-2.5 sm:text-[9px] sm:tracking-[0.12em]"
+            >
+              networking experience
+            </span>
+          )}
+          <span className="whitespace-nowrap rounded-full bg-[#d8c6ff] px-2 py-1 text-[8px] font-black uppercase tracking-[0.04em] text-[#392263] sm:px-2.5 sm:text-[9px] sm:tracking-[0.12em]">
+            {config.capacityLabel || "limited capacity"}
+          </span>
+          {config.tags?.map((tag, index) => (
+            <span
+              key={tag}
+              className={`whitespace-nowrap rounded-full px-2 py-1 text-[8px] font-black uppercase tracking-[0.04em] text-[#0d181d] sm:px-2.5 sm:text-[9px] sm:tracking-[0.12em] ${index % 2 ? "bg-[#ffe5a8]" : "bg-[#ffd1e5]"}`}
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+
+        <h1
+          className={`mt-3 font-display font-black leading-[0.9] tracking-[-0.075em] sm:mt-5 ${
+            config.titleLines.length === 1
+              ? "whitespace-nowrap text-[clamp(1.95rem,8.8vw,2.7rem)] sm:text-[clamp(2.35rem,3vw,2.8rem)]"
+              : "text-[2.4rem] sm:text-[clamp(3.1rem,7vw,5.4rem)]"
+          }`}
+        >
+          {config.titleLines.map((line) => (
+            <span key={line} className="block">
+              {line}
+            </span>
+          ))}
+        </h1>
+        {config.titleSubtitle ? (
+          <p className="mt-0.5 text-sm font-light tracking-normal text-muted-foreground sm:mt-1 sm:text-base">
+            {config.titleSubtitle}
+          </p>
+        ) : null}
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg">
+          {config.descriptionContent || config.description}
+        </p>
+        <div
           className="event-meta-line"
           aria-label={
             config.english
@@ -474,53 +517,9 @@ function PurchasePanel({
           )}
         </div>
         {config.venueAddress && (
-          <p className="mb-3 text-sm leading-relaxed text-muted-foreground">
-            {config.venueAddress}
-          </p>
+          <p className="mt-1 text-sm leading-snug text-muted-foreground">{config.venueAddress}</p>
         )}
-        <div
-          className={`flex items-center gap-1.5 ${config.tags ? "flex-wrap" : "flex-nowrap overflow-hidden"}`}
-        >
-          <span
-            lang="en"
-            className="whitespace-nowrap rounded-full bg-foreground px-2 py-1 text-[8px] font-black uppercase tracking-[0.04em] text-background sm:px-2.5 sm:text-[9px] sm:tracking-[0.12em]"
-          >
-            networking experience
-          </span>
-          <span className="whitespace-nowrap rounded-full bg-[#d8c6ff] px-2 py-1 text-[8px] font-black uppercase tracking-[0.04em] text-[#392263] sm:px-2.5 sm:text-[9px] sm:tracking-[0.12em]">
-            {config.capacityLabel || "limited capacity"}
-          </span>
-          {config.tags?.map((tag, index) => (
-            <span
-              key={tag}
-              className={`whitespace-nowrap rounded-full px-2 py-1 text-[8px] font-black uppercase tracking-[0.04em] text-[#0d181d] sm:px-2.5 sm:text-[9px] sm:tracking-[0.12em] ${index % 2 ? "bg-[#ffe5a8]" : "bg-[#ffd1e5]"}`}
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-
-        <h1
-          className={`mt-3 font-display font-black leading-[0.9] tracking-[-0.075em] sm:mt-5 ${
-            config.titleLines.length === 1
-              ? "whitespace-nowrap text-[clamp(1.95rem,8.8vw,2.7rem)] sm:text-[clamp(2.35rem,3vw,2.8rem)]"
-              : "text-[2.4rem] sm:text-[clamp(3.1rem,7vw,5.4rem)]"
-          }`}
-        >
-          {config.titleLines.map((line) => (
-            <span key={line} className="block">
-              {line}
-            </span>
-          ))}
-        </h1>
-        {config.titleSubtitle ? (
-          <p className="mt-0.5 text-sm font-light tracking-normal text-muted-foreground sm:mt-1 sm:text-base">
-            {config.titleSubtitle}
-          </p>
-        ) : null}
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg">
-          {config.descriptionContent || config.description}
-        </p>
+        {!config.english && !config.german && <TicketMatchTeaser />}
         {config.startsAt && <EventCountdown startsAt={config.startsAt} />}
 
         <div id="biletler" className="mt-4 scroll-mt-24 sm:mt-7">
@@ -646,7 +645,6 @@ function PurchasePanel({
             )}
           </div>
         )}
-        {!config.english && !config.german && <TicketMatchTeaser />}
       </div>
     </aside>
   );
@@ -816,7 +814,7 @@ function EventFlow({ config }: { config: EventProductConfig }) {
         </div>
 
         <div
-          className={`relative -mx-3 mt-7 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-3 pb-2 [scrollbar-width:none] sm:mt-10 lg:mx-0 lg:grid lg:overflow-visible lg:px-0 lg:pb-0 ${
+          className={`relative -mx-3 mt-7 flex snap-x snap-mandatory scroll-px-3 gap-2.5 overflow-x-auto px-3 pb-2 [scrollbar-width:none] sm:mt-10 lg:mx-0 lg:grid lg:overflow-visible lg:px-0 lg:pb-0 ${
             config.flowLayoutClass || "lg:grid-cols-3"
           }`}
         >

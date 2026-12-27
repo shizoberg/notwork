@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { AdminGate } from "@/components/AdminGate";
 import { EventPollAdmin } from "@/components/EventPollAdmin";
+import { adminRequest } from "@/lib/admin-api";
 import { createNoIndexSeo } from "@/lib/seo";
 import { novemberEventSlug } from "@/lib/event-poll";
 import { NodeMark } from "./launch-space";
@@ -15,27 +17,33 @@ export const Route = createFileRoute("/launch-space-kontrol")({
   component: Control,
 });
 function Control() {
-  const [hydrated, setHydrated] = useState(false);
-  useEffect(() => setHydrated(true), []);
-  const [password, setPassword] = useState(""),
-    [active, setActive] = useState(false),
+  return (
+    <AdminGate>
+      <Panel />
+    </AdminGate>
+  );
+}
+function Panel() {
+  const [active, setActive] = useState(false),
     [error, setError] = useState(""),
     [count, setCount] = useState<number | null>(null),
     [busy, setBusy] = useState(false);
   async function request(action: string) {
-    const r = await fetch("/api/admin/event-products/network", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action, event: novemberEventSlug, password }),
-    });
-    if (!r.ok) throw Error(await r.text());
-    return r.json();
+    return adminRequest<{
+      registrations: unknown[];
+      matching: { status: string };
+    }>("/api/admin/event-products/network", { action, event: novemberEventSlug });
   }
   async function load() {
     const r = await request("list");
     setCount(r.registrations.length);
     setActive(true);
   }
+  useEffect(() => {
+    void load().catch((e) => setError(e.message));
+    // Loads once after signing in; the button refreshes it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <div className="launch-space">
       <header className="ls-header">
@@ -47,30 +55,7 @@ function Control() {
       </header>
       <main className="ls-main">
         <h1>Topluluk hazır mı?</h1>
-        {!active ? (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void load().catch((e) => setError(e.message));
-            }}
-            className="ls-form"
-          >
-            <label>
-              Admin şifresi
-              <input
-                type="password"
-                disabled={!hydrated}
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
-              />
-            </label>
-            <button disabled={!hydrated} className="ls-primary">
-              Kontrol panelini aç
-            </button>
-          </form>
-        ) : (
+        {active && (
           <>
             <div className="ls-panel">
               <p className="ls-eyebrow">14 KASIM · 18.00 ETKİNLİK · 19.00 SUNUMLAR · DEMO</p>
@@ -106,7 +91,7 @@ function Control() {
                 Aktif eşleşmeler korunur. Yeni katılımcılar ortak havuza katılır.
               </p>
             </div>
-            <EventPollAdmin event={novemberEventSlug} password={password} />
+            <EventPollAdmin event={novemberEventSlug} />
           </>
         )}
         {error ? (

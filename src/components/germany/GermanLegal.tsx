@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { GermanySite } from "./GermanySite";
-import { COOKIE_CONSENT_OPEN_EVENT } from "@/lib/cookie-consent";
+import { COOKIE_CONSENT_OPEN_EVENT } from "@/lib/privacy-choice";
 
 const documents = {
   privacy: {

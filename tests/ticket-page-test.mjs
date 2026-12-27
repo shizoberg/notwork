@@ -30,18 +30,13 @@ function browser(hostname, search = "", consent = "accepted") {
 }
 test.afterEach(() => delete globalThis.window);
 
-test("everyone sees the coming-alone part, ?v=a still shows the page without it", async () => {
-  for (const path of ["/17-ocak", "/20-ocak"]) {
-    assert.ok(!(await html(`${path}?v=a`)).includes("ep-solo"));
-    const b = await html(path);
-    assert.ok(b.includes("ep-solo-note") && b.includes("tek geliyorsan hiç dert etme"));
-    assert.ok(b.includes('id="primary-ticket-cta"'));
-  }
-  assert.ok((await html("/23-ocak")).includes("ep-solo-note"));
+test("ticket pages offer matching before the tickets", async () => {
   for (const path of ["/17-ocak", "/20-ocak", "/23-ocak"]) {
     const page = await html(path);
     assert.ok(page.includes("Etkinliğe kalan süre") && page.includes("gelenler anlatıyor"));
     assert.ok(page.includes("o akşam ne olacak?"));
+    assert.ok(page.includes('id="primary-ticket-cta"') && page.includes('id="uygulama"'));
+    assert.ok(page.indexOf('class="ep-teaser"') < page.indexOf('id="biletler"'));
     assert.equal(page.includes("uzmandan ikinci yorum"), path === "/23-ocak");
   }
   assert.ok(!(await html("/9-ekim")).includes("Etkinliğe kalan süre"));

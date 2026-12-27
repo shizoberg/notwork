@@ -56,10 +56,10 @@ export const notworkEventOptions = [
   { value: "14-temmuz-2026", label: "14 Temmuz 2026 · Mahall Bomonti" },
   { value: "22-mayis-2026", label: "22 Mayıs 2026 · İstinye Art İzmir" },
   { value: "10-nisan-2026", label: "10 Nisan 2026 · İstinye Art İzmir" },
-  { value: "8-mart-2026", label: "8 Mart 2026 · İstinye Art İzmir" },
+  { value: "8-mart-2026", label: "13 Mart 2026 · İstinye Art İzmir" },
   { value: "10-subat-2026", label: "10 Şubat 2026 · İstinye Art İzmir" },
   { value: "16-ocak-2026", label: "16 Ocak 2026 · İstinye Art İzmir" },
-  { value: "8-aralik-2025", label: "8 Aralık 2025 · İstinye Art İzmir" },
+  { value: "8-aralik-2025", label: "4 Aralık 2025 · İstinye Art İzmir" },
   { value: "ilk-etkinligim", label: "Bu ilk Notwork etkinliğim" },
 ] as const;
 

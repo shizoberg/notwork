@@ -9,12 +9,10 @@ import {
 
 export function EventPollAdmin({
   event,
-  password,
   nodes = false,
   organizerName = "launchspace",
 }: {
   event: string;
-  password: string;
   nodes?: boolean;
   organizerName?: string;
 }) {
@@ -28,10 +26,10 @@ export function EventPollAdmin({
     [busy, setBusy] = useState(false),
     [draft, setDraft] = useState("");
   const load = useCallback(async () => {
-    const r = await pollRequest(event, { action: "admin", password });
+    const r = await pollRequest(event, { action: "admin" });
     setData(r);
     return r;
-  }, [event, password]);
+  }, [event]);
   useEffect(() => {
     let current = true;
     setData(null);
@@ -41,7 +39,7 @@ export function EventPollAdmin({
     setNotice("");
     const refresh = () => {
       if (!document.hidden)
-        void pollRequest(event, { action: "admin", password })
+        void pollRequest(event, { action: "admin" })
           .then((r) => {
             if (current) setData(r);
           })
@@ -55,7 +53,7 @@ export function EventPollAdmin({
       current = false;
       clearInterval(timer);
     };
-  }, [event, password]);
+  }, [event]);
   async function act(
     action: string,
     input: Record<string, unknown> = {},
@@ -70,7 +68,6 @@ export function EventPollAdmin({
       setData(
         await pollRequest(event, {
           action,
-          password,
           revision,
           datasetId,
           ...input,
@@ -371,21 +368,20 @@ export function EventPollAdmin({
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs text-muted-foreground">
-            ETKİNLİĞE ÖZEL ·{" "}
-            {data?.config.questions.length ?? (event === novemberEventSlug ? 1 : 5)} SORU
-          </p>
-          <h2 className="mt-1 text-2xl font-semibold">
-            {event === novemberEventSlug ? organizerName : "notwork anket"}
+          <h2 className="text-2xl font-semibold">
+            {event === novemberEventSlug ? organizerName : "notwork"} anketi
           </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {data?.config.questions.length ?? (event === novemberEventSlug ? 1 : 5)} soru
+          </p>
         </div>
         <a
-          className="rounded-full border px-4 py-2 text-sm"
+          className="rounded-xl border px-4 py-2 text-sm font-semibold"
           target="_blank"
           rel="noreferrer"
           href={`/launch-space-sahne?event=${encodeURIComponent(event)}`}
         >
-          Sahne ekranını aç ↗
+          Sahne ekranını aç
         </a>
       </div>
       {error ? (
@@ -407,14 +403,14 @@ export function EventPollAdmin({
           <div className="my-4 flex flex-wrap gap-2">
             <button
               disabled={busy}
-              className="rounded-full border px-4 py-2 text-sm"
+              className="rounded-xl border px-4 py-2 text-sm font-semibold"
               onClick={() => void act("publish", { questionIndex: null })}
             >
               Sahneyi beklemeye al
             </button>
             <button
               disabled={busy}
-              className="rounded-full border px-4 py-2 text-sm"
+              className="rounded-xl border px-4 py-2 text-sm font-semibold"
               onClick={() => void load().catch((e) => setError(e.message))}
             >
               Yenile
@@ -430,7 +426,7 @@ export function EventPollAdmin({
                   <button
                     disabled={busy}
                     aria-pressed={data.config.publishedQuestion === i}
-                    className="shrink-0 rounded-full border border-primary/40 px-3 py-2 text-xs"
+                    className="shrink-0 rounded-xl border px-4 py-2 text-sm font-semibold"
                     onClick={() => void act("publish", { questionIndex: i })}
                   >
                     {data.config.publishedQuestion === i ? "Yayında" : "Sahneye ver"}

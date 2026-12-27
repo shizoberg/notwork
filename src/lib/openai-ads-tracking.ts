@@ -1,4 +1,4 @@
-import { hasAnalyticsConsent } from "./cookie-consent.ts";
+import { hasAnalyticsConsent } from "./privacy-choice.ts";
 import { eventPageContent } from "./event-ticket-content.ts";
 
 type PixelCommand = ((...args: unknown[]) => void) & { q?: unknown[][] };

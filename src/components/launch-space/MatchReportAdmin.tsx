@@ -1,3 +1,4 @@
+import { adminFetch } from "@/lib/admin-api";
 import { useEffect, useState } from "react";
 
 type Member = { id: string; name: string; code?: string; jobTitle?: string; rating: number | null; ratedAt?: string };
@@ -7,7 +8,7 @@ function download(name: string, value: string, type: string) {
   const url = URL.createObjectURL(new Blob([value], { type }));
   const a = document.createElement("a"); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-export function MatchReportAdmin({event, password = ""}: {event: string; password?: string}) {
+export function MatchReportAdmin({event}: {event: string}) {
   const [report, setReport] = useState<Report>();
   const [dataset, setDataset] = useState("");
   const [error, setError] = useState("");
@@ -16,7 +17,7 @@ export function MatchReportAdmin({event, password = ""}: {event: string; passwor
   const [busy, setBusy] = useState(false);
   const [photos, setPhotos] = useState<Record<string,string>>({});
   async function request(action: string, photoKey?: string) {
-    const r = await fetch("/api/admin/event-products/network", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({action,event,password,datasetId:dataset || undefined,photoKey})});
+    const r = await adminFetch("/api/admin/event-products/network", {action,event,datasetId:dataset || undefined,photoKey});
     if(!r.ok) throw Error("Veriler yüklenemedi. Oturumunu kontrol edip tekrar dene.");
     return r.json();
   }

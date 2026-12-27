@@ -62,7 +62,6 @@ export function LaunchAdminPanel() {
         action,
         ...extra,
         event: novemberEventSlug,
-        password,
         datasetId: ["encounters", "startMatching", "processMatching", "recoverParticipant"].includes(action) ? datasetId : undefined,
       }),
     });
@@ -348,7 +347,7 @@ export function LaunchAdminPanel() {
               </div>
             )}
             {section==="encounters"&&datasetId&&<Organizer key={datasetId} request={request}/>}
-            {section === "report" && <MatchReportAdmin event={novemberEventSlug} password={password} />}
+            {section === "report" && <MatchReportAdmin event={novemberEventSlug} />}
             {section === "announcement" && <LaunchAnnouncementAdmin key={datasetId} />}
             {section === "database" && (
               <LaunchDatasetAdmin
@@ -367,7 +366,6 @@ export function LaunchAdminPanel() {
               <EventPollAdmin
                 key={datasetId}
                 event={novemberEventSlug}
-                password=""
                 nodes
                 organizerName={flow.organizerName}
               />

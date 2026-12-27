@@ -131,6 +131,14 @@ export async function completeMemberPasswordReset(resetToken: string, newPasswor
   return (await response.json()) as { ok: true };
 }
 
+export async function requestMemberEmailVerification(locale: "de" | "tr" = "tr") {
+  await requestProfile({ action: "requestEmailVerification", locale });
+}
+
+export async function verifyMemberEmail(verifyToken: string) {
+  return (await requestProfile({ action: "verifyEmail", verifyToken })).profile;
+}
+
 export async function registerMember(input: MemberRegistrationInput) {
   const response = await fetch("/api/member-profile", {
     method: "POST",

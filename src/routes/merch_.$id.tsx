@@ -15,6 +15,10 @@ export const Route = createFileRoute("/merch_/$id")({
       description: loaderData?.text ?? "notwork ürünleri",
       path: `/merch/${params.id}`,
       keywords: ["notwork merch"],
+      ...(loaderData && {
+        image: `https://notwork.me/community/${loaderData.photos[0].n}.jpg`,
+        imageAlt: loaderData.photos[0].alt,
+      }),
     }),
   component: () => <MerchProductPage key={Route.useParams().id} product={Route.useLoaderData()} />,
 });

@@ -1,3 +1,5 @@
+import { adminRequest } from "./admin-api.ts";
+
 export type SurveyFollowUp = "none" | "planning" | "messaged" | "met" | "ongoing";
 
 export type PostEventSurveyInput = {
@@ -41,12 +43,10 @@ export async function submitPostEventSurvey(input: PostEventSurveyInput) {
   return (await response.json()) as PostEventSurveyResponse;
 }
 
-export async function getPostEventSurveyAdmin(password: string) {
-  const response = await fetch(API_URL, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ action: "list", password }),
-  });
-  if (!response.ok) throw new Error((await response.text()) || "Anket sonuçları alınamadı");
-  return (await response.json()) as PostEventSurveyAdminPayload;
+export async function getPostEventSurveyAdmin() {
+  return adminRequest<PostEventSurveyAdminPayload>(
+    API_URL,
+    { action: "list" },
+    "Anket sonuçları alınamadı",
+  );
 }

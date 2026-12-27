@@ -533,6 +533,7 @@ function LinksPage() {
     try {
       const data = await registerEventNetwork(
         {
+          accessToken: localStorage.getItem(tokenStorageKey) || undefined,
           firstName: form.firstName.trim(),
           lastName: form.lastName.trim(),
           email: form.email.trim(),

@@ -1,18 +1,3 @@
-/* Keep the date and map link visible without a sideways scroll. */
-.event-page[data-direct-tickets] .event-meta-line {
-  flex-wrap: wrap;
-  overflow: visible;
-  font-size: 13px;
-}
-.event-page[data-direct-tickets] .event-meta-line > a {
-  width: 100%;
-  padding-left: 0;
-  border: 0;
-  white-space: normal;
-}
-.event-page[data-direct-tickets] .event-meta-line u {
-  margin-left: auto;
-}
 .event-page[data-direct-tickets] .ep-price {
   white-space: nowrap;
   line-height: 1.2;

@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import {
   COOKIE_CONSENT_CHANGED_EVENT,
   hasAnalyticsConsent,
-} from "@/lib/cookie-consent";
+} from "@/lib/privacy-choice";
 
 import { isKulisPath } from "@/lib/kulis";
+import { measuredPath } from "@/lib/share-code";
 import { ticketTestTag } from "@/lib/ticket-test";
 
 type EventPayload = {
@@ -42,7 +43,7 @@ function sendEvent(payload: EventPayload, beacon = false) {
   const search = new URLSearchParams(window.location.search);
   const data = JSON.stringify({
     ...payload,
-    path: payload.path || window.location.pathname,
+    path: measuredPath(payload.path || window.location.pathname),
     sessionId: sessionId(),
     experiment: ticketTestTag(payload.path || window.location.pathname),
     referrer: document.referrer ? new URL(document.referrer).hostname : "",

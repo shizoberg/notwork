@@ -1,3 +1,5 @@
+import { adminRequest } from "@/lib/admin-api";
+import { csvCell } from "@/lib/csv";
 import { useMemo, useState } from "react";
 
 type Contact = {
@@ -7,16 +9,11 @@ type Contact = {
   sources: string[];
   announcementConsent: string;
 };
+type TestMember = { username: string; email: string; source: string };
 const fieldClass = "w-full rounded-xl border border-border bg-background px-3 py-2 text-sm";
 const buttonClass = "rounded-xl border border-border px-4 py-2 text-sm disabled:opacity-50";
 
-export function MemberOperationsAdmin({
-  password,
-  refresh,
-}: {
-  password: string;
-  refresh: () => Promise<void>;
-}) {
+export function MemberOperationsAdmin({ refresh }: { refresh: () => Promise<void> }) {
   const [draft, setDraft] = useState({ name: "", email: "", headline: "", bio: "", website: "" });
   const [message, setMessage] = useState("");
   const [credential, setCredential] = useState<{
@@ -27,11 +24,7 @@ export function MemberOperationsAdmin({
   const [loaded, setLoaded] = useState(false);
   const [group, setGroup] = useState("");
   const [busy, setBusy] = useState(false);
-  const [testMembers, setTestMembers] = useState<Array<{
-    username: string;
-    email: string;
-    source: string;
-  }> | null>(null);
+  const [testMembers, setTestMembers] = useState<TestMember[] | null>(null);
   const groups = useMemo(
     () => [...new Set(contacts.flatMap((row) => [...row.groups, ...row.sources]))].sort(),
     [contacts],
@@ -39,15 +32,6 @@ export function MemberOperationsAdmin({
   const selected = contacts.filter(
     (row) => !group || row.groups.includes(group) || row.sources.includes(group),
   );
-  async function request(path: string, data: object) {
-    const response = await fetch(path, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ password, ...data }),
-    });
-    if (!response.ok) throw new Error(await response.text());
-    return response.json();
-  }
   async function run(action: () => Promise<void>) {
     setBusy(true);
     setMessage("");
@@ -60,8 +44,6 @@ export function MemberOperationsAdmin({
     }
   }
   function download() {
-    const escape = (value: string) =>
-      `"${(/^[=+@\-\t\r]/.test(value) ? "'" : "") + value.replace(/"/g, '""')}"`;
     const rows = [
       ["eposta", "ad soyad", "kaynak", "grup", "duyuru izni"],
       ...selected.map((row) => [
@@ -73,7 +55,7 @@ export function MemberOperationsAdmin({
       ]),
     ];
     const url = URL.createObjectURL(
-      new Blob(["\uFEFF" + rows.map((row) => row.map(escape).join(",")).join("\r\n")], {
+      new Blob(["\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n")], {
         type: "text/csv;charset=utf-8",
       }),
     );
@@ -92,7 +74,10 @@ export function MemberOperationsAdmin({
           event.preventDefault();
           setCredential(null);
           void run(async () => {
-            const data = await request("/api/admin/member-profiles", {
+            const data = await adminRequest<{
+              created: boolean;
+              credentials: Array<{ username: string; temporaryPassword: string }>;
+            }>("/api/admin/member-profiles", {
               action: "create",
               member: draft,
             });
@@ -179,7 +164,10 @@ export function MemberOperationsAdmin({
             disabled={busy}
             onClick={() =>
               void run(async () => {
-                const data = await request("/api/admin/contacts", { action: "export" });
+                const data = await adminRequest<{
+                  contacts: Contact[];
+                  excludedTestRows: number;
+                }>("/api/admin/contacts", { action: "export" });
                 setContacts(data.contacts);
                 setLoaded(true);
                 setGroup("");
@@ -217,7 +205,9 @@ export function MemberOperationsAdmin({
           disabled={busy}
           onClick={() =>
             void run(async () => {
-              const data = await request("/api/admin/contacts", { action: "testMembers" });
+              const data = await adminRequest<{ members: TestMember[] }>("/api/admin/contacts", {
+                action: "testMembers",
+              });
               setTestMembers(data.members);
             })
           }
@@ -242,7 +232,7 @@ export function MemberOperationsAdmin({
                 disabled={busy}
                 onClick={() =>
                   void run(async () => {
-                    const data = await request("/api/admin/contacts", {
+                    const data = await adminRequest<{ members: TestMember[] }>("/api/admin/contacts", {
                       action: "deleteTestMembers",
                     });
                     setTestMembers([]);
@@ -253,7 +243,7 @@ export function MemberOperationsAdmin({
                   })
                 }
               >
-                Test hesaplarını yedekle ve sil
+                Test hesaplarını yedekle ve Sil
               </button>
             )}
           </>

@@ -4,7 +4,6 @@ import { rankNetworkRoute } from "../../src/lib/network-route.ts";
 import { selectEvent } from "../../src/lib/select-event.js";
 import { isExperienceEvent } from "./_event-experience.mjs";
 import type { Config, Context } from "@netlify/functions";
-import { readFile } from "node:fs/promises";
 import {
   clean,
   advanceAutomaticMatchLaunch,
@@ -16,7 +15,6 @@ import {
   editLaunchProfile,
   completeLaunchSignIn,
   requestLaunchSignIn,
-  launchEmailSignIn,
   normalizeEmail,
   hashToken,
   launchIntroductionReason,
@@ -32,9 +30,8 @@ import {
   registerNetworkProfile,
   rotateActiveMatchByToken,
   resumeNetworkProfile,
-  resetDemoEventNetworkDataset,
-  seedSampleRegistrations,
   updatePresenceByToken,
+  RegistrationExistsError,
   type NetworkInput,
 } from "./_event-network-store.mjs";
 import {
@@ -64,10 +61,6 @@ function isLocalRequest(request: Request) {
   );
 }
 
-function isDemoSeedAllowed(request: Request) {
-  return isLocalRequest(request) || process.env.DISABLE_EVENT_DEMO_SEED !== "true";
-}
-
 function readMemberSessionCookie(request: Request) {
   const cookie = request.headers.get("cookie") || "";
   const row = cookie
@@ -80,18 +73,6 @@ function readMemberSessionCookie(request: Request) {
 function validOrigin(request: Request) {
   const origin = request.headers.get("origin");
   return !origin || origin === new URL(request.url).origin;
-}
-
-async function readSampleData() {
-  const fileUrl = new URL("../data/21-agustos-network-sample.json", import.meta.url);
-  return JSON.parse(await readFile(fileUrl, "utf8")) as Array<{
-    firstName: string;
-    lastName: string;
-    email: string;
-    offers: string[];
-    needs: string;
-    needTag: string;
-  }>;
 }
 
 export default async (request: Request, _context: Context) => {
@@ -164,13 +145,6 @@ export default async (request: Request, _context: Context) => {
         return new Response("Bu cihazdaki oturum bulunamadı. Kayıt olduğun tarayıcıyı kullan veya etkinlik ekibinden mevcut kaydını geri açmasını iste. Yeniden kayıt oluşturma.", { status: 401 });
       }
 
-      if (action === "launchEmailSignIn") {
-        if (!isExperienceEvent(database.eventSlug)) return new Response("Geçersiz etkinlik", { status: 403 });
-        const registration = await launchEmailSignIn(store, clean(input.email, 120), _context.ip || "unknown");
-        return registration
-          ? json(registration, { headers: { "Set-Cookie": deviceCookie(registration.accessToken) } })
-          : new Response("Bu e-postayla bu etkinlikte kayıt bulunamadı. Kayıt olurken yazdığın e-postayı kontrol et veya yeni kayıt oluştur.", { status: 404 });
-      }
       if (action === "launchSignIn" || action === "launchSignInComplete") {
         if (!isExperienceEvent(database.eventSlug)) return new Response("Geçersiz etkinlik", { status: 403 });
         if (action === "launchSignIn") {
@@ -260,7 +234,7 @@ export default async (request: Request, _context: Context) => {
                 modelImprovementConsent: false,
               }
             : {}),
-        });
+        }, { member: memberSession?.profile });
         const membership = launchOnly ? undefined : await activateEventAttendeeMember(registration);
         return json({ ...registration, membership }, { status: 201 });
       }
@@ -269,8 +243,7 @@ export default async (request: Request, _context: Context) => {
         if (!memberSession) return new Response("Profil oturumu bulunamadı", { status: 401 });
         const registration = await resumeNetworkProfile(
           store,
-          memberSession.profile.email,
-          memberSession.profile.username,
+          memberSession.profile,
         );
         if (!registration)
           return new Response("Bu etkinlik için kayıt bulunamadı", { status: 404 });
@@ -381,24 +354,11 @@ export default async (request: Request, _context: Context) => {
         );
       }
 
-      if (action === "seedSamples") {
-        // Public demo access must never authorize resetting the hosted event dataset.
-        if (isExperienceEvent(database.eventSlug) && !isLocalRequest(request))
-          return new Response("Canlı etkinlik demosu buradan sıfırlanamaz", { status: 403 });
-        if (!isDemoSeedAllowed(request))
-          return new Response("Demo seed şu anda kapalı", { status: 403 });
-        if (getEventNetworkDatasetInfo().mode !== "demo")
-          return new Response("Seed sadece demo database üzerinde çalışır", { status: 403 });
-        await resetDemoEventNetworkDataset(store);
-        const registrations = await seedSampleRegistrations(store, await readSampleData());
-        return json({ registrations }, { status: 201 });
-      }
-
       return new Response("Geçersiz işlem", { status: 400 });
     }, { allowDisabled: selectEntry, allowHidden: selectEntry });
   } catch (error) {
     return new Response(error instanceof Error ? error.message : "Kayıt alınamadı", {
-      status: 400,
+      status: error instanceof RegistrationExistsError ? 409 : 400,
     });
   }
 };

@@ -2,6 +2,7 @@ import { chromium } from "playwright";
 import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
+import { adminFetch } from "./helpers/admin-fetch.mjs";
 const base = "http://127.0.0.1:5211",
   event = "14-kasim-2026",
   password = "LaunchSpaceDemo2026!";
@@ -25,21 +26,16 @@ async function shot(p, name) {
   await p.screenshot({ path: out + name + ".png", fullPage: true, animations: "disabled" });
   shots.push(name);
 }
+const asAdmin = await adminFetch(base, password);
 async function api(input) {
-  const r = await fetch(base + "/api/event-products/poll", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ event, password, ...input }),
-  });
+  const r = await asAdmin("/api/event-products/poll", { event, ...input });
   assert.equal(r.status, 200);
   return r.json();
 }
 try {
-  const data = await fetch(base + "/api/admin/event-products/network", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ event, password, action: "list" }),
-  }).then((r) => r.json());
+  const data = await asAdmin("/api/admin/event-products/network", { event, action: "list" }).then(
+    (r) => r.json(),
+  );
   assert.equal(data.registrations.length, 100);
   assert.equal(data.matching.status, "open");
   let poll = await api({ action: "admin" });
@@ -114,8 +110,8 @@ try {
   const a = await c2.newPage();
   await a.setViewportSize({ width: 1440, height: 1000 });
   await a.goto(base + "/launch-space-kontrol");
-  await a.getByLabel("Admin şifresi").fill(password);
-  await a.getByRole("button", { name: "Kontrol panelini aç" }).click();
+  await a.getByLabel("Şifre", { exact: true }).fill(password);
+  await a.getByRole("button", { name: "Giriş yap", exact: true }).click();
   await a.getByRole("button", { name: "Yanıt alımını durdur" }).waitFor();
   await shot(a, "13-organizator-100-kisi-anket");
   const stage = await c2.newPage();
@@ -139,9 +135,7 @@ try {
   const general = await c2.newPage();
   await general.setViewportSize({ width: 1440, height: 1000 });
   await general.goto(base + "/admin");
-  await general.waitForLoadState("networkidle");
-  await general.getByLabel("Şifre", { exact: true }).fill(password);
-  await general.getByRole("button", { name: "giriş yap", exact: true }).click();
+  await general.getByRole("button", { name: "Etkinlik akışı", exact: true }).click();
   await general.getByRole("region", { name: "Canlı anket yönetimi" }).waitFor();
   await shot(general, "16-genel-admin-14-kasim");
   poll = await api({ action: "admin" });

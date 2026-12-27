@@ -1,3 +1,5 @@
+import { adminRequest } from "./admin-api.ts";
+
 export const eventProductKeys = ["matchlab", "wordcloud", "five"] as const;
 
 export type EventProductKey = (typeof eventProductKeys)[number];
@@ -128,7 +130,6 @@ export type EventRegistryAdminAction =
   | "setPrimary";
 
 export async function updateEventRegistry(
-  password: string,
   input: {
     action?: EventRegistryAdminAction;
     eventId?: string;
@@ -137,13 +138,7 @@ export async function updateEventRegistry(
     expectedRevision?: number;
   } = {},
 ) {
-  const response = await fetch("/api/admin/events", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ password, ...input }),
-  });
-  if (!response.ok) throw new Error(await response.text());
-  return (await response.json()) as EventRegistryPayload;
+  return adminRequest<EventRegistryPayload>("/api/admin/events", input);
 }
 
 export function getEventSelectionFromLocation(): EventSelection {

@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { sahneDemo } from "@/components/EventNight";
-import type { EventProductConfig } from "@/components/EventProductPage";
-import { TicketTestPage } from "@/components/TicketTestPage";
+import { EventProductPage, type EventProductConfig } from "@/components/EventProductPage";
 import { biletimgoTickets } from "@/lib/biletimgo-tickets";
 import { interviewSlide } from "@/lib/interview-slide";
 import { createSeo } from "@/lib/seo";
@@ -82,5 +81,5 @@ export const Route = createFileRoute("/17-ocak")({
         "3 başarısızlık hikayesi dinle, doğru kişiyle eşleş. notwork sahne 17 Ocak 2027 Pazar günü İzmir Rene Lokal'de. Tek kişilik 850 TL, iki kişilik 1500 TL, içecek dahil.",
       path: "/17-ocak",
     }),
-  component: () => <TicketTestPage config={eventConfig} />,
+  component: () => <EventProductPage config={eventConfig} />,
 });

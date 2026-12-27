@@ -1,3 +1,4 @@
+import { adminRequest } from "@/lib/admin-api";
 import { Clock3, Play, RefreshCcw, SkipForward, Square } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -8,7 +9,7 @@ import {
 } from "@/lib/event-flow";
 import type { NotworkEvent } from "@/lib/event-registry";
 
-export function EventFlowAdmin({ password, event }: { password: string; event: NotworkEvent }) {
+export function EventFlowAdmin({ event }: { event: NotworkEvent }) {
   const [flow, setFlow] = useState<EventFlowState | null>(null);
   const [steps, setSteps] = useState<EventFlowStep[]>([]);
   const [message, setMessage] = useState("");
@@ -21,13 +22,13 @@ export function EventFlowAdmin({ password, event }: { password: string; event: N
   const selection = useMemo(() => ({ event: event.slug }), [event.slug]);
 
   async function run(
-    action: Parameters<typeof updateEventFlow>[2]["action"],
-    input: Partial<Parameters<typeof updateEventFlow>[2]> = {},
+    action: Parameters<typeof updateEventFlow>[1]["action"],
+    input: Partial<Parameters<typeof updateEventFlow>[1]> = {},
   ) {
     setBusy(true);
     setMessage("");
     try {
-      const next = await updateEventFlow(password, selection, { action, ...input });
+      const next = await updateEventFlow(selection, { action, ...input });
       setFlow(next);
       setSteps(next.steps);
       setMessage(
@@ -47,7 +48,7 @@ export function EventFlowAdmin({ password, event }: { password: string; event: N
   useEffect(() => {
     let active = true;
     setFlow(null);
-    void updateEventFlow(password, selection, { action: "get" })
+    void updateEventFlow(selection, { action: "get" })
       .then((next) => {
         if (!active) return;
         setFlow(next);
@@ -61,7 +62,7 @@ export function EventFlowAdmin({ password, event }: { password: string; event: N
       active = false;
       window.clearInterval(tick);
     };
-  }, [password, selection]);
+  }, [selection]);
 
   const current = currentEventFlowStep(flow);
   const remaining = flow?.endsAt
@@ -73,20 +74,14 @@ export function EventFlowAdmin({ password, event }: { password: string; event: N
     setAiBusy(true);
     setAiProbe("");
     try {
-      const response = await fetch("/api/admin/events/flow", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ password, event: event.slug, action: "diagnoseAi" }),
-      });
-      if (!response.ok) throw new Error(await response.text());
-      const result = (await response.json()) as {
+      const result = await adminRequest<{
         ok: boolean;
         model: string;
         durationMs: number;
         reason: string;
         httpStatus: number | null;
         errorCode: string | null;
-      };
+      }>("/api/admin/events/flow", { event: event.slug, action: "diagnoseAi" });
       setAiProbe(
         result.ok
           ? `OpenAI çalışıyor · ${result.model} · ${result.durationMs} ms`
@@ -105,13 +100,7 @@ export function EventFlowAdmin({ password, event }: { password: string; event: N
     setLoadBusy(true);
     setLoadProbe("");
     try {
-      const response = await fetch("/api/admin/events/flow", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ password, event: event.slug, action: "diagnoseLoad", sampleSize }),
-      });
-      if (!response.ok) throw new Error(`Altyapı testi tamamlanamadı (${response.status})`);
-      const result = (await response.json()) as {
+      const result = await adminRequest<{
         passed: boolean;
         requested: number;
         fulfilled: number;
@@ -120,7 +109,11 @@ export function EventFlowAdmin({ password, event }: { password: string; event: N
         durationMs: number;
         p95Ms: number | null;
         failures: string[];
-      };
+      }>(
+        "/api/admin/events/flow",
+        { event: event.slug, action: "diagnoseLoad", sampleSize },
+        "Altyapı testi tamamlanamadı",
+      );
       setLoadProbe(
         `${result.passed ? "Başarılı" : "Hata"} · ${result.fulfilled}/${result.requested} işlem · kaydedilen ${result.stored} · ${result.databaseBacked ? "Netlify Database" : "yerel test"} · toplam ${result.durationMs} ms · p95 ${result.p95Ms ?? "—"} ms${result.failures.length ? ` · ${result.failures.join("; ")}` : ""}`,
       );
@@ -132,14 +125,11 @@ export function EventFlowAdmin({ password, event }: { password: string; event: N
   }
 
   return (
-    <section className="mt-6 rounded-[2rem] border border-primary/25 bg-card p-5 shadow-[var(--shadow-card)]">
+    <section className="mt-6 rounded-2xl border border-primary/25 bg-card p-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="text-xs font-black uppercase tracking-[0.2em] text-primary-deep">
-            Linkler canlı akışı
-          </div>
-          <h2 className="mt-1 text-2xl font-black">Uygulama sırası ve sayaç</h2>
-          <p className="mt-1 max-w-2xl text-sm text-foreground/55">
+          <h2 className="mt-1 text-2xl font-semibold">Uygulama sırası ve sayaç</h2>
+          <p className="mt-1 max-w-2xl text-sm text-foreground/65">
             Süre dolunca akış bekler. “Sonraki uygulama” dediğinde açık ekranlar Linkler’e döner;
             katılımcı yeni uygulamayı oradan açar.
           </p>
@@ -149,7 +139,7 @@ export function EventFlowAdmin({ password, event }: { password: string; event: N
             type="button"
             disabled={aiBusy}
             onClick={() => void testAiConnection()}
-            className="inline-flex items-center gap-2 rounded-full border border-primary/25 px-4 py-2 text-sm font-black"
+            className="inline-flex items-center gap-2 rounded-xl border border-primary/25 px-4 py-2 text-sm font-semibold"
           >
             {aiBusy ? "OpenAI test ediliyor…" : "OpenAI bağlantısını test et"}
           </button>
@@ -157,7 +147,7 @@ export function EventFlowAdmin({ password, event }: { password: string; event: N
             type="button"
             disabled={loadBusy}
             onClick={() => void testStorageLoad(20)}
-            className="inline-flex items-center gap-2 rounded-full border border-primary/25 px-4 py-2 text-sm font-black"
+            className="inline-flex items-center gap-2 rounded-xl border border-primary/25 px-4 py-2 text-sm font-semibold"
           >
             {loadBusy ? "Altyapı test ediliyor…" : "20 eşzamanlı işlem testi"}
           </button>
@@ -165,7 +155,7 @@ export function EventFlowAdmin({ password, event }: { password: string; event: N
             type="button"
             disabled={loadBusy}
             onClick={() => void testStorageLoad(100)}
-            className="inline-flex items-center gap-2 rounded-full border border-primary/25 px-4 py-2 text-sm font-black"
+            className="inline-flex items-center gap-2 rounded-xl border border-primary/25 px-4 py-2 text-sm font-semibold"
           >
             100 eşzamanlı işlem testi
           </button>
@@ -173,7 +163,7 @@ export function EventFlowAdmin({ password, event }: { password: string; event: N
             type="button"
             disabled={busy}
             onClick={() => void run("get")}
-            className="inline-flex items-center gap-2 rounded-full border border-primary/25 px-4 py-2 text-sm font-black"
+            className="inline-flex items-center gap-2 rounded-xl border border-primary/25 px-4 py-2 text-sm font-semibold"
           >
             <RefreshCcw size={15} /> Yenile
           </button>
@@ -201,14 +191,14 @@ export function EventFlowAdmin({ password, event }: { password: string; event: N
                   : "border-border bg-background/65"
               }`}
             >
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-primary/12 text-xs font-black text-primary-deep">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-primary/12 text-xs font-semibold text-primary-deep">
                 {index + 1}
               </span>
               <div>
                 <strong className="block text-sm">{step.label}</strong>
-                <small className="text-foreground/45">{step.product}</small>
+                <small className="text-foreground/65">{step.product}</small>
               </div>
-              <label className="text-xs font-bold text-foreground/55">
+              <label className="text-xs font-bold text-foreground/65">
                 dakika
                 <input
                   type="number"
@@ -225,7 +215,7 @@ export function EventFlowAdmin({ password, event }: { password: string; event: N
                       ),
                     )
                   }
-                  className="mt-1 w-full rounded-xl border border-primary/20 bg-background px-3 py-2 text-sm font-black"
+                  className="mt-1 w-full rounded-xl border border-primary/20 bg-background px-3 py-2 text-sm font-semibold"
                 />
               </label>
             </div>
@@ -234,19 +224,19 @@ export function EventFlowAdmin({ password, event }: { password: string; event: N
             type="button"
             disabled={busy || running || !steps.length}
             onClick={() => void run("configure", { steps })}
-            className="justify-self-start rounded-full border border-primary/30 px-4 py-2 text-sm font-black disabled:opacity-40"
+            className="justify-self-start rounded-xl border border-primary/30 px-4 py-2 text-sm font-semibold disabled:opacity-40"
           >
             Süreleri kaydet
           </button>
         </div>
 
-        <div className="grid min-w-[220px] content-start gap-3 rounded-[1.5rem] bg-[#0d7598] p-4 text-white">
-          <span className="text-[10px] font-black uppercase tracking-[0.18em] text-white/65">
+        <div className="grid min-w-[220px] content-start gap-3 rounded-2xl bg-[#0d181d] p-4 text-white">
+          <span className="text-xs font-semibold text-white/65">
             {flow?.status === "completed" ? "tamamlandı" : current ? "aktif bölüm" : "hazır"}
           </span>
           <strong className="text-xl">{current?.label || "Akış başlamadı"}</strong>
           {running ? (
-            <div className="flex items-center gap-2 text-3xl font-black tabular-nums">
+            <div className="flex items-center gap-2 text-3xl font-semibold tabular-nums">
               <Clock3 size={21} />
               {String(Math.floor(remaining / 60)).padStart(2, "0")}:
               {String(remaining % 60).padStart(2, "0")}
@@ -257,7 +247,7 @@ export function EventFlowAdmin({ password, event }: { password: string; event: N
               type="button"
               disabled={busy || !steps.length}
               onClick={() => void run("start")}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-4 py-3 text-sm font-black text-[#0d6788]"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#7fe3dd] px-4 py-3 text-sm font-semibold text-[#0d181d]"
             >
               <Play size={16} /> Akışı başlat
             </button>
@@ -267,7 +257,7 @@ export function EventFlowAdmin({ password, event }: { password: string; event: N
               type="button"
               disabled={busy}
               onClick={() => void run("advance")}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-4 py-3 text-sm font-black text-[#0d6788]"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#7fe3dd] px-4 py-3 text-sm font-semibold text-[#0d181d]"
             >
               <SkipForward size={16} /> Sonraki uygulama
             </button>
@@ -277,7 +267,7 @@ export function EventFlowAdmin({ password, event }: { password: string; event: N
               type="button"
               disabled={busy}
               onClick={() => void run(flow.status === "completed" ? "reset" : "complete")}
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/30 px-4 py-2 text-xs font-black"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/30 px-4 py-2 text-xs font-semibold"
             >
               {flow.status === "completed" ? <RefreshCcw size={14} /> : <Square size={14} />}
               {flow.status === "completed" ? "Akışı sıfırla" : "Akışı bitir"}

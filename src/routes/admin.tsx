@@ -8,6 +8,10 @@ import { EventFlowAdmin } from "@/components/EventFlowAdmin";
 import { EventTestCenter } from "@/components/EventTestCenter";
 import { saveEventPreview, startEventPreview } from "@/lib/event-preview";
 import { MemberOperationsAdmin } from "@/components/MemberOperationsAdmin";
+import { AdminGate } from "@/components/AdminGate";
+import { AdminSecurity } from "@/components/AdminSecurity";
+import { adminRequest, adminSession } from "@/lib/admin-api";
+import { csvCell } from "@/lib/csv";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Activity,
@@ -20,6 +24,7 @@ import {
   EyeOff,
   Flame,
   KeyRound,
+  LogOut,
   MessageSquareQuote,
   Monitor,
   MousePointerClick,
@@ -33,6 +38,7 @@ import {
   Trash2,
   Users,
   X,
+  type LucideIcon,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -78,7 +84,7 @@ import {
   getEventNetworkAdmin,
   updateMatchLaunch,
   resetEventNetworkDemo,
-  seedEventNetworkSamples,
+  seedEventNetworkDemo,
 } from "@/lib/event-network-api";
 import { getWordcloudAdmin, updateWordcloudAdmin } from "@/lib/wordcloud-api";
 import { getPostEventSurveyAdmin, type PostEventSurveyAdminPayload } from "@/lib/post-event-survey";
@@ -248,7 +254,7 @@ const eventNames: Record<string, string> = {
   heatmap_click: "Isı haritası tıklaması",
 };
 
-type AdminTab = "events" | "analytics" | "surveys" | "networking";
+type AdminTab = "events" | "analytics" | "surveys" | "networking" | "security";
 
 type EventAdminSection = "overview" | "data" | "flow" | "test";
 type NetworkingAdminSection = "members" | "profiles";
@@ -272,18 +278,38 @@ type EventDatabaseInfo = {
   mode: "demo" | "live";
 };
 
-const adminTabs: Array<{ id: AdminTab; label: string; description: string }> = [
+const adminTabs: Array<{ id: AdminTab; label: string; description: string; icon: LucideIcon }> = [
   {
     id: "events",
     label: "Etkinlikler",
     description: "Ayarlar, etkinlik verileri ve akış",
+    icon: CalendarDays,
   },
-  { id: "networking", label: "Networking", description: "Topluluk üyeleri ve profiller" },
-  { id: "analytics", label: "Analiz", description: "Trafik, bilet ve aksiyon grafikleri" },
-  { id: "surveys", label: "Anket", description: "Etkinlik sonrası bağ ve deneyim ölçümü" },
+  {
+    id: "networking",
+    label: "Networking",
+    description: "Topluluk üyeleri, profiller ve duyurular",
+    icon: Users,
+  },
+  {
+    id: "analytics",
+    label: "Analiz",
+    description: "Trafik, bilet ve aksiyon grafikleri",
+    icon: BarChart3,
+  },
+  {
+    id: "surveys",
+    label: "Anket",
+    description: "Etkinlikten sonra kurulan bağlar",
+    icon: MessageSquareQuote,
+  },
+  {
+    id: "security",
+    label: "Güvenlik",
+    description: "Açık oturumlar ve işlem kaydı",
+    icon: ShieldCheck,
+  },
 ];
-
-const adminUiVersion = "Admin v3 · etkinlik platformu";
 
 const eventPageAnalyticsOptions = [
   { path: "/17-ocak", label: "17 Ocak · İzmir Sahne" },
@@ -441,9 +467,16 @@ function eventEditorPayload(draft: EventEditorDraft): EventRegistryDraft {
 }
 
 function AdminPage() {
-  const [password, setPassword] = useState("");
+  return (
+    <AdminGate>
+      <AdminPanel />
+    </AdminGate>
+  );
+}
+
+function AdminPanel() {
   const [days, setDays] = useState(30);
-  const [events, setEvents] = useState<AnalyticsEvent[] | null>(null);
+  const [events, setEvents] = useState<AnalyticsEvent[]>([]);
   const [dailySummaries, setDailySummaries] = useState<AnalyticsDailySummary[]>([]);
   const [analyticsCoverage, setAnalyticsCoverage] = useState<AnalyticsCoverage | null>(null);
   const [missingAnalyticsDays, setMissingAnalyticsDays] = useState<string[]>([]);
@@ -513,24 +546,18 @@ function AdminPage() {
     ? eventDataProduct
     : eventProductKeys.find((product) => selectedToolsEvent?.products[product].enabled);
 
-  const loadNetwork = async (nextPassword = password) => {
-    const response = await fetch("/api/networking/admin", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password: nextPassword, action: "list" }),
-    });
-    if (!response.ok) throw new Error("Networking verisi alınamadı.");
-    const data = (await response.json()) as { members: NetworkMember[]; requests: ChangeRequest[] };
+  const loadNetwork = async () => {
+    const data = await adminRequest<{ members: NetworkMember[]; requests: ChangeRequest[] }>(
+      "/api/networking/admin",
+      { action: "list" },
+      "Networking verisi alınamadı.",
+    );
     setMembers(data.members);
     setRequests(data.requests);
   };
 
-  const loadWordcloud = async (
-    nextPassword = password,
-    eventSlug = selectedToolsEventSlug,
-    requestId?: number,
-  ) => {
-    const data = await getWordcloudAdmin(nextPassword, { event: eventSlug });
+  const loadWordcloud = async (eventSlug = selectedToolsEventSlug, requestId?: number) => {
+    const data = await getWordcloudAdmin({ event: eventSlug });
     if (requestId === undefined || requestId === eventToolsRequestIdRef.current) {
       setWordcloudQuestions(data.questions);
       setWordcloudAnswers(data.answers);
@@ -540,12 +567,8 @@ function AdminPage() {
     return data;
   };
 
-  const loadEventNetwork = async (
-    nextPassword = password,
-    eventSlug = selectedToolsEventSlug,
-    requestId?: number,
-  ) => {
-    const data = await getEventNetworkAdmin(nextPassword, { event: eventSlug });
+  const loadEventNetwork = async (eventSlug = selectedToolsEventSlug, requestId?: number) => {
+    const data = await getEventNetworkAdmin({ event: eventSlug });
     if (requestId === undefined || requestId === eventToolsRequestIdRef.current) {
       setEventRegistrations(data.registrations);
       setEventDatabase(data.database || null);
@@ -554,12 +577,8 @@ function AdminPage() {
     return data;
   };
 
-  const loadFive = async (
-    nextPassword = password,
-    eventSlug = selectedToolsEventSlug,
-    requestId?: number,
-  ) => {
-    const data = await getFiveAdmin(nextPassword, { event: eventSlug });
+  const loadFive = async (eventSlug = selectedToolsEventSlug, requestId?: number) => {
+    const data = await getFiveAdmin({ event: eventSlug });
     if (requestId === undefined || requestId === eventToolsRequestIdRef.current) setFiveData(data);
     return data;
   };
@@ -578,15 +597,14 @@ function AdminPage() {
     }
   };
 
-  const loadEventRegistry = async (nextPassword = password, preferredEventId = "") => {
-    const data = await updateEventRegistry(nextPassword, { action: "list" });
+  const loadEventRegistry = async (preferredEventId = "") => {
+    const data = await updateEventRegistry({ action: "list" });
     applyEventRegistry(data, preferredEventId);
     return data;
   };
 
   const loadSelectedEventTools = async (
     eventSlug: string,
-    nextPassword = password,
     availableEvents = eventRegistry,
   ) => {
     const selectedEvent = availableEvents.find((event) => event.slug === eventSlug);
@@ -608,24 +626,24 @@ function AdminPage() {
     const tasks: Array<Promise<unknown>> = [];
     if (selectedEvent.products.matchlab.enabled) {
       tasks.push(
-        loadEventNetwork(nextPassword, eventSlug, requestId).then(async (data) => {
+        loadEventNetwork(eventSlug, requestId).then(async (data) => {
           if (
             requestId === eventToolsRequestIdRef.current &&
             eventSlug === "17-eylul-2026" &&
             selectedEvent.products.matchlab.dataMode === "demo" &&
             data.registrations.length === 0
           ) {
-            await seedEventNetworkSamples({ event: eventSlug });
-            await loadEventNetwork(nextPassword, eventSlug, requestId);
+            await seedEventNetworkDemo({ event: eventSlug });
+            await loadEventNetwork(eventSlug, requestId);
           }
         }),
       );
     }
     if (selectedEvent.products.wordcloud.enabled) {
-      tasks.push(loadWordcloud(nextPassword, eventSlug, requestId));
+      tasks.push(loadWordcloud(eventSlug, requestId));
     }
     if (selectedEvent.products.five.enabled) {
-      tasks.push(loadFive(nextPassword, eventSlug, requestId));
+      tasks.push(loadFive(eventSlug, requestId));
     }
 
     const results = await Promise.allSettled(tasks);
@@ -639,7 +657,7 @@ function AdminPage() {
     setEventRegistryMessage("");
     setEventEditor(eventToEditorDraft(event));
     setSelectedToolsEventSlug(event.slug);
-    void loadSelectedEventTools(event.slug, password, eventRegistry).catch((caught) => {
+    void loadSelectedEventTools(event.slug, eventRegistry).catch((caught) => {
       setError(caught instanceof Error ? caught.message : "Etkinlik verileri yüklenemedi.");
     });
   };
@@ -648,7 +666,7 @@ function AdminPage() {
     setEventRegistryLoading(true);
     setEventRegistryMessage("");
     try {
-      const data = await updateEventRegistry(password, {
+      const data = await updateEventRegistry({
         action: eventEditor.id ? "update" : "create",
         eventId: eventEditor.id || undefined,
         expectedRevision: eventEditor.id ? eventEditor.revision : undefined,
@@ -668,7 +686,7 @@ function AdminPage() {
     setEventRegistryLoading(true);
     setEventRegistryMessage("");
     try {
-      const data = await updateEventRegistry(password, {
+      const data = await updateEventRegistry({
         action: "setPrimary",
         eventId: eventEditor.id,
       });
@@ -688,7 +706,7 @@ function AdminPage() {
     setEventRegistryLoading(true);
     setEventRegistryMessage("");
     try {
-      const data = await updateEventRegistry(password, {
+      const data = await updateEventRegistry({
         action: "archive",
         eventId: eventEditor.id,
         expectedRevision: eventEditor.revision,
@@ -702,39 +720,47 @@ function AdminPage() {
     }
   };
 
-  const loadSurveys = async (nextPassword = password) => {
-    const data = await getPostEventSurveyAdmin(nextPassword);
+  const loadSurveys = async () => {
+    const data = await getPostEventSurveyAdmin();
     setSurveyData(data);
     return data;
   };
 
-  const loadMemberProfiles = async (nextPassword = password) => {
-    const response = await fetch("/api/admin/member-profiles", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password: nextPassword, action: "list" }),
-    });
-    if (!response.ok) throw new Error("Üye profilleri alınamadı.");
-    const data = (await response.json()) as MemberProfilesAdminPayload;
+  const loadMemberProfiles = async () => {
+    applyMemberProfiles(
+      await adminRequest<MemberProfilesAdminPayload>(
+        "/api/admin/member-profiles",
+        { action: "list" },
+        "Üye profilleri alınamadı.",
+      ),
+    );
+  };
+
+  const applyMemberProfiles = (data: MemberProfilesAdminPayload) => {
     setMemberProfiles(data.profiles);
     setMemberReferences(data.references || []);
   };
 
-  const memberProfileAction = async (action: "syncMembers" | "issueCredentials") => {
+  /** Runs one profile action and shows its error; returns null when it failed. */
+  const changeMemberProfiles = async (body: object) => {
     setProfileMessage("");
-    setTemporaryCredentials([]);
-    const response = await fetch("/api/admin/member-profiles", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password, action }),
-    });
-    if (!response.ok) {
-      setProfileMessage(await response.text());
-      return;
+    try {
+      const data = await adminRequest<MemberProfilesAdminPayload>(
+        "/api/admin/member-profiles",
+        body,
+      );
+      applyMemberProfiles(data);
+      return data;
+    } catch (caught) {
+      setProfileMessage(caught instanceof Error ? caught.message : "İşlem tamamlanamadı.");
+      return null;
     }
-    const data = (await response.json()) as MemberProfilesAdminPayload;
-    setMemberProfiles(data.profiles);
-    setMemberReferences(data.references || []);
+  };
+
+  const memberProfileAction = async (action: "syncMembers" | "issueCredentials") => {
+    setTemporaryCredentials([]);
+    const data = await changeMemberProfiles({ action });
+    if (!data) return;
     setTemporaryCredentials(data.credentials || []);
     setProfileMessage(
       action === "syncMembers"
@@ -747,49 +773,25 @@ function AdminPage() {
     reference: NotworkMemberReference,
     referenceStatus: "approved" | "rejected",
   ) => {
-    setProfileMessage("");
-    const response = await fetch("/api/admin/member-profiles", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        password,
-        action: "moderateReference",
-        targetUsername: reference.targetUsername,
-        authorUsername: reference.authorUsername,
-        referenceStatus,
-      }),
+    const data = await changeMemberProfiles({
+      action: "moderateReference",
+      targetUsername: reference.targetUsername,
+      authorUsername: reference.authorUsername,
+      referenceStatus,
     });
-    if (!response.ok) {
-      setProfileMessage(await response.text());
-      return;
-    }
-    const data = (await response.json()) as MemberProfilesAdminPayload;
-    setMemberProfiles(data.profiles);
-    setMemberReferences(data.references || []);
+    if (!data) return;
     setProfileMessage(
       referenceStatus === "approved" ? "Referans yayınlandı." : "Referans reddedildi.",
     );
   };
 
   const resetMemberPassword = async (profile: NotworkMemberProfile) => {
-    setProfileMessage("");
     setTemporaryCredentials([]);
-    const response = await fetch("/api/admin/member-profiles", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        password,
-        action: "resetCredential",
-        targetUsername: profile.username,
-      }),
+    const data = await changeMemberProfiles({
+      action: "resetCredential",
+      targetUsername: profile.username,
     });
-    if (!response.ok) {
-      setProfileMessage(await response.text());
-      return;
-    }
-    const data = (await response.json()) as MemberProfilesAdminPayload;
-    setMemberProfiles(data.profiles);
-    setMemberReferences(data.references || []);
+    if (!data) return;
     setTemporaryCredentials(data.credentials || []);
     setProfileMessage(
       `${profile.name} için yeni geçici şifre üretildi. CSV dosyasını şimdi indir.`,
@@ -804,11 +806,11 @@ function AdminPage() {
     setMatchLaunching(true);
     setNetworkMessage("");
     try {
-      let { matching } = await updateMatchLaunch(password, "startMatching", selection);
+      let { matching } = await updateMatchLaunch("startMatching", selection);
       if (requestId === eventToolsRequestIdRef.current) setMatchLaunch(matching);
       while (matching.status === "running") {
         const previous = matching.processed;
-        ({ matching } = await updateMatchLaunch(password, "processMatching", selection));
+        ({ matching } = await updateMatchLaunch("processMatching", selection));
         if (requestId === eventToolsRequestIdRef.current) setMatchLaunch(matching);
         if (matching.status === "running" && matching.processed <= previous) {
           throw new Error(
@@ -816,7 +818,7 @@ function AdminPage() {
           );
         }
       }
-      const result = await loadEventNetwork(password, slug, requestId);
+      const result = await loadEventNetwork(slug, requestId);
       if (requestId === eventToolsRequestIdRef.current) {
         const matched = (result.groups || []).reduce(
           (sum, group) => sum + group.memberNames.length,
@@ -839,8 +841,8 @@ function AdminPage() {
   const seedEventNetwork = async () => {
     setNetworkMessage("");
     try {
-      await seedEventNetworkSamples(selectedToolsEventSelection);
-      await loadEventNetwork(password, selectedToolsEventSlug);
+      await seedEventNetworkDemo(selectedToolsEventSelection);
+      await loadEventNetwork(selectedToolsEventSlug);
       setNetworkMessage(
         `${selectedToolsEvent?.shortTitle || "Etkinlik"} demo test verisi oluşturuldu.`,
       );
@@ -852,7 +854,7 @@ function AdminPage() {
   const resetEventNetwork = async () => {
     setNetworkMessage("");
     try {
-      const data = await resetEventNetworkDemo(password, selectedToolsEventSelection);
+      const data = await resetEventNetworkDemo(selectedToolsEventSelection);
       setEventRegistrations(data.registrations);
       setEventDatabase(data.database || null);
       setNetworkMessage(
@@ -873,7 +875,7 @@ function AdminPage() {
   ) => {
     setWordcloudMessage("");
     try {
-      const data = await updateWordcloudAdmin(password, payload, selectedToolsEventSelection);
+      const data = await updateWordcloudAdmin(payload, selectedToolsEventSelection);
       setWordcloudQuestions(data.questions);
       setWordcloudAnswers(data.answers);
       setWordcloudResults(data.results);
@@ -894,7 +896,7 @@ function AdminPage() {
   const fiveAction = async (action: "seedDemo" | "resetDemo") => {
     setFiveMessage("");
     try {
-      const data = await updateFiveAdmin(password, action, selectedToolsEventSelection);
+      const data = await updateFiveAdmin(action, selectedToolsEventSelection);
       setFiveData(data);
       setFiveMessage(
         action === "seedDemo"
@@ -911,21 +913,19 @@ function AdminPage() {
     payload: Record<string, unknown> = {},
   ) => {
     setNetworkMessage("");
-    const response = await fetch("/api/networking/admin", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password, action, ...payload }),
-    });
-    if (!response.ok) {
-      setNetworkMessage(await response.text());
-      return;
+    try {
+      const data = await adminRequest<{ members: NetworkMember[]; requests: ChangeRequest[] }>(
+        "/api/networking/admin",
+        { action, ...payload },
+      );
+      setMembers(data.members);
+      setRequests(data.requests);
+      setMemberDraft(blankMember);
+      setEditingUsername("");
+      setNetworkMessage("İşlem tamamlandı.");
+    } catch (caught) {
+      setNetworkMessage(caught instanceof Error ? caught.message : "İşlem tamamlanamadı.");
     }
-    const data = (await response.json()) as { members: NetworkMember[]; requests: ChangeRequest[] };
-    setMembers(data.members);
-    setRequests(data.requests);
-    setMemberDraft(blankMember);
-    setEditingUsername("");
-    setNetworkMessage("İşlem tamamlandı.");
   };
 
   const applyAnalyticsData = (data: AnalyticsAdminResponse) => {
@@ -936,14 +936,11 @@ function AdminPage() {
   };
 
   const fetchAnalytics = async (nextDays: number) => {
-    const response = await fetch("/api/analytics/admin", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password, days: nextDays }),
-    });
-    if (response.status === 401) throw new Error("Şifre yanlış.");
-    if (!response.ok) throw new Error("Rapor şu anda alınamadı.");
-    const data = (await response.json()) as Partial<AnalyticsAdminResponse>;
+    const data = await adminRequest<Partial<AnalyticsAdminResponse>>(
+      "/api/analytics/admin",
+      { days: nextDays },
+      "Analiz şu anda alınamadı.",
+    );
     if (
       ![2, 3, 4, 5, 6].includes(Number(data.schemaVersion)) ||
       !Array.isArray(data.summaries) ||
@@ -969,14 +966,7 @@ function AdminPage() {
         for (let index = 0; index < daysToPrepare.length; index += 2) {
           const batch = daysToPrepare.slice(index, index + 2);
           const results = await Promise.allSettled(
-            batch.map(async (day) => {
-              const response = await fetch("/api/analytics/rollup", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ password, day }),
-              });
-              if (!response.ok) throw new Error(await response.text());
-            }),
+            batch.map((day) => adminRequest("/api/analytics/rollup", { day })),
           );
           completed += batch.length;
           failed += results.filter((result) => result.status === "rejected").length;
@@ -1006,8 +996,7 @@ function AdminPage() {
     })();
   };
 
-  const loadReport = async (nextDays = days) => {
-    setLoading(true);
+  const loadAnalytics = async (nextDays: number) => {
     setError("");
     try {
       const data = await fetchAnalytics(nextDays);
@@ -1015,42 +1004,43 @@ function AdminPage() {
       selectedDaysRef.current = nextDays;
       setDays(nextDays);
       backfillAnalytics(data.missingDays);
-      let registryEvents = eventRegistry;
-      let toolsEventSlug = selectedToolsEventSlug;
-      let failedLoads = 0;
-      try {
-        const registryData = await loadEventRegistry(password);
-        registryEvents = registryData.events;
-        toolsEventSlug =
-          registryData.selectedEvent?.slug ||
-          registryData.events.find((event) => event.id === registryData.registry.primaryEventId)
-            ?.slug ||
-          registryData.events[0]?.slug ||
-          selectedToolsEventSlug;
-      } catch {
-        failedLoads += 1;
-      }
-      const auxiliaryLoads = await Promise.allSettled([
-        loadNetwork(password),
-        loadSelectedEventTools(toolsEventSlug, password, registryEvents),
-        loadMemberProfiles(password),
-        loadSurveys(password),
-      ]);
-      failedLoads += auxiliaryLoads.filter((result) => result.status === "rejected").length;
-      if (failedLoads > 0) {
-        setError(
-          `Analiz yüklendi; ${failedLoads} ek admin modülü geçici olarak yüklenemedi. Sekmelerden tekrar deneyebilirsin.`,
-        );
-      }
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Rapor alınamadı.");
-    } finally {
-      setLoading(false);
+      setError(caught instanceof Error ? caught.message : "Analiz alınamadı.");
     }
   };
 
+  const loadPanel = async () => {
+    setLoading(true);
+    setError("");
+    const loadEvents = async () => {
+      const data = await loadEventRegistry();
+      const first =
+        data.selectedEvent ||
+        data.events.find((event) => event.id === data.registry.primaryEventId) ||
+        data.events[0];
+      if (first) await loadSelectedEventTools(first.slug, data.events);
+    };
+    const loads: Array<[string, Promise<unknown>]> = [
+      ["Etkinlikler", loadEvents()],
+      ["Networking", loadNetwork()],
+      ["Profiller", loadMemberProfiles()],
+      ["Anket", loadSurveys()],
+      ["Analiz", loadAnalytics(days)],
+    ];
+    const results = await Promise.allSettled(loads.map(([, load]) => load));
+    const failed = loads.filter((_, index) => results[index].status === "rejected");
+    if (failed.length) setError(`Yüklenemeyen bölümler: ${failed.map(([name]) => name).join(", ")}.`);
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    void loadPanel();
+    // The panel loads once, after signing in. Each section has its own refresh button.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const report = useMemo(
-    () => buildReport(events || [], dailySummaries, days),
+    () => buildReport(events, dailySummaries, days),
     [events, dailySummaries, days],
   );
   const eventPageReport = useMemo(
@@ -1070,200 +1060,132 @@ function AdminPage() {
     [dailySummaries, activeHeatmapPath],
   );
 
-  if (events === null) {
-    return (
-      <main
-        data-analytics-ignore
-        className="grid min-h-screen place-items-center bg-background px-5 text-foreground"
-      >
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            void loadReport();
-          }}
-          className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-lg"
-        >
-          <a href="/" className="font-brand text-2xl">
-            notwork
-          </a>
-          <h1 className="mt-8 text-2xl font-black">Admin paneli</h1>
-          <p className="mt-2 text-sm text-foreground/55">
-            Trafik, dönüşüm ve networking kayıtlarını yönetmek için şifreni gir.
-          </p>
-          <label className="mt-6 block text-xs text-foreground/60">
-            Şifre
-            <input
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              autoComplete="current-password"
-              className="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
-              required
-            />
-          </label>
-          <button
-            type="submit"
-            disabled={loading}
-            className="mt-4 w-full rounded-lg bg-primary px-4 py-2.5 font-semibold text-primary-foreground disabled:opacity-50"
-          >
-            {loading ? "giriş yapılıyor…" : "giriş yap"}
-          </button>
-          {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
-        </form>
-      </main>
-    );
-  }
+  const activeTab = adminTabs.find((tab) => tab.id === activeAdminTab) || adminTabs[0];
 
   return (
-    <main data-analytics-ignore className="min-h-screen bg-background px-5 py-8 text-foreground">
-      <div className="mx-auto max-w-7xl">
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="font-brand text-2xl">notwork</div>
-            <h1 className="mt-2 text-3xl font-black">Admin paneli</h1>
-            <p className="mt-1 text-xs font-black uppercase tracking-[0.18em] text-primary-deep">
-              {adminUiVersion}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {activeAdminTab === "analytics"
-              ? [7, 30, 90].map((range) => (
-                  <button
-                    key={range}
-                    type="button"
-                    onClick={() => void loadReport(range)}
-                    className={`rounded-full border px-3 py-2 text-xs font-semibold ${
-                      days === range
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-card"
-                    }`}
-                  >
-                    {range} gün
-                  </button>
-                ))
-              : null}
+    <div data-analytics-ignore className="adm">
+      <aside className="adm-side">
+        <a href="/" className="adm-wordmark">
+          notwork
+        </a>
+        <nav aria-label="Panel bölümleri">
+          {adminTabs.map(({ id, label, icon: Icon }) => (
             <button
+              key={id}
               type="button"
               onClick={() => {
-                setEvents(null);
-                setDailySummaries([]);
-                setAnalyticsCoverage(null);
-                setMissingAnalyticsDays([]);
-                setEventRegistry([]);
-                setEventRegistryInfo(null);
-                setEventEditor(blankEventEditorDraft());
-                setPassword("");
+                setActiveAdminTab(id);
+                window.scrollTo({ top: 0 });
               }}
-              className="rounded-full border border-border bg-card px-3 py-2 text-xs font-semibold"
+              aria-current={activeAdminTab === id ? "page" : undefined}
             >
-              çıkış
-            </button>
-          </div>
-        </header>
-
-        <nav aria-label="Admin bölümleri" className="mt-6 grid grid-cols-2 gap-2 lg:grid-cols-4">
-          {adminTabs.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveAdminTab(tab.id)}
-              aria-current={activeAdminTab === tab.id ? "page" : undefined}
-              className={`rounded-2xl border px-4 py-3 text-left transition ${
-                activeAdminTab === tab.id
-                  ? "border-primary/50 bg-primary/12 shadow-[0_18px_50px_rgba(143,203,208,0.18)]"
-                  : "border-border bg-card hover:border-primary/30"
-              }`}
-            >
-              <span className="block text-base font-black sm:text-lg">{tab.label}</span>
-              <span className="mt-0.5 hidden text-xs text-foreground/55 sm:block">
-                {tab.description}
-              </span>
+              <Icon size={19} aria-hidden="true" />
+              <span>{label}</span>
             </button>
           ))}
         </nav>
+        <button
+          type="button"
+          className="adm-logout"
+          onClick={() =>
+            void adminSession
+              .logout()
+              .catch(() => setError("Çıkış yapılamadı. Bağlantını kontrol edip tekrar dene."))
+          }
+        >
+          <LogOut size={18} aria-hidden="true" />
+          <span>Çıkış yap</span>
+        </button>
+      </aside>
 
+      <main className="adm-main">
+        <header className="adm-head">
+          <div>
+            <h1>{activeTab.label}</h1>
+            <p>{activeTab.description}</p>
+          </div>
+          {activeAdminTab === "analytics" ? (
+            <div className="adm-segments" role="group" aria-label="Tarih aralığı">
+              {[7, 30, 90].map((range) => (
+                <button
+                  key={range}
+                  type="button"
+                  disabled={loading}
+                  aria-pressed={days === range}
+                  onClick={() => void loadAnalytics(range)}
+                >
+                  {range} gün
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </header>
+
+        {loading ? (
+          <p role="status" className="adm-loading">
+            Veriler yükleniyor
+          </p>
+        ) : null}
         {error ? (
-          <div className="mt-5 rounded-2xl border border-destructive/25 bg-destructive/10 px-4 py-3 text-sm font-semibold text-destructive">
-            {error}
+          <div role="alert" className="adm-alert">
+            <span>{error}</span>
+            <button type="button" onClick={() => void loadPanel()} disabled={loading}>
+              Tekrar dene
+            </button>
           </div>
         ) : null}
 
-        {activeAdminTab === "events" && selectedToolsEvent?.slug === "14-kasim-2026" ? (
-          <><div className="mt-5 flex gap-3"><a href="/launch-space" target="_blank" rel="noreferrer" className="rounded-full border px-4 py-2 text-sm">launchspace demosunu aç ↗</a><a href="/launch-space-kontrol" target="_blank" rel="noreferrer" className="rounded-full border px-4 py-2 text-sm">Eşleştirme kontrolü ↗</a></div><EventPollAdmin event={selectedToolsEvent.slug} password={password}/></>
-        ) : null}
         {activeAdminTab === "events" ? (
-          <nav
-            aria-label="Etkinlik bölümleri"
-            className="mt-5 flex gap-2 overflow-x-auto rounded-2xl border border-border bg-card p-2"
-          >
-            {(
-              [
-                { id: "overview", label: "Genel" },
-                { id: "data", label: "Etkinlik verileri" },
-                { id: "flow", label: "Etkinlik akışı" },
-                { id: "test", label: "Test merkezi" },
-              ] as const
-            ).map((section) => (
-              <button
-                key={section.id}
-                type="button"
-                onClick={() => {
-                  setEventSection(section.id);
-                  if (section.id === "data" && selectedToolsEvent) {
-                    setError("");
-                    void loadSelectedEventTools(
-                      selectedToolsEvent.slug,
-                      password,
-                      eventRegistry,
-                    ).catch((caught) => {
-                      setError(
-                        caught instanceof Error ? caught.message : "Etkinlik verileri yüklenemedi.",
-                      );
-                    });
-                  }
-                }}
-                aria-current={eventSection === section.id ? "page" : undefined}
-                className={`shrink-0 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
-                  eventSection === section.id
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-foreground/60 hover:bg-muted"
-                }`}
-              >
-                {section.label}
-              </button>
-            ))}
-          </nav>
+          <SubNav
+            label="Etkinlik bölümleri"
+            value={eventSection}
+            items={[
+              ["overview", "Genel"],
+              ["data", "Etkinlik verileri"],
+              ["flow", "Etkinlik akışı"],
+              ["test", "Test merkezi"],
+            ]}
+            onChange={(section) => {
+              setEventSection(section);
+              if (section === "data" && selectedToolsEvent) {
+                setError("");
+                void loadSelectedEventTools(selectedToolsEvent.slug, eventRegistry).catch(
+                  (caught) => {
+                    setError(
+                      caught instanceof Error ? caught.message : "Etkinlik verileri yüklenemedi.",
+                    );
+                  },
+                );
+              }
+            }}
+          />
+        ) : null}
+        {activeAdminTab === "analytics" ? (
+          <SubNav
+            label="Analiz bölümleri"
+            value={analyticsSection}
+            items={[
+              ["overview", "Genel bakış"],
+              ["pages", "Sayfalar ve biletler"],
+              ["heatmap", "Tıklama haritası"],
+              ["actions", "Aksiyonlar"],
+            ]}
+            onChange={setAnalyticsSection}
+          />
+        ) : null}
+        {activeAdminTab === "networking" ? (
+          <SubNav
+            label="Networking bölümleri"
+            value={networkingSection}
+            items={[
+              ["members", "Üyeler ve onaylar"],
+              ["profiles", "Profiller ve duyurular"],
+            ]}
+            onChange={setNetworkingSection}
+          />
         ) : null}
 
-        {activeAdminTab === "analytics" ? (
-          <nav
-            aria-label="Analiz bölümleri"
-            className="mt-5 flex gap-2 overflow-x-auto rounded-2xl border border-border bg-card p-2"
-          >
-            {(
-              [
-                { id: "overview", label: "Genel bakış" },
-                { id: "pages", label: "Sayfalar ve biletler" },
-                { id: "heatmap", label: "Tıklama haritası" },
-                { id: "actions", label: "Aksiyonlar" },
-              ] as const
-            ).map((section) => (
-              <button
-                key={section.id}
-                type="button"
-                onClick={() => setAnalyticsSection(section.id)}
-                aria-current={analyticsSection === section.id ? "page" : undefined}
-                className={`shrink-0 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
-                  analyticsSection === section.id
-                    ? "bg-primary text-primary-foreground"
-                    : "text-foreground/60 hover:bg-muted"
-                }`}
-              >
-                {section.label}
-              </button>
-            ))}
-          </nav>
-        ) : null}
+        {activeAdminTab === "security" ? <AdminSecurity /> : null}
 
         <div className={activeAdminTab === "events" && eventSection === "overview" ? "" : "hidden"}>
           <EventRegistryAdmin
@@ -1279,7 +1201,7 @@ function AdminPage() {
               setEventEditor(blankEventEditorDraft());
             }}
             refresh={async () => {
-              await loadEventRegistry(password, eventEditor.id);
+              await loadEventRegistry(eventEditor.id);
             }}
             saveEvent={saveEventRegistryItem}
             setPrimaryEvent={setPrimaryEventRegistryItem}
@@ -1292,20 +1214,13 @@ function AdminPage() {
         </div>
 
         <section
-          className={`mt-5 rounded-[2rem] border border-primary/25 bg-primary/10 p-5 ${
+          className={`mt-5 rounded-2xl border border-primary/25 bg-primary/10 p-5 ${
             activeAdminTab === "events" && eventSection !== "overview" ? "" : "hidden"
           }`}
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <div className="text-xs font-bold uppercase tracking-[0.22em] text-primary-deep">
-                {eventSection === "data"
-                  ? "Etkinlik verileri"
-                  : eventSection === "test"
-                    ? "Test merkezi"
-                    : "Etkinlik akışı"}
-              </div>
-              <h2 className="mt-1 text-2xl font-black tracking-[-0.03em]">
+              <h2 className="mt-1 text-2xl font-semibold">
                 {selectedToolsEvent?.title || "Etkinlik seç"}
               </h2>
               <p className="mt-1 text-sm text-foreground/60">
@@ -1320,10 +1235,10 @@ function AdminPage() {
                   ? eventProductKeys.map((product) => (
                       <span
                         key={product}
-                        className={`rounded-full px-3 py-1 text-xs font-black ${
+                        className={`rounded-full px-3 py-1 text-xs font-semibold ${
                           selectedToolsEvent.products[product].enabled
                             ? "bg-primary text-primary-foreground"
-                            : "border border-border bg-background/70 text-foreground/40"
+                            : "border border-border bg-background/70 text-foreground/65"
                         }`}
                       >
                         {selectedToolsEvent.products[product].label} ·{" "}
@@ -1333,7 +1248,7 @@ function AdminPage() {
                   : null}
               </div>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-end gap-2">
               <label className="flex flex-col gap-1 text-xs font-bold text-foreground/60">
                 Etkinlik seç
                 <select
@@ -1356,7 +1271,7 @@ function AdminPage() {
                   href={selectedToolsEvent?.slug === "14-kasim-2026" ? "/launch-space" : withEventSelection("/linkler", selectedToolsEventSelection)}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-full border border-primary/30 bg-background px-4 py-2 text-sm font-bold"
+                  className="adm-quiet"
                 >
                   {selectedToolsEvent?.slug === "14-kasim-2026" ? "launchspace girişini aç" : "Linkler girişini aç"}
                 </a>
@@ -1365,11 +1280,11 @@ function AdminPage() {
                 <button
                   type="button"
                   onClick={() =>
-                    void loadSelectedEventTools(selectedToolsEventSlug, password, eventRegistry)
+                    void loadSelectedEventTools(selectedToolsEventSlug, eventRegistry)
                   }
-                  className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
                 >
-                  <RefreshCcw size={15} /> verileri yenile
+                  <RefreshCcw size={15} /> Verileri Yenile
                 </button>
               ) : null}
             </div>
@@ -1377,55 +1292,62 @@ function AdminPage() {
         </section>
 
         {activeAdminTab === "events" && eventSection === "flow" && selectedToolsEvent ? (
-          <EventFlowAdmin
-            key={selectedToolsEvent.id}
-            password={password}
-            event={selectedToolsEvent}
-          />
+          <EventFlowAdmin key={selectedToolsEvent.id} event={selectedToolsEvent} />
+        ) : null}
+
+        {activeAdminTab === "events" &&
+        eventSection === "flow" &&
+        selectedToolsEvent?.slug === "14-kasim-2026" ? (
+          <>
+            <EventPollAdmin event={selectedToolsEvent.slug} />
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a href="/launch-space" target="_blank" rel="noreferrer" className="adm-quiet">
+                launchspace demosunu aç
+              </a>
+              <a
+                href="/launch-space-kontrol"
+                target="_blank"
+                rel="noreferrer"
+                className="adm-quiet"
+              >
+                Eşleştirme kontrolü
+              </a>
+            </div>
+          </>
         ) : null}
 
         {activeAdminTab === "events" && eventSection === "test" && selectedToolsEvent ? (
           <EventTestCenter
             key={selectedToolsEvent.id}
             event={selectedToolsEvent}
-            password={password}
+           
           />
         ) : null}
 
         <section
-          className={`mt-7 overflow-hidden rounded-[2rem] border border-primary/25 bg-[radial-gradient(circle_at_top_left,rgba(143,203,208,0.22),transparent_34%),linear-gradient(135deg,hsl(var(--card)),hsl(var(--background)))] p-5 shadow-[var(--shadow-card)] ${
+          className={`mt-7 overflow-hidden rounded-2xl border border-primary/25 bg-card p-5 ${
             activeAdminTab === "analytics" && analyticsSection === "overview" ? "" : "hidden"
           }`}
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <div className="text-xs font-bold uppercase tracking-[0.25em] text-primary-deep">
-                notwork analytics
-              </div>
-              <h2 className="mt-2 text-3xl font-black tracking-[-0.04em] sm:text-5xl">
-                Genel bakış
-              </h2>
-              <p className="mt-2 max-w-2xl text-sm text-foreground/60">
-                Ziyaret, bilet tıklaması, buton davranışı ve sayfada geçirilen süreyi tek ekranda
-                takip et.
+              <h2 className="text-2xl font-semibold">Son {days} gün</h2>
+              <p className="mt-1 max-w-2xl text-sm text-foreground/65">
+                Ziyaret, bilet tıklaması ve sayfada geçen süre.
               </p>
-            </div>
-            <div className="rounded-2xl border border-border bg-background/70 px-4 py-3 text-sm">
-              <span className="text-foreground/45">Tarih aralığı</span>
-              <div className="font-black">{days} gün</div>
             </div>
           </div>
           {analyticsCoverage ? (
             <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-primary/25 bg-background/75 p-4">
               <div>
-                <div className="text-xs font-black uppercase tracking-[0.18em] text-primary-deep">
+                <div className="text-xs font-semibold text-primary-deep">
                   Veri kapsamı
                 </div>
                 <p className="mt-1 text-sm font-bold">
                   {formatAnalyticsDate(analyticsCoverage.from)} –{" "}
                   {formatAnalyticsDate(analyticsCoverage.to)}
                 </p>
-                <p className="mt-1 text-xs text-foreground/55">
+                <p className="mt-1 text-xs text-foreground/65">
                   {backfillProgress.running
                     ? `Geçmiş veriler hazırlanıyor: ${backfillProgress.completed}/${backfillProgress.total} gün`
                     : missingAnalyticsDays.length
@@ -1455,18 +1377,18 @@ function AdminPage() {
                 <button
                   type="button"
                   onClick={() => backfillAnalytics(missingAnalyticsDays)}
-                  className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-black text-primary-foreground"
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground"
                 >
-                  <RefreshCcw size={14} /> geçmiş veriyi hazırla
+                  <RefreshCcw size={14} /> Geçmiş veriyi hazırla
                 </button>
               ) : (
-                <span className="inline-flex items-center gap-2 rounded-full bg-primary/15 px-3 py-2 text-xs font-black text-primary-deep">
-                  <Check size={14} /> eksiksiz
+                <span className="inline-flex items-center gap-2 rounded-xl bg-primary/15 px-3 py-2 text-xs font-semibold text-primary-deep">
+                  <Check size={14} /> Eksiksiz
                 </span>
               )}
             </div>
           ) : null}
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+          <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-6">
             <Metric icon={Users} label="Oturum" value={report.sessions} />
             <Metric icon={Eye} label="Sayfa görüntüleme" value={report.pageViews} />
             <Metric icon={Ticket} label="Bilet tıklaması" value={report.ticketClicks} highlight />
@@ -1493,9 +1415,9 @@ function AdminPage() {
               highlight
             />
           </div>
-          <section className="mt-4 rounded-2xl border border-primary/30 bg-primary/5 p-4"><h3 className="font-black">🇩🇪 Almanya · 12 Aralık Münih</h3><Metric icon={Ticket} label="Almanya bilet tıklaması" value={report.ticketClicksByEvent.germanyDecember12} highlight /><p className="mt-2 text-xs">Meta: TicketButtonClick · InitiateCheckout · EUR</p><code className="text-xs">notwork-sahne-de-2026-12-12</code><div className="mt-3 flex gap-4"><button className="underline" onClick={()=>{setSelectedEventAnalyticsPath("/de/12-aralik");setAnalyticsSection("pages");}}>Almanya sayfa analizi</button><button className="underline" onClick={()=>{setSelectedHeatmapPath("/de/12-aralik");setAnalyticsSection("heatmap");}}>Almanya ısı haritası</button><a href="/de/12-aralik" target="_blank" rel="noreferrer" className="underline">Bilet sayfası ↗</a></div></section>
+          <section className="mt-4 rounded-2xl border border-primary/30 bg-primary/5 p-4"><h3 className="mb-3 font-semibold">Almanya, 12 Aralık Münih</h3><Metric icon={Ticket} label="Almanya bilet tıklaması" value={report.ticketClicksByEvent.germanyDecember12} highlight /><p className="mt-2 text-xs">Meta: TicketButtonClick · InitiateCheckout · EUR</p><code className="text-xs">notwork-sahne-de-2026-12-12</code><div className="mt-3 flex flex-wrap items-center gap-x-5 text-sm font-semibold"><button className="underline" onClick={()=>{setSelectedEventAnalyticsPath("/de/12-aralik");setAnalyticsSection("pages");}}>Almanya sayfa analizi</button><button className="underline" onClick={()=>{setSelectedHeatmapPath("/de/12-aralik");setAnalyticsSection("heatmap");}}>Almanya ısı haritası</button><a href="/de/12-aralik" target="_blank" rel="noreferrer" className="underline">Bilet sayfası</a></div></section>
           <details className="mt-3 rounded-2xl border border-border bg-background px-4 py-3">
-            <summary className="cursor-pointer text-xs font-black uppercase tracking-[0.16em] text-foreground/55">
+            <summary className="cursor-pointer text-xs font-semibold text-foreground/65">
               Geçmiş etkinlik verileri
             </summary>
             <div className="mt-3 grid gap-3 md:grid-cols-2">
@@ -1524,19 +1446,16 @@ function AdminPage() {
         </section>
 
         <section
-          className={`mt-6 overflow-hidden rounded-[2rem] border border-border bg-card p-5 ${
+          className={`mt-6 overflow-hidden rounded-2xl border border-border bg-card p-5 ${
             activeAdminTab === "analytics" && analyticsSection === "pages" ? "" : "hidden"
           }`}
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <div className="text-xs font-black uppercase tracking-[0.22em] text-primary-deep">
-                Etkinlik sayfası analizi
-              </div>
-              <h2 className="mt-2 text-2xl font-black tracking-[-0.03em] sm:text-3xl">
+              <h2 className="mt-2 text-2xl font-semibold sm:text-3xl">
                 Sayfa ve bilet performansı
               </h2>
-              <p className="mt-1 text-sm text-foreground/55">
+              <p className="mt-1 text-sm text-foreground/65">
                 Bilet bağlantısına tıklayan oturumların oranını gösterir. Tamamlanan satışlar için biletimGO siparişlerine bak.
               </p>
             </div>
@@ -1546,7 +1465,7 @@ function AdminPage() {
                   key={option.path}
                   type="button"
                   onClick={() => setSelectedEventAnalyticsPath(option.path)}
-                  className={`shrink-0 rounded-full px-4 py-2 text-xs font-black ${
+                  className={`shrink-0 rounded-xl px-4 py-2 text-xs font-semibold ${
                     selectedEventAnalyticsPath === option.path
                       ? "bg-primary text-primary-foreground"
                       : "border border-border bg-background"
@@ -1562,15 +1481,15 @@ function AdminPage() {
             <strong>19 Aralık · Fast takip kurulumu</strong>
             <p className="mt-1 text-foreground/65">Meta: TicketButtonClick · InitiateCheckout</p>
             <code className="block break-all text-xs">notwork-fast-2026-12-19</code>
-            <div className="mt-3 flex flex-wrap gap-3"><a href="/19-aralik" target="_blank" rel="noreferrer" className="font-bold underline">Bilet sayfasını aç ↗</a><button type="button" className="font-bold underline" onClick={() => { setSelectedHeatmapPath("/19-aralik"); setAnalyticsSection("heatmap"); }}>19 Aralık ısı haritası</button></div>
-            <p className="mt-2 text-xs text-foreground/55">Bu veriler bilet butonuna yönlenmeyi ölçer. BiletimGO’da tamamlanan satış sayısı değildir.</p>
+            <div className="mt-3 flex flex-wrap gap-3"><a href="/19-aralik" target="_blank" rel="noreferrer" className="font-bold underline">Bilet sayfasını aç</a><button type="button" className="font-bold underline" onClick={() => { setSelectedHeatmapPath("/19-aralik"); setAnalyticsSection("heatmap"); }}>19 Aralık ısı haritası</button></div>
+            <p className="mt-2 text-xs text-foreground/65">Bu veriler bilet butonuna yönlenmeyi ölçer. BiletimGO’da tamamlanan satış sayısı değildir.</p>
           </div>}
           {ticketTest.active && ticketTest.paths.includes(selectedEventAnalyticsPath) && (
             <div className="mt-5">
               <TicketTestReport summaries={dailySummaries} />
             </div>
           )}
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
             <Metric icon={Eye} label="Sayfa görüntüleme" value={eventPageReport.pageViews} />
             <Metric icon={Users} label="Tekil oturum" value={eventPageReport.sessions} />
             <Metric
@@ -1600,7 +1519,7 @@ function AdminPage() {
             >
               <ResponsiveContainer width="100%" height={260}>
                 <AreaChart data={eventPageReport.timeline}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                   <XAxis
                     dataKey="day"
                     tickLine={false}
@@ -1609,20 +1528,20 @@ function AdminPage() {
                     minTickGap={28}
                   />
                   <YAxis tickLine={false} axisLine={false} fontSize={11} />
-                  <Tooltip contentStyle={{ borderRadius: 14, borderColor: "hsl(var(--border))" }} />
+                  <Tooltip contentStyle={{ borderRadius: 14, borderColor: "var(--border)" }} />
                   <Area
                     type="monotone"
                     dataKey="pageViews"
                     name="Sayfa"
-                    stroke="#2f9aa5"
-                    fill="#8fcbd055"
+                    stroke="#17827f"
+                    fill="#3fb8b155"
                     strokeWidth={2}
                   />
                   <Area
                     type="monotone"
                     dataKey="ticketClicks"
                     name="Bilet"
-                    stroke="#d4af37"
+                    stroke="#d98a2b"
                     fill="transparent"
                     strokeWidth={2}
                   />
@@ -1644,24 +1563,21 @@ function AdminPage() {
         </section>
 
         <section
-          className={`mt-6 overflow-hidden rounded-[2rem] border border-border bg-card p-5 ${
+          className={`mt-6 overflow-hidden rounded-2xl border border-border bg-card p-5 ${
             activeAdminTab === "analytics" && analyticsSection === "heatmap" ? "" : "hidden"
           }`}
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.22em] text-primary-deep">
-                <Flame size={15} /> tıklama ısı haritası
-              </div>
-              <h2 className="mt-2 text-2xl font-black tracking-[-0.03em] sm:text-3xl">
+              <h2 className="mt-2 text-2xl font-semibold sm:text-3xl">
                 Her sayfadaki ilgiyi gör
               </h2>
-              <p className="mt-1 max-w-2xl text-sm text-foreground/55">
+              <p className="mt-1 max-w-2xl text-sm text-foreground/65">
                 Anonim tıklamalar sayfa ve cihaz türüne göre gerçek ekranın üzerinde gösterilir.
               </p>
             </div>
             <div className="grid min-w-[260px] gap-1.5">
-              <label htmlFor="heatmap-page" className="text-xs font-black text-foreground/55">
+              <label htmlFor="heatmap-page" className="text-xs font-semibold text-foreground/65">
                 Sayfa
               </label>
               <select
@@ -1692,10 +1608,10 @@ function AdminPage() {
                   key={device}
                   type="button"
                   onClick={() => setSelectedHeatmapDevice(device)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-black transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
                     selectedHeatmapDevice === device
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-foreground/55"
+                      ? "bg-primary text-primary-foreground"
+                      : "text-foreground/65"
                   }`}
                 >
                   <Icon size={14} /> {label}
@@ -1703,15 +1619,15 @@ function AdminPage() {
               ))}
             </div>
             <div className="flex gap-2 text-xs">
-              <span className="rounded-full bg-primary/10 px-3 py-2 font-black text-primary-deep">
+              <span className="rounded-xl bg-primary/10 px-3 py-2 font-semibold text-primary-deep">
                 {heatmapReport.total} gerçek tıklama
               </span>
               {legacyHeatmapActions.total ? (
-                <span className="rounded-full bg-violet-500/10 px-3 py-2 font-black text-violet-700">
+                <span className="rounded-xl bg-violet-500/10 px-3 py-2 font-semibold text-violet-700">
                   {legacyHeatmapActions.total} geçmiş tahmini
                 </span>
               ) : null}
-              <span className="rounded-full bg-muted px-3 py-2 font-bold text-foreground/55">
+              <span className="rounded-xl bg-muted px-3 py-2 font-bold text-foreground/65">
                 {heatmapReport.points.length} aktif alan
               </span>
             </div>
@@ -1724,7 +1640,7 @@ function AdminPage() {
             max={heatmapReport.max}
             legacyActions={legacyHeatmapActions.actions}
           />
-          <p className="mt-3 text-xs leading-relaxed text-foreground/45">
+          <p className="mt-3 text-xs leading-relaxed text-foreground/65">
             Harita yalnızca analiz izni veren ziyaretçilerin bu sürüm yayına alındıktan sonraki
             tıklamalarını içerir. Form alanlarının içeriği ve kişisel veri kaydedilmez.
           </p>
@@ -1743,15 +1659,15 @@ function AdminPage() {
               <AreaChart data={report.timeline}>
                 <defs>
                   <linearGradient id="views" x1="0" x2="0" y1="0" y2="1">
-                    <stop offset="0%" stopColor="#8fcbd0" stopOpacity={0.45} />
-                    <stop offset="100%" stopColor="#8fcbd0" stopOpacity={0.02} />
+                    <stop offset="0%" stopColor="#3fb8b1" stopOpacity={0.45} />
+                    <stop offset="100%" stopColor="#3fb8b1" stopOpacity={0.02} />
                   </linearGradient>
                   <linearGradient id="tickets" x1="0" x2="0" y1="0" y2="1">
-                    <stop offset="0%" stopColor="#d4af37" stopOpacity={0.45} />
-                    <stop offset="100%" stopColor="#d4af37" stopOpacity={0.02} />
+                    <stop offset="0%" stopColor="#d98a2b" stopOpacity={0.45} />
+                    <stop offset="100%" stopColor="#d98a2b" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                 <XAxis
                   dataKey="day"
                   tickLine={false}
@@ -1760,12 +1676,12 @@ function AdminPage() {
                   minTickGap={28}
                 />
                 <YAxis tickLine={false} axisLine={false} fontSize={11} />
-                <Tooltip contentStyle={{ borderRadius: 14, borderColor: "hsl(var(--border))" }} />
+                <Tooltip contentStyle={{ borderRadius: 14, borderColor: "var(--border)" }} />
                 <Area
                   type="monotone"
                   dataKey="pageViews"
                   name="Sayfa"
-                  stroke="#2f9aa5"
+                  stroke="#17827f"
                   fill="url(#views)"
                   strokeWidth={2}
                 />
@@ -1773,7 +1689,7 @@ function AdminPage() {
                   type="monotone"
                   dataKey="sessions"
                   name="Oturum"
-                  stroke="#6a7ee8"
+                  stroke="#8d6fd1"
                   fill="transparent"
                   strokeWidth={2}
                 />
@@ -1781,7 +1697,7 @@ function AdminPage() {
                   type="monotone"
                   dataKey="ticketClicks"
                   name="Bilet"
-                  stroke="#d4af37"
+                  stroke="#d98a2b"
                   fill="url(#tickets)"
                   strokeWidth={2}
                 />
@@ -1803,11 +1719,11 @@ function AdminPage() {
                   {report.devices.map((entry, index) => (
                     <Cell
                       key={entry.label}
-                      fill={["#8fcbd0", "#d4af37", "#6a7ee8", "#ef7b7b"][index % 4]}
+                      fill={["#3fb8b1", "#d98a2b", "#8d6fd1", "#d9568c"][index % 4]}
                     />
                   ))}
                 </Pie>
-                <Tooltip contentStyle={{ borderRadius: 14, borderColor: "hsl(var(--border))" }} />
+                <Tooltip contentStyle={{ borderRadius: 14, borderColor: "var(--border)" }} />
               </PieChart>
             </ResponsiveContainer>
             <div className="grid gap-2">
@@ -1832,7 +1748,7 @@ function AdminPage() {
           <ChartCard title="Buton takip paneli" description="En çok tıklanan CTA ve linkler">
             <ResponsiveContainer width="100%" height={240}>
               <BarChart data={report.buttonActions}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                 <XAxis
                   dataKey="label"
                   tickLine={false}
@@ -1844,8 +1760,8 @@ function AdminPage() {
                   height={60}
                 />
                 <YAxis tickLine={false} axisLine={false} fontSize={11} />
-                <Tooltip contentStyle={{ borderRadius: 14, borderColor: "hsl(var(--border))" }} />
-                <Bar dataKey="value" radius={[10, 10, 0, 0]} fill="#8fcbd0" />
+                <Tooltip contentStyle={{ borderRadius: 14, borderColor: "var(--border)" }} />
+                <Bar dataKey="value" radius={[10, 10, 0, 0]} fill="#3fb8b1" />
               </BarChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -1923,7 +1839,7 @@ function AdminPage() {
                   message={wordcloudMessage}
                   setDraft={setWordcloudDraft}
                   refresh={async () => {
-                    await loadWordcloud(password, selectedToolsEventSlug);
+                    await loadWordcloud(selectedToolsEventSlug);
                   }}
                   wordcloudAction={wordcloudAction}
                 />
@@ -1932,7 +1848,7 @@ function AdminPage() {
               {selectedToolsEvent?.products.matchlab.enabled &&
               activeEventDataProduct === "matchlab" ? (
                 <>
-                  <MatchQualityPanel key={selectedToolsEvent.id} password={password} />
+                  <MatchQualityPanel key={selectedToolsEvent.id} />
                   <EventNetworkAdmin
                     eventTitle={selectedToolsEvent.shortTitle}
                     selection={selectedToolsEventSelection}
@@ -1943,7 +1859,7 @@ function AdminPage() {
                     launchMatches={launchEventMatches}
                     message={networkMessage}
                     refresh={async () => {
-                      await loadEventNetwork(password, selectedToolsEventSlug);
+                      await loadEventNetwork(selectedToolsEventSlug);
                     }}
                     seedSamples={seedEventNetwork}
                     resetDemo={resetEventNetwork}
@@ -1957,14 +1873,14 @@ function AdminPage() {
                   selection={selectedToolsEventSelection}
                   data={fiveData}
                   message={fiveMessage}
-                  refresh={() => loadFive(password, selectedToolsEventSlug)}
+                  refresh={() => loadFive(selectedToolsEventSlug)}
                   runAction={fiveAction}
                 />
               ) : null}
 
               {selectedToolsEvent &&
               eventProductKeys.every((product) => !selectedToolsEvent.products[product].enabled) ? (
-                <div className="mt-8 rounded-2xl border border-border bg-card p-6 text-sm text-foreground/55">
+                <div className="mt-8 rounded-2xl border border-border bg-card p-6 text-sm text-foreground/65">
                   Bu etkinlik için henüz aktif bir ürün yok. Etkinlikler → Etkinlikler bölümünden
                   ürün açabilirsin.
                 </div>
@@ -1972,34 +1888,6 @@ function AdminPage() {
             </>
           ) : null}
         </div>
-
-        {activeAdminTab === "networking" ? (
-          <nav
-            aria-label="Networking bölümleri"
-            className="mt-5 flex gap-2 rounded-2xl border border-border bg-card p-2"
-          >
-            {(
-              [
-                { id: "members", label: "Üyeler ve onaylar" },
-                { id: "profiles", label: "Profiller" },
-              ] as const
-            ).map((section) => (
-              <button
-                key={section.id}
-                type="button"
-                onClick={() => setNetworkingSection(section.id)}
-                aria-current={networkingSection === section.id ? "page" : undefined}
-                className={`rounded-xl px-4 py-2.5 text-sm font-bold transition ${
-                  networkingSection === section.id
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-foreground/60 hover:bg-muted"
-                }`}
-              >
-                {section.label}
-              </button>
-            ))}
-          </nav>
-        ) : null}
 
         <div
           className={
@@ -2023,14 +1911,14 @@ function AdminPage() {
             activeAdminTab === "networking" && networkingSection === "profiles" ? "" : "hidden"
           }
         >
-          <AnnouncementAdmin password={password} />
-          <MemberOperationsAdmin password={password} refresh={() => loadMemberProfiles(password)} />
+          <AnnouncementAdmin />
+          <MemberOperationsAdmin refresh={() => loadMemberProfiles()} />
           <MemberProfilesAdmin
             profiles={memberProfiles}
             references={memberReferences}
             credentials={temporaryCredentials}
             message={profileMessage}
-            refresh={() => loadMemberProfiles(password)}
+            refresh={() => loadMemberProfiles()}
             syncMembers={() => memberProfileAction("syncMembers")}
             issueCredentials={() => memberProfileAction("issueCredentials")}
             resetPassword={resetMemberPassword}
@@ -2039,7 +1927,7 @@ function AdminPage() {
         </div>
 
         <div className={activeAdminTab === "surveys" ? "" : "hidden"}>
-          <SurveyAdmin data={surveyData} refresh={() => loadSurveys(password)} />
+          <SurveyAdmin data={surveyData} refresh={() => loadSurveys()} />
         </div>
 
         <section
@@ -2050,7 +1938,7 @@ function AdminPage() {
           <div className="border-b border-border px-5 py-4 font-bold">Son 100 aksiyon</div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="bg-muted/60 text-xs text-foreground/50">
+              <thead className="bg-muted/60 text-xs text-foreground/65">
                 <tr>
                   <th className="px-4 py-3">Zaman</th>
                   <th className="px-4 py-3">Aksiyon</th>
@@ -2062,7 +1950,7 @@ function AdminPage() {
               <tbody>
                 {events.slice(0, 100).map((event) => (
                   <tr key={event.id} className="border-t border-border/70">
-                    <td className="whitespace-nowrap px-4 py-3 text-xs text-foreground/50">
+                    <td className="whitespace-nowrap px-4 py-3 text-xs text-foreground/65">
                       {new Date(event.timestamp).toLocaleString("tr-TR")}
                     </td>
                     <td className="px-4 py-3 font-semibold">
@@ -2075,15 +1963,42 @@ function AdminPage() {
                           ? `${event.value}${event.type === "page_time" ? " sn" : "%"}`
                           : "—")}
                     </td>
-                    <td className="px-4 py-3 text-foreground/50">{event.device || "—"}</td>
+                    <td className="px-4 py-3 text-foreground/65">{event.device || "—"}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         </section>
-      </div>
-    </main>
+      </main>
+    </div>
+  );
+}
+
+function SubNav<Id extends string>({
+  label,
+  value,
+  items,
+  onChange,
+}: {
+  label: string;
+  value: Id;
+  items: Array<[Id, string]>;
+  onChange: (id: Id) => void;
+}) {
+  return (
+    <nav aria-label={label} className="adm-subnav">
+      {items.map(([id, text]) => (
+        <button
+          key={id}
+          type="button"
+          onClick={() => onChange(id)}
+          aria-current={value === id ? "page" : undefined}
+        >
+          {text}
+        </button>
+      ))}
+    </nav>
   );
 }
 
@@ -2112,14 +2027,11 @@ function SurveyAdmin({
     : [];
 
   return (
-    <section className="mt-6 rounded-[2rem] border border-border bg-card p-5 sm:p-7">
+    <section className="mt-6 rounded-2xl border border-border bg-card p-5 sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="text-xs font-black uppercase tracking-[0.2em] text-primary-deep">
-            etkinlik sonrası
-          </div>
-          <h2 className="mt-2 text-3xl font-black tracking-[-0.04em]">Bağ kuruldu mu</h2>
-          <p className="mt-2 max-w-2xl text-sm text-foreground/55">
+          <h2 className="mt-2 text-3xl font-semibold">Bağ kuruldu mu</h2>
+          <p className="mt-2 max-w-2xl text-sm text-foreground/65">
             Etkinlik deneyimi bağlantı kalitesi ve etkinlikten sonra devam eden ilişkiler.
           </p>
         </div>
@@ -2128,32 +2040,32 @@ function SurveyAdmin({
             href="/anket"
             target="_blank"
             rel="noreferrer"
-            className="rounded-full border border-border bg-background px-4 py-2 text-sm font-bold"
+            className="rounded-xl border border-border bg-background px-4 py-2 text-sm font-bold"
           >
-            anketi aç
+            Anketi aç
           </a>
           <button
             type="button"
             onClick={() => void refresh()}
-            className="rounded-full bg-primary px-4 py-2 text-sm font-black text-primary-foreground"
+            className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
           >
-            yenile
+            Yenile
           </button>
         </div>
       </div>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="mt-6 grid grid-cols-2 gap-3 xl:grid-cols-5">
         {metrics.map(([label, value]) => (
           <div key={label} className="rounded-2xl border border-primary/15 bg-primary/8 p-4">
-            <div className="text-xs font-bold text-foreground/45">{label}</div>
-            <div className="mt-2 text-3xl font-black text-primary-deep">{value}</div>
+            <div className="text-xs font-bold text-foreground/65">{label}</div>
+            <div className="mt-2 text-3xl font-semibold text-primary-deep">{value}</div>
           </div>
         ))}
       </div>
 
       <div className="mt-6 overflow-x-auto rounded-2xl border border-border">
         <table className="w-full min-w-[900px] text-left text-sm">
-          <thead className="bg-muted/60 text-xs text-foreground/50">
+          <thead className="bg-muted/60 text-xs text-foreground/65">
             <tr>
               <th className="px-4 py-3">Katılımcı</th>
               <th className="px-4 py-3">Etkinlik</th>
@@ -2171,22 +2083,22 @@ function SurveyAdmin({
                 <td className="px-4 py-3 font-bold">
                   {response.memberName}
                   {response.memberUsername ? (
-                    <span className="mt-1 block text-xs font-normal text-foreground/40">
+                    <span className="mt-1 block text-xs font-normal text-foreground/65">
                       @{response.memberUsername}
                     </span>
                   ) : null}
                 </td>
                 <td className="px-4 py-3">{response.eventTitle}</td>
-                <td className="px-4 py-3 font-black">{response.overallRating}/5</td>
-                <td className="px-4 py-3 font-black">{response.connectionRating}/5</td>
-                <td className="px-4 py-3 font-black">{response.continuedConnectionRating}/5</td>
+                <td className="px-4 py-3 font-semibold">{response.overallRating}/5</td>
+                <td className="px-4 py-3 font-semibold">{response.connectionRating}/5</td>
+                <td className="px-4 py-3 font-semibold">{response.continuedConnectionRating}/5</td>
                 <td className="px-4 py-3">
                   {followUpLabels[response.followUp] || response.followUp}
                 </td>
                 <td className="max-w-sm px-4 py-3 leading-6 text-foreground/65">
                   {response.outcome}
                 </td>
-                <td className="whitespace-nowrap px-4 py-3 text-xs text-foreground/45">
+                <td className="whitespace-nowrap px-4 py-3 text-xs text-foreground/65">
                   {new Date(response.createdAt).toLocaleString("tr-TR")}
                 </td>
               </tr>
@@ -2194,7 +2106,7 @@ function SurveyAdmin({
           </tbody>
         </table>
         {data && data.responses.length === 0 ? (
-          <p className="p-6 text-sm text-foreground/50">Henüz anket yanıtı yok.</p>
+          <p className="p-6 text-sm text-foreground/65">Henüz anket yanıtı yok.</p>
         ) : null}
       </div>
     </section>
@@ -2202,7 +2114,6 @@ function SurveyAdmin({
 }
 
 function downloadTemporaryCredentials(credentials: TemporaryMemberCredential[]) {
-  const escapeCsv = (value: string) => `"${value.replace(/"/g, '""')}"`;
   const rows = [
     ["ad soyad", "eposta", "kullanıcı adı", "geçici şifre"],
     ...credentials.map((credential) => [
@@ -2212,7 +2123,7 @@ function downloadTemporaryCredentials(credentials: TemporaryMemberCredential[]) 
       credential.temporaryPassword,
     ]),
   ];
-  const csv = `\uFEFF${rows.map((row) => row.map(escapeCsv).join(",")).join("\n")}`;
+  const csv = `\uFEFF${rows.map((row) => row.map(csvCell).join(",")).join("\n")}`;
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
   const anchor = document.createElement("a");
   anchor.href = url;
@@ -2258,11 +2169,8 @@ function MemberProfilesAdmin({
     <section className="mt-8 overflow-hidden rounded-2xl border border-border bg-card">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border px-5 py-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.18em] text-primary-deep">
-            <ShieldCheck size={16} /> Notwork Profile
-          </div>
-          <h2 className="mt-2 text-2xl font-black">Üye profilleri</h2>
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-foreground/55">
+          <h2 className="mt-2 text-2xl font-semibold">Üye profilleri</h2>
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-foreground/65">
             Yeni profiller kayıt tamamlandığında otomatik etkinleşir. Buradan hesapları ve üye
             referanslarını yönetebilirsin.
           </p>
@@ -2270,13 +2178,13 @@ function MemberProfilesAdmin({
         <button
           type="button"
           onClick={() => void refresh()}
-          className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-2 text-xs font-bold"
+          className="inline-flex items-center gap-1 rounded-xl border border-border px-3 py-2 text-xs font-bold"
         >
-          <RefreshCcw size={14} /> yenile
+          <RefreshCcw size={14} /> Yenile
         </button>
       </div>
 
-      <div className="grid gap-3 border-b border-border bg-muted/35 p-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 border-b border-border bg-muted/35 p-5 xl:grid-cols-6">
         <Metric icon={Users} label="Profil kaydı" value={profiles.length} highlight />
         <Metric icon={ShieldCheck} label="Doğrulanmış etkinlik üyesi" value={verifiedCount} />
         <Metric icon={Ticket} label="Etkinlik QR üyesi" value={eventQrProfiles.length} />
@@ -2292,15 +2200,12 @@ function MemberProfilesAdmin({
       <div className="border-b border-border p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="text-xs font-black uppercase tracking-[0.16em] text-primary-deep">
-              Otomatik doğrulanan üyeler
-            </div>
-            <h3 className="mt-1 text-lg font-black">Etkinlik QR katılımcıları</h3>
-            <p className="mt-1 text-xs leading-5 text-foreground/50">
+            <h3 className="mt-1 text-lg font-semibold">Etkinlik QR katılımcıları</h3>
+            <p className="mt-1 text-xs leading-5 text-foreground/65">
               Etkinlik girişindeki özel kayıt akışından gelenler de otomatik etkinleşir.
             </p>
           </div>
-          <span className="rounded-full bg-primary/15 px-3 py-1 text-xs font-black text-primary-deep">
+          <span className="rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-primary-deep">
             {eventQrProfiles.length} üye
           </span>
         </div>
@@ -2310,15 +2215,15 @@ function MemberProfilesAdmin({
               key={profile.id}
               className="min-w-[220px] rounded-2xl border border-primary/20 bg-primary/5 p-3"
             >
-              <div className="font-black">{profile.name}</div>
-              <div className="mt-1 text-xs text-foreground/50">@{profile.username}</div>
-              <div className="mt-2 text-[11px] font-bold text-primary-deep">
+              <div className="font-semibold">{profile.name}</div>
+              <div className="mt-1 text-xs text-foreground/65">@{profile.username}</div>
+              <div className="mt-2 text-xs font-bold text-primary-deep">
                 {profile.autoApprovedEventId || profile.attendedEvents.at(-1) || "etkinlik"}
               </div>
             </div>
           ))}
           {eventQrProfiles.length === 0 ? (
-            <p className="rounded-2xl bg-muted/60 px-4 py-3 text-sm font-semibold text-foreground/45">
+            <p className="rounded-2xl bg-muted/60 px-4 py-3 text-sm font-semibold text-foreground/65">
               Henüz etkinlik QR kaydı yok.
             </p>
           ) : null}
@@ -2330,9 +2235,9 @@ function MemberProfilesAdmin({
           <button
             type="button"
             onClick={() => void syncMembers()}
-            className="rounded-full bg-primary px-4 py-2.5 text-sm font-black text-primary-foreground"
+            className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground"
           >
-            etkinlik üyelerini eşitle
+            Etkinlik üyelerini eşitle
           </button>
           <button
             type="button"
@@ -2346,15 +2251,15 @@ function MemberProfilesAdmin({
               }
             }}
             disabled={verifiedCount === 0}
-            className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2.5 text-sm font-black disabled:opacity-40"
+            className="inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-semibold disabled:opacity-40"
           >
-            <KeyRound size={16} /> geçici şifreleri üret
+            <KeyRound size={16} /> Geçici şifreleri üret
           </button>
           {credentials.length > 0 ? (
             <button
               type="button"
               onClick={() => downloadTemporaryCredentials(credentials)}
-              className="inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2.5 text-sm font-black text-background"
+              className="inline-flex items-center gap-2 rounded-xl bg-foreground px-4 py-2.5 text-sm font-semibold text-background"
             >
               CSV indir · {credentials.length} üye
             </button>
@@ -2371,12 +2276,9 @@ function MemberProfilesAdmin({
       <div className="border-b border-border p-5">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <div className="text-xs font-black uppercase tracking-[0.16em] text-primary-deep">
-              Üye referansları
-            </div>
-            <h3 className="mt-1 text-lg font-black">Onay kuyruğu</h3>
+            <h3 className="mt-1 text-lg font-semibold">Onay kuyruğu</h3>
           </div>
-          <span className="rounded-full bg-muted px-3 py-1 text-xs font-black">
+          <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold">
             {pendingReferenceCount} bekliyor
           </span>
         </div>
@@ -2388,7 +2290,7 @@ function MemberProfilesAdmin({
                 key={reference.id}
                 className="rounded-2xl border border-border bg-background p-4"
               >
-                <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-foreground/55">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-foreground/65">
                   <span>{reference.authorName}</span>
                   <span>→</span>
                   <span>
@@ -2403,23 +2305,23 @@ function MemberProfilesAdmin({
                   <button
                     type="button"
                     onClick={() => void moderateReference(reference, "approved")}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-2 text-xs font-black text-primary-foreground"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground"
                   >
-                    <Check size={14} /> yayınla
+                    <Check size={14} /> Yayınla
                   </button>
                   <button
                     type="button"
                     onClick={() => void moderateReference(reference, "rejected")}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-2 text-xs font-black"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-xs font-semibold"
                   >
-                    <X size={14} /> reddet
+                    <X size={14} /> Reddet
                   </button>
                 </div>
               </article>
             ))}
         </div>
         {pendingReferenceCount === 0 ? (
-          <p className="mt-4 rounded-2xl bg-muted/60 p-4 text-sm font-semibold text-foreground/45">
+          <p className="mt-4 rounded-2xl bg-muted/60 p-4 text-sm font-semibold text-foreground/65">
             Onay bekleyen referans yok.
           </p>
         ) : null}
@@ -2427,7 +2329,7 @@ function MemberProfilesAdmin({
 
       <div className="max-h-[620px] overflow-auto">
         <table className="w-full min-w-[980px] text-left text-sm">
-          <thead className="sticky top-0 bg-muted text-xs text-foreground/50">
+          <thead className="sticky top-0 bg-muted text-xs text-foreground/65">
             <tr>
               <th className="px-4 py-3">Üye</th>
               <th className="px-4 py-3">Doğrulama</th>
@@ -2443,17 +2345,17 @@ function MemberProfilesAdmin({
               <tr key={profile.id} className="border-t border-border/70">
                 <td className="px-4 py-3">
                   <div className="font-bold">{profile.name}</div>
-                  <div className="text-xs text-foreground/45">
+                  <div className="text-xs text-foreground/65">
                     @{profile.username} · {profile.email}
                   </div>
                 </td>
                 <td className="px-4 py-3">
                   {profile.verifiedMember ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2.5 py-1 text-xs font-black text-primary-deep">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2.5 py-1 text-xs font-semibold text-primary-deep">
                       <ShieldCheck size={13} /> Doğrulanmış Notwork Üyesi
                     </span>
                   ) : (
-                    <span className="text-xs text-foreground/40">doğrulanmadı</span>
+                    <span className="text-xs text-foreground/65">doğrulanmadı</span>
                   )}
                 </td>
                 <td className="px-4 py-3 text-xs font-semibold text-foreground/60">
@@ -2471,7 +2373,9 @@ function MemberProfilesAdmin({
                     ? "onay bekliyor"
                     : profile.status === "rejected"
                       ? "reddedildi"
-                      : profile.status}
+                      : profile.status === "active"
+                        ? "etkin"
+                        : profile.status}
                 </td>
                 <td className="px-4 py-3 text-xs font-semibold">
                   {profile.publicProfileEnabled ? (
@@ -2481,13 +2385,13 @@ function MemberProfilesAdmin({
                       rel="noreferrer"
                       className="text-primary-deep hover:underline"
                     >
-                      yayında →
+                      yayında
                     </a>
                   ) : (
-                    <span className="text-foreground/40">kapalı</span>
+                    <span className="text-foreground/65">kapalı</span>
                   )}
                 </td>
-                <td className="px-4 py-3 text-xs text-foreground/55">
+                <td className="px-4 py-3 text-xs text-foreground/65">
                   <div>
                     {profile.credentialIssuedAt
                       ? `şifre atandı · ${new Date(profile.credentialIssuedAt).toLocaleDateString("tr-TR")}`
@@ -2505,9 +2409,9 @@ function MemberProfilesAdmin({
                           void resetPassword(profile);
                         }
                       }}
-                      className="mt-2 inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1.5 font-black text-foreground hover:bg-muted"
+                      className="mt-2 inline-flex items-center gap-1 rounded-xl border border-border px-2.5 py-1.5 font-semibold text-foreground hover:bg-muted"
                     >
-                      <KeyRound size={13} /> şifreyi sıfırla
+                      <KeyRound size={13} /> Şifreyi sıfırla
                     </button>
                   ) : null}
                 </td>
@@ -2516,7 +2420,7 @@ function MemberProfilesAdmin({
           </tbody>
         </table>
         {profiles.length === 0 ? (
-          <div className="p-8 text-center text-sm text-foreground/45">
+          <div className="p-8 text-center text-sm text-foreground/65">
             Henüz profil kaydı yok. Önce etkinlik üyelerini eşitle.
           </div>
         ) : null}
@@ -2557,8 +2461,8 @@ function NetworkingAdmin({
       <article className="rounded-2xl border border-border bg-card p-5">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-xl font-black">Networking üyeleri</h2>
-            <p className="mt-1 text-sm text-foreground/50">
+            <h2 className="text-xl font-semibold">Networking üyeleri</h2>
+            <p className="mt-1 text-sm text-foreground/65">
               Ekle, düzenle, sil. Admin değişiklikleri direkt yayına çıkar.
             </p>
           </div>
@@ -2568,9 +2472,9 @@ function NetworkingAdmin({
               setDraft(blankMember);
               setEditingUsername("");
             }}
-            className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-2 text-xs font-semibold"
+            className="inline-flex items-center gap-1 rounded-xl border border-border px-3 py-2 text-xs font-semibold"
           >
-            <Plus size={14} /> yeni
+            <Plus size={14} /> Yeni
           </button>
         </div>
 
@@ -2615,7 +2519,7 @@ function NetworkingAdmin({
             type="submit"
             className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground"
           >
-            {editingUsername ? "kaydı güncelle" : "yeni kayıt ekle"}
+            {editingUsername ? "Kaydı güncelle" : "Yeni kayıt ekle"}
           </button>
           {message && (
             <p className="self-center text-sm font-semibold text-primary-deep">{message}</p>
@@ -2624,17 +2528,17 @@ function NetworkingAdmin({
       </article>
 
       <article className="rounded-2xl border border-border bg-card p-5">
-        <h2 className="text-xl font-black">Onay bekleyen değişiklikler · {requests.length}</h2>
+        <h2 className="text-xl font-semibold">Onay bekleyen değişiklikler · {requests.length}</h2>
         <div className="mt-4 grid gap-3">
           {requests.length === 0 && (
-            <p className="text-sm text-foreground/45">Bekleyen değişiklik yok.</p>
+            <p className="text-sm text-foreground/65">Bekleyen değişiklik yok.</p>
           )}
           {requests.map((request) => (
             <div key={request.id} className="rounded-xl border border-border p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <div className="font-bold">{request.current.name}</div>
-                  <div className="text-xs text-foreground/45">
+                  <div className="text-xs text-foreground/65">
                     @{request.username} · {new Date(request.requestedAt).toLocaleString("tr-TR")}
                   </div>
                 </div>
@@ -2642,16 +2546,16 @@ function NetworkingAdmin({
                   <button
                     type="button"
                     onClick={() => void networkAction("approve", { requestId: request.id })}
-                    className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground"
+                    className="inline-flex items-center gap-1 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground"
                   >
-                    <Check size={14} /> onayla
+                    <Check size={14} /> Onayla
                   </button>
                   <button
                     type="button"
                     onClick={() => void networkAction("reject", { requestId: request.id })}
-                    className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-2 text-xs font-semibold"
+                    className="inline-flex items-center gap-1 rounded-xl border border-border px-3 py-2 text-xs font-semibold"
                   >
-                    <X size={14} /> reddet
+                    <X size={14} /> Reddet
                   </button>
                 </div>
               </div>
@@ -2670,7 +2574,7 @@ function NetworkingAdmin({
         </div>
         <div className="max-h-[520px] overflow-auto">
           <table className="w-full min-w-[900px] text-left text-sm">
-            <thead className="sticky top-0 bg-muted text-xs text-foreground/50">
+            <thead className="sticky top-0 bg-muted text-xs text-foreground/65">
               <tr>
                 <th className="px-4 py-3">Üye</th>
                 <th className="px-4 py-3">Rol</th>
@@ -2684,11 +2588,11 @@ function NetworkingAdmin({
                 <tr key={member.username} className="border-t border-border/70">
                   <td className="px-4 py-3">
                     <div className="font-bold">{member.name}</div>
-                    <div className="text-xs text-foreground/45">@{member.username}</div>
+                    <div className="text-xs text-foreground/65">@{member.username}</div>
                   </td>
                   <td className="px-4 py-3">{member.title}</td>
                   <td className="px-4 py-3">{member.email}</td>
-                  <td className="px-4 py-3 text-xs text-foreground/55">
+                  <td className="px-4 py-3 text-xs text-foreground/65">
                     {member.instagram ? `IG: ${member.instagram}` : "—"}
                   </td>
                   <td className="px-4 py-3">
@@ -2700,7 +2604,7 @@ function NetworkingAdmin({
                           setEditingUsername(member.username);
                           window.scrollTo({ top: 0, behavior: "smooth" });
                         }}
-                        className="rounded-full border border-border p-2"
+                        className="rounded-xl border border-border p-2.5"
                         aria-label={`${member.name} düzenle`}
                       >
                         <Pencil size={14} />
@@ -2712,7 +2616,7 @@ function NetworkingAdmin({
                             void networkAction("delete", { username: member.username });
                           }
                         }}
-                        className="rounded-full border border-border p-2 text-destructive"
+                        className="rounded-xl border border-border p-2.5 text-destructive"
                         aria-label={`${member.name} sil`}
                       >
                         <Trash2 size={14} />
@@ -2785,11 +2689,11 @@ function WordcloudAdmin({
       <article className="rounded-2xl border border-border bg-card p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-xl font-black">{eventTitle} WordCloud soruları</h2>
-            <p className="mt-1 text-sm text-foreground/50">
+            <h2 className="text-xl font-semibold">{eventTitle} WordCloud soruları</h2>
+            <p className="mt-1 text-sm text-foreground/65">
               Soruları buradan değiştir; cevap formu ve canlı ekran otomatik güncellenir.
             </p>
-            <p className="mt-2 text-xs text-foreground/45">
+            <p className="mt-2 text-xs text-foreground/65">
               Aktif DB: <span className="font-bold">{database?.activeDatabaseCode || "-"}</span> ·{" "}
               {database?.mode === "live" ? "canlı" : "demo"}
             </p>
@@ -2799,42 +2703,42 @@ function WordcloudAdmin({
               href={withEventSelection("/21-agustos/sonuclar", selection)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded-full bg-foreground px-3 py-2 text-xs font-black text-background"
+              className="inline-flex items-center gap-1 rounded-xl bg-foreground px-3 py-2 text-xs font-semibold text-background"
             >
-              canlı ekranı aç
+              Canlı ekranı aç
             </a>
             <a
               href={withEventSelection("/21-agustos/wordcloud", selection)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-2 text-xs font-black"
+              className="inline-flex items-center gap-1 rounded-xl border border-border px-3 py-2 text-xs font-semibold"
             >
-              anket ekranı
+              Anket ekranı
             </a>
             {database?.mode !== "live" ? (
               <button
                 type="button"
                 onClick={() => void wordcloudAction({ action: "seedLoadTest" })}
-                className="inline-flex items-center gap-1 rounded-full border border-primary/35 bg-primary/10 px-3 py-2 text-xs font-black text-primary-deep"
+                className="inline-flex items-center gap-1 rounded-xl border border-primary/35 bg-primary/10 px-3 py-2 text-xs font-semibold text-primary-deep"
               >
-                100 kişi test
+                100 kişilik test
               </button>
             ) : null}
             {database?.mode !== "live" ? (
               <button
                 type="button"
                 onClick={() => void wordcloudAction({ action: "resetDemo" })}
-                className="inline-flex items-center gap-1 rounded-full border border-destructive/30 px-3 py-2 text-xs font-black text-destructive"
+                className="inline-flex items-center gap-1 rounded-xl border border-destructive/30 px-3 py-2 text-xs font-semibold text-destructive"
               >
-                demo sıfırla
+                Demo sıfırla
               </button>
             ) : null}
             <button
               type="button"
               onClick={() => void refresh()}
-              className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-2 text-xs font-semibold"
+              className="inline-flex items-center gap-1 rounded-xl border border-border px-3 py-2 text-xs font-semibold"
             >
-              <RefreshCcw size={14} /> yenile
+              <RefreshCcw size={14} /> Yenile
             </button>
           </div>
         </div>
@@ -2906,8 +2810,8 @@ function WordcloudAdmin({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="text-xs font-bold text-primary-deep">Soru {question.order}</div>
-                  <h3 className="mt-1 font-black">{question.title}</h3>
-                  <p className="mt-1 text-sm text-foreground/55">{question.helper}</p>
+                  <h3 className="mt-1 font-semibold">{question.title}</h3>
+                  <p className="mt-1 text-sm text-foreground/65">{question.helper}</p>
                 </div>
                 <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary-deep">
                   {question.isActive ? "aktif" : "pasif"}
@@ -2917,18 +2821,18 @@ function WordcloudAdmin({
                 <button
                   type="button"
                   onClick={() => setDraft(question)}
-                  className="rounded-full border border-border px-3 py-1.5 text-xs font-bold"
+                  className="rounded-xl border border-border px-3 py-1.5 text-xs font-bold"
                 >
-                  düzenle
+                  Düzenle
                 </button>
                 <button
                   type="button"
                   onClick={() =>
                     void wordcloudAction({ action: "deleteQuestion", questionId: question.id })
                   }
-                  className="rounded-full border border-destructive/30 px-3 py-1.5 text-xs font-bold text-destructive"
+                  className="rounded-xl border border-destructive/30 px-3 py-1.5 text-xs font-bold text-destructive"
                 >
-                  sil
+                  Sil
                 </button>
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -2950,37 +2854,37 @@ function WordcloudAdmin({
         <div className="border-b border-border px-5 py-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="font-black">WordCloud cevapları · {filteredAnswers.length}</div>
-              <p className="mt-1 text-sm text-foreground/50">
+              <div className="font-semibold">WordCloud cevapları · {filteredAnswers.length}</div>
+              <p className="mt-1 text-sm text-foreground/65">
                 Sunum anında cevapları burada temizle; gizlediğin cevap canlı ekrandan düşer.
               </p>
             </div>
             <button
               type="button"
               onClick={() => void refresh()}
-              className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-2 text-xs font-black text-primary-foreground"
+              className="inline-flex items-center gap-1 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground"
             >
-              <RefreshCcw size={14} /> cevapları yenile
+              <RefreshCcw size={14} /> Cevapları Yenile
             </button>
           </div>
           <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
             <button
               type="button"
               onClick={() => setSelectedQuestionId("all")}
-              className={`shrink-0 rounded-full px-3 py-2 text-xs font-black ${
+              className={`shrink-0 rounded-xl px-3 py-2 text-xs font-semibold ${
                 selectedQuestionId === "all"
                   ? "bg-primary text-primary-foreground"
                   : "border border-border bg-background"
               }`}
             >
-              tüm cevaplar
+              Tüm cevaplar
             </button>
             {questions.map((question) => (
               <button
                 key={question.id}
                 type="button"
                 onClick={() => setSelectedQuestionId(question.id)}
-                className={`shrink-0 rounded-full px-3 py-2 text-xs font-black ${
+                className={`shrink-0 rounded-xl px-3 py-2 text-xs font-semibold ${
                   selectedQuestionId === question.id
                     ? "bg-primary text-primary-foreground"
                     : "border border-border bg-background"
@@ -2993,7 +2897,7 @@ function WordcloudAdmin({
         </div>
         <div className="max-h-[420px] overflow-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="sticky top-0 bg-muted text-xs text-foreground/50">
+            <thead className="sticky top-0 bg-muted text-xs text-foreground/65">
               <tr>
                 <th className="px-4 py-3">Cevap</th>
                 <th className="px-4 py-3">Soru</th>
@@ -3006,10 +2910,10 @@ function WordcloudAdmin({
               {filteredAnswers.map((answer) => (
                 <tr key={answer.id} className="border-t border-border/70">
                   <td className="px-4 py-3 font-bold">{answer.rawText}</td>
-                  <td className="max-w-sm px-4 py-3 text-foreground/55">
+                  <td className="max-w-sm px-4 py-3 text-foreground/65">
                     {questionById[answer.questionId]?.title || answer.questionId}
                   </td>
-                  <td className="px-4 py-3 text-xs text-foreground/45">
+                  <td className="px-4 py-3 text-xs text-foreground/65">
                     {new Date(answer.createdAt).toLocaleTimeString("tr-TR", {
                       hour: "2-digit",
                       minute: "2-digit",
@@ -3026,7 +2930,7 @@ function WordcloudAdmin({
                           isVisible: !answer.isVisible,
                         })
                       }
-                      className="rounded-full border border-border px-3 py-1.5 text-xs font-bold"
+                      className="rounded-xl border border-border px-3 py-1.5 text-xs font-bold"
                     >
                       {answer.isVisible ? "gizle" : "göster"}
                     </button>
@@ -3035,7 +2939,7 @@ function WordcloudAdmin({
               ))}
               {filteredAnswers.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-sm text-foreground/45">
+                  <td colSpan={5} className="px-4 py-8 text-center text-sm text-foreground/65">
                     Bu filtrede henüz cevap yok.
                   </td>
                 </tr>
@@ -3077,8 +2981,8 @@ function EventNetworkAdmin({
     <section className="mt-8 overflow-hidden rounded-2xl border border-border bg-card">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
         <div>
-          <h2 className="text-xl font-black">{eventTitle} notwork match kayıtları</h2>
-          <p className="mt-1 text-sm text-foreground/50">
+          <h2 className="text-xl font-semibold">{eventTitle} notwork match kayıtları</h2>
+          <p className="mt-1 text-sm text-foreground/65">
             Etkinlik kodu, yetkinlikler, ihtiyaç ve izin tercihleri.{" "}
             {database?.mode === "live"
               ? "Canlı katılımcı verileri görüntüleniyor."
@@ -3090,7 +2994,7 @@ function EventNetworkAdmin({
             href={withEventSelection("/linkler", selection)}
             target="_blank"
             rel="noreferrer"
-            className="rounded-full border border-border px-3 py-2 text-xs font-bold"
+            className="rounded-xl border border-border px-3 py-2 text-xs font-bold"
           >
             {database?.mode === "live" ? "Katılımcı girişini aç" : "Test kaydı aç"}
           </a>
@@ -3098,7 +3002,7 @@ function EventNetworkAdmin({
             <button
               type="button"
               onClick={() => void seedSamples()}
-              className="rounded-full border border-primary/40 bg-primary/10 px-3 py-2 text-xs font-bold text-primary-deep"
+              className="rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-xs font-bold text-primary-deep"
             >
               Demo test verisi oluştur
             </button>
@@ -3107,7 +3011,7 @@ function EventNetworkAdmin({
             <button
               type="button"
               onClick={() => void resetDemo()}
-              className="rounded-full border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-bold text-destructive"
+              className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-bold text-destructive"
             >
               Demo sıfırla
             </button>
@@ -3115,14 +3019,14 @@ function EventNetworkAdmin({
           <button
             type="button"
             onClick={() => void refresh()}
-            className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-2 text-xs font-bold text-primary-foreground"
+            className="inline-flex items-center gap-1 rounded-xl bg-primary px-3 py-2 text-xs font-bold text-primary-foreground"
           >
-            <RefreshCcw size={14} /> yenile
+            <RefreshCcw size={14} /> Yenile
           </button>
         </div>
       </div>
       <div className="border-b border-border bg-primary/10 p-5">
-        <h3 className="font-black">Eşleştirme kontrolü</h3>
+        <h3 className="font-semibold">Eşleştirme kontrolü</h3>
         <p className="mt-1 text-sm text-foreground/70">
           {matching?.status === "waiting"
             ? `${registrations.length} kayıt var. Sen başlatana kadar yeni grup kurulmaz.`
@@ -3134,7 +3038,7 @@ function EventNetworkAdmin({
           type="button"
           disabled={launching || !matching || registrations.length === 0}
           onClick={() => void launchMatches()}
-          className="mt-3 rounded-full bg-primary px-6 py-3 font-black text-primary-foreground disabled:opacity-50"
+          className="mt-3 rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:opacity-50"
         >
           {launching
             ? "Eşleşmeler hazırlanıyor…"
@@ -3152,7 +3056,7 @@ function EventNetworkAdmin({
             max={Math.max(1, matching.total)}
           />
         )}
-        <p className="mt-2 text-xs text-foreground/55">
+        <p className="mt-2 text-xs text-foreground/65">
           Etkinlik zamanlayıcısından bağımsızdır. İşlem yarıda kalırsa aynı düğmeden devam
           edebilirsin.
         </p>
@@ -3171,8 +3075,8 @@ function EventNetworkAdmin({
           label={database?.mode === "live" ? "Canlı database" : "Canlı gün açılacak database"}
           value={database?.liveDatabaseCode || `${selection.event || "event"}-live`}
         />
-        <div className="rounded-2xl border border-border bg-background p-4 text-xs text-foreground/55 md:col-span-3">
-          <div className="font-black text-foreground">Teknik store</div>
+        <div className="rounded-2xl border border-border bg-background p-4 text-xs text-foreground/65 md:col-span-3">
+          <div className="font-semibold text-foreground">Teknik store</div>
           <div className="mt-1">
             Store: <span className="font-bold">{database?.storeName || "event-network"}</span>
           </div>
@@ -3195,7 +3099,7 @@ function EventNetworkAdmin({
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[980px] text-left text-sm">
-          <thead className="bg-muted text-xs text-foreground/50">
+          <thead className="bg-muted text-xs text-foreground/65">
             <tr>
               <th className="px-4 py-3">Kod</th>
               <th className="px-4 py-3">Katılımcı</th>
@@ -3209,7 +3113,7 @@ function EventNetworkAdmin({
             {registrations.map((registration) => (
               <tr key={registration.participant.id} className="border-t border-border/70">
                 <td className="px-4 py-3">
-                  <span className="rounded-xl bg-primary/10 px-3 py-2 font-black text-primary-deep">
+                  <span className="rounded-xl bg-primary/10 px-3 py-2 font-semibold text-primary-deep">
                     {registration.participant.publicCode}
                   </span>
                 </td>
@@ -3237,7 +3141,7 @@ function EventNetworkAdmin({
                     </div>
                   ) : null}
                 </td>
-                <td className="px-4 py-3 text-xs text-foreground/55">
+                <td className="px-4 py-3 text-xs text-foreground/65">
                   <div>Genel ağ: {registration.profile.generalNetworkOptIn ? "evet" : "hayır"}</div>
                   <div>E-posta: {registration.profile.marketingOptIn ? "evet" : "hayır"}</div>
                 </td>
@@ -3245,7 +3149,7 @@ function EventNetworkAdmin({
             ))}
             {registrations.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-sm text-foreground/45">
+                <td colSpan={6} className="px-4 py-8 text-center text-sm text-foreground/65">
                   Henüz {eventTitle} notwork match kaydı yok.
                 </td>
               </tr>
@@ -3276,8 +3180,8 @@ function FiveAdmin({
     <section className="mt-8 overflow-hidden rounded-2xl border border-border bg-card">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
         <div>
-          <h2 className="text-xl font-black">{eventTitle} ntw.five</h2>
-          <p className="mt-1 text-sm text-foreground/50">
+          <h2 className="text-xl font-semibold">{eventTitle} ntw.five</h2>
+          <p className="mt-1 text-sm text-foreground/65">
             Katılımcı problemleri, çözüm talepleri ve beş dakikalık görüşmeler.
           </p>
         </div>
@@ -3286,35 +3190,35 @@ function FiveAdmin({
             href={withEventSelection("/five/live", selection)}
             target="_blank"
             rel="noreferrer"
-            className="rounded-full border border-border px-3 py-2 text-xs font-bold"
+            className="rounded-xl border border-border px-3 py-2 text-xs font-bold"
           >
             ntw.five ekranını aç
           </a>
           <button
             type="button"
             onClick={() => void runAction("seedDemo")}
-            className="rounded-full border border-primary/40 bg-primary/10 px-3 py-2 text-xs font-bold text-primary-deep"
+            className="rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-xs font-bold text-primary-deep"
           >
             Demo veriyi hazırla
           </button>
           <button
             type="button"
             onClick={() => void runAction("resetDemo")}
-            className="rounded-full border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-bold text-destructive"
+            className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-bold text-destructive"
           >
             Demo sıfırla
           </button>
           <button
             type="button"
             onClick={() => void refresh()}
-            className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-2 text-xs font-bold text-primary-foreground"
+            className="inline-flex items-center gap-1 rounded-xl bg-primary px-3 py-2 text-xs font-bold text-primary-foreground"
           >
-            <RefreshCcw size={14} /> yenile
+            <RefreshCcw size={14} /> Yenile
           </button>
         </div>
       </div>
 
-      <div className="grid gap-3 border-b border-border bg-muted/35 p-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 border-b border-border bg-muted/35 p-5 lg:grid-cols-4">
         <Metric icon={MessageSquareQuote} label="Problem" value={data?.problems.length || 0} />
         <Metric icon={MousePointerClick} label="Çözüm talebi" value={data?.requests.length || 0} />
         <Metric icon={Users} label="Görüşme" value={data?.encounters.length || 0} highlight />
@@ -3323,8 +3227,8 @@ function FiveAdmin({
           value={data?.database.activeDatabaseCode || `${selection.event || "event"}-demo`}
           highlight
         />
-        <div className="rounded-2xl border border-border bg-background p-4 text-xs text-foreground/55 sm:col-span-2 lg:col-span-4">
-          <div className="font-black text-foreground">İzole ntw.five store</div>
+        <div className="rounded-2xl border border-border bg-background p-4 text-xs text-foreground/65 sm:col-span-2 lg:col-span-4">
+          <div className="font-semibold text-foreground">İzole ntw.five store</div>
           <div className="mt-1">
             Store: <span className="font-bold">{data?.database.storeName || "ntw-five"}</span>
           </div>
@@ -3344,7 +3248,7 @@ function FiveAdmin({
 
       <div className="overflow-x-auto">
         <table className="w-full min-w-[900px] text-left text-sm">
-          <thead className="bg-muted text-xs text-foreground/50">
+          <thead className="bg-muted text-xs text-foreground/65">
             <tr>
               <th className="px-4 py-3">Kod</th>
               <th className="px-4 py-3">Problem sahibi</th>
@@ -3357,25 +3261,25 @@ function FiveAdmin({
           <tbody>
             {(data?.problems || []).map((problem) => (
               <tr key={problem.id} className="border-t border-border/70">
-                <td className="px-4 py-3 font-black text-primary-deep">{problem.shortCode}</td>
+                <td className="px-4 py-3 font-semibold text-primary-deep">{problem.shortCode}</td>
                 <td className="px-4 py-3">
                   <div className="font-bold">{problem.ownerName}</div>
-                  <div className="text-xs text-foreground/45">{problem.ownerEmail || "-"}</div>
+                  <div className="text-xs text-foreground/65">{problem.ownerEmail || "-"}</div>
                 </td>
                 <td className="max-w-sm px-4 py-3">
                   <div className="font-bold">{problem.title}</div>
-                  <div className="mt-1 line-clamp-2 text-xs text-foreground/50">
+                  <div className="mt-1 line-clamp-2 text-xs text-foreground/65">
                     {problem.description}
                   </div>
                 </td>
                 <td className="px-4 py-3">{problem.category}</td>
-                <td className="px-4 py-3 font-black">{problem.requestCount}</td>
-                <td className="px-4 py-3 font-black">{problem.conversationCount}</td>
+                <td className="px-4 py-3 font-semibold">{problem.requestCount}</td>
+                <td className="px-4 py-3 font-semibold">{problem.conversationCount}</td>
               </tr>
             ))}
             {!data?.problems.length ? (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-sm text-foreground/45">
+                <td colSpan={6} className="px-4 py-8 text-center text-sm text-foreground/65">
                   Bu etkinlik için henüz ntw.five problemi yok.
                 </td>
               </tr>
@@ -3493,14 +3397,11 @@ function EventRegistryAdmin({
 
   return (
     <section className="mt-6 grid gap-5 xl:grid-cols-[0.72fr_1.28fr]">
-      <aside className="self-start rounded-[2rem] border border-border bg-card p-4 shadow-sm xl:sticky xl:top-5">
+      <aside className="self-start rounded-2xl border border-border bg-card p-4 xl:sticky xl:top-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <div className="text-xs font-black uppercase tracking-[0.2em] text-primary-deep">
-              Etkinlik merkezi
-            </div>
-            <h2 className="mt-1 text-2xl font-black">Etkinlikler</h2>
-            <p className="mt-1 text-sm text-foreground/55">
+            <h2 className="mt-1 text-2xl font-semibold">Etkinlikler</h2>
+            <p className="mt-1 text-sm text-foreground/65">
               Bir etkinlik seç veya yenisini oluştur. Ayarları sağdaki adımlardan tamamla.
             </p>
           </div>
@@ -3510,13 +3411,13 @@ function EventRegistryAdmin({
               createEvent();
               changeStep("details");
             }}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-3 py-2 text-xs font-black text-primary-foreground"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground"
           >
-            <Plus size={14} /> etkinlik oluştur
+            <Plus size={14} /> Etkinlik oluştur
           </button>
         </div>
 
-        <label className="mt-4 block text-xs font-bold text-foreground/55">
+        <label className="mt-4 block text-xs font-bold text-foreground/65">
           Etkinlik ara
           <input
             value={eventSearch}
@@ -3538,7 +3439,7 @@ function EventRegistryAdmin({
               type="button"
               onClick={() => setEventFilter(filter)}
               aria-pressed={eventFilter === filter}
-              className={`rounded-full px-3 py-1.5 text-xs font-bold ${eventFilter === filter ? "bg-primary text-primary-foreground" : "border border-border text-foreground/60"}`}
+              className={`rounded-xl px-3 py-1.5 text-xs font-bold ${eventFilter === filter ? "bg-primary text-primary-foreground" : "border border-border text-foreground/60"}`}
             >
               {label}
             </button>
@@ -3565,14 +3466,14 @@ function EventRegistryAdmin({
                 }`}
               >
                 <div className="flex items-center justify-between gap-3">
-                  <span className="line-clamp-1 font-black">{event.shortTitle}</span>
+                  <span className="line-clamp-1 font-semibold">{event.shortTitle}</span>
                   {event.entry.isPrimary ? (
-                    <span className="rounded-full bg-primary px-2 py-1 text-[10px] font-black uppercase text-primary-foreground">
+                    <span className="rounded-full bg-primary px-2 py-1 text-xs font-semibold text-primary-foreground">
                       ana
                     </span>
                   ) : null}
                 </div>
-                <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-foreground/55">
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-foreground/65">
                   <span>{new Date(event.startsAt).toLocaleDateString("tr-TR")}</span>
                   <span>·</span>
                   <span>{eventStatusLabels[event.status]}</span>
@@ -3583,7 +3484,7 @@ function EventRegistryAdmin({
             );
           })}
           {!visibleEvents.length ? (
-            <div className="rounded-2xl border border-dashed border-border p-5 text-center text-sm text-foreground/50">
+            <div className="rounded-2xl border border-dashed border-border p-5 text-center text-sm text-foreground/65">
               {events.length ? "Bu aramada etkinlik bulunamadı." : "Henüz etkinlik kaydı yok."}
             </div>
           ) : null}
@@ -3593,9 +3494,9 @@ function EventRegistryAdmin({
           type="button"
           onClick={() => void refresh()}
           disabled={loading}
-          className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full border border-border px-4 py-2.5 text-xs font-black disabled:opacity-50"
+          className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border px-4 py-2.5 text-xs font-semibold disabled:opacity-50"
         >
-          <RefreshCcw size={14} /> listeyi yenile
+          <RefreshCcw size={14} /> Listeyi Yenile
         </button>
       </aside>
 
@@ -3605,18 +3506,15 @@ function EventRegistryAdmin({
           if (step === "review") submitEvent();
           else changeStep(eventSetupSteps[Math.min(stepIndex + 1, eventSetupSteps.length - 1)].id);
         }}
-        className="rounded-[2rem] border border-border bg-card p-4 shadow-sm sm:p-6"
+        className="rounded-2xl border border-border bg-card p-4 sm:p-6"
       >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="text-xs font-black uppercase tracking-[0.2em] text-primary-deep">
-              {draft.id ? "Etkinlik ayarları" : "Yeni etkinlik"}
-            </div>
-            <h2 className="mt-1 text-2xl font-black sm:text-3xl">
+            <h2 className="mt-1 text-2xl font-semibold sm:text-3xl">
               {draft.title || "Etkinlik bilgilerini gir"}
             </h2>
             {draft.id ? (
-              <p className="mt-1 font-mono text-[11px] text-foreground/45">
+              <p className="mt-1 font-mono text-xs text-foreground/65">
                 {draft.id} · rev {draft.revision}
               </p>
             ) : null}
@@ -3627,14 +3525,14 @@ function EventRegistryAdmin({
                 type="button"
                 onClick={() => void setPrimaryEvent()}
                 disabled={loading}
-                className="rounded-full border border-primary/35 px-3 py-2 text-xs font-black disabled:opacity-50"
+                className="rounded-xl border border-primary/35 px-3 py-2 text-xs font-semibold disabled:opacity-50"
               >
-                ana etkinlik yap
+                Ana etkinlik yap
               </button>
             ) : null}
             {isPrimary ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-3 py-2 text-xs font-black text-primary-deep">
-                <Check size={14} /> ana giriş etkinliği
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-primary/15 px-3 py-2 text-xs font-semibold text-primary-deep">
+                <Check size={14} /> Ana giriş etkinliği
               </span>
             ) : null}
           </div>
@@ -3662,10 +3560,10 @@ function EventRegistryAdmin({
                   : "border-border bg-background hover:border-primary/30"
               }`}
             >
-              <span className="block text-xs font-black text-primary-deep">
+              <span className="block text-xs font-semibold text-primary-deep">
                 {index + 1}. {item.label}
               </span>
-              <span className="mt-1 block text-[11px] text-foreground/55">{item.description}</span>
+              <span className="mt-1 block text-xs text-foreground/65">{item.description}</span>
             </button>
           ))}
         </nav>
@@ -3808,7 +3706,7 @@ function EventRegistryAdmin({
                       entry: { ...current.entry, isOpen: event.target.checked },
                     }))
                   }
-                  className="size-4 accent-[hsl(var(--primary))]"
+                  className="size-4 accent-[var(--primary)]"
                 />
                 Katılımcı girişi açık
               </label>
@@ -3822,7 +3720,7 @@ function EventRegistryAdmin({
                       entry: { ...current.entry, requireRegistration: event.target.checked },
                     }))
                   }
-                  className="size-4 accent-[hsl(var(--primary))]"
+                  className="size-4 accent-[var(--primary)]"
                 />
                 Önce profil/kayıt iste
               </label>
@@ -3830,7 +3728,7 @@ function EventRegistryAdmin({
 
             <div className="mt-7 flex items-center gap-2">
               <MessageSquareQuote size={18} className="text-primary-deep" />
-              <h3 className="font-black">Etkinlik akışı</h3>
+              <h3 className="font-semibold">Etkinlik akışı</h3>
             </div>
             <div className="mt-4 grid gap-3">
               {(
@@ -3855,8 +3753,8 @@ function EventRegistryAdmin({
                 </label>
               ))}
             </div>
-            <h3 className="mt-7 font-black">Etkinlik özel soruları</h3>
-            <p className="mt-1 text-sm text-foreground/55">
+            <h3 className="mt-7 font-semibold">Etkinlik özel soruları</h3>
+            <p className="mt-1 text-sm text-foreground/65">
               Kayıtlı veya yeni katılımcı standart bilgilerini girdikten sonra bu etkinliğe özel üç
               soruyu yanıtlar.
             </p>
@@ -3918,9 +3816,9 @@ function EventRegistryAdmin({
 
             <div className="mt-7 flex items-center gap-2">
               <Database size={18} className="text-primary-deep" />
-              <h3 className="font-black">Etkinlik ürünleri</h3>
+              <h3 className="font-semibold">Etkinlik ürünleri</h3>
             </div>
-            <p className="mt-1 text-sm text-foreground/55">
+            <p className="mt-1 text-sm text-foreground/65">
               Ürünü aç, linklerde göster ve demo/canlı verisini etkinlik bazında seç.
             </p>
 
@@ -3936,7 +3834,7 @@ function EventRegistryAdmin({
                 return (
                   <article
                     key={product}
-                    className={`rounded-[1.5rem] border p-4 ${
+                    className={`rounded-2xl border p-4 ${
                       config.enabled
                         ? "border-primary/40 bg-primary/8"
                         : "border-border bg-background"
@@ -3944,14 +3842,14 @@ function EventRegistryAdmin({
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
-                        <h4 className="text-lg font-black">
+                        <h4 className="text-lg font-semibold">
                           {index + 1}. {config.label}
                         </h4>
-                        <p className="mt-1 text-xs text-foreground/50">
+                        <p className="mt-1 text-xs text-foreground/65">
                           {productDescriptions[product]}
                         </p>
                       </div>
-                      <label className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-xs font-black">
+                      <label className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold">
                         <input
                           type="checkbox"
                           checked={config.enabled}
@@ -3966,7 +3864,7 @@ function EventRegistryAdmin({
                                 : "disabled",
                             }))
                           }
-                          className="size-4 accent-[hsl(var(--primary))]"
+                          className="size-4 accent-[var(--primary)]"
                         />
                         {config.enabled ? "aktif" : "kapalı"}
                       </label>
@@ -4044,22 +3942,22 @@ function EventRegistryAdmin({
                               visible: event.target.checked,
                             }))
                           }
-                          className="size-4 accent-[hsl(var(--primary))]"
+                          className="size-4 accent-[var(--primary)]"
                         />
                         Linklerde göster
                       </label>
                     </div>
 
                     {config.enabled ? (
-                      <div className="mt-3 grid gap-2 text-[11px] sm:grid-cols-2">
+                      <div className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
                         <div className="rounded-xl bg-card px-3 py-2">
-                          <span className="font-black uppercase tracking-wider text-foreground/40">
+                          <span className="font-semibold tracking-wider text-foreground/65">
                             Demo
                           </span>
                           <div className="mt-1 break-all font-mono">{demoNamespace.keyPrefix}</div>
                         </div>
                         <div className="rounded-xl bg-card px-3 py-2">
-                          <span className="font-black uppercase tracking-wider text-foreground/40">
+                          <span className="font-semibold tracking-wider text-foreground/65">
                             Canlı
                           </span>
                           <div className="mt-1 break-all font-mono">{liveNamespace.keyPrefix}</div>
@@ -4073,7 +3971,7 @@ function EventRegistryAdmin({
 
             <div className="mt-4 grid gap-3 rounded-2xl border border-border bg-background p-4 lg:grid-cols-[0.75fr_1.25fr]">
               <div>
-                <h3 className="text-sm font-black">Veri modu ne yapar?</h3>
+                <h3 className="text-sm font-semibold">Veri modu ne yapar?</h3>
                 <div className="mt-2 grid gap-2 text-xs leading-5 text-foreground/60">
                   <p>
                     <strong className="text-foreground">Demo:</strong> Güvenli test verisidir; canlı
@@ -4086,12 +3984,12 @@ function EventRegistryAdmin({
                 </div>
               </div>
               <div>
-                <h3 className="text-sm font-black">Ürün durumları</h3>
+                <h3 className="text-sm font-semibold">Ürün durumları</h3>
                 <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
                   {productStateDescriptions.map((item) => (
                     <p
                       key={item.label}
-                      className="rounded-xl bg-card px-3 py-2 text-[11px] leading-4 text-foreground/55"
+                      className="rounded-xl bg-card px-3 py-2 text-xs leading-4 text-foreground/65"
                     >
                       <strong className="text-foreground">{item.label}:</strong> {item.description}
                     </p>
@@ -4104,14 +4002,14 @@ function EventRegistryAdmin({
         {step === "review" ? (
           <>
             <div className="mt-6 rounded-2xl border border-primary/25 bg-primary/8 p-4">
-              <h3 className="font-black">Kaydetmeden önce kontrol et</h3>
+              <h3 className="font-semibold">Kaydetmeden önce kontrol et</h3>
               <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
                 <div>
-                  <dt className="text-foreground/50">Etkinlik</dt>
+                  <dt className="text-foreground/65">Etkinlik</dt>
                   <dd className="font-bold">{draft.title || "Ad girilmedi"}</dd>
                 </div>
                 <div>
-                  <dt className="text-foreground/50">Başlangıç</dt>
+                  <dt className="text-foreground/65">Başlangıç</dt>
                   <dd className="font-bold">
                     {draft.startsAt
                       ? new Date(draft.startsAt).toLocaleString("tr-TR")
@@ -4119,25 +4017,25 @@ function EventRegistryAdmin({
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-foreground/50">Yer</dt>
+                  <dt className="text-foreground/65">Yer</dt>
                   <dd className="font-bold">
                     {[draft.location.name, draft.location.city].filter(Boolean).join(" · ") ||
                       "Belirtilmedi"}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-foreground/50">Giriş</dt>
+                  <dt className="text-foreground/65">Giriş</dt>
                   <dd className="font-bold">
                     {draft.entry.isOpen ? "Açık" : "Kapalı"} ·{" "}
                     {draft.entry.requireRegistration ? "Profil gerekli" : "Profil isteğe bağlı"}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-foreground/50">Etkinlik durumu</dt>
+                  <dt className="text-foreground/65">Etkinlik durumu</dt>
                   <dd className="font-bold">{eventStatusLabels[draft.status]}</dd>
                 </div>
                 <div className="sm:col-span-2">
-                  <dt className="text-foreground/50">Uygulama sırası</dt>
+                  <dt className="text-foreground/65">Uygulama sırası</dt>
                   <dd className="font-bold">
                     {orderedProducts
                       .filter((product) => draft.products[product].enabled)
@@ -4149,19 +4047,19 @@ function EventRegistryAdmin({
                   </dd>
                 </div>
               </dl>
-              <p className="mt-3 text-xs text-foreground/55">
+              <p className="mt-3 text-xs text-foreground/65">
                 Yeni etkinlik kaydedildiğinde kendi veri alanı ve giriş bağlantısı oluşturulur.
                 Katılımcı girişini açmadan önce önizlemede akışı test et.
               </p>
             </div>
 
             {draft.id && draft.slug ? (
-              <div className="mt-5 rounded-[1.5rem] border border-border bg-background p-4">
+              <div className="mt-5 rounded-2xl border border-border bg-background p-4">
                 <div className="flex items-start gap-3">
                   <Eye size={18} className="mt-0.5 shrink-0 text-primary-deep" />
                   <div>
-                    <h3 className="font-black">Etkinlik kontrol bağlantıları</h3>
-                    <p className="mt-1 text-xs text-foreground/50">
+                    <h3 className="font-semibold">Etkinlik kontrol bağlantıları</h3>
+                    <p className="mt-1 text-xs text-foreground/65">
                       Her bağlantı bu etkinliğin seçili demo veya canlı veri alanını kullanır.
                     </p>
                   </div>
@@ -4169,7 +4067,7 @@ function EventRegistryAdmin({
                 <button
                   type="button"
                   onClick={previewEvent}
-                  className="mt-3 w-full rounded-xl border border-primary/30 bg-primary/10 px-3 py-3 text-left text-sm font-black transition hover:border-primary/60"
+                  className="mt-3 w-full rounded-xl border border-primary/30 bg-primary/10 px-3 py-3 text-left text-sm font-semibold transition hover:border-primary/60"
                 >
                   Kayıt → uygulamalar önizlemesini aç
                 </button>
@@ -4181,7 +4079,7 @@ function EventRegistryAdmin({
                     onClick={() => {
                       if (selectedEvent) saveEventPreview(selectedEvent);
                     }}
-                    className="rounded-xl border border-primary/30 bg-primary/10 px-3 py-3 text-sm font-black transition hover:border-primary/60"
+                    className="rounded-xl border border-primary/30 bg-primary/10 px-3 py-3 text-sm font-semibold transition hover:border-primary/60"
                   >
                     Etkinlik girişini aç
                   </a>
@@ -4204,7 +4102,7 @@ function EventRegistryAdmin({
                           if (!config.enabled) event.preventDefault();
                           else if (selectedEvent) saveEventPreview(selectedEvent);
                         }}
-                        className={`rounded-xl border px-3 py-3 text-sm font-black transition ${
+                        className={`rounded-xl border px-3 py-3 text-sm font-semibold transition ${
                           config.enabled
                             ? "border-border bg-card hover:border-primary/45"
                             : "cursor-not-allowed border-border bg-card text-foreground/30"
@@ -4219,7 +4117,7 @@ function EventRegistryAdmin({
                       href={withEventSelection("/21-agustos/sonuclar", { event: draft.slug })}
                       target="_blank"
                       rel="noreferrer"
-                      className="rounded-xl border border-border bg-card px-3 py-3 text-sm font-black transition hover:border-primary/45"
+                      className="rounded-xl border border-border bg-card px-3 py-3 text-sm font-semibold transition hover:border-primary/45"
                     >
                       WordCloud sahne ekranı
                     </a>
@@ -4231,7 +4129,7 @@ function EventRegistryAdmin({
         ) : null}
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
-          <div className="text-xs text-foreground/45">
+          <div className="text-xs text-foreground/65">
             {selectedEvent
               ? `Son güncelleme: ${new Date(selectedEvent.updatedAt).toLocaleString("tr-TR")}`
               : "Yeni etkinlik henüz kaydedilmedi."}
@@ -4241,7 +4139,7 @@ function EventRegistryAdmin({
               <button
                 type="button"
                 onClick={() => changeStep(eventSetupSteps[stepIndex - 1].id)}
-                className="rounded-full border border-border px-4 py-2.5 text-sm font-black"
+                className="rounded-xl border border-border px-4 py-2.5 text-sm font-semibold"
               >
                 Geri
               </button>
@@ -4250,7 +4148,7 @@ function EventRegistryAdmin({
               <button
                 type="button"
                 onClick={() => changeStep(eventSetupSteps[stepIndex + 1].id)}
-                className="rounded-full bg-primary px-5 py-2.5 text-sm font-black text-primary-foreground"
+                className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground"
               >
                 Devam et →
               </button>
@@ -4264,7 +4162,7 @@ function EventRegistryAdmin({
                   }
                 }}
                 disabled={loading}
-                className="inline-flex items-center gap-2 rounded-full border border-destructive/30 px-4 py-2.5 text-sm font-black text-destructive disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl border border-destructive/30 px-4 py-2.5 text-sm font-semibold text-destructive disabled:opacity-50"
               >
                 <Archive size={15} /> arşivle
               </button>
@@ -4273,7 +4171,7 @@ function EventRegistryAdmin({
               <button
                 type="submit"
                 disabled={loading || draft.status === "archived"}
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-black text-primary-foreground disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
               >
                 <Check size={16} /> {loading ? "kaydediliyor…" : draft.id ? "kaydet" : "oluştur"}
               </button>
@@ -4300,10 +4198,10 @@ function DatabaseBadge({
         highlight ? "border-primary/45 bg-primary/12" : "border-border bg-background"
       }`}
     >
-      <div className="text-xs font-bold uppercase tracking-[0.16em] text-foreground/45">
+      <div className="text-xs font-bold text-foreground/65">
         {label}
       </div>
-      <div className="mt-2 font-mono text-lg font-black text-primary-deep">{value}</div>
+      <div className="mt-2 font-mono text-lg font-semibold text-primary-deep">{value}</div>
     </div>
   );
 }
@@ -4335,7 +4233,7 @@ function ChangeBox({ title, member }: { title: string; member: NetworkMember }) 
       <div>{member.title}</div>
       <div>{member.email}</div>
       <div>{member.instagram ? `@${member.instagram}` : "instagram yok"}</div>
-      <div className="mt-1 line-clamp-3 text-foreground/55">
+      <div className="mt-1 line-clamp-3 text-foreground/65">
         {member.motivation || "motivasyon yok"}
       </div>
     </div>
@@ -4533,7 +4431,7 @@ function ClickHeatmap({
   };
 
   return (
-    <div className="mt-4 overflow-hidden rounded-[1.5rem] border border-border bg-muted/35">
+    <div className="mt-4 overflow-hidden rounded-2xl border border-border bg-muted/35">
       <div ref={containerRef} className="max-h-[840px] overflow-auto">
         <div style={{ width: previewWidth * scale, height: pageHeight * scale }}>
           <div
@@ -4598,13 +4496,13 @@ function ClickHeatmap({
           </div>
         </div>
         {!points.length && !legacyPoints.length ? (
-          <div className="sticky bottom-4 mx-auto -mt-20 mb-4 w-fit rounded-full border border-border bg-background/95 px-4 py-2 text-xs font-bold text-foreground/60 shadow-lg backdrop-blur">
+          <div className="sticky bottom-4 mx-auto -mt-20 mb-4 w-fit rounded-xl border border-border bg-background/95 px-4 py-2 text-xs font-bold text-foreground/60 backdrop-blur">
             Bu sayfa ve cihaz için yeni tıklama bekleniyor
           </div>
         ) : null}
       </div>
       {legacyPoints.length ? (
-        <div className="flex items-center gap-2 border-t border-border bg-background/80 px-4 py-3 text-xs text-foreground/55">
+        <div className="flex items-center gap-2 border-t border-border bg-background/80 px-4 py-3 text-xs text-foreground/65">
           <span className="h-3 w-3 rounded-full bg-violet-500/70" /> Mor alanlar eski buton
           tıklamalarının güncel sayfa düzenindeki tahmini konumudur.
         </div>
@@ -4623,14 +4521,11 @@ function ChartCard({
   children: React.ReactNode;
 }) {
   return (
-    <article className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+    <article className="rounded-2xl border border-border bg-card p-5">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-black">{title}</h2>
-          <p className="mt-1 text-xs text-foreground/45">{description}</p>
-        </div>
-        <div className="rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary-deep">
-          live
+          <h2 className="font-semibold">{title}</h2>
+          <p className="mt-1 text-xs text-foreground/65">{description}</p>
         </div>
       </div>
       {children}
@@ -4642,12 +4537,12 @@ function ActionTable({ title, events }: { title: string; events: AnalyticsEvent[
   return (
     <article className="overflow-hidden rounded-2xl border border-border bg-card">
       <div className="border-b border-border px-5 py-4">
-        <h2 className="font-black">{title}</h2>
-        <p className="mt-1 text-xs text-foreground/45">Son 20 kayıt</p>
+        <h2 className="font-semibold">{title}</h2>
+        <p className="mt-1 text-xs text-foreground/65">Son 20 kayıt</p>
       </div>
       <div className="max-h-[360px] overflow-auto">
         <table className="w-full min-w-[620px] text-left text-sm">
-          <thead className="sticky top-0 bg-muted text-xs text-foreground/50">
+          <thead className="sticky top-0 bg-muted text-xs text-foreground/65">
             <tr>
               <th className="px-4 py-3">Zaman</th>
               <th className="px-4 py-3">Aksiyon</th>
@@ -4658,21 +4553,21 @@ function ActionTable({ title, events }: { title: string; events: AnalyticsEvent[
           <tbody>
             {events.slice(0, 20).map((event) => (
               <tr key={event.id} className="border-t border-border/70">
-                <td className="whitespace-nowrap px-4 py-3 text-xs text-foreground/50">
+                <td className="whitespace-nowrap px-4 py-3 text-xs text-foreground/65">
                   {new Date(event.timestamp).toLocaleString("tr-TR")}
                 </td>
                 <td className="px-4 py-3 font-semibold">
                   {event.label || eventNames[event.type] || event.type}
                 </td>
                 <td className="px-4 py-3">{event.path}</td>
-                <td className="max-w-xs truncate px-4 py-3 text-foreground/55">
+                <td className="max-w-xs truncate px-4 py-3 text-foreground/65">
                   {event.target || "—"}
                 </td>
               </tr>
             ))}
             {events.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-4 py-8 text-center text-sm text-foreground/45">
+                <td colSpan={4} className="px-4 py-8 text-center text-sm text-foreground/65">
                   Henüz veri yok.
                 </td>
               </tr>
@@ -4700,8 +4595,8 @@ function Metric({
       className={`rounded-2xl border p-4 ${highlight ? "border-primary/40 bg-primary/10" : "border-border bg-card"}`}
     >
       <Icon size={18} className="text-primary-deep" />
-      <div className="mt-4 text-2xl font-black">{value}</div>
-      <div className="mt-1 text-xs text-foreground/50">{label}</div>
+      <div className="mt-4 text-2xl font-semibold">{value}</div>
+      <div className="mt-1 text-xs text-foreground/65">{label}</div>
     </article>
   );
 }
@@ -4739,7 +4634,7 @@ function ReportList({
             </div>
           ))
         ) : (
-          <p className="text-sm text-foreground/45">Henüz veri yok.</p>
+          <p className="text-sm text-foreground/65">Henüz veri yok.</p>
         )}
       </div>
     </article>

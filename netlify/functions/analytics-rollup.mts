@@ -1,18 +1,17 @@
 import type { Config, Context } from "@netlify/functions";
+import { adminRequest } from "./_admin-auth.mjs";
 import {
   isValidDateKey,
   saveDailySummary,
   summarizeDay,
   utcDateKey,
-  validAnalyticsPassword,
 } from "./_analytics-store.mjs";
 
 export default async (request: Request, _context: Context) => {
-  if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
-
   try {
-    const { password, day } = (await request.json()) as { password?: string; day?: string };
-    if (!validAnalyticsPassword(password)) return new Response("Yetkisiz erişim", { status: 401 });
+    const input = await adminRequest<{ day?: string }>(request);
+    if (input instanceof Response) return input;
+    const { day } = input;
     if (!isValidDateKey(day) || day >= utcDateKey()) {
       return new Response("Yalnızca tamamlanmış bir gün özetlenebilir", { status: 400 });
     }

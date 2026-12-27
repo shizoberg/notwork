@@ -48,7 +48,7 @@ export function EventNight({ parts, demo }: { parts: EventNightPart[]; demo?: Ev
   );
 }
 
-function NightDemo({ kind, examples }: EventNightDemo) {
+export function NightDemo({ kind, examples }: EventNightDemo) {
   const [index, setIndex] = useState(0);
   const [sent, setSent] = useState(false);
   const copy = demoCopy[kind];

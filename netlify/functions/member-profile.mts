@@ -1,3 +1,4 @@
+import { sharedProfilesUrl } from "./_shared-profiles.mjs";
 import { createHash } from "node:crypto";
 import type { Config, Context } from "@netlify/functions";
 import {
@@ -12,6 +13,8 @@ import {
   logoutMemberProfile,
   registerMemberProfile,
   completeForgottenMemberPassword,
+  completeMemberEmailVerification,
+  requestMemberEmailVerification,
   requestForgottenMemberPassword,
   safeMemberProfile,
   saveMemberProfilePhoto,
@@ -31,11 +34,14 @@ type ProfileInput = {
     | "reference"
     | "logout"
     | "requestPasswordReset"
-    | "completePasswordReset";
+    | "completePasswordReset"
+    | "requestEmailVerification"
+    | "verifyEmail";
   identity?: string;
   password?: string;
   newPassword?: string;
   resetToken?: string;
+  verifyToken?: string;
   locale?: string;
   headline?: string;
   bio?: string;
@@ -201,6 +207,8 @@ export default async (request: Request, _context: Context) => {
     const token = readCookie(request);
 
     if (action === "register") {
+      if (sharedProfilesUrl())
+        return new Response("Profiller artık ortak profil sayfasında oluşturuluyor", { status: 410 });
       const password = clean(input.password, 120);
       if (!validNewPassword(password)) {
         return new Response("Şifre en az 10 karakter, bir harf ve bir rakam içermeli", {
@@ -281,6 +289,21 @@ export default async (request: Request, _context: Context) => {
 
     if (session.profile.mustChangePassword) {
       return new Response("Önce geçici şifreni değiştirmelisin", { status: 403 });
+    }
+
+    if (action === "verifyEmail") {
+      const profile = await completeMemberEmailVerification(
+        session.profile,
+        clean(input.verifyToken, 80),
+      );
+      return profile
+        ? json({ profile })
+        : new Response("Doğrulama bağlantısı geçersiz veya süresi dolmuş", { status: 400 });
+    }
+
+    if (action === "requestEmailVerification") {
+      await requestMemberEmailVerification(session.profile, input.locale === "de" ? "de" : "tr");
+      return json({ profile: safeMemberProfile(session.profile) });
     }
 
     if (action === "connections") {

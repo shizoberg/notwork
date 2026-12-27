@@ -4,8 +4,10 @@ import { getStore } from "@netlify/blobs";
 import type { Config, Context } from "@netlify/functions";
 import { isTestMemberEmail } from "./_test-members.mjs";
 import { listAttendees, publicMember, publicPerson } from "./_public-people.mjs";
+import { listSharedProfiles, sharedProfilesUrl } from "./_shared-profiles.mjs";
 import seedMembers from "../data/networking-seed.json" with { type: "json" };
 import {
+  canSeeContacts,
   getMemberProfileBySession,
   getNetworkingDirectoryState,
 } from "./_member-profile-store.mjs";
@@ -197,10 +199,29 @@ const photoUrlOf = (username: string, version?: string) =>
     ? `/api/member-profile?networkPhoto=${encodeURIComponent(username)}&v=${encodeURIComponent(version)}`
     : "";
 
+const publicListHeaders = {
+  "x-robots-tag": "noindex",
+  "cache-control": "public, max-age=60",
+  // Same list for everyone, without contacts: serve the last copy at once, refresh it behind the scenes.
+  "netlify-cdn-cache-control": "public, durable, s-maxage=300, stale-while-revalidate=3600",
+};
+
 export default async (request: Request, _context: Context) => {
   const store = getStore({ name: "networking-members", consistency: "strong" });
 
   if (request.method === "GET" && new URL(request.url).searchParams.get("view") === "people") {
+    if (sharedProfilesUrl()) {
+      try {
+        return Response.json(await listSharedProfiles(), { headers: publicListHeaders });
+      } catch (error) {
+        // Only the error code: the message can hold the address of the database.
+        console.error("shared profiles unavailable", (error as { code?: string }).code ?? "");
+        return new Response("Profiller şu an alınamıyor", {
+          status: 503,
+          headers: { "cache-control": "no-store" },
+        });
+      }
+    }
     const [rows, { photoVersions, verification }] = await Promise.all([
       getRows(store, "eventual"),
       getNetworkingDirectoryState(),
@@ -222,15 +243,7 @@ export default async (request: Request, _context: Context) => {
       ...members.map((row, index) => publicMember(`uye-${index + 1}`, row)),
       ...attendees.map((row, index) => publicPerson(`kisi-${index + 1}`, row)),
     ].filter(Boolean);
-    return Response.json(people, {
-      headers: {
-        "cache-control": "public, max-age=60",
-        "x-robots-tag": "noindex",
-        // Same list for everyone, without contacts: serve the last copy at once, refresh it behind the scenes.
-        "netlify-cdn-cache-control":
-          "public, durable, s-maxage=300, stale-while-revalidate=3600",
-      },
-    });
+    return Response.json(people, { headers: publicListHeaders });
   }
 
   if (request.method === "GET") {
@@ -240,7 +253,7 @@ export default async (request: Request, _context: Context) => {
       getMemberProfileBySession(readMemberSessionCookie(request)),
       getNetworkingDirectoryState(),
     ]);
-    const canViewContacts = Boolean(memberSession?.profile.verifiedMember);
+    const canViewContacts = Boolean(memberSession && canSeeContacts(memberSession.profile));
     const responseRows = rows.map((row) => {
       const photoVersion = photoVersions.get(row.username);
       return {
@@ -260,16 +273,28 @@ export default async (request: Request, _context: Context) => {
 
   if (request.method === "POST") {
     const input = (await request.json()) as MemberInput;
-    const member = normalizeMember(input);
+    // Anyone may add a new card. The id and dates are ours: sync trusts them to link a card to a profile.
+    const member = normalizeMember({ ...input, id: undefined, createdAt: undefined });
     if (!member.name || !member.title || !member.email || !member.username) {
       return new Response("Eksik kayıt bilgisi", { status: 400 });
     }
 
+    if (!/^[a-z0-9._-]+$/.test(member.username))
+      return new Response("Geçersiz kullanıcı adı", { status: 400 });
+
     await ensureSeeded(store);
-    await Promise.all([
-      store.setJSON(memberKey(member), member),
-      backupMember(store, member, "create"),
-    ]);
+    // Never replace a card from here; changes go through PATCH and admin approval.
+    const email = member.email.toLowerCase(); // Not tr-TR: it turns the "I" of an address into "ı".
+    const taken = (await getRows(store)).some(
+      (row) =>
+        row.username === member.username ||
+        row.email.trim().toLowerCase() === email,
+    );
+    const created =
+      !taken && (await store.setJSON(memberKey(member), member, { onlyIfNew: true })).modified;
+    if (!created)
+      return new Response("Bu kullanıcı adı veya e-posta ile kayıt zaten var", { status: 409 });
+    await backupMember(store, member, "create");
     if (input.marketingPreferenceVersion === "2026-09-09" && input.marketingOptIn === true)
       await recordMarketingPreference(member.email, true, undefined, "networking-registration");
     return Response.json({ ok: true }, { status: 201 });
@@ -283,7 +308,7 @@ export default async (request: Request, _context: Context) => {
     const existing = (await getRows(store)).find((row) => row.username === username);
     if (!existing) return new Response("Kayıt bulunamadı", { status: 404 });
 
-    const member = normalizeMember({ ...input, username }, existing);
+    const member = normalizeMember({ ...input, id: existing.id, username }, existing);
     const changeRequest: ChangeRequest = {
       id: crypto.randomUUID(),
       username,

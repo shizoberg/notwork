@@ -1,6 +1,6 @@
 import { useLocation } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { COOKIE_CONSENT_CHANGED_EVENT, hasAnalyticsConsent } from "@/lib/cookie-consent";
+import { COOKIE_CONSENT_CHANGED_EVENT, hasAnalyticsConsent } from "@/lib/privacy-choice";
 import { eventPageContent } from "@/lib/event-ticket-content";
 
 import {

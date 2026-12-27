@@ -86,10 +86,10 @@ try {
   await assert.rejects(call({action:'launchDeviceResume',accessToken:people[0].accessToken,email:'wrong@example.org'}));
   assert.equal((await match(restored)).group.id,before.group.id);
   const admin = (await sandbox.load('event-network-admin')).default;
-  const rescue = async (password) => admin(new Request('http://127.0.0.1/api/admin/test', {
-    method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'recoverParticipant',event:event.slug,password,participantId:people[0].participant.id})}), {});
-  assert.equal((await rescue('wrong')).status,401);
-  const rescueResponse = await rescue(adminPassword);
+  const rescue = async (headers = {}) => admin(new Request('http://127.0.0.1/api/admin/test', {
+    method:'POST',headers:{'content-type':'application/json',...headers},body:JSON.stringify({action:'recoverParticipant',event:event.slug,participantId:people[0].participant.id})}), {});
+  assert.equal((await rescue()).status,401);
+  const rescueResponse = await rescue(await sandbox.adminHeaders(adminPassword));
   assert.equal(rescueResponse.status,200);
   const rescueToken = (await rescueResponse.json()).path.split('sign-in=')[1];
   const rescuePerson = await call({action:'launchSignInComplete',accessToken:rescueToken});
