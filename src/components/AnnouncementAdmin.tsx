@@ -68,11 +68,13 @@ export function AnnouncementAdmin() {
               ? result.operation?.status === "accepted"
                 ? "Test Gmail tarafından kabul edildi. berk@carewithki.com gelen kutusunu kontrol et."
                 : "Test sonucu: " + result.operation?.status
-              : action === "save"
-                ? "Taslak kaydedildi. E-posta gönderilmedi."
-                : action === "consent"
-                  ? "İzin kaydı eklendi. E-posta gönderilmedi."
-                  : "Taslak hazır. E-posta gönderilmedi.",
+              : action === "new"
+                ? "Yeni duyuru açıldı. Metni yazıp taslağı kaydet. E-posta gönderilmedi."
+                : action === "save"
+                  ? "Taslak kaydedildi. E-posta gönderilmedi."
+                  : action === "consent"
+                    ? "İzin kaydı eklendi. E-posta gönderilmedi."
+                    : "Taslak hazır. E-posta gönderilmedi.",
         );
         more =
           action === "send" &&
@@ -92,7 +94,7 @@ export function AnnouncementAdmin() {
     "rounded-xl border border-border px-4 py-2 text-sm font-semibold disabled:opacity-50";
   return (
     <section className="my-6 space-y-4 rounded-2xl border border-border bg-card p-6">
-      <h2 className="text-xl font-semibold">17 Eylül · Etkinlik duyurusu</h2>
+      <h2 className="text-xl font-semibold">Etkinlik duyurusu</h2>
       <p className="text-sm text-foreground/65">
         Gönderen: Berk · notwork &lt;berk@notwork.me&gt;. Yanıtlar aynı adrese gelir. Gmail
         bağlantısı kurulduktan sonra test ve izinli alıcılara gönderim yapılabilir.
@@ -154,7 +156,17 @@ export function AnnouncementAdmin() {
                 data.progress.attention > 0 ||
                 (data.campaignLocked && !data.progress.remaining)
               }
-              onClick={() => void run("send")}
+              onClick={() => {
+                const count = data.campaignLocked
+                  ? data.progress.remaining
+                  : data.counts.subscribed;
+                if (
+                  confirm(
+                    `“${data.draft.subject}” duyurusu ${count} kişiye gönderilsin mi? Geri alınamaz.`,
+                  )
+                )
+                  void run("send");
+              }}
             >
               İzinli alıcılara gönder {data.progress.remaining ? "· devam et" : ""}
             </button>
@@ -178,18 +190,41 @@ export function AnnouncementAdmin() {
               teslimat garantisi değildir. Hatalı veya belirsiz işlemler otomatik tekrarlanmaz.
             </p>
           </div>
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border p-4 text-sm">
+            <p className="grow">
+              {data.campaignLocked
+                ? "Bu duyurunun gönderimi başladı, metni artık değişmez."
+                : "Bu duyuru henüz gönderilmedi."}
+            </p>
+            <button
+              className={button}
+              disabled={busy}
+              onClick={() => {
+                if (
+                  confirm(
+                    data.progress.remaining
+                      ? `Bu duyuru ${data.progress.remaining} kişiye daha gitmedi. Yeni duyuru açarsan onlara gönderilmez. Devam edilsin mi?`
+                      : "Boş bir duyuru açılsın mı? Kaydedilmemiş değişiklikler silinir.",
+                  )
+                )
+                  void run("new");
+              }}
+            >
+              Yeni duyuru başlat
+            </button>
+          </div>
           <label className="block text-sm">
             Önizlemede kullanılacak isim
             <input
               className={field}
               value={previewName}
               maxLength={80}
-              onChange={(event) => {
-                setPreviewName(event.target.value);
-                setDirty(true);
-              }}
+              onChange={(event) => setPreviewName(event.target.value)}
             />
           </label>
+          <button className={button} disabled={busy || dirty} onClick={() => void run("load")}>
+            Önizlemeyi bu isimle göster
+          </button>
           <p className="text-xs text-foreground/60">
             Hitap, konu veya içerikte {"{{isim}}"} yazabilirsin. Her alıcının kendi adı kullanılır;
             isim yoksa boş bırakılır. İçerikte zaten selam varsa hitap alanıyla birlikte
@@ -212,6 +247,7 @@ export function AnnouncementAdmin() {
                   <textarea
                     rows={15}
                     className={field}
+                    disabled={data.campaignLocked}
                     value={draft[key]}
                     onChange={(e) => {
                       setDraft({ ...draft, [key]: e.target.value });
@@ -221,6 +257,7 @@ export function AnnouncementAdmin() {
                 ) : (
                   <input
                     className={field}
+                    disabled={data.campaignLocked}
                     value={draft[key]}
                     onChange={(e) => {
                       setDraft({ ...draft, [key]: e.target.value });
@@ -236,7 +273,7 @@ export function AnnouncementAdmin() {
             disabled={busy || data.campaignLocked}
             onClick={() => void run("save")}
           >
-            Taslağı kaydet ve önizlemeyi Yenile
+            Taslağı kaydet ve önizlemeyi yenile
           </button>
           <p className="text-xs text-foreground/60">
             {dirty
@@ -244,7 +281,7 @@ export function AnnouncementAdmin() {
               : "Önizlemedeki abonelikten çık bağlantısı örnektir. Gerçek gönderimde her alıcıya özel bağlantı üretilir."}
           </p>
           <iframe
-            title="17 Eylül duyuru e-postası önizlemesi"
+            title="Duyuru e-postası önizlemesi"
             sandbox=""
             srcDoc={data.html}
             className="h-[750px] w-full rounded-xl border border-border bg-white"

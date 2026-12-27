@@ -37,11 +37,13 @@ type AdminInput = {
 export default async (request: Request, _context: Context) => {
   try {
     const input = await adminRequest<AdminInput>(request, ({ action, targetUsername }) =>
-      action === "issueCredentials"
-        ? "Üyelere geçici şifre üretildi"
-        : action === "resetCredential"
-          ? `Üye şifresi sıfırlandı: ${String(targetUsername).slice(0, 80)}`
-          : action === "importCredentials" && "Geçici şifre paketi yüklendi",
+      action === "create"
+        ? "Geçici şifreyle üye hesabı açıldı"
+        : action === "issueCredentials"
+          ? "Üyelere geçici şifre üretildi"
+          : action === "resetCredential"
+            ? `Üye şifresi sıfırlandı: ${String(targetUsername).slice(0, 80)}`
+            : action === "importCredentials" && "Geçici şifre paketi yüklendi",
     );
     if (input instanceof Response) return input;
     const store = getMemberProfileStore();

@@ -32,9 +32,16 @@ export function AdminSecurity() {
   }, []);
 
   if (!data)
-    return (
-      <p className="adm-empty" role={error ? "alert" : "status"}>
-        {error || "Yükleniyor"}
+    return error ? (
+      <div role="alert" className="adm-alert">
+        <span>{error}</span>
+        <button type="button" disabled={busy} onClick={() => void run(adminSession.overview)}>
+          Tekrar dene
+        </button>
+      </div>
+    ) : (
+      <p className="adm-empty" role="status">
+        Yükleniyor
       </p>
     );
   const others = data.sessions.filter((session) => !session.current).length;

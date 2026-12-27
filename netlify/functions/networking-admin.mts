@@ -1,3 +1,4 @@
+import { normalizeEmail } from "../../src/lib/email.ts";
 import { memberCountry, type MemberCountry } from "../../src/lib/member-country.ts";
 import { adminError, adminRequest } from "./_admin-auth.mjs";
 import { getStore } from "@netlify/blobs";
@@ -59,17 +60,20 @@ function serializeSkills(value: MemberInput["skills"]) {
 }
 
 function normalizeMember(input: MemberInput, fallback?: Partial<MemberRow>): MemberRow {
+  // An optional field that arrives empty was emptied on purpose; one that is missing stays as it was.
+  const optional = (value: string, key: "instagram" | "linkedin" | "motivation" | "contact" | "skills") =>
+    input[key] === undefined ? fallback?.[key] || "" : value;
   return {
     id: clean(input.id, 80) || fallback?.id || crypto.randomUUID(),
     name: clean(input.name, 80) || fallback?.name || "",
     country: memberCountry("country" in input ? input.country : fallback?.country),
     title: clean(input.title, 80) || fallback?.title || "",
-    skills: serializeSkills(input.skills) || fallback?.skills || "",
-    email: clean(input.email, 120) || fallback?.email || "",
-    instagram: clean(input.instagram, 80).replace(/^@/, "") || fallback?.instagram || "",
-    linkedin: clean(input.linkedin, 200) || fallback?.linkedin || "",
-    motivation: clean(input.motivation, 180) || fallback?.motivation || "",
-    contact: clean(input.contact, 240) || fallback?.contact || "",
+    skills: optional(serializeSkills(input.skills), "skills"),
+    email: normalizeEmail(clean(input.email, 120)) || fallback?.email || "",
+    instagram: optional(clean(input.instagram, 80).replace(/^@/, ""), "instagram"),
+    linkedin: optional(clean(input.linkedin, 200), "linkedin"),
+    motivation: optional(clean(input.motivation, 180), "motivation"),
+    contact: optional(clean(input.contact, 240), "contact"),
     createdAt: clean(input.createdAt, 40) || fallback?.createdAt || new Date().toISOString(),
     username: clean(input.username, 80).toLowerCase() || fallback?.username || "",
     consentAt: clean(input.consentAt, 40) || fallback?.consentAt || "",
@@ -155,6 +159,10 @@ async function handle(request: Request) {
     if (!member.name || !member.title || !member.email || !member.username) {
       return new Response("Eksik üye bilgisi", { status: 400 });
     }
+    if (!/^[a-z0-9._-]+$/.test(member.username))
+      return new Response("Kullanıcı adında yalnızca a-z, 0-9, nokta, tire ve alt çizgi olabilir", {
+        status: 400,
+      });
     const existing = await store.get(memberKey(member), { consistency: "strong" });
     if (existing) return new Response("Bu kullanıcı adı zaten var", { status: 409 });
     await Promise.all([
@@ -201,6 +209,9 @@ async function handle(request: Request) {
     if (!changeRequest) return new Response("Talep bulunamadı", { status: 404 });
     const typedRequest = changeRequest as ChangeRequest;
     if (action === "approve") {
+      const current = await store.get(memberKey(typedRequest.proposed), { consistency: "strong" });
+      if (!current)
+        return new Response("Bu üye silinmiş. Talebi reddederek kapatabilirsin.", { status: 409 });
       await Promise.all([
         store.setJSON(memberKey(typedRequest.proposed), typedRequest.proposed),
         backupMember(store, typedRequest.proposed, "update"),

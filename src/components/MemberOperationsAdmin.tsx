@@ -230,7 +230,8 @@ export function MemberOperationsAdmin({ refresh }: { refresh: () => Promise<void
               <button
                 className={buttonClass}
                 disabled={busy}
-                onClick={() =>
+                onClick={() => {
+                  if (!confirm(`${testMembers.length} test kaydı silinsin mi?`)) return;
                   void run(async () => {
                     const data = await adminRequest<{ members: TestMember[] }>("/api/admin/contacts", {
                       action: "deleteTestMembers",
@@ -240,8 +241,8 @@ export function MemberOperationsAdmin({ refresh }: { refresh: () => Promise<void
                     setLoaded(false);
                     setMessage(`${data.members.length} test kaydı yedeklenerek silindi.`);
                     await refresh();
-                  })
-                }
+                  });
+                }}
               >
                 Test hesaplarını yedekle ve Sil
               </button>

@@ -45,7 +45,7 @@ const endpoints = {
   "contacts-admin": ["list", { action: "export" }],
   "networking-admin": ["list", { action: "delete", username: "yok" }],
   "five-admin": ["list"],
-  "member-profiles-admin": ["list", { action: "issueCredentials" }],
+  "member-profiles-admin": ["list", { action: "create" }],
   "pre-application": ["list"],
   "event-poll": ["admin"],
   "event-flow-admin": ["get"],

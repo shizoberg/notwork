@@ -246,7 +246,7 @@ export function EventFlowAdmin({ event }: { event: NotworkEvent }) {
             <button
               type="button"
               disabled={busy || !steps.length}
-              onClick={() => void run("start")}
+              onClick={() => void run("start", { steps })}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#7fe3dd] px-4 py-3 text-sm font-semibold text-[#0d181d]"
             >
               <Play size={16} /> Akışı başlat
@@ -266,7 +266,11 @@ export function EventFlowAdmin({ event }: { event: NotworkEvent }) {
             <button
               type="button"
               disabled={busy}
-              onClick={() => void run(flow.status === "completed" ? "reset" : "complete")}
+              onClick={() => {
+                if (flow.status === "completed") void run("reset");
+                else if (confirm("Akış bitsin mi? Katılımcı ekranlarında sayaç kapanır."))
+                  void run("complete");
+              }}
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/30 px-4 py-2 text-xs font-semibold"
             >
               {flow.status === "completed" ? <RefreshCcw size={14} /> : <Square size={14} />}

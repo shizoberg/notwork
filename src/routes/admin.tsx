@@ -10,8 +10,10 @@ import { saveEventPreview, startEventPreview } from "@/lib/event-preview";
 import { MemberOperationsAdmin } from "@/components/MemberOperationsAdmin";
 import { AdminGate } from "@/components/AdminGate";
 import { AdminSecurity } from "@/components/AdminSecurity";
+import { ApplicationsAdmin } from "@/components/ApplicationsAdmin";
 import { adminRequest, adminSession } from "@/lib/admin-api";
 import { csvCell } from "@/lib/csv";
+import { eventTimezones, fromZonedInput, toZonedInput } from "@/lib/event-time";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Activity,
@@ -23,6 +25,7 @@ import {
   Eye,
   EyeOff,
   Flame,
+  Inbox,
   KeyRound,
   LogOut,
   MessageSquareQuote,
@@ -139,6 +142,9 @@ type AnalyticsDailySummary = {
     december10?: number;
     december19?: number;
     germanyDecember12?: number;
+    january17?: number;
+    january20?: number;
+    january23?: number;
   };
   pageTimeTotal: number;
   pageTimeCount: number;
@@ -254,7 +260,13 @@ const eventNames: Record<string, string> = {
   heatmap_click: "Isı haritası tıklaması",
 };
 
-type AdminTab = "events" | "analytics" | "surveys" | "networking" | "security";
+type AdminTab =
+  | "events"
+  | "applications"
+  | "analytics"
+  | "surveys"
+  | "networking"
+  | "security";
 
 type EventAdminSection = "overview" | "data" | "flow" | "test";
 type NetworkingAdminSection = "members" | "profiles";
@@ -290,6 +302,12 @@ const adminTabs: Array<{ id: AdminTab; label: string; description: string; icon:
     label: "Networking",
     description: "Topluluk üyeleri, profiller ve duyurular",
     icon: Users,
+  },
+  {
+    id: "applications",
+    label: "Başvurular",
+    description: "Girişimci, sahne ve startup formlarından gelenler",
+    icon: Inbox,
   },
   {
     id: "analytics",
@@ -370,27 +388,17 @@ const productDescriptions: Record<EventProductKey, string> = {
   five: "Problemler, çözüm talepleri ve beş dakikalık görüşmeler",
 };
 
-function toDateTimeInput(value: string) {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-  return local.toISOString().slice(0, 16);
-}
-
 function blankEventEditorDraft(): EventEditorDraft {
-  const startsAt = new Date();
-  startsAt.setDate(startsAt.getDate() + 7);
-  startsAt.setHours(19, 30, 0, 0);
-  const endsAt = new Date(startsAt.getTime() + 3 * 60 * 60 * 1000);
+  const nextWeek = new Date(Date.now() + 7 * 86_400_000).toISOString();
+  const day = toZonedInput(nextWeek, "Europe/Istanbul").slice(0, 10);
   return {
     id: "",
     revision: 0,
     title: "",
     shortTitle: "",
     slug: "",
-    startsAt: toDateTimeInput(startsAt.toISOString()),
-    endsAt: toDateTimeInput(endsAt.toISOString()),
+    startsAt: `${day}T19:30`,
+    endsAt: `${day}T22:30`,
     timezone: "Europe/Istanbul",
     status: "draft",
     location: { name: "", address: "", city: "İzmir", mapUrl: "" },
@@ -422,8 +430,8 @@ function eventToEditorDraft(event: NotworkEvent): EventEditorDraft {
     title: event.title,
     shortTitle: event.shortTitle,
     slug: event.slug,
-    startsAt: toDateTimeInput(event.startsAt),
-    endsAt: toDateTimeInput(event.endsAt),
+    startsAt: toZonedInput(event.startsAt, event.timezone),
+    endsAt: toZonedInput(event.endsAt, event.timezone),
     timezone: event.timezone,
     status: event.status,
     location: { ...event.location },
@@ -456,8 +464,8 @@ function eventEditorPayload(draft: EventEditorDraft): EventRegistryDraft {
     title: draft.title,
     shortTitle: draft.shortTitle,
     slug: draft.slug,
-    startsAt: draft.startsAt ? new Date(draft.startsAt).toISOString() : "",
-    endsAt: draft.endsAt ? new Date(draft.endsAt).toISOString() : "",
+    startsAt: fromZonedInput(draft.startsAt, draft.timezone),
+    endsAt: fromZonedInput(draft.endsAt, draft.timezone),
     timezone: draft.timezone,
     status: draft.status,
     location: draft.location,
@@ -529,6 +537,7 @@ function AdminPanel() {
   const backfillRunningRef = useRef(false);
   const eventToolsRequestIdRef = useRef(0);
   const selectedDaysRef = useRef(days);
+  const analyticsRequestRef = useRef(0);
 
   const selectedToolsEvent = useMemo(
     () =>
@@ -545,6 +554,16 @@ function AdminPanel() {
   const activeEventDataProduct = selectedToolsEvent?.products[eventDataProduct].enabled
     ? eventDataProduct
     : eventProductKeys.find((product) => selectedToolsEvent?.products[product].enabled);
+
+  /** For the refresh buttons: a failed refresh says so instead of leaving old data on screen. */
+  const refreshing = async (load: () => Promise<unknown>) => {
+    setError("");
+    try {
+      await load();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Veriler yenilenemedi.");
+    }
+  };
 
   const loadNetwork = async () => {
     const data = await adminRequest<{ members: NetworkMember[]; requests: ChangeRequest[] }>(
@@ -621,6 +640,7 @@ function AdminPanel() {
     setWordcloudAnswers([]);
     setWordcloudResults(null);
     setWordcloudDatabase(null);
+    setWordcloudDraft(blankWordcloudQuestion);
     setFiveData(null);
 
     const tasks: Array<Promise<unknown>> = [];
@@ -657,9 +677,7 @@ function AdminPanel() {
     setEventRegistryMessage("");
     setEventEditor(eventToEditorDraft(event));
     setSelectedToolsEventSlug(event.slug);
-    void loadSelectedEventTools(event.slug, eventRegistry).catch((caught) => {
-      setError(caught instanceof Error ? caught.message : "Etkinlik verileri yüklenemedi.");
-    });
+    void refreshing(() => loadSelectedEventTools(event.slug, eventRegistry));
   };
 
   const saveEventRegistryItem = async () => {
@@ -997,15 +1015,18 @@ function AdminPanel() {
   };
 
   const loadAnalytics = async (nextDays: number) => {
+    const request = ++analyticsRequestRef.current;
     setError("");
     try {
       const data = await fetchAnalytics(nextDays);
+      if (request !== analyticsRequestRef.current) return;
       applyAnalyticsData(data);
       selectedDaysRef.current = nextDays;
       setDays(nextDays);
       backfillAnalytics(data.missingDays);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Analiz alınamadı.");
+      if (request === analyticsRequestRef.current)
+        setError(caught instanceof Error ? caught.message : "Analiz alınamadı.");
     }
   };
 
@@ -1147,16 +1168,8 @@ function AdminPanel() {
             ]}
             onChange={(section) => {
               setEventSection(section);
-              if (section === "data" && selectedToolsEvent) {
-                setError("");
-                void loadSelectedEventTools(selectedToolsEvent.slug, eventRegistry).catch(
-                  (caught) => {
-                    setError(
-                      caught instanceof Error ? caught.message : "Etkinlik verileri yüklenemedi.",
-                    );
-                  },
-                );
-              }
+              if (section === "data" && selectedToolsEvent)
+                void refreshing(() => loadSelectedEventTools(selectedToolsEvent.slug, eventRegistry));
             }}
           />
         ) : null}
@@ -1186,6 +1199,7 @@ function AdminPanel() {
         ) : null}
 
         {activeAdminTab === "security" ? <AdminSecurity /> : null}
+        {activeAdminTab === "applications" ? <ApplicationsAdmin /> : null}
 
         <div className={activeAdminTab === "events" && eventSection === "overview" ? "" : "hidden"}>
           <EventRegistryAdmin
@@ -1200,9 +1214,7 @@ function AdminPanel() {
               setEventRegistryMessage("");
               setEventEditor(blankEventEditorDraft());
             }}
-            refresh={async () => {
-              await loadEventRegistry(eventEditor.id);
-            }}
+            refresh={() => refreshing(() => loadEventRegistry(eventEditor.id))}
             saveEvent={saveEventRegistryItem}
             setPrimaryEvent={setPrimaryEventRegistryItem}
             archiveEvent={archiveEventRegistryItem}
@@ -1280,7 +1292,9 @@ function AdminPanel() {
                 <button
                   type="button"
                   onClick={() =>
-                    void loadSelectedEventTools(selectedToolsEventSlug, eventRegistry)
+                    void refreshing(() =>
+                      loadSelectedEventTools(selectedToolsEvent?.slug || "", eventRegistry),
+                    )
                   }
                   className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
                 >
@@ -1401,26 +1415,41 @@ function AdminPanel() {
             <Metric icon={MousePointerClick} label="Toplam tıklama" value={report.clicks} />
             <Metric icon={Activity} label="Ort. süre" value={`${report.averageTime} sn`} />
           </div>
-          <div className="mt-4 grid gap-3 md:grid-cols-2">
+          <div className="mt-4 grid gap-3 md:grid-cols-3">
             <Metric
               icon={Ticket}
-              label="22 Kasım · Sahne bilet tıklaması"
-              value={report.ticketClicksByEvent.november22}
+              label="17 Ocak · İzmir Sahne bilet tıklaması"
+              value={report.ticketClicksByEvent.january17}
               highlight
             />
             <Metric
               icon={Ticket}
-              label="19 Aralık · Fast bilet tıklaması"
-              value={report.ticketClicksByEvent.december19}
+              label="20 Ocak · Ankara Sahne bilet tıklaması"
+              value={report.ticketClicksByEvent.january20}
+              highlight
+            />
+            <Metric
+              icon={Ticket}
+              label="23 Ocak · İzmir Kulis bilet tıklaması"
+              value={report.ticketClicksByEvent.january23}
               highlight
             />
           </div>
-          <section className="mt-4 rounded-2xl border border-primary/30 bg-primary/5 p-4"><h3 className="mb-3 font-semibold">Almanya, 12 Aralık Münih</h3><Metric icon={Ticket} label="Almanya bilet tıklaması" value={report.ticketClicksByEvent.germanyDecember12} highlight /><p className="mt-2 text-xs">Meta: TicketButtonClick · InitiateCheckout · EUR</p><code className="text-xs">notwork-sahne-de-2026-12-12</code><div className="mt-3 flex flex-wrap items-center gap-x-5 text-sm font-semibold"><button className="underline" onClick={()=>{setSelectedEventAnalyticsPath("/de/12-aralik");setAnalyticsSection("pages");}}>Almanya sayfa analizi</button><button className="underline" onClick={()=>{setSelectedHeatmapPath("/de/12-aralik");setAnalyticsSection("heatmap");}}>Almanya ısı haritası</button><a href="/de/12-aralik" target="_blank" rel="noreferrer" className="underline">Bilet sayfası</a></div></section>
           <details className="mt-3 rounded-2xl border border-border bg-background px-4 py-3">
             <summary className="cursor-pointer text-xs font-semibold text-foreground/65">
               Geçmiş etkinlik verileri
             </summary>
             <div className="mt-3 grid gap-3 md:grid-cols-2">
+              <Metric
+                icon={Ticket}
+                label="19 Aralık bilet tıklaması"
+                value={report.ticketClicksByEvent.december19}
+              />
+              <Metric
+                icon={Ticket}
+                label="22 Kasım bilet tıklaması"
+                value={report.ticketClicksByEvent.november22}
+              />
               <Metric
                 icon={Ticket}
                 label="17 Eylül bilet tıklaması"
@@ -1442,6 +1471,7 @@ function AdminPanel() {
                 value={report.ticketClicksByEvent.august21}
               />
             </div>
+            <section className="mt-4 rounded-2xl border border-primary/30 bg-primary/5 p-4"><h3 className="mb-3 font-semibold">Almanya, 12 Aralık Münih</h3><Metric icon={Ticket} label="Almanya bilet tıklaması" value={report.ticketClicksByEvent.germanyDecember12} /><p className="mt-2 text-xs">Meta: TicketButtonClick · InitiateCheckout · EUR</p><code className="text-xs">notwork-sahne-de-2026-12-12</code><div className="mt-3 flex flex-wrap items-center gap-x-5 text-sm font-semibold"><button className="underline" onClick={()=>{setSelectedEventAnalyticsPath("/de/12-aralik");setAnalyticsSection("pages");}}>Almanya sayfa analizi</button><button className="underline" onClick={()=>{setSelectedHeatmapPath("/de/12-aralik");setAnalyticsSection("heatmap");}}>Almanya ısı haritası</button><a href="/de/12-aralik" target="_blank" rel="noreferrer" className="underline">Bilet sayfası</a></div></section>
           </details>
         </section>
 
@@ -1838,9 +1868,7 @@ function AdminPanel() {
                   draft={wordcloudDraft}
                   message={wordcloudMessage}
                   setDraft={setWordcloudDraft}
-                  refresh={async () => {
-                    await loadWordcloud(selectedToolsEventSlug);
-                  }}
+                  refresh={() => refreshing(() => loadWordcloud(selectedToolsEventSlug))}
                   wordcloudAction={wordcloudAction}
                 />
               ) : null}
@@ -1858,9 +1886,7 @@ function AdminPanel() {
                     launching={matchLaunching}
                     launchMatches={launchEventMatches}
                     message={networkMessage}
-                    refresh={async () => {
-                      await loadEventNetwork(selectedToolsEventSlug);
-                    }}
+                    refresh={() => refreshing(() => loadEventNetwork(selectedToolsEventSlug))}
                     seedSamples={seedEventNetwork}
                     resetDemo={resetEventNetwork}
                   />
@@ -1873,7 +1899,7 @@ function AdminPanel() {
                   selection={selectedToolsEventSelection}
                   data={fiveData}
                   message={fiveMessage}
-                  refresh={() => loadFive(selectedToolsEventSlug)}
+                  refresh={() => refreshing(() => loadFive(selectedToolsEventSlug))}
                   runAction={fiveAction}
                 />
               ) : null}
@@ -1881,7 +1907,7 @@ function AdminPanel() {
               {selectedToolsEvent &&
               eventProductKeys.every((product) => !selectedToolsEvent.products[product].enabled) ? (
                 <div className="mt-8 rounded-2xl border border-border bg-card p-6 text-sm text-foreground/65">
-                  Bu etkinlik için henüz aktif bir ürün yok. Etkinlikler → Etkinlikler bölümünden
+                  Bu etkinlik için henüz aktif bir ürün yok. Etkinlikler → Genel bölümünden
                   ürün açabilirsin.
                 </div>
               ) : null}
@@ -1918,7 +1944,7 @@ function AdminPanel() {
             references={memberReferences}
             credentials={temporaryCredentials}
             message={profileMessage}
-            refresh={() => loadMemberProfiles()}
+            refresh={() => refreshing(loadMemberProfiles)}
             syncMembers={() => memberProfileAction("syncMembers")}
             issueCredentials={() => memberProfileAction("issueCredentials")}
             resetPassword={resetMemberPassword}
@@ -1927,7 +1953,7 @@ function AdminPanel() {
         </div>
 
         <div className={activeAdminTab === "surveys" ? "" : "hidden"}>
-          <SurveyAdmin data={surveyData} refresh={() => loadSurveys()} />
+          <SurveyAdmin data={surveyData} refresh={() => refreshing(loadSurveys)} />
         </div>
 
         <section
@@ -2497,7 +2523,13 @@ function NetworkingAdmin({
           />
           <AdminField label="Ad Soyad" value={draft.name} onChange={set("name")} required />
           <AdminField label="Rol" value={draft.title} onChange={set("title")} required />
-          <AdminField label="E-posta" value={draft.email} onChange={set("email")} required />
+          <AdminField
+            label="E-posta"
+            type="email"
+            value={draft.email}
+            onChange={set("email")}
+            required
+          />
           <AdminField label="Instagram" value={draft.instagram} onChange={set("instagram")} />
           <AdminField label="LinkedIn" value={draft.linkedin} onChange={set("linkedin")} />
           <AdminField
@@ -2827,9 +2859,10 @@ function WordcloudAdmin({
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    void wordcloudAction({ action: "deleteQuestion", questionId: question.id })
-                  }
+                  onClick={() => {
+                    if (confirm(`“${question.title}” sorusu silinsin mi?`))
+                      void wordcloudAction({ action: "deleteQuestion", questionId: question.id });
+                  }}
                   className="rounded-xl border border-destructive/30 px-3 py-1.5 text-xs font-bold text-destructive"
                 >
                   Sil
@@ -3173,7 +3206,7 @@ function FiveAdmin({
   selection: EventSelection;
   data: FiveAdminPayload | null;
   message: string;
-  refresh: () => Promise<FiveAdminPayload>;
+  refresh: () => Promise<void>;
   runAction: (action: "seedDemo" | "resetDemo") => Promise<void>;
 }) {
   return (
@@ -3194,20 +3227,24 @@ function FiveAdmin({
           >
             ntw.five ekranını aç
           </a>
-          <button
-            type="button"
-            onClick={() => void runAction("seedDemo")}
-            className="rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-xs font-bold text-primary-deep"
-          >
-            Demo veriyi hazırla
-          </button>
-          <button
-            type="button"
-            onClick={() => void runAction("resetDemo")}
-            className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-bold text-destructive"
-          >
-            Demo sıfırla
-          </button>
+          {data?.database.mode === "demo" ? (
+            <>
+              <button
+                type="button"
+                onClick={() => void runAction("seedDemo")}
+                className="rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-xs font-bold text-primary-deep"
+              >
+                Demo veriyi hazırla
+              </button>
+              <button
+                type="button"
+                onClick={() => void runAction("resetDemo")}
+                className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-bold text-destructive"
+              >
+                Demo sıfırla
+              </button>
+            </>
+          ) : null}
           <button
             type="button"
             onClick={() => void refresh()}
@@ -3474,7 +3511,11 @@ function EventRegistryAdmin({
                   ) : null}
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-foreground/65">
-                  <span>{new Date(event.startsAt).toLocaleDateString("tr-TR")}</span>
+                  <span>
+                    {new Date(event.startsAt).toLocaleDateString("tr-TR", {
+                      timeZone: event.timezone,
+                    })}
+                  </span>
                   <span>·</span>
                   <span>{eventStatusLabels[event.status]}</span>
                   <span>·</span>
@@ -3619,11 +3660,14 @@ function EventRegistryAdmin({
                   }
                   className="rounded-lg border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
                 >
-                  {Object.entries(eventStatusLabels).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
+                  {/* Archiving has its own button, which also closes the entry and the products. */}
+                  {Object.entries(eventStatusLabels)
+                    .filter(([value]) => value !== "archived" || draft.status === "archived")
+                    .map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
                 </select>
               </label>
               <AdminField
@@ -3643,6 +3687,22 @@ function EventRegistryAdmin({
                   setDraft((current) => ({ ...current, endsAt: event.target.value }))
                 }
               />
+              <label className="flex flex-col gap-1.5 text-xs text-foreground/60 sm:col-span-2">
+                Saat dilimi
+                <select
+                  value={draft.timezone}
+                  onChange={(event) =>
+                    setDraft((current) => ({ ...current, timezone: event.target.value }))
+                  }
+                  className="rounded-lg border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
+                >
+                  {[...new Set([...Object.keys(eventTimezones), draft.timezone])].map((zone) => (
+                    <option key={zone} value={zone}>
+                      {eventTimezones[zone] || zone}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <AdminField
                 label="Mekân"
                 value={draft.location.name}
@@ -4012,7 +4072,7 @@ function EventRegistryAdmin({
                   <dt className="text-foreground/65">Başlangıç</dt>
                   <dd className="font-bold">
                     {draft.startsAt
-                      ? new Date(draft.startsAt).toLocaleString("tr-TR")
+                      ? `${new Date(draft.startsAt).toLocaleString("tr-TR", { dateStyle: "long", timeStyle: "short" })} · ${eventTimezones[draft.timezone] || draft.timezone}`
                       : "Tarih girilmedi"}
                   </dd>
                 </div>
@@ -4658,12 +4718,15 @@ function buildReport(
       november22: totals.november22 + (summary.ticketClicksByEvent.november22 || 0),
       december10: totals.december10 + (summary.ticketClicksByEvent.december10 || 0),
       december19: totals.december19 + (summary.ticketClicksByEvent.december19 || 0),
+      january17: totals.january17 + (summary.ticketClicksByEvent.january17 || 0),
+      january20: totals.january20 + (summary.ticketClicksByEvent.january20 || 0),
+      january23: totals.january23 + (summary.ticketClicksByEvent.january23 || 0),
       germanyDecember12: totals.germanyDecember12 + (summary.ticketClicksByEvent.germanyDecember12 || 0),
       october11:
         totals.october11 +
         (summary.ticketClicksByEvent.october11 ?? summary.ticketClicksByEvent.october9 ?? 0),
     }),
-    { july14: 0, august21: 0, september17: 0, october11: 0, november22: 0, december10: 0, december19: 0, germanyDecember12: 0 },
+    { july14: 0, august21: 0, september17: 0, october11: 0, november22: 0, december10: 0, december19: 0, january17: 0, january20: 0, january23: 0, germanyDecember12: 0 },
   );
   const pageTimeTotal = summaries.reduce((total, summary) => total + summary.pageTimeTotal, 0);
   const pageTimeCount = summaries.reduce((total, summary) => total + summary.pageTimeCount, 0);

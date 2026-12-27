@@ -273,7 +273,8 @@ export default async (request: Request, _context: Context) => {
   }
 
   if (request.method === "POST") {
-    const input = (await request.json()) as MemberInput;
+    const input = (await request.json().catch(() => null)) as MemberInput | null;
+    if (!input) return new Response("Geçersiz istek", { status: 400 });
     // Anyone may add a new card. The id and dates are ours: sync trusts them to link a card to a profile.
     const member = normalizeMember({ ...input, id: undefined, createdAt: undefined });
     if (!member.name || !member.title || !member.email || !member.username) {
@@ -302,7 +303,8 @@ export default async (request: Request, _context: Context) => {
   }
 
   if (request.method === "PATCH") {
-    const input = (await request.json()) as MemberInput;
+    const input = (await request.json().catch(() => null)) as MemberInput | null;
+    if (!input) return new Response("Geçersiz istek", { status: 400 });
     const username = clean(input.username, 80).toLowerCase();
     if (!username) return new Response("Kullanıcı adı gerekli", { status: 400 });
 

@@ -175,11 +175,14 @@ function normalizeLocation(
   input?: Partial<NotworkEventLocation>,
   current?: NotworkEventLocation,
 ): NotworkEventLocation {
+  // An empty value clears the field; a missing one keeps what was saved.
+  const optional = (key: "name" | "address" | "mapUrl", max: number) =>
+    input?.[key] === undefined ? current?.[key] || "" : clean(input[key], max);
   return {
-    name: clean(input?.name, 120) || current?.name || "",
-    address: clean(input?.address, 240) || current?.address || "",
+    name: optional("name", 120),
+    address: optional("address", 240),
     city: clean(input?.city, 80) || current?.city || "İzmir",
-    mapUrl: clean(input?.mapUrl, 500) || current?.mapUrl || "",
+    mapUrl: optional("mapUrl", 500),
   };
 }
 
@@ -194,7 +197,7 @@ function normalizeEventDraft(input: EventDraft, current?: NotworkEvent) {
   const title = clean(input.title, 140) || current?.title || "";
   const slug = slugify(input.slug || current?.slug || title);
   const startsAt = clean(input.startsAt, 40) || current?.startsAt || "";
-  const endsAt = clean(input.endsAt, 40) || current?.endsAt || "";
+  const endsAt = input.endsAt === undefined ? current?.endsAt || "" : clean(input.endsAt, 40);
 
   if (!title) throw new Error("Etkinlik adı gerekli");
   if (!slug) throw new Error("Geçerli etkinlik URL adı gerekli");
@@ -508,7 +511,12 @@ async function seedEventRegistry() {
 }
 
 export async function listEvents() {
-  await Promise.all([ensureAnkaraEvent(), ensureSelectEvent()]);
+  await Promise.all([
+    ensureAnkaraEvent(),
+    ensureSelectEvent(),
+    ensureIzmirDecemberEvent(),
+    ensureAnkaraDecember19Event(),
+  ]);
   await ensureEventRegistrySeeded();
   const store = getEventRegistryStore();
   const { blobs } = await store.list({ prefix: `${eventsPrefix}/` });

@@ -109,6 +109,10 @@ export default async (request: Request) => {
       const text = input.text === undefined ? story.text : cleanText(input.text).slice(0, 600);
       if (!text) return fail("Yazı boş olamaz");
       await store.setJSON(keyOf(story.id), { ...story, status, text });
+      // Otherwise approving it again later would put it straight back on the stage screen.
+      const state = await readState();
+      if (status !== "approved" && state.live === story.id)
+        await store.setJSON("state.json", { ...state, live: null });
       return reply({ ok: true });
     }
 
