@@ -2454,22 +2454,22 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0 16px;
-  margin-top: 8px;
-  font-size: 12px;
+  margin-top: 6px;
+  font-size: 11px;
   font-weight: 500;
-  line-height: 20px;
+  line-height: 18px;
   color: #33505b;
 }
 .event-meta-line > :is(span, a) {
   position: relative;
-  padding-left: 17px;
+  padding-left: 16px;
 }
 .event-meta-line svg {
   position: absolute;
-  top: 4px;
+  top: 3px;
   left: 0;
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
 }
 .event-meta-line a:hover {
   text-decoration: underline;
@@ -6620,8 +6620,9 @@ a.ev-card:focus-visible { outline: 3px solid #12303b; outline-offset: 5px; borde
 @media (prefers-reduced-motion: no-preference) { .em-stamp { animation: em-stamp .5s cubic-bezier(.2, 1.6, .4, 1) backwards; } .em-them > span { animation: em-rise .4s .1s ease-out backwards; } @keyframes em-stamp { from { opacity: 0; transform: translateX(-50%) rotate(8deg) scale(1.9); } } @keyframes em-rise { from { opacity: 0; transform: translateY(12px); } } }
 
 /* Add to calendar, below the date and place on ticket pages */
-.ep-calendar { font-size: 12px; font-weight: 500; color: #33505b; }
-.ep-calendar summary svg { width: 12px; height: 12px; } .ep-calendar summary { display: inline-flex; align-items: center; gap: 5px; min-height: 24px; cursor: pointer; list-style: none; } .ep-calendar summary::-webkit-details-marker { display: none; }
+.event-page .ep-desc { margin-top: 10px; font-size: 12px; line-height: 18px; color: #33505b; }
+.ep-calendar { font-size: 11px; font-weight: 500; color: #33505b; }
+.ep-calendar summary svg { width: 11px; height: 11px; } .ep-calendar summary { display: inline-flex; align-items: center; gap: 5px; min-height: 24px; cursor: pointer; list-style: none; } .ep-calendar summary::-webkit-details-marker { display: none; }
 .ep-calendar u { font-weight: 600; text-underline-offset: 3px; }
 .ep-calendar > div { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 6px; }
 .ep-calendar a { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #33505b59; border-radius: 12px; background: #fff; font-weight: 600; color: #0d181d; } .ep-calendar a:hover { border-color: #0d181d; }
@@ -6890,11 +6891,12 @@ body:has(.ku) { background: #f4f9fa; } .ku-logo { margin-bottom: 40px; font-fami
 .ep-teaser .emoji { font-size: 30px; transition: transform .35s cubic-bezier(.2, 1.6, .4, 1); } .ep-teaser:hover .emoji { transform: scale(1.15) rotate(-8deg); }
 .ep-teaser > span:nth-child(2) { flex: 1; } .ep-teaser strong { display: block; font-size: 16px; font-weight: 600; }
 .ep-teaser > b { flex: none; padding: 11px 16px; border-radius: 11px; background: #0d181d; color: #fff; font-size: 15px; font-weight: 600; } .ep-teaser:hover > b { background: #1f4a59; } .ep-teaser:focus-visible { outline: 3px solid #0d181d; outline-offset: 3px; }
+.event-page .ep-gallery .ep-talk { width: 80%; margin: auto; }
 @media (max-width: 639px) { .event-page .ep-gallery > div:first-child { aspect-ratio: 5 / 4; } .event-page .ep-thumbs { display: none; } .event-page .ep-gallery .font-brand { font-size: 44px; } .event-page .ep-pick { font-size: 26px; } }
 @media (min-width: 1024px) {
   .event-page main > section:first-child .max-w-7xl { padding-block: 24px 28px; }
   .event-page .ep-gallery > div:first-child { height: clamp(440px, calc(100svh - 216px), 720px); max-height: none; aspect-ratio: auto; } .event-page .ep-thumbs button { width: 72px; min-width: 0; aspect-ratio: 1; }
-  .event-page .ep-panel { padding: 20px 24px; } .event-page .ep-panel h1 { margin-top: 10px; } .event-page .ep-panel h1 + p { margin-top: 8px; font-size: 15px; line-height: 1.45; }
+  .event-page .ep-panel { padding: 20px 24px; } .event-page .ep-panel h1 { margin-top: 10px; } .event-page .ep-panel h1 + p { margin-top: 8px; font-size: 13px; line-height: 1.45; }
   .event-page #biletler { margin-top: 12px; } .event-page .ep-pick { font-size: 26px; } .event-page .ep-perk { margin-top: 5px; } .event-page #biletler > .grid { margin-top: 10px; gap: 8px; }
   .event-page .ep-ticket { min-height: 66px; padding: 9px 14px; } .event-page .ep-buy { min-height: 52px; margin-top: 12px; padding-block: 8px; }
 }

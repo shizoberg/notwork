@@ -11,9 +11,9 @@ import { eventConfig as sahne } from "./22-kasim";
 const slides = {
   corner: "İşte yaşananı isimsiz konuşuyoruz",
   drawing: {
-    src: "/gece/kulis.jpg",
-    label: "o akşam",
-    alt: "Çizim: Seyirci telefonuna yaşadığını isimsiz yazıyor, sahnede konuk uzman ve İrem oturuyor, ekranda yaşadığını yaz, sahnede konuşalım yazıyor",
+    src: "/gece/akis-kulis.jpg",
+    label: "gece akışı",
+    alt: "Gece akışı: Yaşadığını isimsiz yaz, İrem okur uzman yorumlar, komik sorularla gülme arası, Match ile yeni insanlar",
     hideCaption: true,
   },
   interview: interviewSlide(

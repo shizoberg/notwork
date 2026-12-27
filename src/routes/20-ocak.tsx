@@ -11,9 +11,9 @@ import { eventConfig as sahne } from "./22-kasim";
 const slides = {
   corner: "Olmayan işleri konuşup tanışıyoruz",
   drawing: {
-    src: "/gece/sahne.jpg",
-    label: "o akşam",
-    alt: "Çizim: Seyircinin telefonunda gecenin akışı açık, salondan bir el mikrofon tutuyor, sahnede üç kişi başarısız kariyer hikayelerini anlatıyor",
+    src: "/gece/akis-sahne.jpg",
+    label: "gece akışı",
+    alt: "Gece akışı: 3 başarısız kariyer hikayesi, istersen mikrofon sende, Match grubunu bulur, yeni insanlarla sohbet",
     hideCaption: true,
   },
   interview: interviewSlide(
@@ -40,7 +40,7 @@ export const eventConfig: EventProductConfig = {
   city: "Ankara",
   capacityLabel: "Ankara",
   description:
-    "Başarısız kariyer hikayeleri, yarım kalan maceralar, hayatta yapamadıklarımız. Rahatça konuşup tanışıyoruz, mikrofonu sana da uzatıyoruz.",
+    "3 başarısızlık hikayesi, yani yapamadıklarımızı konuşuyoruz. Sistemimizle network eşleşmeleri yapıyoruz ve mikrofonu size uzatıyoruz.",
   descriptionContent: undefined,
   tags: ["Başarısızlık hikayeleri", "İlham verici"],
   gallery: ticketGallery(fixedEventPhotos, slides),
