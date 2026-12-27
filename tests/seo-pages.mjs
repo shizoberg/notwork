@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import handler from "../.output/server/_ssr/ssr.mjs";
+import { llmsText } from "../src/lib/llms.ts";
 import { siteEvents } from "../src/lib/site-events.ts";
 
 // The January events must be on sale whenever this runs.
@@ -90,6 +91,41 @@ test("each place's page lists only its own nights and every Turkish page links t
     assert.ok(sitemap.includes(path), path);
     assert.ok(home.includes(`href="${path}"`), path);
   }
+});
+
+test("the pages that explain notwork answer in plain text and name their date", async () => {
+  const about = await (await get("/notwork-nedir")).text();
+  assert.ok(about.includes("notwork, İzmir&#x27;den çıkan bir network club."));
+  assert.ok(about.includes("<table"));
+  const guide = await (await get("/networking-rehberi")).text();
+  const article = structuredData(guide).find((item) => item["@type"] === "Article");
+  assert.ok(guide.includes(`<time dateTime="${article.dateModified}"`));
+  assert.ok((await (await get("/gecmis/10-nisan")).text()).includes("hatalardan öğrenilenleri"));
+});
+
+test("question data matches the questions on the page", async () => {
+  for (const path of ["/", "/17-ocak", "/notwork-nedir", "/ankara-networking-etkinligi"]) {
+    const html = await (await get(path)).text();
+    const faq = structuredData(html).filter((item) => item["@type"] === "FAQPage");
+    const shown = html
+      .split('class="fq"')[1]
+      .split("</section>")[0]
+      .match(/<summary/g);
+    assert.equal(faq.length, 1, path);
+    assert.equal(faq[0].mainEntity.length, shown.length, path);
+  }
+});
+
+test("llms.txt follows the event list by itself", async () => {
+  const response = await get("/llms.txt");
+  assert.match(response.headers.get("content-type"), /^text\/plain/);
+  const [next, past] = (await response.text()).split("## Son etkinlikler");
+  for (const path of ["/17-ocak", "/20-ocak", "/23-ocak"])
+    assert.ok(next.includes(`(https://notwork.me${path})`), path);
+  assert.ok(past.includes("https://notwork.me/19-aralik"));
+  assert.ok(
+    !llmsText(new Date("2027-01-18T12:00:00+03:00")).split("## Son")[0].includes("/17-ocak"),
+  );
 });
 
 test("a ticket page answers the usual questions while tickets are on sale", async () => {

@@ -7,6 +7,7 @@ import { SiteFooter, SiteNav } from "@/components/SiteNav";
 import { averageRating, listEventReviews, type EventReview } from "@/lib/event-reviews";
 import { nightBreadcrumb } from "@/lib/networking-pages";
 import { createSeo } from "@/lib/seo";
+import { nightSummary } from "./etkinlikler";
 
 const ticketUrl =
   "https://www.biletimgo.com/etkinlik/notwork-basarisizlik-hikayeleri-networking-club-29731";
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/21agustos")({
       keywords: ["21 Ağustos notwork", "Bornova networking", "Rene Lokal etkinlik"],
       type: "article",
     }),
-  component: () => <PastEventPage stats={eventStats["2026-08-21"]} title="notwork" date="21 Ağustos 2026" venue="House of Rene Lokal" photos={["/community/25.jpg", "/community/26.jpg", "/community/27.jpg", "/community/8.jpg", "/community/14.jpg", "/community/2.jpg", "/community/6.jpg", "/community/19.jpg", "/community/20.jpg"]} />,
+  component: () => <PastEventPage summary={nightSummary("/21agustos")} stats={eventStats["2026-08-21"]} title="notwork" date="21 Ağustos 2026" venue="House of Rene Lokal" photos={["/community/25.jpg", "/community/26.jpg", "/community/27.jpg", "/community/8.jpg", "/community/14.jpg", "/community/2.jpg", "/community/6.jpg", "/community/19.jpg", "/community/20.jpg"]} />,
 });
 
 const sections = [

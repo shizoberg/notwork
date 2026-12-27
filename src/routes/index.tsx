@@ -24,6 +24,8 @@ export const Route = createFileRoute("/")({
       ...seo,
       links: [
         ...seo.links,
+        // Assistants rarely guess this address; the homepage points them to it.
+        { rel: "alternate", type: "text/plain", title: "llms.txt", href: "/llms.txt" },
         { rel: "preload", as: "image", href: heroPoster, fetchPriority: "high" as const },
       ],
     };

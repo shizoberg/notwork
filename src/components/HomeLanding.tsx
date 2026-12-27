@@ -12,7 +12,7 @@ import { splitSiteEvents } from "@/lib/site-events";
 const faq = [
   {
     q: "notwork tam olarak ne?",
-    a: "notwork, Türkiye ve Almanya’da buluşmalar düzenler. Etkinliklerde gerçek deneyimleri ve onlardan öğrendiklerimizi paylaşır, yeni insanlarla tanışırız.",
+    a: "notwork, İzmir'den çıkan bir network club. İzmir, Ankara ve Münih'te, başarısızlık hikayelerinin anlatıldığı ve yeni insanlarla tanıştığın geceler düzenler.",
   },
   {
     q: "Sahnede kimler var?",

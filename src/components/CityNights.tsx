@@ -154,6 +154,9 @@ export function CityNights({ content }: { content: CityNightsContent }) {
                   {page.label} <ArrowUpRight size={20} aria-hidden="true" />
                 </Link>
               ))}
+            <Link to="/networking-rehberi">
+              Networking rehberi <ArrowUpRight size={20} aria-hidden="true" />
+            </Link>
             <Link to="/etkinlikler">
               Bütün etkinlikler <ArrowUpRight size={20} aria-hidden="true" />
             </Link>

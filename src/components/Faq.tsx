@@ -1,11 +1,16 @@
 import { Plus } from "lucide-react";
 import { RevealText } from "@/components/HomeMotion";
+import { faqStructuredData, serializeStructuredData } from "@/lib/structured-data";
 
 export type FaqItem = { q: string; a: string };
 
 export function Faq({ items, title = "aklında ne var?" }: { items: FaqItem[]; title?: string }) {
   return (
     <section className="fq">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeStructuredData(faqStructuredData(items)) }}
+      />
       <div className="ev-in">
         <h2>
           <RevealText text={title} effect="rise" />
