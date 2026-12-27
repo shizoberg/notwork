@@ -4,26 +4,19 @@ type Photo = { file: string; label: string; alt: string; y: number };
 
 // The photo pool of the ticket pages, from the 11 October night in İzmir. To add a photo, put the
 // file in public/community/ekim and add a line. `y` keeps the faces in the wide crop on phones.
-const smiles: Photo[] = [
-  { file: "08844", label: "ekip", alt: "Barın önünde gülümseyen dört kişi", y: 36 },
-  { file: "08906", label: "kurabiye", alt: "Ellerinde kurabiyeyle gülen üç kişi", y: 42 },
-  { file: "08923", label: "hep birlikte", alt: "Yan yana gülümseyen üç kişi", y: 32 },
-  { file: "08953", label: "selfie", alt: "Birlikte selfie çeken üç kişi", y: 38 },
-  { file: "08959", label: "kahkaha", alt: "Kurabiyelerin arkasında kahkaha atan biri", y: 47 },
-  { file: "09402", label: "röportaj", alt: "Sahne önünde gülerek röportaj veren iki kişi", y: 53 },
-  { file: "09407", label: "masa", alt: "Bahçede bir masada gülüşen üç kişi", y: 47 },
-  { file: "09453", label: "notcookies", alt: "Elinde fırın eldiveniyle gülümseyen biri", y: 26 },
+// Every photo shows someone on stage with a microphone.
+const speakers: Photo[] = [
+  { file: "09096", label: "hikaye", alt: "Sahnede mikrofonla hikayesini anlatan biri", y: 24 },
+  { file: "09351", label: "sahne", alt: "Sahnede elinde mikrofonla konuşan biri", y: 28 },
+  { file: "09391", label: "sunum", alt: "Sahnede iki kişi, biri mikrofonla konuşuyor", y: 36 },
+  { file: "09402", label: "röportaj", alt: "Sahnede mikrofonla gülerek konuşan iki kişi", y: 53 },
 ];
-const crowds: Photo[] = [
-  { file: "08922", label: "bahçe", alt: "Bahçede masa etrafında oturan katılımcılar", y: 47 },
-  { file: "08951", label: "tanışma", alt: "Bahçede sohbet eden kalabalık bir grup", y: 53 },
-  { file: "08992", label: "salon", alt: "Salonu dolduran dinleyiciler", y: 75 },
-  {
-    file: "09394",
-    label: "networking",
-    alt: "Salonda ayakta ve oturarak sohbet eden kalabalık",
-    y: 80,
-  },
+const hall: Photo[] = [
+  { file: "08983", label: "salon", alt: "Mikrofonla konuşan biri ve onu izleyen salon", y: 60 },
+  { file: "08968", label: "ön sıra", alt: "Ön sıradan, sahnede mikrofonla konuşan biri", y: 47 },
+  { file: "08967", label: "ekran", alt: "Dinleyicilerin önünde mikrofonla konuşan biri", y: 47 },
+  { file: "08980", label: "dinleyiciler", alt: "Sahnede mikrofonla sunum yapan biri", y: 39 },
+  { file: "08985", label: "sahne önü", alt: "Dolu salonda sahnede mikrofonla konuşan biri", y: 50 },
 ];
 
 const shuffled = <T>(list: T[]) =>
@@ -32,14 +25,14 @@ const shuffled = <T>(list: T[]) =>
     .sort((a, b) => a.order - b.order)
     .map(({ item }) => item);
 
-/** Five photos for one visit: a smile first, then two more smiles and two crowds, mixed. */
+/** Five photos for one visit: a speaker up close first, then two more and two from the hall. */
 export function pickEventPhotos() {
-  const [first, ...rest] = shuffled(smiles);
-  return [first, ...shuffled([...rest.slice(0, 2), ...shuffled(crowds).slice(0, 2)])];
+  const [first, ...rest] = shuffled(speakers);
+  return [first, ...shuffled([...rest.slice(0, 2), ...shuffled(hall).slice(0, 2)])];
 }
 
 /** The same five every time, for search engines and link previews. */
-export const fixedEventPhotos = [...smiles.slice(1, 4), ...crowds.slice(1, 3)];
+export const fixedEventPhotos = [...speakers.slice(0, 3), ...hall.slice(0, 2)];
 
 /** The photo row of a ticket page: a photo, the drawing of the night, more photos, an interview. */
 export function ticketGallery(

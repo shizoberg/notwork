@@ -11,9 +11,9 @@ import { eventConfig as sahne } from "./22-kasim";
 const slides = {
   corner: "Olmayan işleri konuşup tanışıyoruz",
   drawing: {
-    src: "/gece/akis-sahne.jpg",
-    label: "gece akışı",
-    alt: "Gece akışı: 3 başarısız kariyer hikayesi, istersen mikrofon sende, Match grubunu bulur, yeni insanlarla sohbet",
+    src: "/gece/sahne-akisi.jpg",
+    label: "sahne akışı",
+    alt: "notwork sahne akışı: 3 başarısız kariyer hikayesi, istersen mikrofon sende, Match grubunu bulur, yeni insanlarla sohbet",
     hideCaption: true,
   },
   interview: interviewSlide(
