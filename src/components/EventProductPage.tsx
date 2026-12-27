@@ -5,11 +5,13 @@ import { InterviewReels } from "@/components/InterviewReels";
 import { DrinkIcons, EarlyCard, EventCountdown } from "@/components/TicketExtras";
 import { formatLira } from "@/lib/biletimgo-tickets";
 import { photoSizes } from "@/lib/photo";
+import { calendarEvent, googleCalendarUrl } from "@/lib/event-calendar";
 import { isUpcoming } from "@/lib/site-events";
 import {
   ArrowLeft,
   ArrowRight,
   CalendarDays,
+  CalendarPlus,
   Check,
   ExternalLink,
   Send,
@@ -457,6 +459,7 @@ function PurchasePanel({
   onTicketChange: (id: string) => void;
   onTicketRedirect: () => void;
 }) {
+  const calendar = config.ended ? undefined : calendarEvent(eventPath);
   return (
     <aside className="min-w-0 lg:sticky lg:top-24">
       <div className="ep-panel rounded-[1.55rem] border border-white/90 bg-white/85 p-4 shadow-[0_20px_60px_rgba(15,45,50,0.1)] backdrop-blur-xl sm:rounded-[2rem] sm:p-7 sm:shadow-[0_25px_80px_rgba(15,45,50,0.12)] lg:rounded-[2.5rem]">
@@ -542,6 +545,26 @@ function PurchasePanel({
         </div>
         {config.venueAddress && (
           <p className="mt-1 text-sm leading-snug text-muted-foreground">{config.venueAddress}</p>
+        )}
+        {calendar && (
+          <details className="ep-calendar">
+            <summary>
+              <CalendarPlus size={14} aria-hidden="true" /> <u>Takvime ekle</u>
+            </summary>
+            <div>
+              <a
+                href={googleCalendarUrl(calendar)}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-analytics-label={`${config.date} Google Takvim`}
+              >
+                Google Takvim
+              </a>
+              <a href={calendar.file} data-analytics-label={`${config.date} Apple veya Outlook`}>
+                Apple / Outlook
+              </a>
+            </div>
+          </details>
         )}
         {config.story && <StoryLink />}
         {!config.english && !config.german && <TicketMatchTeaser />}

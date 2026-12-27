@@ -7,7 +7,7 @@ export type SiteEvent = {
   city: string;
   venue: string;
   time?: string;
-  /** When the night ends. With `time` it tells search engines when the event is. */
+  /** When the night ends. Calendars and search engines get it with `time`. */
   endTime?: string;
   /** Lowest ticket price, shown on the upcoming card. */
   price?: string;
