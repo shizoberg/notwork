@@ -10,6 +10,32 @@
     "public/community/*.jpg",
   ]
 
+# Photos rarely change. Browsers keep them for a day and check for a newer one in the background.
+[[headers]]
+  for = "/community/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+[[headers]]
+  for = "/gece/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+[[headers]]
+  for = "/home/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+[[headers]]
+  for = "/interviews/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+[[headers]]
+  for = "/brand/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
 # Nodes moved to its own domain. Keep deep links and avoid duplicate copies.
 [[redirects]]
   from = "/nodes2"

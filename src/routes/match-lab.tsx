@@ -113,7 +113,7 @@ function MatchLabPage() {
                 </div>
 
                 <h1 className="mt-4 max-w-3xl font-display text-[2.7rem] font-black leading-[0.88] tracking-[-0.07em] sm:mt-6 sm:text-7xl lg:text-[6.2rem]">
-                  ntw.match.lab
+                  ntw.match.lab{" "}
                   <span className="ml-2 inline-block align-top text-base font-black tracking-normal text-[#8ee4e8] sm:ml-3 sm:text-xl">
                     v1.0
                   </span>

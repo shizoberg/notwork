@@ -1,3 +1,4 @@
+import { photoSizes } from "@/lib/photo";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Play } from "lucide-react";
 import { useState } from "react";
@@ -88,7 +89,7 @@ export function AboutNotwork({ language }: { language: Language }) {
       <SiteNav german={language === "de"} />
       <main className="home ab">
         <section className="ab-top">
-          <img src={photo(25)} alt={t.group} fetchPriority="high" />
+          <img src={photo(25)} {...photoSizes(photo(25), "100vw")} alt={t.group} fetchPriority="high" />
           <div className="ev-in">
             <h1>{t.title}</h1>
             <p>{t.intro}</p>
@@ -105,7 +106,7 @@ export function AboutNotwork({ language }: { language: Language }) {
           <ol>
             {t.moments.map(([n, title, text]) => (
               <li key={n}>
-                <img src={photo(n)} alt="" loading="lazy" />
+                <img src={photo(n)} {...photoSizes(photo(n), "(min-width: 768px) 33vw, 100vw")} alt="" loading="lazy" />
                 <h3>{title}</h3>
                 <p>{text}</p>
               </li>
@@ -120,7 +121,7 @@ export function AboutNotwork({ language }: { language: Language }) {
           <ul>
             {t.kinds.map(([n, name, text]) => (
               <li key={n}>
-                <img src={photo(n)} alt="" loading="lazy" />
+                <img src={photo(n)} {...photoSizes(photo(n), "(min-width: 768px) 33vw, 100vw")} alt="" loading="lazy" />
                 <div>
                   <h3>{name}</h3>
                   <p>{text}</p>
@@ -140,7 +141,7 @@ export function AboutNotwork({ language }: { language: Language }) {
             />
           ) : (
             <button type="button" onClick={() => setPlaying(true)}>
-              <img src={photo(18)} alt="" loading="lazy" />
+              <img src={photo(18)} {...photoSizes(photo(18), "(min-width: 768px) 50vw, 100vw")} alt="" loading="lazy" />
               <span className="ab-play">
                 <Play size={34} fill="currentColor" aria-hidden="true" />
               </span>

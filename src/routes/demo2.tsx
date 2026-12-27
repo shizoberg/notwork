@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { createSeo } from "@/lib/seo";
+import { createNoIndexSeo } from "@/lib/seo";
 
 export const Route = createFileRoute("/demo2")({
   head: () =>
-    createSeo({
+    createNoIndexSeo({
       title: "Nodes by notwork · interaktif demo",
       description:
         "Community, Nodes ve Match deneyimini örnek kişilerle keşfet. Profilde NTW2026 koduyla örnek etkinliğe katıl.",

@@ -1,3 +1,4 @@
+import { photoSizes } from "@/lib/photo";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Instagram } from "lucide-react";
 import { useState } from "react";
@@ -128,7 +129,7 @@ function PastNight({ event, language }: { event: SiteEvent; language: Language }
   }).format(new Date(`${event.dateIso}T12:00:00Z`));
   const body = (
     <>
-      <img src={event.image} alt="" loading="lazy" width={52} height={52} />
+      <img src={event.image} {...photoSizes(event.image, "52px")} alt="" loading="lazy" width={52} height={52} />
       <span>
         <strong>{event.title}</strong>
         <time dateTime={event.dateIso}>
@@ -163,7 +164,14 @@ export function UpcomingCard({ event, language }: { event: SiteEvent; language: 
   const days = Math.round((Date.parse(event.dateIso) - Date.parse(todayInTurkey())) / DAY);
   const body = (
     <>
-      <img src={event.image} alt="" width={1080} height={1350} />
+      <img
+        src={event.image}
+        {...photoSizes(event.image, "(min-width: 768px) 400px, 90vw")}
+        alt=""
+        loading="lazy"
+        width={1080}
+        height={1350}
+      />
       <span className="next-card-info">
         <time dateTime={event.dateIso}>
           <b>{part({ day: "numeric" })}</b>

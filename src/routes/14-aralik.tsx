@@ -33,6 +33,6 @@ export const eventConfig: EventProductConfig = {
   ],
 };
 export const Route = createFileRoute('/14-aralik')({
-  head: () => createSeo({title:'14 Aralık notwork Sahne · Geçmiş etkinlik',description:'14 Aralık 2026 Atılım Üniversitesi, Ankara. Başarısızlık hikâyeleri ve networking.',path:'/14-aralik',type:'article'}),
+  head: () => createSeo({title:'14 Aralık notwork Sahne · Geçmiş etkinlik',description:'14 Aralık 2026 Atılım Üniversitesi, Ankara. Başarısızlık hikâyeleri ve networking.',path:'/14-aralik',breadcrumb:[['Etkinlikler','/etkinlikler'],['notwork sahne · 14 Aralık 2026','/14-aralik']],type:'article'}),
   component: () => <PastEventPage title="notwork sahne" date="14 Aralık 2026" venue="Atılım Üniversitesi · Ankara" photos={communityPhotos} whatsappUrl="https://chat.whatsapp.com/CT7X148PDrXLOvcU6BDgVD" />,
 });

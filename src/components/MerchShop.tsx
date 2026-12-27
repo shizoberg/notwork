@@ -1,3 +1,4 @@
+import { photoSizes } from "@/lib/photo";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, Plus } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -67,7 +68,7 @@ function Looks() {
         <ul tabIndex={0} aria-label="Gecelerden fotoğraflar">
           {merchLooks.map((look) => (
             <li key={look.photo}>
-              <img src={`/community/${look.photo}.jpg`} alt={look.alt} loading="lazy" />
+              <img src={`/community/${look.photo}.jpg`} {...photoSizes(`/community/${look.photo}.jpg`, "(min-width: 768px) 33vw, 90vw")} alt={look.alt} loading="lazy" />
               {look.spots.map((spot) => {
                 const product = merch.find((item) => item.id === spot.id)!;
                 const key = `${look.photo}-${spot.id}`;

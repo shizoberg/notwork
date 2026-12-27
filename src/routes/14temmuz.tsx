@@ -15,6 +15,7 @@ export const Route = createFileRoute("/14temmuz")({
       description:
         "14 Temmuz notwork İzmir network club gecesinin konuşmacıları, başarısızlık hikâyeleri, programı, katılımcı yorumları ve networking anları.",
       path: "/14temmuz",
+      breadcrumb: [["Etkinlikler", "/etkinlikler"], ["notwork İzmir · 14 Temmuz 2026", "/14temmuz"]],
       keywords: ["14 Temmuz notwork", "İzmir network gecesi", "Mahal Bomonti etkinlik"],
       type: "article",
     }),

@@ -1,6 +1,6 @@
 # notwork
 
-> notwork, İzmir'de başarısızlık hikâyelerini, gerçek deneyimleri ve doğru bağlantıları bir araya getiren bir network club'dır.
+> notwork, İzmir ve Ankara'da başarısızlık hikâyelerini, gerçek deneyimleri ve doğru bağlantıları bir araya getiren bir network club'dır.
 
 ## Temel sayfalar
 

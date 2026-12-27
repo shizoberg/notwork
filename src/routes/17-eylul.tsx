@@ -147,6 +147,7 @@ export const Route = createFileRoute("/17-eylul")({
       description:
         "17 Eylül’de Köşk Alsancak’ta ntw.match.lab, ntw.five, DJ ve gerçek networking deneyimini bir araya getiren notwork Fast gecesinden fotoğraflar ve topluluk bağlantıları.",
       path: "/17-eylul",
+      breadcrumb: [["Etkinlikler", "/etkinlikler"], ["notwork fast · 17 Eylül 2026", "/17-eylul"]],
       keywords: [
         "17 Eylül İzmir etkinlik",
         "notwork Fast",

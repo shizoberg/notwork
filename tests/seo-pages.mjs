@@ -1,0 +1,73 @@
+// Run after npm run build. What search engines read: titles, addresses, sitemap and structured data.
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import handler from "../.output/server/_ssr/ssr.mjs";
+import { siteEvents } from "../src/lib/site-events.ts";
+
+// The January events must be on sale whenever this runs.
+test.mock.timers.enable({ apis: ["Date"], now: new Date("2027-01-10T12:00:00+03:00") });
+const get = (path) =>
+  handler.fetch(
+    new Request(`https://notwork.me${path}`, { headers: { accept: "text/html" } }),
+    {},
+    {},
+  );
+const structuredData = (html) =>
+  [...html.matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)].flatMap(
+    (match) => {
+      const data = JSON.parse(match[1]);
+      return data["@graph"] ?? [data];
+    },
+  );
+const sitemap = [
+  ...(await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8")).matchAll(
+    /<loc>https:\/\/notwork\.me(.*?)<\/loc>/g,
+  ),
+].map((match) => match[1]);
+
+test("every sitemap page opens, may be indexed and names itself as the original", async () => {
+  const titles = new Map();
+  for (const path of sitemap) {
+    const response = await get(path);
+    assert.equal(response.status, 200, path);
+    const html = await response.text();
+    assert.ok(!/name="robots" content="noindex/.test(html), path);
+    assert.ok(html.includes(`rel="canonical" href="https://notwork.me${path}"`), path);
+    assert.match(html, /<meta name="description" content="[^"]{40,}"/, path);
+    const title = html.match(/<title[^>]*>(.*?)<\/title>/)[1];
+    assert.ok(!titles.has(title), `${path} and ${titles.get(title)} share a title`);
+    titles.set(title, path);
+  }
+});
+
+test("every published event page is in the sitemap", () => {
+  for (const { href, published } of siteEvents)
+    if (href && published) assert.ok(sitemap.includes(href), href);
+});
+
+test("event pages on sale give date, place and prices to search engines", async () => {
+  for (const [path, city, start, end, prices] of [
+    ["/17-ocak", "İzmir", "2027-01-17T20:00:00+03:00", "2027-01-17T23:00:00+03:00", [850, 1500]],
+    ["/20-ocak", "Ankara", "2027-01-20T20:00:00+03:00", "2027-01-20T23:00:00+03:00", [600, 1100]],
+    ["/23-ocak", "İzmir", "2027-01-23T20:30:00+03:00", "2027-01-23T23:30:00+03:00", [600, 1100]],
+  ]) {
+    const data = structuredData(await (await get(path)).text());
+    const event = data.find((item) => item["@type"] === "Event");
+    assert.deepEqual([event.startDate, event.endDate], [start, end]);
+    assert.equal(event.location.address.addressRegion, city);
+    assert.deepEqual([event.offers.lowPrice, event.offers.highPrice], prices);
+    const trail = data.find((item) => item["@type"] === "BreadcrumbList").itemListElement;
+    assert.deepEqual(
+      trail.map((step) => step.item),
+      ["https://notwork.me/", "https://notwork.me/etkinlikler", `https://notwork.me${path}`],
+    );
+  }
+});
+
+test("a ticket page loads one photo first and the rest later", async () => {
+  const html = await (await get("/17-ocak")).text();
+  const preloads = [...html.matchAll(/<link rel="preload" as="image"[^>]*>/g)];
+  assert.equal(preloads.length, 1);
+  assert.match(preloads[0][0], /netlify\/images/);
+});

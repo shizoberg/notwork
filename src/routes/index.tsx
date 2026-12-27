@@ -1,13 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createSeo } from "@/lib/seo";
 import { HomeLanding } from "@/components/HomeLanding";
+import { heroPoster } from "@/components/HomeMotion";
 
 export const Route = createFileRoute("/")({
-  head: () =>
-    createSeo({
-      title: "notwork | Network Club ve Başarısızlık Hikâyeleri",
+  head: () => {
+    const seo = createSeo({
+      title: "notwork | İzmir ve Ankara Networking Geceleri",
       description:
-        "notwork, İzmir’de başarısızlık hikâyelerinin anlatıldığı bir network club. Gerçek deneyimleri dinle, doğru dersleri çıkar ve yeni bağlantılar kur.",
+        "notwork, İzmir ve Ankara’da başarısızlık hikâyelerinin anlatıldığı bir network club. Gerçek deneyimleri dinle, yeni insanlarla tanış, sıradaki geceye biletini al.",
       path: "/",
       keywords: [
         "İzmir network etkinliği",
@@ -16,6 +17,14 @@ export const Route = createFileRoute("/")({
         "girişimcilik hikâyeleri",
         "notwork Sahne İzmir",
       ],
-    }),
+    });
+    return {
+      ...seo,
+      links: [
+        ...seo.links,
+        { rel: "preload", as: "image", href: heroPoster, fetchPriority: "high" as const },
+      ],
+    };
+  },
   component: HomeLanding,
 });

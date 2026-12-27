@@ -4,6 +4,7 @@ import { kulisStory } from "@/components/NightStory";
 import { biletimgoTickets } from "@/lib/biletimgo-tickets";
 import { interviewSlide } from "@/lib/interview-slide";
 import { createSeo } from "@/lib/seo";
+import { ticketPageStructuredData } from "@/lib/structured-data";
 import { eventConfig as sahne } from "./22-kasim";
 
 // Stage photos from earlier notwork nights; the opening one is the empty stage.
@@ -71,13 +72,20 @@ export const eventConfig: EventProductConfig = {
   flow: [],
 };
 
+const description =
+  "İşte yaşadığın mobbingi isimsiz yaz, sahnede birlikte değerlendirelim. Psikolog veya avukat yorumuyla notwork kulis, 23 Ocak 2027'de İzmir Sosyal Sahne'de.";
+
 export const Route = createFileRoute("/23-ocak")({
   head: () =>
     createSeo({
-      title: "notwork kulis · 23 Ocak 2027, İzmir",
-      description:
-        "İşte yaşadığın mobbingi isimsiz yaz, sahnede birlikte değerlendirelim. Psikolog veya avukat yorumuyla notwork kulis, 23 Ocak 2027'de İzmir Sosyal Sahne'de.",
+      title: "23 Ocak İzmir Etkinliği: Mobbing Hikayeleri | notwork kulis",
+      description,
       path: "/23-ocak",
+      breadcrumb: [
+        ["Etkinlikler", "/etkinlikler"],
+        ["notwork kulis · 23 Ocak 2027", "/23-ocak"],
+      ],
+      structuredData: ticketPageStructuredData(eventConfig, "/23-ocak", description),
     }),
   component: () => <EventProductPage config={eventConfig} />,
 });

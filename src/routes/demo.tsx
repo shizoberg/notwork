@@ -24,6 +24,7 @@ export const Route = createFileRoute("/demo")({
   head: () => ({
     meta: [
       { title: "notwork match · interaktif demo" },
+      { name: "robots", content: "noindex, nofollow" },
       {
         name: "description",
         content:
