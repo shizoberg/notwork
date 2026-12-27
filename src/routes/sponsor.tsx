@@ -11,11 +11,11 @@ import { createSeo } from "@/lib/seo";
 export const Route = createFileRoute("/sponsor")({
   head: () =>
     createSeo({
-      title: "İzmir Etkinlik Sponsorluğu | notwork Network Club",
+      title: "Etkinlik Sponsorluğu: İzmir ve Ankara | notwork",
       description:
-        "notwork İzmir network club etkinliklerinde marka deneyimi, ürün yerleştirme, içerik üretimi ve isim sponsorluğu fırsatlarını keşfet.",
+        "notwork’ün İzmir ve Ankara networking etkinliklerinde marka deneyimi, ürün yerleştirme, içerik üretimi ve isim sponsorluğu fırsatlarını keşfet.",
       path: "/sponsor",
-      keywords: ["İzmir etkinlik sponsorluğu", "İzmir marka iş birliği", "networking sponsorluğu"],
+      keywords: ["İzmir etkinlik sponsorluğu", "Ankara etkinlik sponsorluğu", "İzmir marka iş birliği", "networking sponsorluğu"],
     }),
   component: SponsorPage,
 });

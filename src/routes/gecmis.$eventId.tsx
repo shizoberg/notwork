@@ -1,5 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { PastEventPage } from "@/components/PastEventPage";
+import { nightBreadcrumb } from "@/lib/networking-pages";
 import { createSeo } from "@/lib/seo";
 import { archivePhotos, catalogEvents } from "./etkinlikler";
 import { eventConfig } from "./22-kasim";
@@ -17,10 +18,7 @@ export const Route = createFileRoute("/gecmis/$eventId")({
           title: `${loaderData.title} | ${loaderData.date}`,
           description: loaderData.summary,
           path: `/gecmis/${loaderData.id}`,
-          breadcrumb: [
-            ["Etkinlikler", "/etkinlikler"],
-            [loaderData.title, `/gecmis/${loaderData.id}`],
-          ],
+          breadcrumb: nightBreadcrumb("İzmir", loaderData.title, `/gecmis/${loaderData.id}`),
         })
       : {},
   component: function ArchiveEvent() {

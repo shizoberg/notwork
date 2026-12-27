@@ -60,16 +60,36 @@ test("event pages on sale give date, place and prices to search engines", async 
     const trail = data.find((item) => item["@type"] === "BreadcrumbList").itemListElement;
     assert.deepEqual(
       trail.map((step) => step.item),
-      ["https://notwork.me/", "https://notwork.me/etkinlikler", `https://notwork.me${path}`],
+      [
+        "https://notwork.me/",
+        "https://notwork.me/etkinlikler",
+        `https://notwork.me${city === "Ankara" ? "/ankara" : "/izmir"}-networking-etkinligi`,
+        `https://notwork.me${path}`,
+      ],
     );
   }
 });
 
-test("the İzmir page lists the city's dates and every Turkish page links to it", async () => {
-  const html = await (await get("/izmir-networking-etkinligi")).text();
-  assert.ok(html.includes('href="/17-ocak"') && html.includes('href="/23-ocak"'));
-  assert.ok(!html.includes('href="/20-ocak"'), "Ankara does not belong here");
-  assert.ok((await (await get("/")).text()).includes('href="/izmir-networking-etkinligi"'));
+test("each place's page lists only its own nights and every Turkish page links to all of them", async () => {
+  const home = await (await get("/")).text();
+  const nights = ["/17-ocak", "/20-ocak", "/23-ocak", "/19-aralik", "/14-aralik", "/de/12-aralik"];
+  for (const [path, own] of [
+    ["/turkiye-networking-etkinlikleri", nights.slice(0, 5)],
+    ["/izmir-networking-etkinligi", ["/17-ocak", "/23-ocak", "/19-aralik"]],
+    ["/ankara-networking-etkinligi", ["/20-ocak", "/14-aralik"]],
+    ["/munih-networking-etkinligi", ["/de/12-aralik"]],
+  ]) {
+    const html = await (await get(path)).text();
+    // The menu shows upcoming nights of every city, so only the page's own content counts.
+    const main = html.split("<main")[1].split("</main>")[0];
+    assert.deepEqual(
+      nights.filter((night) => main.includes(`href="${night}"`)),
+      own,
+      path,
+    );
+    assert.ok(sitemap.includes(path), path);
+    assert.ok(home.includes(`href="${path}"`), path);
+  }
 });
 
 test("a ticket page answers the usual questions while tickets are on sale", async () => {

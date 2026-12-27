@@ -4,6 +4,7 @@ import { sahneStory } from "@/components/NightStory";
 import { biletimgoTickets } from "@/lib/biletimgo-tickets";
 import { fixedEventPhotos, pickEventPhotos, ticketGallery } from "@/lib/event-photos";
 import { interviewSlide } from "@/lib/interview-slide";
+import { nightBreadcrumb } from "@/lib/networking-pages";
 import { createSeo } from "@/lib/seo";
 import { ticketPageStructuredData } from "@/lib/structured-data";
 import { eventConfig as sahne } from "./22-kasim";
@@ -74,10 +75,7 @@ export const Route = createFileRoute("/20-ocak")({
       title: "20 Ocak Ankara Networking Etkinliği | notwork sahne",
       description,
       path: "/20-ocak",
-      breadcrumb: [
-        ["Etkinlikler", "/etkinlikler"],
-        ["notwork sahne · 20 Ocak 2027", "/20-ocak"],
-      ],
+      breadcrumb: nightBreadcrumb("Ankara", "notwork sahne · 20 Ocak 2027", "/20-ocak"),
       structuredData: ticketPageStructuredData(eventConfig, "/20-ocak", description),
     }),
   component: TicketPage,

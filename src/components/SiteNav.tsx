@@ -27,6 +27,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { UpcomingCard } from "@/components/HomeAgenda";
+import { networkingPages } from "@/lib/networking-pages";
 import { splitSiteEvents } from "@/lib/site-events";
 import { COOKIE_CONSENT_OPEN_EVENT } from "@/lib/privacy-choice";
 import { withEventSelection } from "@/lib/event-registry";
@@ -405,10 +406,16 @@ export function SiteFooter({ german = false }: { german?: boolean } = {}) {
             <Mail size={24} />
           </a>
         </nav>
+        {!english && !german && (
+          <div className="site-foot-legal site-foot-places">
+            {networkingPages.map((page) => (
+              <Link key={page.path} to={page.path}>
+                {page.label}
+              </Link>
+            ))}
+          </div>
+        )}
         <div className="site-foot-legal">
-          {!english && !german && (
-            <Link to="/izmir-networking-etkinligi">İzmir networking etkinliği</Link>
-          )}
           <Link to={path("/kvkk")}>{english ? "Privacy" : german ? "Datenschutz" : "KVKK"}</Link>
           <Link to={path("/acik-riza")}>
             {english ? "Consent" : german ? "Einwilligung" : "Açık rıza"}

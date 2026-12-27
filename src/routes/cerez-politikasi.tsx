@@ -6,9 +6,9 @@ import { createSeo } from "@/lib/seo";
 export const Route = createFileRoute("/cerez-politikasi")({
   head: () =>
     createSeo({
-      title: "Çerez Politikası | notwork İzmir",
+      title: "Çerez Politikası | notwork",
       description:
-        "notwork İzmir web sitesinde kullanılan zorunlu, analitik ve pazarlama çerezleri ile Meta Pixel, OpenAI Measurement Pixel ve tercih yönetimi hakkında bilgi.",
+        "notwork web sitesinde kullanılan zorunlu, analitik ve pazarlama çerezleri ile Meta Pixel, OpenAI Measurement Pixel ve tercih yönetimi hakkında bilgi.",
       path: "/cerez-politikasi",
       keywords: ["notwork çerez politikası", "notwork gizlilik"],
     }),

@@ -28,9 +28,9 @@ const events = [
 export const Route = createFileRoute("/etkinlik-degerlendirme")({
   head: () =>
     createSeo({
-      title: "notwork İzmir Etkinliğini Değerlendir",
+      title: "notwork Etkinliğini Değerlendir",
       description:
-        "Katıldığın notwork İzmir network club etkinliğini seç; fotoğrafını ekle, yorumunu yaz ve deneyimini 5 yıldız üzerinden puanla.",
+        "İzmir, Ankara veya Münih’te katıldığın notwork etkinliğini seç; fotoğrafını ekle, yorumunu yaz ve deneyimini 5 yıldız üzerinden puanla.",
       path: "/etkinlik-degerlendirme",
       keywords: ["notwork yorum", "İzmir etkinlik yorumu", "network etkinliği değerlendirme"],
     }),

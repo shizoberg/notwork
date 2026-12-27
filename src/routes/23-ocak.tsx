@@ -4,6 +4,7 @@ import { kulisStory } from "@/components/NightStory";
 import { biletimgoTickets } from "@/lib/biletimgo-tickets";
 import { fixedEventPhotos, pickEventPhotos, ticketGallery } from "@/lib/event-photos";
 import { interviewSlide } from "@/lib/interview-slide";
+import { nightBreadcrumb } from "@/lib/networking-pages";
 import { createSeo } from "@/lib/seo";
 import { ticketPageStructuredData } from "@/lib/structured-data";
 import { eventConfig as sahne } from "./22-kasim";
@@ -74,10 +75,7 @@ export const Route = createFileRoute("/23-ocak")({
       title: "23 Ocak İzmir Etkinliği: Mobbing Hikayeleri | notwork kulis",
       description,
       path: "/23-ocak",
-      breadcrumb: [
-        ["Etkinlikler", "/etkinlikler"],
-        ["notwork kulis · 23 Ocak 2027", "/23-ocak"],
-      ],
+      breadcrumb: nightBreadcrumb("İzmir", "notwork kulis · 23 Ocak 2027", "/23-ocak"),
       structuredData: ticketPageStructuredData(eventConfig, "/23-ocak", description),
     }),
   component: TicketPage,
