@@ -13,12 +13,16 @@ const openers: Photo[] = [
   },
   { file: "8", label: "sahne", alt: "Sahnede mikrofonla sohbet eden iki kişi", y: 33 },
 ];
+const hall: Photo = {
+  file: "27",
+  label: "salon",
+  alt: "Dolu salonda gülümseyen katılımcılar",
+  y: 85,
+};
 const crowds: Photo[] = [
   { file: "25", label: "hep birlikte", alt: "Gecenin sonunda çekilen toplu fotoğraf", y: 78 },
   { file: "20", label: "bahçe", alt: "Bahçede sohbet eden kalabalık", y: 83 },
-  { file: "27", label: "salon", alt: "Dolu salonda gülümseyen katılımcılar", y: 85 },
   { file: "3", label: "networking", alt: "Işıkların altında sohbet eden katılımcılar", y: 30 },
-  { file: "ekim/08951", label: "tanışma", alt: "Bahçede sohbet eden bir grup", y: 53 },
   { file: "ekim/09394", label: "sohbet", alt: "Salonda ayakta sohbet eden kalabalık", y: 80 },
 ];
 const smiles: Photo[] = [
@@ -39,14 +43,15 @@ const shuffled = <T>(list: T[]) =>
     .sort((a, b) => a.order - b.order)
     .map(({ item }) => item);
 
-/** Five photos for one visit: the same two openers, then two crowds and a smile, mixed. */
+/** Five photos for one visit: the same two openers and full hall, then a crowd and a smile, mixed. */
 export const pickEventPhotos = () => [
   ...openers,
-  ...shuffled([...shuffled(crowds).slice(0, 2), ...shuffled(smiles).slice(0, 1)]),
+  hall,
+  ...shuffled([shuffled(crowds)[0], shuffled(smiles)[0]]),
 ];
 
 /** The same five every time, for search engines and link previews. */
-export const fixedEventPhotos = [...openers, ...crowds.slice(0, 2), smiles[0]];
+export const fixedEventPhotos = [...openers, hall, crowds[0], smiles[0]];
 
 /** The photo row of a ticket page: two photos, the drawing of the night, more photos, an interview. */
 export function ticketGallery(
