@@ -37,7 +37,7 @@ test("ticket pages offer matching before the tickets", async () => {
     assert.ok(page.includes('id="deneyim"') && page.includes('href="#deneyim"'));
     assert.ok(page.includes('id="primary-ticket-cta"') && page.includes('id="uygulama"'));
     assert.ok(page.indexOf('class="ep-teaser"') < page.indexOf('id="biletler"'));
-    assert.equal(page.includes("uzman yorumlar"), path === "/23-ocak");
+    assert.equal(page.includes("Uzman yorumlar"), path === "/23-ocak");
     // The sahne video: fourth in the photo row, and a button at the end of the story.
     const thumbs = page.split('class="ep-thumbs')[1].split("</aside>")[0].split("<img ");
     assert.equal(thumbs[4].includes("sahne-tanitim-poster"), path !== "/23-ocak");

@@ -10,11 +10,11 @@ import { eventConfig as sahne } from "./22-kasim";
 
 const slides = {
   opener: "22" as const,
-  corner: "İşte yaşananı isimsiz konuşuyoruz",
+  corner: "Hikayeler gerçek, isimler gizli.",
   drawing: {
-    src: "/gece/kulis-akisi.jpg",
+    src: "/gece/kulis-program.jpg",
     label: "kulis akışı",
-    alt: "notwork kulis akışı: Yaşadığını isimsiz yaz, İrem okur uzman yorumlar, komik sorularla gülme arası, Match ile yeni insanlar",
+    alt: "notwork kulis akışı: Hikayeni isimsiz paylaşırsın, İrem okur konuk yorumlar, komik sorularla mikrofon sana uzatılır, Match ile sohbet devam eder",
     hideCaption: true,
   },
   interview: interviewSlide(
@@ -30,7 +30,7 @@ export const eventConfig: EventProductConfig = {
   imageTitle: "notwork kulis",
   imageSubtitle: "23 ocak · izmir",
   titleLines: ["notwork kulis"],
-  titleSubtitle: undefined,
+  titleSubtitle: "Yan Hak Olarak: Akıl Sağlığı",
   date: "23 Ocak 2027",
   day: "Cumartesi",
   time: "20.30–23.30",
@@ -41,9 +41,15 @@ export const eventConfig: EventProductConfig = {
   venuePending: false,
   capacityLabel: "İzmir",
   description:
-    "İşte yaşadığın mobbingi isimsiz yaz, sahnede birlikte değerlendirelim. Bir psikolog veya avukat da ikinci yorumu yapsın.",
-  descriptionContent: undefined,
-  tags: ["Mobbing hikayeleri", "Uzman yorumu"],
+    "Hikayeler gerçek, isimler gizli. İş hayatında yaşadığımız ama konuşamadığımız ne varsa Kulis’te konuşuyoruz. Sen yazıyorsun, uzmanlar yorumluyor.",
+  descriptionContent: (
+    <>
+      <strong className="font-semibold text-foreground">Hikayeler gerçek, isimler gizli.</strong> İş
+      hayatında yaşadığımız ama konuşamadığımız ne varsa Kulis’te konuşuyoruz. Sen yazıyorsun,
+      uzmanlar yorumluyor.
+    </>
+  ),
+  tags: [],
   gallery: ticketGallery(fixedEventPhotos, slides),
   tickets: biletimgoTickets({
     slug: "notwork-kulis-izmir-23-ocak",
@@ -63,7 +69,7 @@ export const eventConfig: EventProductConfig = {
 };
 
 const description =
-  "İşte yaşadığın mobbingi isimsiz yaz, sahnede birlikte değerlendirelim. Psikolog veya avukat yorumuyla notwork kulis, 23 Ocak 2027'de İzmir Sosyal Sahne'de.";
+  "İş hayatında yaşadığımız ama konuşamadığımız ne varsa notwork kulis'te konuşuyoruz. Hikayeler gerçek, isimler gizli. 23 Ocak 2027, İzmir Sosyal Sahne.";
 
 export const Route = createFileRoute("/23-ocak")({
   // Picked on the server, so every visit opens with other photos.
@@ -71,7 +77,7 @@ export const Route = createFileRoute("/23-ocak")({
   staleTime: Infinity,
   head: () =>
     createSeo({
-      title: "23 Ocak İzmir Etkinliği: Mobbing Hikayeleri | notwork kulis",
+      title: "23 Ocak İzmir Etkinliği: Yan Hak Olarak Akıl Sağlığı | notwork kulis",
       description,
       path: "/23-ocak",
       breadcrumb: nightBreadcrumb("İzmir", "notwork kulis · 23 Ocak 2027", "/23-ocak"),
