@@ -6097,9 +6097,13 @@ html[data-notwork-entry-ready="true"] .event-entry-dock {
 /* Attendee interviews */
 .iv { padding: 52px 0; background: #0d181d; color: #fff; }
 .iv > ul { display: flex; gap: 12px; max-width: 1280px; margin: 22px auto 0; padding: 0 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 16px; scrollbar-width: none; list-style: none; }
+.iv > ul { scroll-behavior: smooth; }
+.iv-head > div { display: none; }
+.iv-head button { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px; background: #7fe3dd; color: #0d181d; transition: transform .16s; } .iv-head button:active { transform: scale(.94); }
+.iv-head button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .iv li { flex: 0 0 44%; scroll-snap-align: start; }
 .iv li > button { position: relative; display: block; width: 100%; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 16px; background: #1b3037; }
-.iv li video { width: 100%; height: 100%; object-fit: cover; }
+.iv li :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .iv li span { position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px; background: #7fe3dd; color: #0d181d; }
 .iv li > button:focus-visible { outline: 3px solid #7fe3dd; outline-offset: 3px; }
 .iv li > button { transition: opacity .15s .3s; } .iv li > button[data-state="open"] { opacity: 0; transition: none; }
@@ -6108,6 +6112,13 @@ html[data-notwork-entry-ready="true"] .event-entry-dock {
 .iv-player[data-state="closed"] { animation: iv-shrink .34s cubic-bezier(.3, 0, .1, 1) both; }
 .iv-shade[data-state="closed"] { animation: iv-out .34s ease both; }
 .iv-player > video { display: block; width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+/* A wide film keeps its shape and has the controls (104px) below it, so they never cover a face.
+   The frozen card picture lies exactly where the card was cut from the film. */
+.iv-wide { width: min(94vw, calc((86svh - 104px) * 16 / 9)); aspect-ratio: auto; clip-path: inset(0 round 22px); animation-name: iv-grow-wide; }
+.iv-wide[data-state="closed"] { animation-name: iv-shrink-wide; }
+.iv-wide > video { height: auto; aspect-ratio: 16 / 9; object-fit: contain; object-position: var(--at, 50%) 50%; }
+.iv-wide > .iv-controls { position: static; height: 104px; padding: 6px 14px 14px; background: none; }
+.iv-wide > :is(.iv-paused, .iv-wait) { top: calc(50% - 52px); }
 .iv-player > :is(.np-close, .iv-controls) { animation: iv-fade .3s .25s ease both; }
 .iv-player[data-state="closed"] > :is(.np-close, .iv-controls, .iv-paused) { opacity: 0; animation: none; }
 .iv-controls { position: absolute; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2px 12px; padding: 64px 14px 14px; background: linear-gradient(0deg, #0d181de6, #0d181d00); pointer-events: none; }
@@ -6126,10 +6137,12 @@ html[data-notwork-entry-ready="true"] .event-entry-dock {
 .iv-wait { width: 40px; height: 40px; margin: -20px 0 0 -20px; }
 @keyframes iv-grow { from { transform: translate(calc(-50% + var(--x, 0px)), calc(-50% + var(--y, 0px))) scale(var(--s, .9)); } }
 @keyframes iv-shrink { to { transform: translate(calc(-50% + var(--x, 0px)), calc(-50% + var(--y, 0px))) scale(var(--s, .9)); } }
+@keyframes iv-grow-wide { from { clip-path: inset(0 var(--r, 0px) 104px var(--l, 0px) round 22px); transform: translate(calc(-50% + var(--x, 0px)), calc(-50% + var(--y, 0px))) scale(var(--s, .9)); } }
+@keyframes iv-shrink-wide { to { clip-path: inset(0 var(--r, 0px) 104px var(--l, 0px) round 22px); transform: translate(calc(-50% + var(--x, 0px)), calc(-50% + var(--y, 0px))) scale(var(--s, .9)); } }
 @keyframes iv-out { to { opacity: 0; } }
 @keyframes iv-fade { from { opacity: 0; } }
 @keyframes iv-pop { from { opacity: 0; transform: scale(.7); } }
-@media (prefers-reduced-motion: reduce) { .iv-player { animation-name: iv-fade; } .iv-player[data-state="closed"] { animation-name: iv-out; } .iv-paused { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .iv > ul { scroll-behavior: auto; } .iv-player { animation-name: iv-fade; } .iv-player[data-state="closed"] { animation-name: iv-out; } .iv-paused { animation: none; } }
 
 /* Questions */
 .fq { padding: 52px 0 56px; background: #d6c1ff; color: #0d181d; }
@@ -6141,7 +6154,8 @@ html[data-notwork-entry-ready="true"] .event-entry-dock {
 .fq details[open] summary svg { transform: rotate(45deg); }
 .fq details p { max-width: 58ch; margin: 0; padding: 0 40px 20px 0; font-size: 17px; line-height: 1.5; }
 @media (min-width: 768px) {
-  .iv { padding: 64px 0; } .iv > ul { gap: 20px; margin-top: 30px; padding: 0 32px; } .iv li { flex: 1 1 0; }
+  .iv { padding: 64px 0; } .iv > ul { gap: 20px; margin-top: 30px; padding: 0 32px; scroll-padding-left: 32px; } .iv li { flex: 0 0 calc((100% - 60px) / 4); }
+  .iv-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; } .iv-head > div { display: flex; gap: 8px; }
   .fq { padding: 64px 0; } .fq .ev-in { display: grid; grid-template-columns: 5fr 7fr; gap: 60px; } .fq .ev-in > div { margin-top: 0; } .fq summary { min-height: 66px; font-size: 20px; }
 }
 /* The answer grows from zero height and shrinks back; browsers without ::details-content just toggle. */
