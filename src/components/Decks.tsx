@@ -425,7 +425,7 @@ function KulisDeck() {
       <Opening
         tone="curtain"
         title="kulis"
-        text="İşte yaşanan mobbingi isimsiz yazıyor, sahnede birlikte konuşuyoruz."
+        text="İş hayatının konuşulmayanlarını isimsiz yazıyor, sahnede birlikte konuşuyoruz."
         image="/community/22.jpg"
         next="inanc"
       />

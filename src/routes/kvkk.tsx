@@ -96,7 +96,7 @@ const sections = [
     id: "kulis",
     title: "notwork kulis yazıları",
     body: [
-      "Kulis gecesinde iş hayatında yaşadığın mobbingi isimsiz yazabilirsin. Yazmak isteğe bağlıdır. Yazını önce notwork ekibi okur; onaylanan yazılar sahne ekranında gösterilir, sahnede konuşulur ve etkinliğe katılan psikolog veya avukat tarafından yorumlanabilir. Bu yorum kişisel danışmanlık yerine geçmez.",
+      "Kulis gecesinde iş hayatında yaşadıklarını isimsiz yazabilirsin. Yazmak isteğe bağlıdır. Yazını önce notwork ekibi okur; onaylanan yazılar sahne ekranında gösterilir, sahnede konuşulur ve etkinliğe katılan psikolog veya avukat tarafından yorumlanabilir. Bu yorum kişisel danışmanlık yerine geçmez.",
       "Kendinin veya başkasının adını, şirketini, iletişim veya sağlık bilgisini yazma. Ekip, kişiyi tanıtabilecek ifadeleri yayından önce çıkarabilir veya yazıyı reddedebilir. Çok özel ayrıntılar, isim olmasa da seni tanıyan birine kim olduğunu düşündürebilir.",
       "Gönderdikten sonra sayfayı kapatmadan yazını geri çekebilirsin. Sayfayı kapattıktan sonra hangi yazının sana ait olduğunu bilemeyiz; silinmesini istersen yazının metnini bize iletmen gerekir. Yazılar en geç 30 gün içinde otomatik silinir. Kulis yazma, onay ve sahne sayfalarında analiz veya reklam aracı çalışmaz.",
     ],
@@ -144,7 +144,7 @@ function KvkkPage() {
       page="/kvkk"
       title="KVKK aydınlatma metni"
       lead="Hangi veriyi neden kullandığımızı ve neleri seçebileceğini burada bulursun."
-      updated="24 Aralık 2026"
+      updated="29 Aralık 2026"
       short={[
         "Kart bilgin notwork.me’ye girilmez, ödemeyi biletimGO alır.",
         "Kulis yazılarında adını, telefonunu veya e-postanı istemeyiz.",

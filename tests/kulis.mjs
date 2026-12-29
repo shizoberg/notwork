@@ -97,7 +97,7 @@ test("pages render, private ones stay out of search", async () => {
     assert.ok((await response.text()).includes("noindex"));
   }
   for (const [path, words] of [
-    ["/kvkk", ["notwork kulis yazıları", "Telegram", "24 Aralık 2026"]],
+    ["/kvkk", ["notwork kulis yazıları", "Telegram", "29 Aralık 2026"]],
     ["/acik-riza", ["Kulis yazısının", "24 Aralık 2026"]],
     ["/cerez-politikasi", ["_fbp", "24 Aralık 2026"]],
   ]) {

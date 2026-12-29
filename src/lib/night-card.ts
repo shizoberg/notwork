@@ -54,7 +54,7 @@ export const wishes = [
     emoji: "🤫",
     answer: "Kimsenin konuşmadığı bir konu",
     night: "kulis",
-    why: "İsimsiz yazılan mobbing hikayeleri sahnede konuşulur.",
+    why: "İş hayatının konuşulmayanları sahnede isimsiz konuşulur.",
   },
   {
     id: "insan",

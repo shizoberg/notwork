@@ -135,7 +135,7 @@ const formats = [
     emoji: "🎭",
     event: "notwork kulis",
     items: [
-      { photo: 5, title: "İsimsiz yaz", text: "İşte yaşadığın mobbingi telefonundan gönder." },
+      { photo: 5, title: "İsimsiz yaz", text: "İşte yaşadığın sorunu telefonundan gönder." },
       { photo: 22, title: "Sahnede okunsun", text: "Yazın ekrana gelir, adın gelmez." },
       { photo: 7, title: "Salon cevap versin", text: "Aynısını yaşayanlar ne yaptığını anlatır." },
       { photo: 23, title: "Uzman yorumu", text: "Psikolog veya avukat ikinci yorumu yapar." },

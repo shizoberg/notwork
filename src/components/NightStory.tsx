@@ -44,7 +44,7 @@ const Quote = ({ from, children }: { from: string; children: ReactNode }) => (
   </p>
 );
 
-const mobbing =
+const story =
   "Toplantılarda sözüm sürekli kesiliyordu. Bir hafta sonra fikrimi başkası sunuyordu.";
 const reply = "Aynısını yaşadım. Fikrimi önce yazılı paylaşmaya başladım.";
 const problem = "İlk müşterimi nasıl bulurum?";
@@ -66,12 +66,12 @@ const kulisStory: Story = {
       title: "kimliğin %100 güvende",
       text: "Salondaki yerinden, telefonunla yazarsın. Adın görünmez, önce ekibimiz okur.",
       screen: <strong>yaşadığını isimsiz yaz</strong>,
-      phone: { label: "İsimsiz", text: mobbing, send: "Gönder" },
+      phone: { label: "İsimsiz", text: story, send: "Gönder" },
     },
     {
       title: "bir hikaye sahneye çıkar",
       text: "Ekranda isimsiz bir hikaye belirir. Kimin yazdığını kimse bilmez, hep birlikte konuşuruz.",
-      screen: <Quote from="İsimsiz">{mobbing}</Quote>,
+      screen: <Quote from="İsimsiz">{story}</Quote>,
       lit: [1],
     },
     {
