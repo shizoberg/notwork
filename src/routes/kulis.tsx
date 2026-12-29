@@ -7,7 +7,7 @@ export const Route = createFileRoute("/kulis")({
   head: () =>
     createNoIndexSeo({
       title: "notwork kulis | yaşadığını yaz",
-      description: "İşte yaşadığın mobbingi isimsiz yaz.",
+      description: "İş hayatında yaşadıklarını isimsiz yaz.",
       path: "/kulis",
     }),
   component: KulisWrite,
@@ -99,7 +99,8 @@ function KulisWrite() {
             Yazımı geri çek
           </button>
           <p className="ku-small">
-            Mobbing için destek almak istersen <a href="tel:170">ALO 170</a>’i arayabilirsin.
+            İşteki bir sorun için destek almak istersen <a href="tel:170">ALO 170</a>’i
+            arayabilirsin.
           </p>
         </>
       ) : (

@@ -63,7 +63,7 @@ export function Deck() {
         id="kulis"
         photo={22}
         title="kulis"
-        intro="İşte yaşanan mobbingi isimsiz yazdığın, sahnede birlikte konuştuğumuz gece."
+        intro="İş hayatının konuşulmayanlarını isimsiz yazdığın, sahnede birlikte konuştuğumuz gece."
         points={["Adın hiç görünmez", "Salon cevap verir", "Psikolog veya avukat yorumlar"]}
       />
       <TrySlide id="kulis-dene" title="isimsiz yaz" intro="Gönder, sahnede okunsun.">
@@ -267,7 +267,7 @@ function Moments() {
 const nights = [
   { id: "sahne", photo: 14, text: "Başarısızlık hikayeleri dinle, sonra tanış." },
   { id: "fast", photo: 2, text: "Küçük masalarda hızlı tanış, bol bol konuş." },
-  { id: "kulis", photo: 22, text: "Mobbingi isimsiz yaz, sahnede konuşalım." },
+  { id: "kulis", photo: 22, text: "İşteki sorununu isimsiz yaz, sahnede konuşalım." },
 ] as const;
 function Nights() {
   const [open, setOpen] = useState(0);
