@@ -25,6 +25,11 @@ type Scene = {
   swap?: boolean;
 };
 type Story = {
+  /** The headings of the section, when the night words them its own way. */
+  title?: string;
+  tryTitle?: string;
+  /** Under the "try it" heading, one paragraph each. */
+  tryText?: string[];
   seats: { image: string; name?: string }[];
   scenes: Scene[];
   demo?: EventNightDemo;
@@ -45,6 +50,12 @@ const reply = "Aynısını yaşadım. Fikrimi önce yazılı paylaşmaya başlad
 const problem = "İlk müşterimi nasıl bulurum?";
 
 const kulisStory: Story = {
+  title: "Ne deneyimleyeceksin?",
+  tryTitle: "Sen de dene",
+  tryText: [
+    "Hikayeni gönder. Sahnede paylaşalım.",
+    "Sorunlarımızı konuşalım, çözümlerimizi paylaşalım.",
+  ],
   seats: [
     { image: "konuk", name: "Konuk uzman" },
     { image: "irem", name: "İrem" },
@@ -52,8 +63,8 @@ const kulisStory: Story = {
   demo: kulisDemo,
   scenes: [
     {
-      title: "yaşadığını isimsiz yaz",
-      text: "Salondaki yerinden, telefonunla yaz. Adın görünmez, önce ekibimiz okur.",
+      title: "kimliğin %100 güvende",
+      text: "Salondaki yerinden, telefonunla yazarsın. Adın görünmez, önce ekibimiz okur.",
       screen: <strong>yaşadığını isimsiz yaz</strong>,
       phone: { label: "İsimsiz", text: mobbing, send: "Gönder" },
     },
@@ -64,8 +75,8 @@ const kulisStory: Story = {
       lit: [1],
     },
     {
-      title: "uzman yorumlar",
-      text: "Gecenin konuğu bir psikolog veya avukat. Aynı hikayeyi kendi alanından değerlendirir.",
+      title: "Uzman yorumlar",
+      text: "Gecenin uzman konuğuyla sorunlarını konuşur, çözümlerini paylaşırız.",
       screen: (
         <Quote from="Uzman">
           Sürekli susturulmak insana kendinden şüphe ettirir. Sorun sende değil.
@@ -74,20 +85,20 @@ const kulisStory: Story = {
       lit: [0],
     },
     {
-      title: "sen de mesaj at",
-      text: "Mikrofon almana gerek yok. Benzerini yaşadıysan oturduğun yerden yaz.",
+      title: "sen de hikayeni yaz.",
+      text: "Mikrofon almana gerek yok. İş hayatının karanlık yüzüyle tanıştıysan oturduğun yerden isimsiz paylaş.",
       screen: <strong>sen ne yaşadın?</strong>,
       phone: { label: "Mesajın", text: reply, send: "Gönder" },
     },
     {
-      title: "mesajın sahnede",
-      text: "Gönderince ekrana düşer, İrem okur. Sohbet salondan gelenlerle büyür.",
+      title: "hikayen sahnede",
+      text: "Gönderince ekrana düşer, İrem okur. Sohbet salondan gelenlerle büyür. Ortak travmalarımızla eğleniriz.",
       screen: <Quote from="Salondan">{reply}</Quote>,
       lit: [1],
     },
     {
-      title: "biraz da gülelim",
-      text: "İkinci yarıda konuğumuza çoktan seçmeli, komik sorular soruyoruz.",
+      title: "ortak travmalar, ibretlik olaylar",
+      text: "İkinci yarıda çoktan seçmeli sorularımızla iş hayatını tiye alıyoruz.",
       screen: (
         <>
           <p>Patron “biz bir aileyiz” dedi. Ne demek istedi?</p>
@@ -320,7 +331,15 @@ const stories = { kulis: kulisStory, sahne: sahneStory, fast: fastStory };
 
 /** One night on one stage, seen from the audience, that changes as the visitor scrolls. */
 export function NightStory({ night }: { night: keyof typeof stories }) {
-  const { seats, scenes, demo, video } = stories[night];
+  const {
+    title = "ne deneyimleyeceksin?",
+    tryTitle = "sen de dene",
+    tryText = ["Hikayeyi oku, sorunu sor."],
+    seats,
+    scenes,
+    demo,
+    video,
+  } = stories[night];
   const [at, setAt] = useState(0);
   const [seen, setSeen] = useState(false);
   const [people, setPeople] = useState(roles);
@@ -382,7 +401,7 @@ export function NightStory({ night }: { night: keyof typeof stories }) {
   return (
     <section className="kt" id="deneyim" data-night={night}>
       <div className="ev-in">
-        <h2>ne deneyimleyeceksin?</h2>
+        <h2>{title}</h2>
         <div className="kt-grid">
           <div
             className="kt-stage"
@@ -444,12 +463,10 @@ export function NightStory({ night }: { night: keyof typeof stories }) {
         {demo && (
           <div className="kt-try">
             <div>
-              <h2>sen de dene</h2>
-              <p>
-                {night === "kulis"
-                  ? "Bir örnek gönder, sahnede nasıl karşılandığını gör."
-                  : "Hikayeyi oku, sorunu sor."}
-              </p>
+              <h2>{tryTitle}</h2>
+              {tryText.map((text) => (
+                <p key={text}>{text}</p>
+              ))}
             </div>
             <NightDemo {...demo} />
           </div>

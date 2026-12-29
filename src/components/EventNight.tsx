@@ -13,8 +13,8 @@ const demoCopy = {
     phone: "Telefonun",
     send: "İsimsiz gönder",
     next: "Başka örnek",
-    waiting: "yaşadığını isimsiz yaz",
-    note: "Yazılar ve yorumlar örnek. Burada hiçbir şey gönderilmez.",
+    waiting: "Yaşadıklarını isimsiz yaz.",
+    note: "Hikayen %100 anonim. Kimliğin kulis’te güvende, hikayen aramızda. Buradaki yazılar ve yorumlar örnek, hiçbir şey gönderilmez.",
   },
   sahne: {
     title: "salonda gibi dene",
