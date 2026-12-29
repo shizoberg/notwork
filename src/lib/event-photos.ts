@@ -53,19 +53,21 @@ export const pickEventPhotos = () => [
 /** The same five every time, for search engines and link previews. */
 export const fixedEventPhotos = [...openers, hall, crowds[0], smiles[0]];
 
-/** The photo row of a ticket page: two photos, the drawing of the night, more photos, an interview. */
+/** The photo row of a ticket page: two photos, the drawing of the night, its video, more photos, an interview. */
 export function ticketGallery(
   photos: Photo[],
   {
     opener,
     corner,
     drawing,
+    video,
     interview,
   }: {
     /** Which of the two openers the page starts with. */
     opener: "22" | "8";
     corner: string;
     drawing: EventGalleryImage;
+    video?: EventGalleryImage;
     interview: EventGalleryImage;
   },
 ): EventGalleryImage[] {
@@ -80,5 +82,5 @@ export function ticketGallery(
     hideCaption: true,
     corner,
   }));
-  return [first, second, drawing, ...rest, interview];
+  return [first, second, drawing, ...(video ? [video] : []), ...rest, interview];
 }

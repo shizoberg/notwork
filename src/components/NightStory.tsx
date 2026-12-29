@@ -1,8 +1,11 @@
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, Play } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { kulisDemo, NightDemo, sahneDemo, type EventNightDemo } from "@/components/EventNight";
+import { VideoPopup } from "@/components/InterviewReels";
 import { workOf } from "@/lib/network-finder";
 import { listPeople } from "@/lib/networking-api";
+import { photoSizes } from "@/lib/photo";
+import { sahneVideo } from "@/lib/sahne-video";
 import "./NightStory.css";
 
 type AppView = "flow" | "people" | "match";
@@ -25,6 +28,8 @@ type Story = {
   seats: { image: string; name?: string }[];
   scenes: Scene[];
   demo?: EventNightDemo;
+  /** Closes the section with a card that opens this video. */
+  video?: { src: string; poster: string };
 };
 
 const Quote = ({ from, children }: { from: string; children: ReactNode }) => (
@@ -106,6 +111,7 @@ const kulisStory: Story = {
 const sahneStory: Story = {
   seats: [{ image: "anlatan-1" }, { image: "anlatan-2" }, { image: "anlatan-3" }],
   demo: sahneDemo,
+  video: sahneVideo,
   scenes: [
     {
       title: "başarısız kariyer hikayeleri",
@@ -314,7 +320,7 @@ const stories = { kulis: kulisStory, sahne: sahneStory, fast: fastStory };
 
 /** One night on one stage, seen from the audience, that changes as the visitor scrolls. */
 export function NightStory({ night }: { night: keyof typeof stories }) {
-  const { seats, scenes, demo } = stories[night];
+  const { seats, scenes, demo, video } = stories[night];
   const [at, setAt] = useState(0);
   const [seen, setSeen] = useState(false);
   const [people, setPeople] = useState(roles);
@@ -446,6 +452,22 @@ export function NightStory({ night }: { night: keyof typeof stories }) {
               </p>
             </div>
             <NightDemo {...demo} />
+          </div>
+        )}
+        {video && (
+          <div className="kt-film">
+            <h2>etkinliği nasıl deneyimleyeceksin?</h2>
+            <VideoPopup {...video} title="notwork sahne videosu" className="kt-play">
+              <img
+                src={video.poster}
+                {...photoSizes(video.poster, "340px")}
+                alt=""
+                loading="lazy"
+              />
+              <span>
+                <Play size={20} fill="currentColor" aria-hidden="true" /> Videoyu oynat
+              </span>
+            </VideoPopup>
           </div>
         )}
         {!demo && <p className="kt-note">Yazılanlar örnek.</p>}

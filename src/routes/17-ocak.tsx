@@ -4,6 +4,7 @@ import { biletimgoTickets } from "@/lib/biletimgo-tickets";
 import { fixedEventPhotos, pickEventPhotos, ticketGallery } from "@/lib/event-photos";
 import { interviewSlide } from "@/lib/interview-slide";
 import { nightBreadcrumb } from "@/lib/networking-pages";
+import { sahneVideoSlide } from "@/lib/sahne-video";
 import { createSeo } from "@/lib/seo";
 import { ticketPageStructuredData } from "@/lib/structured-data";
 import { eventConfig as sahne } from "./22-kasim";
@@ -17,6 +18,7 @@ const slides = {
     alt: "notwork sahne akışı: 3 başarısız kariyer hikayesi, istersen mikrofon sende, Match grubunu bulur, yeni insanlarla sohbet",
     hideCaption: true,
   },
+  video: sahneVideoSlide,
   interview: interviewSlide(
     1,
     "Röportaj: Bir katılımcı başarısızlık hikayelerini dinledikten sonra konuşuyor",

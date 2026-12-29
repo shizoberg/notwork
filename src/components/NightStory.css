@@ -34,11 +34,17 @@
 
 .kt-grid ol > li { display: flex; flex-direction: column; justify-content: center; min-height: 46svh; opacity: .35; transition: opacity .35s; } .kt-grid ol > li[data-on] { opacity: 1; }
 .kt-try { display: grid; gap: 6px; margin-top: 34px; } .kt-note { margin: 24px 0 0; font-size: 15px; }
+/* The video of the night: one upright card, the player grows out of it. */
+.kt-film { display: grid; gap: 22px; margin-top: 48px; }
+.kt-play { position: relative; display: block; width: min(300px, 78%); aspect-ratio: 9 / 16; margin: 0 auto; overflow: hidden; border-radius: 22px; background: #1b3037; cursor: pointer; transition: opacity .15s .3s; } .kt-play[data-state="open"] { opacity: 0; transition: none; } .kt-play:focus-visible { outline: 3px solid #7fe3dd; outline-offset: 3px; }
+.kt-play img { width: 100%; height: 100%; object-fit: cover; transition: scale .6s cubic-bezier(.16, 1, .3, 1); } .kt-play:hover img { scale: 1.04; }
+.kt-play span { position: absolute; right: 14px; bottom: 14px; left: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; border-radius: 15px; background: #7fe3dd; color: #0d181d; font-size: 18px; font-weight: 600; }
 .kt-link { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 12px; padding: 12px 16px; border-radius: 15px; background: #4a0f18; color: #fff; font-size: 16px; font-weight: 600; line-height: 1.25; } .kt-link small { display: block; margin-top: 2px; font-size: 14px; font-weight: 400; color: #ffd1e5; } .kt-link svg { flex: none; animation: kt-nudge 1.8s ease-in-out infinite; } .kt-link:hover { background: #6a1824; } .kt-link:focus-visible { outline: 3px solid #0d181d; outline-offset: 2px; } @keyframes kt-nudge { 50% { transform: translateY(5px); } }
 @keyframes kt-in { from { opacity: 0; transform: translateY(24px); } } @keyframes kt-pop { from { opacity: 0; transform: scale(.7); } }
 @media (min-width: 900px) {
   .kt { padding: 80px 0 90px; } .kt-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 64px; } .kt li > p, .kt-try > div > p { font-size: 20px; }
   .kt-stage { top: 96px; height: min(calc(100svh - 180px), 640px); margin: 30px 0 0; border-radius: 28px; } .kt-grid ol > li { min-height: 64svh; } .kt-try { grid-template-columns: 1fr minmax(0, 520px); align-items: center; gap: 64px; margin-top: 60px; } .kt-try .nd { margin: 0; }
+  .kt-film { grid-template-columns: 1fr minmax(0, 520px); align-items: center; gap: 64px; margin-top: 90px; } .kt-play { width: 340px; }
 }
 .kt-top { padding: 96px 0 44px; background: #0d181d; color: #fff; } .kt-top .ev-in { display: grid; gap: 28px; } .kt-top h1 { margin: 0; font-family: var(--font-brand); font-size: clamp(56px, 8vw, 112px); font-weight: 400; letter-spacing: 0; line-height: .9; } .kt-top p { max-width: 24em; margin: 14px 0 20px; font-size: 20px; line-height: 1.4; } .kt-top .ev-in > img { display: block; width: 100%; height: auto; border-radius: 28px; } .kt-top .kt-link { max-width: 460px; background: #2440a8; } .kt-next { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin-top: 8px; font-size: 17px; font-weight: 600; }
 @media (min-width: 900px) { .kt-top { padding: 120px 0 70px; } .kt-top .ev-in { grid-template-columns: 1fr minmax(0, 480px); align-items: center; gap: 64px; } }
