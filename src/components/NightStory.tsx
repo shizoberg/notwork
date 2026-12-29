@@ -58,7 +58,7 @@ const kulisStory: Story = {
   ],
   seats: [
     { image: "konuk", name: "Konuk uzman" },
-    { image: "irem", name: "İrem" },
+    { image: "irem", name: "Sunucu" },
   ],
   demo: kulisDemo,
   scenes: [
@@ -69,8 +69,8 @@ const kulisStory: Story = {
       phone: { label: "İsimsiz", text: mobbing, send: "Gönder" },
     },
     {
-      title: "İrem sahnede okur",
-      text: "Onaylanan hikaye ekrana düşer. İrem okur, sahnede birlikte konuşuruz.",
+      title: "bir hikaye sahneye çıkar",
+      text: "Ekranda isimsiz bir hikaye belirir. Kimin yazdığını kimse bilmez, hep birlikte konuşuruz.",
       screen: <Quote from="İsimsiz">{mobbing}</Quote>,
       lit: [1],
     },
@@ -92,7 +92,7 @@ const kulisStory: Story = {
     },
     {
       title: "hikayen sahnede",
-      text: "Gönderince ekrana düşer, İrem okur. Sohbet salondan gelenlerle büyür. Ortak travmalarımızla eğleniriz.",
+      text: "Yazdıkların ekranda belirir, salon sana katılır. Yalnız olmadığını görürsün, ortak travmalarımızı birbirimize anlatırız.",
       screen: <Quote from="Salondan">{reply}</Quote>,
       lit: [1],
     },

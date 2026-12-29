@@ -12,9 +12,9 @@ const slides = {
   opener: "22" as const,
   corner: "Hikayeler gerçek, isimler gizli.",
   drawing: {
-    src: "/gece/kulis-program.jpg",
+    src: "/gece/kulis-gecesi.jpg",
     label: "kulis akışı",
-    alt: "notwork kulis akışı: Hikayeni isimsiz paylaşırsın, İrem okur konuk yorumlar, komik sorularla mikrofon sana uzatılır, Match ile sohbet devam eder",
+    alt: "notwork kulis akışı: Hikayeni isimsiz paylaşırsın, hikayen okunur uzman konuk yorumlar, komik sorularla mikrofon sana uzatılır, Match ile sohbet devam eder",
     hideCaption: true,
   },
   interview: interviewSlide(
