@@ -9,7 +9,14 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { RevealText } from "@/components/HomeMotion";
 import { photoSizes, resizedPhoto } from "@/lib/photo";
 
@@ -82,6 +89,51 @@ export function InterviewReels({ title = "gelenler anlatıyor" }: { title?: stri
   );
 }
 
+/** Lets an upright player grow out of the card that opened it. */
+const growFrom = (card: DOMRect) =>
+  ({
+    "--x": `${card.left + card.width / 2 - innerWidth / 2}px`,
+    "--y": `${card.top + card.height / 2 - innerHeight / 2}px`,
+    "--s": card.width / Math.min(innerWidth * 0.94, (innerHeight * 0.86 * 9) / 16),
+  }) as CSSProperties;
+
+/** An upright card that opens its video in the notwork player, with sound. */
+export function VideoPopup({
+  src,
+  poster,
+  title,
+  className,
+  children,
+}: {
+  src: string;
+  poster: string;
+  title: string;
+  className: string;
+  children: ReactNode;
+}) {
+  const [style, setStyle] = useState<CSSProperties>();
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger
+        className={className}
+        onClick={(event) => setStyle(growFrom(event.currentTarget.getBoundingClientRect()))}
+      >
+        {children}
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className="iv-shade" />
+        <Dialog.Content className="iv-player" style={style} aria-describedby={undefined}>
+          <Dialog.Title className="sr-only">{title}</Dialog.Title>
+          <Player src={src} poster={resizedPhoto(poster, 640)} />
+          <Dialog.Close className="np-close" aria-label="Kapat">
+            <X size={24} aria-hidden="true" />
+          </Dialog.Close>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
 /** Height of the control bar under a wide film; the same number is in `.iv-wide` in glass.css. */
 const BAR = 104;
 
@@ -114,17 +166,13 @@ function Reel({ id, label, at }: Interview) {
       canvas.getContext("2d")?.drawImage(video, 0, 0, 540, 960);
       frame = canvas.toDataURL("image/jpeg", 0.8);
     }
-    const x = card.left + card.width / 2 - innerWidth / 2;
-    const y = card.top + card.height / 2 - innerHeight / 2;
     if (at === undefined) {
-      const width = Math.min(innerWidth * 0.94, (innerHeight * 0.86 * 9) / 16);
-      setStart({
-        frame,
-        style: { "--x": `${x}px`, "--y": `${y}px`, "--s": card.width / width } as CSSProperties,
-      });
+      setStart({ frame, style: growFrom(card) });
       return;
     }
     // A wide film opens from the upright part that the card shows.
+    const x = card.left + card.width / 2 - innerWidth / 2;
+    const y = card.top + card.height / 2 - innerHeight / 2;
     const width = Math.min(innerWidth * 0.94, ((innerHeight * 0.86 - BAR) * 16) / 9);
     const height = (width * 9) / 16;
     const part = (height * 9) / 16;
