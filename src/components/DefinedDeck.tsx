@@ -1,19 +1,20 @@
-import { Link } from "@tanstack/react-router";
-import { ArrowRight, X } from "lucide-react";
-import { useState } from "react";
+import { ArrowRight, Check, X } from "lucide-react";
+import { useState, type PointerEvent } from "react";
 import { DeckShell, Slide } from "@/components/DeckShell";
+import { whatsapp } from "@/lib/contact-message";
+import { siteEvents } from "@/lib/site-events";
 import { wrapped, wrappedNights } from "@/lib/wrapped-2026";
 import "./DefinedDeck.css";
 
 const slides = [
   ["d-kapak", "defined"],
   ["d-fikir", "fikir"],
-  ["d-gece", "gecede"],
+  ["d-alan", "alanda"],
   ["d-uygulama", "uygulamada"],
   ["d-video", "ilk yudum"],
-  ["d-kosu", "run club"],
   ["d-duyuru", "duyuru"],
-  ["d-anlasma", "anlaşma"],
+  ["d-ocak", "ocak"],
+  ["d-kosu", "ek teklif"],
   ["d-son", "başlayalım"],
 ] as const;
 
@@ -45,43 +46,120 @@ function Tabs({
   );
 }
 
-const moments = [
+const scenes = [
   {
-    name: "kapı",
-    photo: "/community/2.jpg",
-    text: "Karşılama masasında küçük bir tadım. Gelen kişinin elinde kahvesi, ağzında ilk cümlesi olur.",
+    name: "karşılama",
+    photo: "/community/11.jpg",
+    text: "Kapıda ilk durak defined masası. Gelen tadar, kahvesiyle içeri girer.",
   },
   {
-    name: "masa",
-    photo: "/community/17.jpg",
-    text: "Masadaki kartta defined'ın sorusu: “Sabahını ne değiştirdi?” Sohbet oradan başlar.",
+    name: "duvar",
+    photo: "/community/7.jpg",
+    text: "Fotoğrafı en çok çekilen köşe. Kartta senin sorun durur, cevabı insanlar verir.",
   },
   {
     name: "sahne",
-    photo: "/community/4.jpg",
-    text: "Kahve molası defined adıyla verilir. Kısa bir anons, uzun bir reklam değil.",
+    photo: "/defined/sahne.jpg",
+    text: "Bütün salon aynı ekrana bakarken defined'ı sahnede biz anlatırız.",
   },
   {
-    name: "çıkış",
+    name: "yaka kartı",
+    photo: "/community/10.jpg",
+    text: "Gece boyunca herkesin üstünde, her tanışmanın içinde.",
+  },
+  {
+    name: "hediye",
     photo: "/community/12.jpg",
-    text: "Deneme paketi eve gider. Gece tanıştığı kahveyi ertesi sabah kendi mutfağında yapar.",
+    text: "Çıkışta kahve eve gider. Gece tanıştığını ertesi sabah kendi mutfağında yapar.",
   },
 ];
-function Night() {
-  const [at, setAt] = useState(0);
+
+/** A bottle the visitor can drag around the photo. */
+function Bottle({ x, y, width }: { x: number; y: number; width: number }) {
+  const [move, setMove] = useState({ x: 0, y: 0 });
+  const [from, setFrom] = useState<{ x: number; y: number } | null>(null);
+  const drag = (event: PointerEvent<HTMLImageElement>) => {
+    if (from) setMove({ x: event.clientX - from.x, y: event.clientY - from.y });
+  };
   return (
-    <Slide id="d-gece" className="dd-night">
+    <img
+      className="dd-bottle"
+      src="/defined/sise.webp"
+      alt=""
+      draggable={false}
+      style={{
+        left: `${x}%`,
+        bottom: `${100 - y}%`,
+        width: `${width}%`,
+        translate: `${move.x}px ${move.y}px`,
+      }}
+      onPointerDown={(event) => {
+        event.currentTarget.setPointerCapture(event.pointerId);
+        setFrom({ x: event.clientX - move.x, y: event.clientY - move.y });
+      }}
+      onPointerMove={drag}
+      onPointerUp={() => setFrom(null)}
+      onPointerCancel={() => setFrom(null)}
+    />
+  );
+}
+
+function Venue() {
+  const [at, setAt] = useState(0);
+  const [on, setOn] = useState(true);
+  const scene = scenes[at];
+  return (
+    <Slide id="d-alan" className="dd-venue">
       <header>
-        <h2>gecenin dört anında</h2>
+        <h2>alanda böyle görünürsün</h2>
       </header>
       <div>
-        <Tabs label="Gecenin anları" items={moments} at={at} onPick={setAt} />
+        <Tabs label="Etkinlik alanı" items={scenes} at={at} onPick={setAt} />
         <p className="dd-say" aria-live="polite">
-          {moments[at].text}
+          {scene.text}
         </p>
       </div>
-      <figure key={at}>
-        <img src={moments[at].photo} alt="" />
+      <figure>
+        <div className="dd-scene" key={at} data-on={on || undefined}>
+          <img src={scene.photo} alt={`notwork gecesinden: ${scene.name}`} />
+          <div className="dd-brand" aria-hidden={!on}>
+            {at === 0 && (
+              <>
+                <Bottle x={44} y={35} width={9} />
+                <Bottle x={54} y={36} width={9} />
+                <Bottle x={3} y={36} width={9} />
+              </>
+            )}
+            {at === 1 && (
+              <p className="dd-card">
+                Sabahını ne değiştirdi?
+                <img src="/defined/logo.svg" alt="defined" />
+              </p>
+            )}
+            {at === 2 && (
+              <p className="dd-beam">
+                <img src="/defined/logo.svg" alt="defined" />
+                tanışmanın kahvesi
+              </p>
+            )}
+            {at === 3 && (
+              <p className="dd-badge">
+                <img src="/defined/logo.svg" alt="defined" />
+                <b>merhaba</b>
+                notwork
+              </p>
+            )}
+            {at === 4 && <Bottle x={62} y={82} width={25} />}
+          </div>
+        </div>
+        <figcaption>
+          <button type="button" aria-pressed={on} onClick={() => setOn(!on)}>
+            {on ? "defined'sız gör" : "defined'ı yerleştir"}
+          </button>
+          <span>
+            Örnek yerleşim.{on && (at === 0 || at === 4) ? " Şişeyi tut, istediğin yere taşı." : ""}
+          </span>
+        </figcaption>
       </figure>
     </Slide>
   );
@@ -155,7 +233,7 @@ function InApp() {
               <button type="button" aria-label="Kapat" onClick={() => setState("closed")}>
                 <X size={20} aria-hidden="true" />
               </button>
-              <img src="/defined/sise.jpg" alt="Cam şişede defined kahve" />
+              <img src="/defined/sise.webp" alt="Cam şişede defined kahve" />
               <h4>{popup.title}</h4>
               <p>{popup.body}</p>
               <button type="button" disabled={state === "done"} onClick={() => setState("done")}>
@@ -268,8 +346,11 @@ function RunClub() {
   return (
     <Slide id="d-kosu" className="dd-run">
       <header>
-        <h2>defined run club</h2>
-        <p>Markana özel seri: 3 ay, 6 buluşma. Koşu bahane, bitişteki kahve sohbeti asıl mesele.</p>
+        <h2>istersen bir de run club</h2>
+        <p>
+          Ocak gecelerinden ayrı bir teklif: 3 ay, 6 buluşma, adı defined. Beğenirsen ayrıca
+          planlarız.
+        </p>
       </header>
       <div className="dd-route" role="group" aria-label="Altı buluşma">
         <svg viewBox="0 0 1000 260" preserveAspectRatio="none" aria-hidden="true">
@@ -297,84 +378,110 @@ function RunClub() {
   );
 }
 
-const deals = [
-  {
-    name: "tek gece",
-    text: "Denemek için. Bir notwork gecesinde defined masası.",
-    us: ["Karşılama masası ve anons", "Uygulamada bir pop-up", "İlk yudum köşesi ve çekim"],
-    you: ["Tadım kahvesi ve bardaklar", "Eve giden deneme paketi", "Geceye özel indirim kodu"],
-  },
-  {
-    name: "üç gece",
-    text: "Alışkanlık için. Aynı kahve, üç farklı konsept.",
-    us: [
-      "Tek gecedeki her şey, üç kez",
-      "Her geceye ayrı pop-up ve soru",
-      "Üç gecelik video serisi",
-    ],
-    you: ["Üç gecelik tadım ürünü", "Eve giden deneme paketleri", "Gece gece ölçülen kodlar"],
-  },
-  {
-    name: "run club",
-    text: "Sahiplenmek için. 3 ay, 6 buluşma, adı senin.",
-    us: ["Kurgu, rota ve ekip", "Kayıt, eşleşme ve duyuru", "Altı buluşmanın çekimi"],
-    you: [
-      "Seriye isim ve ürün desteği",
-      "Koşu sonrası kahve masası",
-      "Club defined üyelerine davet",
-    ],
-  },
-];
-function Deal() {
-  const [at, setAt] = useState(2);
-  const deal = deals[at];
+const price = 15000;
+const lira = (value: number) => `${value.toLocaleString("tr-TR")}₺`;
+const january = ["17-ocak-2027", "20-ocak-2027", "23-ocak-2027"].flatMap((id) =>
+  siteEvents.filter((event) => event.id === id),
+);
+const day = new Intl.DateTimeFormat("tr", { day: "numeric", month: "long", timeZone: "UTC" });
+const nightName = (event: (typeof january)[number]) =>
+  `${day.format(new Date(event.dateIso.slice(0, 10)))} ${event.city}`;
+const included = [
+  ["uygulamada", "Etkinlik uygulamasında defined pop-up'ı"],
+  ["sahnede", "Markanı sahneden salona anlatırız"],
+  ["UGC video", "Katılımcılar dener, deneyimini kameraya anlatır"],
+  ["alanda", "Tadım masası, duvar kartı ve yaka kartı"],
+] as const;
+
+function January({ picked, onPick }: { picked: string[]; onPick: (id: string) => void }) {
   return (
-    <Slide id="d-anlasma" className="dd-deal">
+    <Slide id="d-ocak" className="dd-january">
       <header>
-        <h2>üç başlangıç yolu</h2>
-        <Tabs label="Ortaklık seçenekleri" items={deals} at={at} onPick={setAt} />
-        <p aria-live="polite">{deal.text}</p>
+        <h2>ocakta her gece defined</h2>
+        <p>Üç gecede de aynı yer senin. Geceye dokun, istediğini seç.</p>
       </header>
-      <div className="dd-split" key={at}>
-        <section>
-          <h3>notwork</h3>
-          <ul>
-            {deal.us.map((line) => (
-              <li key={line}>{line}</li>
+      <table>
+        <thead>
+          <tr>
+            <td />
+            {january.map((event) => (
+              <th key={event.id} scope="col">
+                <button
+                  type="button"
+                  aria-pressed={picked.includes(event.id)}
+                  onClick={() => onPick(event.id)}
+                >
+                  <b>{nightName(event)}</b>
+                  {event.title.replace("notwork ", "")}
+                </button>
+              </th>
             ))}
-          </ul>
-        </section>
-        <section>
-          <h3>
-            <img src="/defined/logo.svg" alt="defined" />
-          </h3>
-          <ul>
-            {deal.you.map((line) => (
-              <li key={line}>{line}</li>
+          </tr>
+        </thead>
+        <tbody>
+          {included.map(([name, text]) => (
+            <tr key={name}>
+              <th scope="row">
+                <b>{name}</b>
+                <span>{text}</span>
+              </th>
+              {january.map((event) => (
+                <td key={event.id} data-off={!picked.includes(event.id) || undefined}>
+                  <Check size={24} aria-label="Dahil" />
+                </td>
+              ))}
+            </tr>
+          ))}
+          <tr className="dd-price">
+            <th scope="row">
+              <b>ocak fiyatı</b>
+              <span>Etkinlik başına</span>
+            </th>
+            {january.map((event) => (
+              <td key={event.id} data-off={!picked.includes(event.id) || undefined}>
+                {lira(price)}
+              </td>
             ))}
-          </ul>
-        </section>
-      </div>
+          </tr>
+        </tbody>
+      </table>
+      <p className="dd-total" aria-live="polite">
+        <b>{lira(price * picked.length)}</b>
+        {picked.length ? `${picked.length} gece için toplam` : "Bir gece seç"}
+      </p>
       <p className="dd-after">
-        Sonunda elinde: tadım sayısı, pop-up ve kod sonuçları, onaylı videolar. Bütçeyi şehre ve
-        kişi sayısına göre birlikte belirleriz.
+        Bu fiyat Ocak etkinlikleri için geçerli. Çekimler izinle yapılır. Kulis'te isimsiz yazanları
+        ve salonu çekmeyiz, videolar tadım masasında kaydedilir.
       </p>
     </Slide>
   );
 }
 
 export function DefinedDeck() {
+  const [picked, setPicked] = useState(() => january.map((event) => event.id));
+  const names = january.filter((event) => picked.includes(event.id)).map(nightName);
+  const message = `Merhaba, defined için hazırladığınız sayfaya baktık.${names.length ? ` İlgilendiğimiz geceler: ${names.join(", ")}.` : ""}`;
   return (
-    <DeckShell slides={slides}>
+    <DeckShell
+      slides={slides}
+      header={
+        <header className="dd-bar">
+          <p className="dd-pair">
+            <img src="/defined/logo.svg" alt="defined" />
+            <span aria-hidden="true">×</span>
+            <b>notwork</b>
+          </p>
+          <p>sana özel</p>
+        </header>
+      }
+    >
       <Slide id="d-kapak" className="dd-open">
-        <img className="dd-pack" src="/defined/paket.jpg" alt="defined kahve paketi ve cam şişe" />
-        <p className="dd-pair">
-          <img src="/defined/logo.svg" alt="defined" />
-          <span aria-hidden="true">×</span>
-          <b>notwork</b>
-        </p>
+        <img src="/defined/sise.webp" alt="Cam şişede defined kahve" />
         <h1>tanışmanın kahvesi</h1>
-        <p>defined'ı insanların tanıştığı, denediği ve anlattığı yere koyuyoruz.</p>
+        <p>
+          Merhaba defined. Bu sayfayı sana özel hazırladık: Ocak gecelerimizde nerede duracağını,
+          nasıl görüneceğini burada gör.
+        </p>
         <a href="#d-fikir" className="dd-go">
           Başla <ArrowRight size={20} aria-hidden="true" />
         </a>
@@ -400,10 +507,9 @@ export function DefinedDeck() {
         </div>
       </Slide>
 
-      <Night />
+      <Venue />
       <InApp />
       <Sips />
-      <RunClub />
 
       <Slide id="d-duyuru" className="dd-reach">
         <header>
@@ -432,22 +538,39 @@ export function DefinedDeck() {
           <li>
             <h3>senden</h3>
             <p>
-              Club defined VIP üyelerine özel etkinlik sözün var. Run club bu sözün buluşma yeri
-              olur.
+              Club defined VIP üyelerine özel etkinlik sözün var. Ocak geceleri bu sözün buluşma
+              yeri olur.
             </p>
           </li>
         </ul>
       </Slide>
 
-      <Deal />
+      <January
+        picked={picked}
+        onPick={(id) =>
+          setPicked((list) =>
+            list.includes(id) ? list.filter((item) => item !== id) : [...list, id],
+          )
+        }
+      />
+      <RunClub />
 
       <Slide id="d-son" className="dd-end">
-        <img src="/defined/sise.jpg" alt="" />
+        <img src="/defined/paket.jpg" alt="defined kahve paketi ve cam şişe" />
         <h2>ilk kahveyi birlikte içelim</h2>
-        <p>Bir geceyle deneyelim. Sevilirse run club'ı birlikte kuralım.</p>
-        <Link to="/sponsor" hash="gorusme" className="dd-go">
-          Görüşme ayarla <ArrowRight size={20} aria-hidden="true" />
-        </Link>
+        <p>
+          {names.length
+            ? `Seçtiğin geceler: ${names.join(", ")}. Toplam ${lira(price * picked.length)}.`
+            : "Hangi geceden başlayacağımızı birlikte seçelim."}
+        </p>
+        <a
+          href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="dd-go"
+        >
+          WhatsApp'tan yaz <ArrowRight size={20} aria-hidden="true" />
+        </a>
       </Slide>
     </DeckShell>
   );

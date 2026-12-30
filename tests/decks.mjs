@@ -45,8 +45,9 @@ test("an unknown deck is not found", async () => {
 });
 
 test("the defined proposal opens by its link only", async () => {
-  const page = await (await get("/sunum/defined")).text();
+  const page = await (await get("/defined")).text();
   assert.equal([...page.matchAll(/<section id="d-[^"]+" class="sn-slide/g)].length, 9);
   assert.match(page, /noindex/);
-  assert.ok(!(await (await get("/sunumlar")).text()).includes("/sunum/defined"));
+  assert.match(page, /45\.000₺/);
+  assert.ok(!(await (await get("/sunumlar")).text()).includes("/defined"));
 });
