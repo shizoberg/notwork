@@ -63,11 +63,6 @@ const scenes = [
     text: "Bütün salon aynı ekrana bakarken defined'ı sahnede biz anlatırız.",
   },
   {
-    name: "yaka kartı",
-    photo: "/community/10.jpg",
-    text: "Gece boyunca herkesin üstünde, her tanışmanın içinde.",
-  },
-  {
     name: "hediye",
     photo: "/community/12.jpg",
     text: "Çıkışta kahve eve gider. Gece tanıştığını ertesi sabah kendi mutfağında yapar.",
@@ -142,14 +137,7 @@ function Venue() {
                 tanışmanın kahvesi
               </p>
             )}
-            {at === 3 && (
-              <p className="dd-badge">
-                <img src="/defined/logo.svg" alt="defined" />
-                <b>merhaba</b>
-                notwork
-              </p>
-            )}
-            {at === 4 && <Bottle x={62} y={82} width={25} />}
+            {at === 3 && <Bottle x={62} y={82} width={25} />}
           </div>
         </div>
         <figcaption>
@@ -157,7 +145,7 @@ function Venue() {
             {on ? "defined'sız gör" : "defined'ı yerleştir"}
           </button>
           <span>
-            Örnek yerleşim.{on && (at === 0 || at === 4) ? " Şişeyi tut, istediğin yere taşı." : ""}
+            Örnek yerleşim.{on && (at === 0 || at === 3) ? " Şişeyi tut, istediğin yere taşı." : ""}
           </span>
         </figcaption>
       </figure>
@@ -390,7 +378,7 @@ const included = [
   ["uygulamada", "Etkinlik uygulamasında defined pop-up'ı"],
   ["sahnede", "Markanı sahneden salona anlatırız"],
   ["UGC video", "Katılımcılar dener, deneyimini kameraya anlatır"],
-  ["alanda", "Tadım masası, duvar kartı ve yaka kartı"],
+  ["alanda", "Tadım masası, duvar kartı ve çıkışta hediye"],
 ] as const;
 
 function January({ picked, onPick }: { picked: string[]; onPick: (id: string) => void }) {
