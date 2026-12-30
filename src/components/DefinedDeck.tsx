@@ -471,7 +471,6 @@ export function DefinedDeck() {
             <span aria-hidden="true">×</span>
             <b>notwork</b>
           </p>
-          <p>sana özel</p>
         </header>
       }
     >

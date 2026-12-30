@@ -65,7 +65,7 @@
 }
 @media (min-width: 900px) {
   .dd-bar { padding: 0 32px; }
-  .dd-open > .ev-in { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: 1fr auto 1fr; column-gap: 60px; } .dd-open > .ev-in > img { grid-column: 2; grid-row: 1 / 4; height: min(72svh, 640px); align-self: center; } .dd-open h1 { align-self: end; } .glass-site .sn .dd-open h1 { font-size: clamp(80px, 11vw, 180px); }
+  .dd-open > .ev-in { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: 1fr auto 1fr; column-gap: 60px; } .dd-open > .ev-in > img { grid-column: 2; grid-row: 1 / 4; height: min(72svh, 640px); align-self: center; } .dd-open h1 { align-self: end; } .dd-open .dd-go { align-self: start; } .glass-site .sn .dd-open h1 { font-size: clamp(80px, 11vw, 180px); }
   .dd-end > .ev-in > :not(img) { position: relative; max-width: 50%; } .dd-end > .ev-in > img { position: absolute; right: 0; bottom: 0; width: 50%; height: auto; } .glass-site .sn .dd-end h2 { font-size: clamp(76px, 9vw, 150px); }
   .dd-idea > .ev-in { grid-template: 1fr / 1fr 1fr; } .dd-half > div { padding: 140px 56px 110px; } .dd-half:last-child > div { padding-bottom: 110px; } .dd-half p { font-size: 21px; min-height: 2.7em; }
   :is(.dd-venue, .dd-app, .dd-sips) > .ev-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 80px; } :is(.dd-venue, .dd-app, .dd-sips) header { align-self: end; } .dd-say { font-size: 23px; }
