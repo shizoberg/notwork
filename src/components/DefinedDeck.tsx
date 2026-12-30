@@ -98,7 +98,7 @@ const popups = [
     done: "Bu ekranı masada göster",
   },
   {
-    name: "eşleşme beklerken",
+    name: "beklerken",
     text: "Match grup ararken gözler zaten ekranda.",
     behind: "grubun aranıyor",
     title: "Kolajen mi, kreatin mi?",
@@ -193,7 +193,7 @@ function Sips() {
       </ul>
       <div className="dd-clips">
         <ul>
-          {[1, 2, 3].map((n) => {
+          {[1, 3, 4].map((n) => {
             const file = `/interviews/21-agustos-roportaj-${n}`;
             return (
               <li key={n}>
@@ -430,9 +430,9 @@ export function DefinedDeck() {
             <p>Etkinlik sayfası, uygulama duyurusu ve sosyal medya paylaşımları.</p>
           </li>
           <li>
-            <h3>sizden</h3>
+            <h3>senden</h3>
             <p>
-              Club defined VIP üyelerine özel etkinlik sözünüz var. Run club bu sözün buluşma yeri
+              Club defined VIP üyelerine özel etkinlik sözün var. Run club bu sözün buluşma yeri
               olur.
             </p>
           </li>
@@ -442,6 +442,7 @@ export function DefinedDeck() {
       <Deal />
 
       <Slide id="d-son" className="dd-end">
+        <img src="/defined/sise.jpg" alt="" />
         <h2>ilk kahveyi birlikte içelim</h2>
         <p>Bir geceyle deneyelim. Sevilirse run club'ı birlikte kuralım.</p>
         <Link to="/sponsor" hash="gorusme" className="dd-go">
