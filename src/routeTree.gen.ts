@@ -102,6 +102,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as WrappedCodeRouteImport } from './routes/wrapped_.$code'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
 import { Route as TakvimFileRouteImport } from './routes/takvim.$file'
+import { Route as SunumDefinedRouteImport } from './routes/sunum_.defined'
 import { Route as SunumDeckRouteImport } from './routes/sunum_.$deck'
 import { Route as MerchIdRouteImport } from './routes/merch_.$id'
 import { Route as KartCodeRouteImport } from './routes/kart_.$code'
@@ -614,6 +615,11 @@ const TakvimFileRoute = TakvimFileRouteImport.update({
   path: '/takvim/$file',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SunumDefinedRoute = SunumDefinedRouteImport.update({
+  id: '/sunum_/defined',
+  path: '/sunum/defined',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SunumDeckRoute = SunumDeckRouteImport.update({
   id: '/sunum_/$deck',
   path: '/sunum/$deck',
@@ -952,6 +958,7 @@ export interface FileRoutesByFullPath {
   '/kart/$code': typeof KartCodeRoute
   '/merch/$id': typeof MerchIdRoute
   '/sunum/$deck': typeof SunumDeckRoute
+  '/sunum/defined': typeof SunumDefinedRoute
   '/takvim/$file': typeof TakvimFileRoute
   '/u/$username': typeof UUsernameRoute
   '/wrapped/$code': typeof WrappedCodeRoute
@@ -1089,6 +1096,7 @@ export interface FileRoutesByTo {
   '/kart/$code': typeof KartCodeRoute
   '/merch/$id': typeof MerchIdRoute
   '/sunum/$deck': typeof SunumDeckRoute
+  '/sunum/defined': typeof SunumDefinedRoute
   '/takvim/$file': typeof TakvimFileRoute
   '/u/$username': typeof UUsernameRoute
   '/wrapped/$code': typeof WrappedCodeRoute
@@ -1227,6 +1235,7 @@ export interface FileRoutesById {
   '/kart_/$code': typeof KartCodeRoute
   '/merch_/$id': typeof MerchIdRoute
   '/sunum_/$deck': typeof SunumDeckRoute
+  '/sunum_/defined': typeof SunumDefinedRoute
   '/takvim/$file': typeof TakvimFileRoute
   '/u/$username': typeof UUsernameRoute
   '/wrapped_/$code': typeof WrappedCodeRoute
@@ -1366,6 +1375,7 @@ export interface FileRouteTypes {
     | '/kart/$code'
     | '/merch/$id'
     | '/sunum/$deck'
+    | '/sunum/defined'
     | '/takvim/$file'
     | '/u/$username'
     | '/wrapped/$code'
@@ -1503,6 +1513,7 @@ export interface FileRouteTypes {
     | '/kart/$code'
     | '/merch/$id'
     | '/sunum/$deck'
+    | '/sunum/defined'
     | '/takvim/$file'
     | '/u/$username'
     | '/wrapped/$code'
@@ -1640,6 +1651,7 @@ export interface FileRouteTypes {
     | '/kart_/$code'
     | '/merch_/$id'
     | '/sunum_/$deck'
+    | '/sunum_/defined'
     | '/takvim/$file'
     | '/u/$username'
     | '/wrapped_/$code'
@@ -1753,6 +1765,7 @@ export interface RootRouteChildren {
   KartCodeRoute: typeof KartCodeRoute
   MerchIdRoute: typeof MerchIdRoute
   SunumDeckRoute: typeof SunumDeckRoute
+  SunumDefinedRoute: typeof SunumDefinedRoute
   TakvimFileRoute: typeof TakvimFileRoute
   UUsernameRoute: typeof UUsernameRoute
   WrappedCodeRoute: typeof WrappedCodeRoute
@@ -2411,6 +2424,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TakvimFileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sunum_/defined': {
+      id: '/sunum_/defined'
+      path: '/sunum/defined'
+      fullPath: '/sunum/defined'
+      preLoaderRoute: typeof SunumDefinedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sunum_/$deck': {
       id: '/sunum_/$deck'
       path: '/sunum/$deck'
@@ -2888,6 +2908,7 @@ const rootRouteChildren: RootRouteChildren = {
   KartCodeRoute: KartCodeRoute,
   MerchIdRoute: MerchIdRoute,
   SunumDeckRoute: SunumDeckRoute,
+  SunumDefinedRoute: SunumDefinedRoute,
   TakvimFileRoute: TakvimFileRoute,
   UUsernameRoute: UUsernameRoute,
   WrappedCodeRoute: WrappedCodeRoute,
