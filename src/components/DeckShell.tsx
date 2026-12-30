@@ -20,8 +20,11 @@ const CurrentSlide = createContext("");
     `slides` lists the id and the short name of every slide in order. */
 export function DeckShell({
   slides,
+  header = <SiteNav />,
   children,
 }: {
+  /** Replaces the site menu, for a page made for one reader. */
+  header?: ReactNode;
   slides: readonly (readonly [id: string, name: string])[];
   children: ReactNode;
 }) {
@@ -94,7 +97,7 @@ export function DeckShell({
   return (
     <CurrentSlide.Provider value={slides[at]?.[0] ?? ""}>
       <div className="sn-page">
-        <SiteNav />
+        {header}
         <main className="home sn" ref={deck}>
           {children}
         </main>

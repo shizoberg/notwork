@@ -58,6 +58,7 @@ import { Route as DemoEcosystemRouteImport } from './routes/demo-ecosystem'
 import { Route as DemoBiletRouteImport } from './routes/demo-bilet'
 import { Route as DemoAnasayfaRouteImport } from './routes/demo-anasayfa'
 import { Route as DemoRouteImport } from './routes/demo'
+import { Route as DefinedRouteImport } from './routes/defined'
 import { Route as DeRouteImport } from './routes/de'
 import { Route as DRouteImport } from './routes/d'
 import { Route as CreativeRouteImport } from './routes/creative'
@@ -391,6 +392,11 @@ const DemoAnasayfaRoute = DemoAnasayfaRouteImport.update({
 const DemoRoute = DemoRouteImport.update({
   id: '/demo',
   path: '/demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DefinedRoute = DefinedRouteImport.update({
+  id: '/defined',
+  path: '/defined',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DeRoute = DeRouteImport.update({
@@ -867,6 +873,7 @@ export interface FileRoutesByFullPath {
   '/creative': typeof CreativeRoute
   '/d': typeof DRoute
   '/de': typeof DeRouteWithChildren
+  '/defined': typeof DefinedRoute
   '/demo': typeof DemoRoute
   '/demo-anasayfa': typeof DemoAnasayfaRoute
   '/demo-bilet': typeof DemoBiletRoute
@@ -1004,6 +1011,7 @@ export interface FileRoutesByTo {
   '/creative': typeof CreativeRoute
   '/d': typeof DRoute
   '/de': typeof DeRouteWithChildren
+  '/defined': typeof DefinedRoute
   '/demo': typeof DemoRoute
   '/demo-anasayfa': typeof DemoAnasayfaRoute
   '/demo-bilet': typeof DemoBiletRoute
@@ -1142,6 +1150,7 @@ export interface FileRoutesById {
   '/creative': typeof CreativeRoute
   '/d': typeof DRoute
   '/de': typeof DeRouteWithChildren
+  '/defined': typeof DefinedRoute
   '/demo': typeof DemoRoute
   '/demo-anasayfa': typeof DemoAnasayfaRoute
   '/demo-bilet': typeof DemoBiletRoute
@@ -1281,6 +1290,7 @@ export interface FileRouteTypes {
     | '/creative'
     | '/d'
     | '/de'
+    | '/defined'
     | '/demo'
     | '/demo-anasayfa'
     | '/demo-bilet'
@@ -1418,6 +1428,7 @@ export interface FileRouteTypes {
     | '/creative'
     | '/d'
     | '/de'
+    | '/defined'
     | '/demo'
     | '/demo-anasayfa'
     | '/demo-bilet'
@@ -1555,6 +1566,7 @@ export interface FileRouteTypes {
     | '/creative'
     | '/d'
     | '/de'
+    | '/defined'
     | '/demo'
     | '/demo-anasayfa'
     | '/demo-bilet'
@@ -1693,6 +1705,7 @@ export interface RootRouteChildren {
   CreativeRoute: typeof CreativeRoute
   DRoute: typeof DRoute
   DeRoute: typeof DeRouteWithChildren
+  DefinedRoute: typeof DefinedRoute
   DemoRoute: typeof DemoRoute
   DemoAnasayfaRoute: typeof DemoAnasayfaRoute
   DemoBiletRoute: typeof DemoBiletRoute
@@ -2101,6 +2114,13 @@ declare module '@tanstack/react-router' {
       path: '/demo'
       fullPath: '/demo'
       preLoaderRoute: typeof DemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/defined': {
+      id: '/defined'
+      path: '/defined'
+      fullPath: '/defined'
+      preLoaderRoute: typeof DefinedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/de': {
@@ -2828,6 +2848,7 @@ const rootRouteChildren: RootRouteChildren = {
   CreativeRoute: CreativeRoute,
   DRoute: DRoute,
   DeRoute: DeRouteWithChildren,
+  DefinedRoute: DefinedRoute,
   DemoRoute: DemoRoute,
   DemoAnasayfaRoute: DemoAnasayfaRoute,
   DemoBiletRoute: DemoBiletRoute,
