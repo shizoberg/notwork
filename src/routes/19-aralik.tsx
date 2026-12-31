@@ -2,7 +2,6 @@ import { eventStats } from "@/lib/event-stats";
 import { createFileRoute } from "@tanstack/react-router";
 import type { EventProductConfig } from "@/components/EventProductPage";
 import { PastEventPage } from "@/components/PastEventPage";
-import { communityPhotos } from "@/lib/community-photos";
 import { nightBreadcrumb } from "@/lib/networking-pages";
 import { createSeo } from "@/lib/seo";
 import { nightSummary } from "@/lib/event-catalog";
@@ -30,5 +29,5 @@ export const eventConfig: EventProductConfig = {
 export const Route = createFileRoute("/19-aralik")({
   head: () => createSeo({title:"19 Aralık notwork fast | İzmir Networking Etkinliği",description:"19 Aralık 2026'da İzmir Bornova'daki Sosyal Sahne'de yapılan notwork fast gecesinin rakamları ve fotoğrafları. Match ve Five ile hızlı networking.",path:"/19-aralik",
       breadcrumb: nightBreadcrumb("İzmir", "notwork fast · 19 Aralık 2026", "/19-aralik"),type:"article"}),
-  component: () => <PastEventPage summary={nightSummary("/19-aralik")} stats={eventStats["2026-12-19"]} title="notwork fast" date="19 Aralık 2026" venue="Sosyal Sahne · İzmir" photos={communityPhotos} />,
+  component: () => <PastEventPage summary={nightSummary("/19-aralik")} stats={eventStats["2026-12-19"]} title="notwork fast" date="19 Aralık 2026" venue="Sosyal Sahne · İzmir" eventId="19-aralik-2026" />,
 });

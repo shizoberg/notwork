@@ -29,7 +29,7 @@ export const siteEvents: SiteEvent[] = [
     endTime: "23.30",
     price: "600₺",
     href: "/23-ocak",
-    image: "/community/22.jpg",
+    image: "/events/23-ocak-2027/afis.jpg",
     published: true,
   },
   {
@@ -43,7 +43,7 @@ export const siteEvents: SiteEvent[] = [
     price: "850₺",
     perk: "içecek dahil",
     href: "/17-ocak",
-    image: "/community/14.jpg",
+    image: "/events/17-ocak-2027/afis.jpg",
     published: true,
   },
   {
@@ -56,7 +56,7 @@ export const siteEvents: SiteEvent[] = [
     endTime: "23.00",
     price: "600₺",
     href: "/20-ocak",
-    image: "/community/8.jpg",
+    image: "/events/20-ocak-2027/afis.jpg",
     published: true,
   },
   {
@@ -66,7 +66,7 @@ export const siteEvents: SiteEvent[] = [
     city: "İzmir",
     venue: "Sosyal Sahne",
     href: "/19-aralik",
-    image: "/community/17.jpg",
+    image: "/events/19-aralik-2026/01.jpg",
     published: true,
   },
   {
@@ -96,7 +96,7 @@ export const siteEvents: SiteEvent[] = [
     city: "İzmir",
     venue: "Rene Lokal",
     href: "/22-kasim",
-    image: "/community/14.jpg",
+    image: "/events/22-kasim-2026/01.jpg",
     published: true,
   },
   {
@@ -106,7 +106,7 @@ export const siteEvents: SiteEvent[] = [
     city: "İzmir",
     venue: "Rene Lokal",
     href: "/11-ekim",
-    image: "/community/9.jpg",
+    image: "/events/11-ekim-2026/01.jpg",
     published: true,
   },
   {
@@ -116,7 +116,7 @@ export const siteEvents: SiteEvent[] = [
     city: "İzmir",
     venue: "Köşk Alsancak",
     href: "/17-eylul",
-    image: "/community/23.jpg",
+    image: "/events/17-eylul-2026/01.jpg",
     published: true,
   },
 ];

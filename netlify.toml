@@ -17,6 +17,11 @@
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
 
 [[headers]]
+  for = "/events/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+[[headers]]
   for = "/gece/*"
   [headers.values]
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"

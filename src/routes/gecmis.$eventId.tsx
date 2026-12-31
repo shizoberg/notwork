@@ -2,8 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { PastEventPage } from "@/components/PastEventPage";
 import { nightBreadcrumb } from "@/lib/networking-pages";
 import { createSeo } from "@/lib/seo";
-import { archivePhotos, catalogEvents } from "@/lib/event-catalog";
-import { eventConfig } from "./22-kasim";
+import { catalogEvents } from "@/lib/event-catalog";
 
 /** Past nights without a page of their own. */
 export const Route = createFileRoute("/gecmis/$eventId")({
@@ -23,14 +22,13 @@ export const Route = createFileRoute("/gecmis/$eventId")({
       : {},
   component: function ArchiveEvent() {
     const event = Route.useLoaderData();
-    const cover = archivePhotos[event.id] ?? event.image;
     return (
       <PastEventPage
         title={event.title.replace("notwork · ", "")}
         date={event.date}
         venue={event.venue}
         summary={event.summary}
-        photos={[...new Set([cover, ...eventConfig.communityGallery])]}
+        eventId={event.id}
       />
     );
   },

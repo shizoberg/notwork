@@ -2,7 +2,6 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { PastEventPage } from "@/components/PastEventPage";
 import { germanySeo } from "@/components/germany/GermanySite";
 import { germanCatalog } from "@/lib/event-catalog";
-import { eventConfig as stage } from "./22-kasim";
 
 export const Route = createFileRoute("/de/archiv/$eventId")({
   loader: ({ params }) => {
@@ -22,7 +21,7 @@ export const Route = createFileRoute("/de/archiv/$eventId")({
         title={event.title}
         date={event.date}
         venue={event.venue}
-        photos={[...new Set([event.image, ...stage.communityGallery])]}
+        eventId={event.id}
       />
     );
   },

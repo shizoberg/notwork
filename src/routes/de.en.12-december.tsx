@@ -1,7 +1,6 @@
 import { eventStats } from "@/lib/event-stats";
 import { createFileRoute } from "@tanstack/react-router";
 import { PastEventPage } from "@/components/PastEventPage";
-import { communityPhotos } from "@/lib/community-photos";
 import { munichAlternates } from "@/lib/munich-event";
 import { createSeo } from "@/lib/seo";
 
@@ -20,7 +19,7 @@ export const Route = createFileRoute("/de/en/12-december")({
       title="notwork sahne"
       date="12 December 2026"
       venue="Kulturhaus Milbertshofen · Munich"
-      photos={communityPhotos}
+      eventId="12-aralik-2026"
       english
     />
   ),
