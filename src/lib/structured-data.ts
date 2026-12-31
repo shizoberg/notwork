@@ -33,7 +33,7 @@ export const notworkSiteStructuredData: StructuredData = {
         "topluluk",
         "etkinlikte eşleştirme",
       ],
-      sameAs: ["https://www.instagram.com/notwork.ntw/", "https://www.youtube.com/@notwork-izmir"],
+      sameAs: ["https://www.instagram.com/notwork.ntw/", "https://www.youtube.com/@notwork-ntw"],
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "community and event inquiries",

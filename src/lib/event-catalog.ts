@@ -1,4 +1,3 @@
-import {novemberEventPhotos} from "@/lib/november-event-photos";
 import { munichEvent } from "@/lib/munich-event";
 import { englishArchive } from "@/lib/home-language";
 import { isUpcoming } from "@/lib/site-events";
@@ -19,12 +18,63 @@ export type EventCatalogItem = {
   imagePosition?: string;
 };
 
-
 export const catalogEvents: EventCatalogItem[] = [
-  { id: "17-ocak-2027", dateIso: "2027-01-17", date: "17 Ocak 2027", year: "2027", venue: "Rene Lokal", title: "notwork sahne", summary: "Başarısızlık hikayeleri ve Match ile networking.", participants: "", tags: ["İzmir", "Sahne"], href: "/17-ocak", accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]", image: "/community/14.jpg" },
-  { id: "20-ocak-2027", dateIso: "2027-01-20", date: "20 Ocak 2027", year: "2027", venue: "El Paso Batıkent · Ankara", title: "notwork sahne", summary: "Başarısızlık hikayeleri ve Match ile networking.", participants: "", tags: ["Ankara", "Sahne"], href: "/20-ocak", accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]", image: "/community/8.jpg" },
-  { id: "23-ocak-2027", dateIso: "2027-01-23", date: "23 Ocak 2027", year: "2027", venue: "Sosyal Sahne · Folkart Time", title: "notwork kulis", summary: "İş hayatının konuşulmayanları sahnede, uzman yorumuyla.", participants: "", tags: ["İzmir", "Sahne"], href: "/23-ocak", accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]", image: "/community/22.jpg" },
-  { id: "14-aralik-2026", dateIso: "2026-12-14", date: "14 Aralık 2026 · 13.30", year: "2026", venue: "Atılım Üniversitesi · Ankara", title: "notwork sahne", summary: "Ankara'da başarısızlık hikâyeleri ve networking.", participants: "", tags: ["Ankara", "Networking", "notwork match", "WordCloud"], href: "/14-aralik", accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]", image: "/community/8.jpg" },
+  {
+    id: "17-ocak-2027",
+    dateIso: "2027-01-17",
+    date: "17 Ocak 2027",
+    year: "2027",
+    venue: "Rene Lokal",
+    title: "notwork sahne",
+    summary: "Başarısızlık hikayeleri ve Match ile networking.",
+    participants: "",
+    tags: ["İzmir", "Sahne"],
+    href: "/17-ocak",
+    accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]",
+    image: "/events/17-ocak-2027/afis.jpg",
+  },
+  {
+    id: "20-ocak-2027",
+    dateIso: "2027-01-20",
+    date: "20 Ocak 2027",
+    year: "2027",
+    venue: "El Paso Batıkent · Ankara",
+    title: "notwork sahne",
+    summary: "Başarısızlık hikayeleri ve Match ile networking.",
+    participants: "",
+    tags: ["Ankara", "Sahne"],
+    href: "/20-ocak",
+    accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]",
+    image: "/events/20-ocak-2027/afis.jpg",
+  },
+  {
+    id: "23-ocak-2027",
+    dateIso: "2027-01-23",
+    date: "23 Ocak 2027",
+    year: "2027",
+    venue: "Sosyal Sahne · Folkart Time",
+    title: "notwork kulis",
+    summary: "İş hayatının konuşulmayanları sahnede, uzman yorumuyla.",
+    participants: "",
+    tags: ["İzmir", "Sahne"],
+    href: "/23-ocak",
+    accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]",
+    image: "/events/23-ocak-2027/afis.jpg",
+  },
+  {
+    id: "14-aralik-2026",
+    dateIso: "2026-12-14",
+    date: "14 Aralık 2026 · 13.30",
+    year: "2026",
+    venue: "Atılım Üniversitesi · Ankara",
+    title: "notwork sahne",
+    summary: "Ankara'da başarısızlık hikâyeleri ve networking.",
+    participants: "",
+    tags: ["Ankara", "Networking", "notwork match", "WordCloud"],
+    href: "/14-aralik",
+    accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]",
+    image: "/community/8.jpg",
+  },
   {
     id: "22-kasim-2026",
     dateIso: "2026-11-22",
@@ -37,7 +87,7 @@ export const catalogEvents: EventCatalogItem[] = [
     tags: ["Rene Lokal", "WordCloud", "notwork match", "Networking"],
     href: "/22-kasim",
     accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]",
-    image: novemberEventPhotos[0] || "/community/8.jpg",
+    image: "/events/22-kasim-2026/01.jpg",
     imagePosition: "center 38%",
   },
 
@@ -53,7 +103,7 @@ export const catalogEvents: EventCatalogItem[] = [
     tags: ["Sosyal Sahne | Bornova", "Networking"],
     href: "/19-aralik",
     accent: "from-[#071416] via-[#245f66] to-[#d8c6ff]",
-    image: "/community/17.jpg",
+    image: "/events/19-aralik-2026/01.jpg",
   },
   {
     id: "11-ekim-2026",
@@ -68,7 +118,7 @@ export const catalogEvents: EventCatalogItem[] = [
     tags: ["Rene Lokal", "WordCloud", "notwork match", "4 konuşmacı"],
     href: "/11-ekim",
     accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]",
-    image: "/community/8.jpg",
+    image: "/events/11-ekim-2026/01.jpg",
     imagePosition: "center 38%",
   },
   {
@@ -84,7 +134,7 @@ export const catalogEvents: EventCatalogItem[] = [
     tags: ["Köşk Alsancak", "notwork match", "ntw.five", "DJ"],
     href: "/17-eylul",
     accent: "from-[#071416] via-[#245f66] to-[#d8c6ff]",
-    image: "/community/17.jpg",
+    image: "/events/17-eylul-2026/01.jpg",
     imagePosition: "center 42%",
   },
   {
@@ -116,7 +166,7 @@ export const catalogEvents: EventCatalogItem[] = [
     tags: ["Mahal Bomonti", "Konuşmacılar", "Networking ağı"],
     href: "/14temmuz",
     accent: "from-[#142643] via-[#111827] to-[#0f172a]",
-    image: "/community/26.jpg",
+    image: "/events/14-temmuz-2026/01.jpg",
     imagePosition: "center 42%",
   },
   {
@@ -131,7 +181,7 @@ export const catalogEvents: EventCatalogItem[] = [
     participants: "50+ katılımcı",
     tags: ["İstinyeArt", "Kariyer", "Üretim"],
     accent: "from-[#173f68] via-[#265f73] to-[#8fcbd0]",
-    image: "/community/14.jpg",
+    image: "/community/21.jpg",
     imagePosition: "center 38%",
   },
   {
@@ -146,7 +196,7 @@ export const catalogEvents: EventCatalogItem[] = [
     participants: "45+ katılımcı",
     tags: ["İstinyeArt", "İletişim", "İş birliği"],
     accent: "from-[#5f2a4f] via-[#8b2c5c] to-[#e3a3bf]",
-    image: "/community/27.jpg",
+    image: "/events/10-nisan/01.jpg",
     imagePosition: "center 48%",
   },
   {
@@ -161,7 +211,7 @@ export const catalogEvents: EventCatalogItem[] = [
     participants: "55+ katılımcı",
     tags: ["İstinyeArt", "Deneyim", "Topluluk"],
     accent: "from-[#7f1d1d] via-[#b23b3b] to-[#f3a46b]",
-    image: "/community/13.jpg",
+    image: "/events/8-mart/01.jpg",
     imagePosition: "center 46%",
   },
   {
@@ -191,7 +241,7 @@ export const catalogEvents: EventCatalogItem[] = [
     participants: "40+ katılımcı",
     tags: ["İstinyeArt", "Plan", "Dönüşüm"],
     accent: "from-[#134e4a] via-[#0f766e] to-[#99f6e4]",
-    image: "/community/20.jpg",
+    image: "/events/16-ocak/01.jpg",
     imagePosition: "center 42%",
   },
   {
@@ -206,25 +256,56 @@ export const catalogEvents: EventCatalogItem[] = [
     participants: "35+ katılımcı",
     tags: ["İstinyeArt", "Başlangıç", "Tanışma"],
     accent: "from-[#3f2d1f] via-[#8a5a32] to-[#f2c078]",
-    image: "/community/8.jpg",
+    image: "/community/4.jpg",
     imagePosition: "center 40%",
   },
 ];
 
-
-export const germanCatalog: EventCatalogItem[] = [{id:munichEvent.id,dateIso:munichEvent.dateIso,date:"12 Aralık 2026 · 17.00",year:"2026",venue:"Kulturhaus Milbertshofen · Münih",title:"notwork sahne",summary:"Üç gerçek hikâye, interaktif Wordcloud ve notwork Match. Etkinlik Türkçe.",participants:"9,90 € / 13,90 €",tags:["Münih","Networking","Wordcloud"],href:munichEvent.path,image:munichEvent.image,accent:"from-[#071416] via-[#6b304e] to-[#d8c6ff]"}];
+export const germanCatalog: EventCatalogItem[] = [
+  {
+    id: munichEvent.id,
+    dateIso: munichEvent.dateIso,
+    date: "12 Aralık 2026 · 17.00",
+    year: "2026",
+    venue: "Kulturhaus Milbertshofen · Münih",
+    title: "notwork sahne",
+    summary: "Üç gerçek hikâye, interaktif Wordcloud ve notwork Match. Etkinlik Türkçe.",
+    participants: "9,90 € / 13,90 €",
+    tags: ["Münih", "Networking", "Wordcloud"],
+    href: munichEvent.path,
+    image: munichEvent.image,
+    accent: "from-[#071416] via-[#6b304e] to-[#d8c6ff]",
+  },
+];
 
 export const englishCatalog: EventCatalogItem[] = [
-  { ...catalogEvents.find(event => event.id === "22-kasim-2026")!, date: "22 November 2026", title: "notwork Stage", summary: "Stories of failure, an interactive word cloud and networking with notwork Match.", participants: "109 attendees", href: "/en/22-november" },
-  { ...catalogEvents.find(event => event.id === "19-aralik-2026")!, date: "19 December 2026 · 20:30", title: "notwork fast", summary: "Fast networking with Match and Five at Sosyal Sahne, İzmir.", href: "/19-aralik" },
-  ...catalogEvents.filter((event) => englishArchive[event.id]).map((event) => ({
-    ...event,
-    date: englishArchive[event.id].date,
-    title: englishArchive[event.id].title,
-    summary: englishArchive[event.id].text,
-    participants: event.participants.replace("katılımcı", "attendees").replace("Sınırlı kontenjan", "Limited capacity"),
-    href: `/en/archive/${event.id}`,
-  })),
+  {
+    ...catalogEvents.find((event) => event.id === "22-kasim-2026")!,
+    date: "22 November 2026",
+    title: "notwork Stage",
+    summary: "Stories of failure, an interactive word cloud and networking with notwork Match.",
+    participants: "109 attendees",
+    href: "/en/22-november",
+  },
+  {
+    ...catalogEvents.find((event) => event.id === "19-aralik-2026")!,
+    date: "19 December 2026 · 20:30",
+    title: "notwork fast",
+    summary: "Fast networking with Match and Five at Sosyal Sahne, İzmir.",
+    href: "/19-aralik",
+  },
+  ...catalogEvents
+    .filter((event) => englishArchive[event.id])
+    .map((event) => ({
+      ...event,
+      date: englishArchive[event.id].date,
+      title: englishArchive[event.id].title,
+      summary: englishArchive[event.id].text,
+      participants: event.participants
+        .replace("katılımcı", "attendees")
+        .replace("Sınırlı kontenjan", "Limited capacity"),
+      href: `/en/archive/${event.id}`,
+    })),
 ];
 
 // Older nights have no page of their own; they open in the shared archive page.
@@ -234,7 +315,11 @@ export const withArchivePage = (event: EventCatalogItem) => ({
 });
 
 export const cityOf = (event: { venue: string }) =>
-  /Ankara/.test(event.venue) ? "Ankara" : /Münih|München|Munich/.test(event.venue) ? "Münih" : "İzmir";
+  /Ankara/.test(event.venue)
+    ? "Ankara"
+    : /Münih|München|Munich/.test(event.venue)
+      ? "Münih"
+      : "İzmir";
 
 /** Past nights of these cities, newest first. */
 export const pastNights = (cities: string[]) =>
@@ -246,13 +331,3 @@ export const pastNights = (cities: string[]) =>
 /** What happened on the past night at this address. */
 export const nightSummary = (path: string) =>
   [...germanCatalog, ...catalogEvents].find((event) => event.href === path)?.summary;
-
-// A different photo per archive card; the catalogue repeats a few.
-export const archivePhotos: Record<string, string> = {
-  "11-ekim-2026": "/community/24.jpg",
-  "17-eylul-2026": "/events/17-eylul/alsancak-kosk-poster.jpg",
-  "22-kasim-2026": "/community/14.jpg",
-  "22-mayis": "/community/21.jpg",
-  "8-mart": "/community/19.jpg",
-  "8-aralik": "/community/4.jpg",
-};

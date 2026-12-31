@@ -159,5 +159,5 @@ export const Route = createFileRoute("/17-eylul")({
       type: "article",
 
     }),
-  component: () => <PastEventPage summary={nightSummary("/17-eylul")} stats={eventStats["2026-09-17"]} title="notwork fast" date="17 Eylül 2026" venue="Köşk Alsancak" photos={[...eventConfig.communityGallery, "/community/17.jpg", "/community/23.jpg", "/community/2.jpg", "/community/6.jpg", "/community/19.jpg", "/community/25.jpg"].filter((src,i,all)=>all.indexOf(src)===i)} />,
+  component: () => <PastEventPage summary={nightSummary("/17-eylul")} stats={eventStats["2026-09-17"]} title="notwork fast" date="17 Eylül 2026" venue="Köşk Alsancak" eventId="17-eylul-2026" />,
 });

@@ -47,7 +47,7 @@ ${networkingPages.map((page) => `- [${page.label}](${site}${page.path}): Tarihle
 ## Resmi kanallar
 
 - [Instagram](https://www.instagram.com/notwork.ntw/)
-- [YouTube](https://www.youtube.com/@notwork-izmir)
+- [YouTube](https://www.youtube.com/@notwork-ntw)
 - İletişim: berk@notwork.me
 
 ## İçerik ilkeleri

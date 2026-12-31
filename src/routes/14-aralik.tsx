@@ -1,7 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import type { EventProductConfig } from '@/components/EventProductPage';
 import { PastEventPage } from '@/components/PastEventPage';
-import { communityPhotos } from '@/lib/community-photos';
 import { UsersRound, Mic2, MessagesSquare } from 'lucide-react';
 import { nightBreadcrumb } from "@/lib/networking-pages";
 import { createSeo } from '@/lib/seo';
@@ -36,5 +35,5 @@ export const eventConfig: EventProductConfig = {
 };
 export const Route = createFileRoute('/14-aralik')({
   head: () => createSeo({title:'14 Aralık notwork sahne | Ankara Networking Etkinliği',description:'14 Aralık 2026 Ankara buluşması: Atılım Üniversitesi’nde başarısızlık hikâyeleri ve networking. notwork gecelerinden fotoğraflar ve topluluk bağlantıları.',path:'/14-aralik',breadcrumb: nightBreadcrumb("Ankara", 'notwork sahne · 14 Aralık 2026', '/14-aralik'),type:'article'}),
-  component: () => <PastEventPage summary={nightSummary("/14-aralik")} title="notwork sahne" date="14 Aralık 2026" venue="Atılım Üniversitesi · Ankara" photos={communityPhotos} whatsappUrl="https://chat.whatsapp.com/CT7X148PDrXLOvcU6BDgVD" />,
+  component: () => <PastEventPage summary={nightSummary("/14-aralik")} title="notwork sahne" date="14 Aralık 2026" venue="Atılım Üniversitesi · Ankara" eventId="14-aralik-2026" whatsappUrl="https://chat.whatsapp.com/CT7X148PDrXLOvcU6BDgVD" />,
 });

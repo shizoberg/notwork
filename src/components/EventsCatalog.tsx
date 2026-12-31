@@ -7,7 +7,7 @@ import { CityFilter } from "@/components/CityFilter";
 import { CardInvite } from "@/components/NightCard";
 import { UpcomingCard, type Language } from "@/components/HomeAgenda";
 import { RevealText } from "@/components/HomeMotion";
-import { archivePhotos, catalogEvents, cityOf, englishCatalog, germanCatalog, withArchivePage, type EventCatalogItem } from "@/lib/event-catalog";
+import { catalogEvents, cityOf, englishCatalog, germanCatalog, withArchivePage, type EventCatalogItem } from "@/lib/event-catalog";
 import { photoSizes } from "@/lib/photo";
 
 const pageCopy = {
@@ -103,7 +103,7 @@ export function ArchiveCard({ event }: { event: EventCatalogItem }) {
   const [day, month, year] = event.date.split(" ");
   const body = (
     <>
-      <img src={archivePhotos[event.id] ?? event.image} alt="" loading="lazy" width={1080} height={1350} {...photoSizes(archivePhotos[event.id] ?? event.image, "(min-width: 640px) 320px, 50vw")} />
+      <img src={event.image} alt="" loading="lazy" width={1080} height={1350} {...photoSizes(event.image, "(min-width: 640px) 320px, 50vw")} />
       <time dateTime={event.dateIso}>
         <b>{day}</b> {month} {year ?? event.year}
       </time>

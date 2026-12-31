@@ -392,7 +392,7 @@ export function SiteFooter({ german = false }: { german?: boolean } = {}) {
             <Instagram size={24} />
           </a>
           <a
-            href="https://www.youtube.com/@notwork-izmir"
+            href="https://www.youtube.com/@notwork-ntw"
             target="_blank"
             rel="noreferrer"
             aria-label="YouTube"
