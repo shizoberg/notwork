@@ -36,6 +36,9 @@ export const eventConfig: EventProductConfig = {
   date: "17 Ocak 2027",
   day: "Pazar",
   time: "20.00–23.00",
+  venue: "Sosyal Sahne · Folkart Time",
+  venueUrl: "https://maps.app.goo.gl/ALwUqua3dqexbD6t6",
+  venueAddress: undefined,
   city: "İzmir",
   capacityLabel: "İzmir",
   description:
@@ -62,7 +65,7 @@ export const eventConfig: EventProductConfig = {
 };
 
 const description =
-  "3 başarısızlık hikayesi dinle, doğru kişiyle eşleş. notwork sahne 17 Ocak 2027 Pazar günü İzmir Rene Lokal'de. Tek kişilik 850 TL, iki kişilik 1500 TL, içecek dahil.";
+  "3 başarısızlık hikayesi dinle, doğru kişiyle eşleş. notwork sahne 17 Ocak 2027 Pazar günü İzmir Sosyal Sahne'de. Tek kişilik 850 TL, iki kişilik 1500 TL, içecek dahil.";
 
 export const Route = createFileRoute("/17-ocak")({
   // Picked on the server, so every visit opens with other photos.
