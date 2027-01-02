@@ -103,3 +103,16 @@ test("count two outbound clicks in one session once, separately for each page", 
     await sandbox.cleanup();
   }
 });
+
+test("the 17 January night is at Sosyal Sahne everywhere", async () => {
+  for (const path of ["/17-ocak", "/etkinlikler"]) {
+    const response = await handler.fetch(
+      new Request(`https://notwork.me${path}`, { headers: { accept: "text/html" } }),
+      {},
+      {},
+    );
+    const page = await response.text();
+    assert.match(page, /Sosyal Sahne · Folkart Time/, path);
+    if (path === "/17-ocak") assert.doesNotMatch(page, /Rene Lokal/, path);
+  }
+});
